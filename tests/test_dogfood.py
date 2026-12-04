@@ -64,6 +64,18 @@ class TestLanguageGuard(unittest.TestCase):
         self.assertTrue(out.startswith("Bu paragraf Türkçe yazıldı ve her şey yolunda gidiyor, değil mi?\n\n"))
         self.assertTrue(out.endswith(text.split("\n\n")[1]))
 
+    def test_capital_i_english_words_stay_english(self):
+        n, tr, en = tu.share("It is In the list. If it is not there, it will fail.")
+        self.assertEqual(tr, 0)
+        self.assertGreaterEqual(en, 8)
+        # a Turkish sentence that opens with "If" or "In" keeps its findings
+        self.assertTrue(hits("If else kullanma , switch kullan ki kod sade olsun.", "SP-01"))
+        self.assertTrue(hits("In memory cache kullan , disk yerine.", "SP-01"))
+        for word in ("KAPI", "ILIK", "IŞIK", "Iğdır"):
+            self.assertEqual(tu.share(word)[1], 1, word)
+        # known limit: all-caps English keeps the Turkish reading, like KAPI
+        self.assertEqual(tu.share("IF IT IS"), (3, 3, 0))
+
     def test_hook_reexports(self):
         self.assertIs(hook.is_turkish, tu.is_turkish)
         self.assertTrue(hook.is_turkish("Bu metin Türkçe yazıldı ve dil denetimi bunu doğru bulmalı."))

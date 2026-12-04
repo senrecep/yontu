@@ -356,7 +356,8 @@ def particle_harmony(rule, ctx):
         word, part = m.group(1), m.group(2)
         if (kind == "de") != (part in ("de", "da")):
             continue
-        if word in skip or len(word) < 2 or word in FOREIGN_WORDS or _FOREIGN.search(word):
+        said = ENGLISH_SAID.get(word)
+        if word in skip or len(word) < 2 or not said and (word in FOREIGN_WORDS or _FOREIGN.search(word)):
             continue
         orig = ctx.text[m.start(1):m.end(1)]
         if orig.isupper() or (tu.is_upper_initial(orig) and word not in _PRONOUNS
@@ -364,7 +365,7 @@ def particle_harmony(rule, ctx):
             continue
         if ctx.masked_near(m.start(), m.end()):
             continue
-        info = base_info(ENGLISH_SAID.get(word, word))
+        info = base_info(said or word)
         if not info:
             continue
         good = ("d" + _v2(info)) if kind == "de" else ("m" + _v4(info))
