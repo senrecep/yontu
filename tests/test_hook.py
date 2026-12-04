@@ -216,6 +216,13 @@ class Stop(Base):
         self.write(".yontu-ignore", "")
         self.assertEqual(self.run_hook("claude", "stop", self.claude()), {})
 
+    def test_turkish_without_turkish_letters(self):
+        # no ç, ğ, ı, ö, ş, ü: the suffixes after apostrophes show the reply is Turkish
+        text = ("Cache'i sildim, PR'da notu yazdim, build'i tekrar aldim ve test'leri "
+                "calistirdim. Herhangi bir sorun yok gibi, yarin tekrar bakarim.")
+        self.assertTrue(hook.is_turkish(text))
+        self.assertIsNotNone(hook.lint_reply(text, self.tmp, "warning"))
+
     def test_codex(self):
         payload = {"hook_event_name": "Stop", "cwd": self.tmp, "stop_hook_active": False,
                    "last_assistant_message": TDK_ERR, "turn_id": "t1"}

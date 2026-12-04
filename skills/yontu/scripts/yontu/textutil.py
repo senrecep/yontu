@@ -180,17 +180,19 @@ _EN_TAILS = {"s", "t", "re", "ll", "ve", "d", "m", "n", "all", "em"}
 _APOS = re.compile(r"(\w+)['’]([a-zçğıöşü]{1,6})\b")
 
 
+def apostrophe_tails(masked):
+    """(Turkish suffixes, English contractions) found after apostrophes."""
+    tails = [m.group(2) for m in _APOS.finditer(masked)]
+    en = sum(1 for t in tails if t in _EN_TAILS)
+    return len(tails) - en, en
+
+
 def hard_evidence(masked):
     """(Turkish, English) counts of signs that do not depend on word lists: a lowercase
     word with a Turkish letter or a suffix after an apostrophe (cache'i, PR'da) for
     Turkish, a contraction (it's, don't) for English. Capitalized words with Turkish
     letters are left out: a Turkish name inside English text (Recep Şen) is not Turkish."""
-    tr = en = 0
-    for m in _APOS.finditer(masked):
-        if m.group(2) in _EN_TAILS:
-            en += 1
-        else:
-            tr += 1
+    tr, en = apostrophe_tails(masked)
     for w in words(_APOS.sub(" ", masked)):
         if w[0].islower() and any(c in "çğıöşü" for c in w):
             tr += 1
@@ -208,6 +210,7 @@ def is_turkish(text):
     n, tr, en = share(masked)
     tr += sum(1 for w in words(masked) if _TR_SUFFIX.search(tr_lower(w))
               and not any(c in "çğıöşü" for c in tr_lower(w)) and tr_lower(w) not in _TR_WORDS)
+    tr += apostrophe_tails(masked)[0]
     return n >= MIN_WORDS and tr >= 0.3 * n and tr > 2 * en
 
 
