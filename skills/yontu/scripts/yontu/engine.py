@@ -554,20 +554,58 @@ def lang_units(ctx):
             else:
                 # an English-looking sentence with a Turkish word in it is MIXED and kept
                 spans.extend((x[0], x[1]) for x in inside if _en_unit(x[2]) and not x[3][0])
+    paras = tu.split_paragraphs(text)
+    whole = _lean(tu.share(text), tu.hard_evidence(text))
     units = []
     for s, e, (n, tr, en), (htr, hen) in sents:
+        conf = _lean((n, tr, en), (htr, hen))[1]
         if any(a <= s < b for a, b in spans):
             lang = "en"
         elif htr and _en_unit((n, tr, en)):
             lang = "mixed"
-        else:
+        elif _tr_unit((n, tr, en)) or htr:
             lang = "tr"
+        else:
+            # an unclear sentence ("Kodu test ettik.") takes its paragraph's or the text's
+            # language when that one is clearly Turkish; otherwise it stays UNKNOWN
+            ps, pe = next(((a, b) for a, b in paras if a <= s < b), (0, len(text)))
+            para = _lean(tu.share(text[ps:pe]), tu.hard_evidence(text[ps:pe]))
+            lang, conf = next(((g, c) for g, c in (para, whole) if g == "tr" and c >= UNKNOWN_BELOW),
+                              ("unknown", conf))
         units.append({"start": s, "end": e, "unit": "sentence", "lang": lang,
-                      "confidence": round(min(1.0, abs(tr - en) / max(n, 1)), 2),
+                      "confidence": conf,
                       "evidence": {"words": n, "tr": tr, "en": en, "hard_tr": htr,
                                    "hard_en": hen}})
     ctx._lang = {"units": units, "en_spans": spans}
     return ctx._lang
+
+
+# shortcut: guessed starting values, tuned against scripts/lang-diff.py; revisit with plan 05
+UNKNOWN_BELOW = 0.2
+HARD_WEIGHT = 0.3
+
+
+def _lean(counts, hard):
+    """(language, confidence) from word counts and hard evidence: |tr - en| / words plus
+    HARD_WEIGHT per hard sign on the winning side, at most 1.0."""
+    n, tr, en = counts
+    t, e = tr + hard[0], en + hard[1]
+    if t == e:
+        return None, 0.0
+    side = hard[0] if t > e else hard[1]
+    return ("tr" if t > e else "en"), round(min(1.0, abs(t - e) / max(n, 1) + HARD_WEIGHT * side), 2)
+
+
+def _cap_unknown(findings, ctx):
+    """In a sentence whose language is unknown, ai-iz and stil findings drop to info;
+    tdk keeps its level. Runs before the min_level filter and yields_to."""
+    unknown = [(u["start"], u["end"]) for u in lang_units(ctx)["units"] if u["lang"] == "unknown"]
+    if not unknown:
+        return findings
+    for f in findings:
+        if f["layer"] in ("ai-iz", "stil") and any(s <= f["start"] < e for s, e in unknown):
+            f["level"] = "info"
+    return findings
 
 
 def _turkish_only(findings, ctx):
@@ -601,7 +639,7 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
             cap = LEVELS.get(f.pop("level_cap", None), lvl)
             f["level"] = LEVEL_NAMES[min(lvl, cap)]
             findings.append(f)
-    findings = _whitelisted(_dedup(_turkish_only(findings, ctx)), ctx)
+    findings = _whitelisted(_dedup(_cap_unknown(_turkish_only(findings, ctx), ctx)), ctx)
     idx = tu.LineIndex(ctx.raw)
     blocks, nextline = _directives(ctx.raw)
     out = []
