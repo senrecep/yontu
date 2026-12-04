@@ -189,7 +189,7 @@ Proje ayarları `.yontu.json` dosyasına yazılır (`register`, `tur`, `enable`,
 
 Her `tdk` kuralı dayandığı Yazım Kılavuzu bölümünü ya da Güncel Türkçe Sözlük maddesini gösterir. Bağlantılar `skills/yontu/references/kaynaklar.md` dosyasındadır. Otomatik düzeltme yalnız yanlış alarm vermeyen kesin kurallarda çalışır: `herşey` yerine "her şey", `Türkçe'de` yerine "Türkçede". Sözlükteki yönlendirmeler hiçbir zaman otomatik düzeltilmez.
 
-Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü), `hakem` (inceleyenler onayladı), `hipotez` (gözlendi, ölçülmedi). `hipotez` kuralları `info` düzeyini, `hakem` kuralları `warning` düzeyini geçmez. 0.1 sürümünde henüz `veri` etiketli kural yok. Ayrıntı için [ROADMAP.md](ROADMAP.md).
+Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü), `hakem` (inceleyenler onayladı), `hipotez` (gözlendi, ölçülmedi). `hipotez` kuralları `info` düzeyini, `hakem` kuralları `warning` düzeyini geçmez. Henüz `veri` etiketli kural yok. Ayrıntı için [ROADMAP.md](ROADMAP.md).
 
 ## Sınırlar
 

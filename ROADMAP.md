@@ -1,10 +1,10 @@
 # Roadmap
 
-Work planned after 0.1.0. Order is rough priority. Nothing here has a date.
+Planned work. Order is rough priority. Nothing here has a date.
 
 ## Calibration corpus
 
-Every style threshold in 0.1 comes from the literature or from review. None is measured against human Turkish text, so `hipotez` rules stay at `info` and no rule has the `veri` label.
+Every style threshold today comes from the literature or from review. None is measured against human Turkish text, so `hipotez` rules stay at `info` and no rule has the `veri` label.
 
 - Collect at least 50 human texts per register from third parties. `tests/fixtures/insan/` holds 3 human-register reference texts per register today, written for the project, enough to catch false positives in tests but not to calibrate. Candidate sources: DergiPark abstracts from 2016 to 2021 (akademik), pre-2022 news archives (haber), Turkish documentation and blogs (teknik), Bilkent Turkish Writings (deneme), the Resmî Gazete (hukuk), open i18n files (ui), and repositories with Turkish commit history (commit).
 - Acceptance: a rule may produce at most 0.5 `warning` or `error` findings per 1,000 words on that corpus. A rule above that drops to `info`.
