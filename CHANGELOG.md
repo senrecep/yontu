@@ -6,6 +6,20 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.3.0](https://github.com/senrecep/yontu/compare/v0.2.0...v0.3.0) (2026-12-04)
+
+
+### Added
+
+* **lang:** add the language report to the CLI, API and MCP server ([#11](https://github.com/senrecep/yontu/issues/11)) ([7323c96](https://github.com/senrecep/yontu/commit/7323c96836d90f3540ba7cf02ae5eec2595e04be))
+* **lang:** label sentences TR, EN, MIXED or UNKNOWN ([#10](https://github.com/senrecep/yontu/issues/10)) ([f93bb31](https://github.com/senrecep/yontu/commit/f93bb318235d8941d0f3e4674f914ce4fdc40ff0))
+
+
+### Fixed
+
+* **lang:** stop capital It/In/If from counting as Turkish ([#9](https://github.com/senrecep/yontu/issues/9)) ([84c0635](https://github.com/senrecep/yontu/commit/84c06357a35456446ee84c8837a3b594ac1346b2))
+* **tdk:** read English tech words by pronunciation in MI-02 and KS-07V ([#7](https://github.com/senrecep/yontu/issues/7)) ([7908349](https://github.com/senrecep/yontu/commit/79083490aba5c4c3876fa22d2619421de8a593cb))
+
 ## [0.2.0](https://github.com/senrecep/yontu/compare/v0.1.0...v0.2.0) (2026-11-06)
 
 
