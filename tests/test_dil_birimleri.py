@@ -41,18 +41,19 @@ class TestUnits(unittest.TestCase):
 
     def test_hard_evidence(self):
         from yontu import textutil as tu
-        self.assertEqual(tu.hard_evidence("cache'i temizle, PR'da yaz"), (2, 0))
+        self.assertEqual(tu.hard_evidence("cache'i temizle, PR'da yaz, Ahmet'in, Ayşe'yi"), (4, 0))
+        self.assertEqual(tu.hard_evidence("ma'am, o'clock, Hawai'i, façade, über, garçon"), (0, 0))
         self.assertEqual(tu.hard_evidence("it's done, don't stop, I'm here, we'll see"), (0, 4))
         self.assertEqual(tu.hard_evidence("Recep Şen wrote it"), (0, 0))
 
     def test_unknown_and_inherit(self):
-        self.assertEqual(langs("Kodu test ettik."), ["unknown"])
-        self.assertEqual(langs("Bu belgede yöntemi anlattık. Kodu test ettik."), ["tr", "tr"])
-        self.assertEqual(langs("Kubernetes pods crashed again, restart loop, OOMKilled, "
-                               "nothing works here."), ["unknown"])
+        # no English evidence: Turkish as before; some English but not enough: UNKNOWN
+        self.assertEqual(langs("Kodu test ettik."), ["tr"])
+        self.assertEqual(langs("Fix it now."), ["unknown"])
+        self.assertEqual(langs("Bu belgede yöntemi anlattık. Fix it now."), ["tr", "tr"])
 
     def test_unknown_caps_ai_and_style_not_tdk(self):
-        text = "Kodu test ettik."
+        text = "Fix it now."
         reg, tur, _ = profiller.resolve(None, None, text, None)
         ctx = engine.Context(text, reg, tur, {})
         fs = [{"layer": "ai-iz", "level": "warning", "start": 0},
@@ -72,6 +73,28 @@ class TestUnits(unittest.TestCase):
         kept = [s for s, _, _ in ozel._prose_sentences(ctx, units=True)]
         self.assertNotIn(en[0], kept)
         self.assertEqual(len(kept), 2)
+        # the old word test called this MIXED sentence English; the shared decision keeps it
+        text = "Bu paragraf Türkçe yazıldı. In the end, it is fine; herşey yolunda."
+        ctx = engine.Context(text, reg, tur, {})
+        engine.lang_units(ctx)
+        self.assertEqual(len(ozel._prose_sentences(ctx, units=True)), 2)
+
+    def test_english_docs_stay_silent(self):
+        for text in ("Yes ma'am, the train leaves at 10:30 and we will be on it with the team.",
+                     'The linter flags misspellings such as "herşey", which should be two words.',
+                     "We will meet at the café near the old façade of the station. It is the "
+                     "place where we had dinner last time. Meet at 12:30 sharp."):
+            self.assertEqual(engine.lint(text)["findings"], [], text)
+
+    def test_mixed_sentence_does_not_open_the_whole_text(self):
+        text = ("Done , thanks!\n\nSee you at seven tomorrow in the main office, and the "
+                "rest herşey is fine with you.")
+        self.assertEqual([f["id"] for f in engine.lint(text)["findings"]], ["BK-01"])
+
+    def test_short_turkish_keeps_warning(self):
+        levels = [f["level"] for f in engine.lint("Bilgi kesme tarihim 2023.", register="blog")
+                  ["findings"] if f["id"] == "AI-E7"]
+        self.assertEqual(levels, ["warning"])
 
 
 if __name__ == "__main__":
