@@ -30,7 +30,7 @@ Without the plugin system, `scripts/install.sh --claude --apply` links `skills/y
 
 The two slash commands set `disable-model-invocation`, so their descriptions stay out of the model's skill listing. Run them by name.
 
-The MCP server lists 3 tools by default. Claude Code shows the model only listed tools, so for the other 5, add `"env": {"YONTU_MCP_TOOLS": "full"}` to the server entry in a hand-written MCP config to list all 8. The plugin's own `.mcp.json` uses the default.
+The MCP server lists 3 tools by default. Claude Code shows the model only listed tools, so for the other 6, add `"env": {"YONTU_MCP_TOOLS": "full"}` to the server entry in a hand-written MCP config to list all 9. The plugin's own `.mcp.json` uses the default.
 
 ## Hooks without the plugin
 

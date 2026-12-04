@@ -80,6 +80,32 @@ _MASK_PATTERNS = [
     re.compile(r"\{\{[^}\n]*\}\}|\{[0-9a-zA-Z_]+\}"),                  # template placeholders
 ]
 
+# kind of each _MASK_PATTERNS entry, in order, for the language report
+MASK_KINDS = ("frontmatter", "code", "comment", "code", "quote", "url", "url", "email",
+              "html", "path", "path", "placeholder")
+
+
+def mask_regions(text):
+    """(start, end, kind) runs of masked text; where patterns overlap the first one wins."""
+    kinds = [None] * len(text)
+    for pat, kind in zip(_MASK_PATTERNS, MASK_KINDS):
+        for m in pat.finditer(text):
+            for i in range(m.start(), m.end()):
+                if kinds[i] is None:
+                    kinds[i] = kind
+    out, i = [], 0
+    while i < len(text):
+        if kinds[i] is None:
+            i += 1
+            continue
+        j = i
+        while j < len(text) and kinds[j] == kinds[i]:
+            j += 1
+        out.append((i, j, kinds[i]))
+        i = j
+    return out
+
+
 _QUOTE_PATTERNS = [
     re.compile(r"\"[^\"\n]{1,400}\""),
     re.compile(r"“[^”\n]{1,400}”"),

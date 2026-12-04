@@ -139,8 +139,9 @@ Context cost: about 150 tokens always on for the full plugin before its MCP tool
 | `explain_rule` | Message, source and examples for a rule id |
 | `list_profiles` | All registers and genres |
 | `get_profile` | Thresholds for one genre or register |
+| `lang_report` | Language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions; runs no rules |
 
-The server lists the first three tools by default. Set `YONTU_MCP_TOOLS=full` in its env to list all eight. It answers the other five either way, but most clients show the model only listed tools.
+The server lists the first three tools by default. Set `YONTU_MCP_TOOLS=full` in its env to list all nine. It answers the other six either way, but most clients show the model only listed tools.
 
 Prompts: `turkcelestir` (translate or adapt into Turkish), `yogunlastir` (tighten a text).
 
@@ -149,6 +150,7 @@ Prompts: `turkcelestir` (translate or adapt into Turkish), `yogunlastir` (tighte
 ```
 yontu lint FILE [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the file
+yontu lint FILE --format json --lang-report  # adds the language of each sentence
 yontu compare OLD NEW               # fidelity gate
 yontu stats FILE                    # sentence length, Ateşman readability, density
 yontu rules [--layer tdk]           # list rules
@@ -156,7 +158,7 @@ yontu explain AI-E6                 # one rule with source and examples
 yontu profiles [ID]                 # genres and registers
 ```
 
-`FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
+`--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 

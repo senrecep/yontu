@@ -14,7 +14,8 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 ENV.pop("PYTHONPATH", None)
 ENV.pop("YONTU_MCP_TOOLS", None)
 TOOLS = {"lint_text", "compare_texts", "get_style_guide"}
-TOOLS_FULL = TOOLS | {"fix_text", "text_stats", "explain_rule", "list_profiles", "get_profile"}
+TOOLS_FULL = TOOLS | {"fix_text", "text_stats", "explain_rule", "list_profiles", "get_profile",
+                      "lang_report"}
 TEXT = "Herkes birşey söyledi ama kimse dinlemedi, bu yüzden toplantı uzadı."
 
 
@@ -218,9 +219,12 @@ class Versions(unittest.TestCase):
 
     def test_hidden_tools_still_callable(self):
         r = session(init() + [call(1, "text_stats", {"text": TEXT}),
-                              call(2, "get_profile", {"tur": "blog"})])
+                              call(2, "get_profile", {"tur": "blog"}),
+                              call(3, "lang_report", {"text": TEXT})])
         self.assertFalse(r[1]["result"]["isError"])
         self.assertFalse(r[2]["result"]["isError"])
+        report = r[3]["result"]["structuredContent"]
+        self.assertEqual((report["contract"], report["spans"][0]["lang"]), (1, "tr"))
 
 
 class InProcess(unittest.TestCase):

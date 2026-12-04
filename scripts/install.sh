@@ -184,7 +184,7 @@ echo
 echo "The configs call 'yontu'. Without a pip install, use 'python3 \"$src/scripts/yontu\"'"
 echo "in its place, followed by 'hook ...' or 'mcp'."
 if [ "$profile" = full ]; then
-	echo "The MCP server lists 3 tools. Set YONTU_MCP_TOOLS=full in its env for all 8."
+	echo "The MCP server lists 3 tools. Set YONTU_MCP_TOOLS=full in its env for all 9."
 	echo "In Claude Code the plugin gives all of this: /plugin marketplace add senrecep/yontu"
 fi
 exit "$status"

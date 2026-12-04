@@ -31,7 +31,7 @@ Used inside an agent session, from a shell, or as an MCP tool. Delivered as an A
 - Python 3.9+, standard library only, no network at runtime, no dependencies.
 - Four rule layers: `tdk` (error/warning/info, the only layer with autofix), `ai-iz` (at most warning, never fixed), `stil` (mostly info), `yogunluk` (always info).
 - Autofix only for deterministic rules (`herşey` → "her şey", `Türkçe'de` → "Türkçede").
-- MCP server lists 3 tools by default (`lint_text`, `compare_texts`, `get_style_guide`), 8 with `YONTU_MCP_TOOLS=full`.
+- MCP server lists 3 tools by default (`lint_text`, `compare_texts`, `get_style_guide`), 9 with `YONTU_MCP_TOOLS=full`.
 - Install profiles: lite (skill only), standard (plus hooks), full (plus MCP server).
 - Not an AI detector. Heuristic rules, uncalibrated thresholds, no dictionary. These limits are part of the product's honesty and must stay visible.
 - Released: v0.2.0 is on PyPI (`pipx install yontu`, `uvx yontu`), in the MCP Registry as `io.github.senrecep/yontu`, and on GitHub Releases with `yontu-skill.zip` for claude.ai upload, the wheel, the sdist and SHA256SUMS. claude.ai MCP support is planned for a later release.

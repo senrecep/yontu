@@ -8,12 +8,13 @@ from . import metrics as _metrics
 from . import profiller as _profiller
 
 __version__ = "0.2.0"  # x-release-please-version
-__all__ = ["lint", "fix", "compare", "stats", "profiles", "__version__"]
+__all__ = ["lint", "fix", "compare", "stats", "profiles", "lang_report", "__version__"]
 
 
-def lint(text, register=None, tur=None, config=None):
-    """Lint text. Returns {"register", "tur", "detected_by", "words", "sentences", "findings"}."""
-    return _engine.lint(text, register=register, tur=tur, config=config)
+def lint(text, register=None, tur=None, config=None, lang_report=False):
+    """Lint text. Returns {"register", "tur", "detected_by", "words", "sentences", "findings"},
+    and "lang_report" too when lang_report=True."""
+    return _engine.lint(text, register=register, tur=tur, config=config, lang_report=lang_report)
 
 
 def fix(text, register=None, tur=None, config=None):
@@ -34,3 +35,9 @@ def stats(text, register=None, tur=None):
 def profiles():
     """All tür profiles keyed by id."""
     return _profiller.profiles()
+
+
+def lang_report(text):
+    """Language of each sentence and the masked regions, without running any rule.
+    Returns {"contract", "backend", "spans", "protected"} (see docs/lang-report.md)."""
+    return _engine.lang_report(text)

@@ -7,7 +7,7 @@ from ortak import yontu
 class TestApi(unittest.TestCase):
     def test_exports(self):
         self.assertRegex(yontu.__version__, r"^\d+\.\d+\.\d+$")
-        for name in ("lint", "fix", "compare", "stats", "profiles"):
+        for name in ("lint", "fix", "compare", "stats", "profiles", "lang_report"):
             self.assertTrue(callable(getattr(yontu, name)), name)
 
     def test_lint(self):
@@ -22,6 +22,13 @@ class TestApi(unittest.TestCase):
         self.assertEqual(yontu.lint("Metin.", register="akademik")["register"], "akademik")
         with self.assertRaises(ValueError):
             yontu.lint("Metin.", register="yok")
+
+    def test_lang_report(self):
+        rep = yontu.lang_report("Bu cümle Türkçe yazıldı. The rest of this line is in English.")
+        self.assertEqual(rep["contract"], 1)
+        self.assertEqual([s["lang"] for s in rep["spans"]], ["tr", "en"])
+        self.assertEqual(yontu.lint("Bu cümle Türkçe.", lang_report=True)["lang_report"],
+                         yontu.lang_report("Bu cümle Türkçe."))
 
     def test_fix(self):
         self.assertEqual(yontu.fix("Herkez geldi."), "Herkes geldi.")

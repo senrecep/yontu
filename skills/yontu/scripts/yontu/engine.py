@@ -639,17 +639,43 @@ def _turkish_only(findings, ctx):
     return [f for f in findings if not any(s <= f["start"] < e for s, e in spans)]
 
 
+LANG_REPORT_CONTRACT = 1
+
+
+def _lang_report(ctx, crs):
+    """The language report of a Context (see docs/lang-report.md). Offsets are code points
+    of the NFC text, mapped back to the original line endings."""
+    def off(pos):
+        return _orig_offset(pos, crs) if crs else pos
+    spans = [dict(u, start=off(u["start"]), end=off(u["end"])) for u in lang_units(ctx)["units"]]
+    protected = [{"start": off(s), "end": off(e), "kind": k} for s, e, k in tu.mask_regions(ctx.raw)]
+    return {"contract": LANG_REPORT_CONTRACT, "backend": "heuristic-v1", "spans": spans,
+            "protected": protected}
+
+
+def _lf(text):
+    """(LF text, CR offsets) so CRLF input is read as LF and reported in the original."""
+    text = tu.nfc(text)
+    if "\r" not in text:
+        return text, None
+    crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
+    return text.replace("\r\n", "\n"), crs
+
+
+def lang_report(text):
+    """Language of each sentence and the masked regions, without running any rule."""
+    text, crs = _lf(text)
+    return _lang_report(Context(text, None, None, {}), crs)
+
+
 def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
-         min_level="info"):
-    """Lint text. Returns a dict with register, tur, words and findings."""
+         min_level="info", lang_report=False):
+    """Lint text. Returns a dict with register, tur, words and findings; with
+    lang_report=True also the language report under "lang_report"."""
     config = config or {}
     register = register or config.get("register")
     tur = tur or config.get("tur")
-    text = tu.nfc(text)
-    crs = None
-    if "\r" in text:  # work on LF text, report offsets in the original
-        crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
-        text = text.replace("\r\n", "\n")
+    text, crs = _lf(text)  # work on LF text, report offsets in the original
     reg, tur, how = profiller.resolve(register, tur, text, filename)
     ctx = Context(text, reg, tur, config)
     lang_units(ctx)  # before the rules, so ozel's sentence measures share the decision
@@ -687,8 +713,11 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
         if crs:
             f["start"] = _orig_offset(f["start"], crs)
             f["end"] = _orig_offset(f["end"], crs)
-    return {"register": reg, "tur": tur, "detected_by": how, "words": ctx.nwords,
-            "sentences": len(ctx.sentences), "findings": out}
+    res = {"register": reg, "tur": tur, "detected_by": how, "words": ctx.nwords,
+           "sentences": len(ctx.sentences), "findings": out}
+    if lang_report:
+        res["lang_report"] = _lang_report(ctx, crs)
+    return res
 
 
 def _orig_offset(pos, crs):

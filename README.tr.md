@@ -129,8 +129,9 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 150, lit
 | `explain_rule` | Bir kural kimliğinin iletisi, kaynağı ve örnekleri |
 | `list_profiles` | Bütün register'lar ve türler |
 | `get_profile` | Bir tür ya da register'ın eşikleri |
+| `lang_report` | Her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler; kural çalıştırmaz |
 
-Sunucu varsayılan olarak ilk üç aracı listeler. Sekizinin de listelenmesi için sunucunun ortamına `YONTU_MCP_TOOLS=full` eklenir. Diğer beş araç her durumda yanıt verir, ama çoğu istemci modele yalnız listelenen araçları gösterir.
+Sunucu varsayılan olarak ilk üç aracı listeler. Dokuzunun da listelenmesi için sunucunun ortamına `YONTU_MCP_TOOLS=full` eklenir. Diğer altı araç her durumda yanıt verir, ama çoğu istemci modele yalnız listelenen araçları gösterir.
 
 MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunlastir` (metni sıkılaştırır).
 
@@ -139,6 +140,7 @@ MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunl
 ```
 yontu lint DOSYA [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri
+yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu compare ESKI YENI             # sadakat kapısı
 yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği, yoğunluk
 yontu rules [--layer tdk]           # kural listesi
@@ -146,7 +148,7 @@ yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
 yontu profiles [KIMLIK]             # türler ve register'lar
 ```
 
-`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
+`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 
