@@ -165,10 +165,14 @@ def prose(text):
 
 def share(masked):
     """(words, Turkish-looking words, English function words) of already masked text."""
-    ws = [tr_lower(w) for w in words(masked) if not w[0].isdigit()]
+    raw = [w for w in words(masked) if not w[0].isdigit()]
+    # "It", "In", "If" must not read as Turkish "ıt"; they vote for neither side, since a
+    # Turkish sentence may open with "If" too. All-caps words (KAPI, ILIK) stay Turkish.
+    ws = [tr_lower(w) for w in raw if w.isupper() or w.lower() == tr_lower(w)
+          or w.lower() not in _EN_WORDS]
     tr = sum(1 for w in ws if w in _TR_WORDS or any(c in "çğıöşü" for c in w))
     en = sum(1 for w in ws if w in _EN_WORDS)
-    return len(ws), tr, en
+    return len(raw), tr, en
 
 
 def turkish_share(text):

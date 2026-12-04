@@ -1632,10 +1632,12 @@
    "family": "de-da",
    "examples": {
     "pos": [
-     "Kitap de aldım."
+     "Kitap de aldım.",
+     "Bu pipeline de çalıştı."
     ],
     "neg": [
-     "Kitap da aldım."
+     "Kitap da aldım.",
+     "Bu pipeline da çalıştı."
     ]
    },
    "source": "TDK Yazım Kılavuzu, Bağlaç Olan de"
@@ -1769,12 +1771,14 @@
     "pos": [
      "Okul mi?",
      "Bu scope mi değişti?",
-     "Bunu bug mu sayacağız?"
+     "Bunu bug mu sayacağız?",
+     "Bu pipeline mi?"
     ],
     "neg": [
      "Okul mu?",
      "Bu sprintte scope mu değişti?",
-     "Bunu bug mı sayacağız?"
+     "Bunu bug mı sayacağız?",
+     "Bu pipeline mı?"
     ]
    },
    "source": "TDK Yazım Kılavuzu, Soru Eki"
