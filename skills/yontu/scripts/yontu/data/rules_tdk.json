@@ -963,7 +963,10 @@
     "neg": [
      "Mehmet'e sordum.",
      "Apple'ın ürünü.",
-     "Apple'a sordum."
+     "Apple'a sordum.",
+     "Pipeline'da sorun var.",
+     "Roadmap'te yer almıyor.",
+     "Stakeholder'lara yazdık."
     ]
    },
    "source": "TDK Yazım Kılavuzu, Kesme İşareti"
@@ -1764,10 +1767,14 @@
    "family": "mi",
    "examples": {
     "pos": [
-     "Okul mi?"
+     "Okul mi?",
+     "Bu scope mi değişti?",
+     "Bunu bug mu sayacağız?"
     ],
     "neg": [
-     "Okul mu?"
+     "Okul mu?",
+     "Bu sprintte scope mu değişti?",
+     "Bunu bug mı sayacağız?"
     ]
    },
    "source": "TDK Yazım Kılavuzu, Soru Eki"

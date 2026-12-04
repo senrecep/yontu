@@ -202,18 +202,27 @@ template type unicode update wrapper
 """.split())
 
 
+# English words whose spelling misleads the suffix: pay-playn, rod-mep, steyk-hol-dır
+ENGLISH_SAID = {"pipeline": "payplayn", "roadmap": "rodmep", "stakeholder": "steykholdır",
+                "scope": "skop", "issue": "işu", "bug": "bag"}
+
+
 def _english_evidence(base, raw):
     """Positive sign that a name is an English word: a known one, CamelCase, or the
     same word shown as code elsewhere in the text."""
-    if tu.tr_lower(base) in ENGLISH_WORDS or re.search("[a-z][A-Z]", base):
+    low = tu.tr_lower(base)
+    if low in ENGLISH_WORDS or low in ENGLISH_SAID or re.search("[a-z][A-Z]", base):
         return True
     return bool(re.search(r"`[^`\n]*\b" + re.escape(base) + r"\b[^`\n]*`", raw, re.I))
 
 
 def _english_name_reading(low, suf):
     """True when the suffix fits how an English word is said: -er/-or as "ır"
-    (Linter'a, Humanizer'ın) or a silent final e (Unicode'u, Case'e). The caller
-    checks first that the word is English."""
+    (Linter'a, Humanizer'ın), a silent final e (Unicode'u, Case'e) or a listed
+    pronunciation (Pipeline'da, Roadmap'te). The caller checks first that the word is English."""
+    if low in ENGLISH_SAID:
+        exp = expected_suffix(base_info(ENGLISH_SAID[low]), suf)
+        return bool(exp and exp[0] == suf)
     if len(low) < 6 and not low.endswith("e") or re.search("[çğıöşü]", low):
         return False
     readings = []
@@ -355,7 +364,7 @@ def particle_harmony(rule, ctx):
             continue
         if ctx.masked_near(m.start(), m.end()):
             continue
-        info = base_info(word)
+        info = base_info(ENGLISH_SAID.get(word, word))
         if not info:
             continue
         good = ("d" + _v2(info)) if kind == "de" else ("m" + _v4(info))
