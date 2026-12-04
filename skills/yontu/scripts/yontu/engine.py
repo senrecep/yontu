@@ -527,19 +527,37 @@ def _english_spans(ctx):
     The rules are written for Turkish, so findings there are noise. A paragraph counts
     only when none of its sentences reads as Turkish; otherwise single English sentences
     are skipped. The whole text counts when it is English and no sentence is Turkish."""
+    return lang_units(ctx)["en_spans"]
+
+
+def lang_units(ctx):
+    """Language of each sentence, computed once per Context. Returns {"units": [...],
+    "en_spans": [...]}; a unit is {"start", "end", "unit", "lang", "confidence",
+    "evidence"} with lang "tr", "en", "mixed" or "unknown"."""
+    cached = getattr(ctx, "_lang", None)
+    if cached is not None:
+        return cached
     text = ctx.text
     sents = [(s, e, tu.share(text[s:e])) for s, e in ctx.sentences]
+    spans = []
     if tu.english(tu.share(text)) and not any(_tr_unit(c) for _, _, c in sents):
-        return [(0, len(text) + 1)]
-    out = []
-    for ps, pe in tu.split_paragraphs(text):
-        inside = [x for x in sents if ps <= x[0] < pe]
-        if tu.english(tu.share(text[ps:pe]), min_words=6) and not any(
-                _tr_unit(c) for _, _, c in inside):
-            out.append((ps, pe))
-        else:
-            out.extend((s, e) for s, e, c in inside if _en_unit(c))
-    return out
+        spans = [(0, len(text) + 1)]
+    else:
+        for ps, pe in tu.split_paragraphs(text):
+            inside = [x for x in sents if ps <= x[0] < pe]
+            if tu.english(tu.share(text[ps:pe]), min_words=6) and not any(
+                    _tr_unit(c) for _, _, c in inside):
+                spans.append((ps, pe))
+            else:
+                spans.extend((s, e) for s, e, c in inside if _en_unit(c))
+    units = []
+    for s, e, (n, tr, en) in sents:
+        lang = "en" if any(a <= s < b for a, b in spans) else "tr"
+        units.append({"start": s, "end": e, "unit": "sentence", "lang": lang,
+                      "confidence": round(min(1.0, abs(tr - en) / max(n, 1)), 2),
+                      "evidence": {"words": n, "tr": tr, "en": en}})
+    ctx._lang = {"units": units, "en_spans": spans}
+    return ctx._lang
 
 
 def _turkish_only(findings, ctx):
