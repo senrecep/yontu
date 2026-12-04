@@ -92,7 +92,7 @@ claude mcp add yontu -- uvx yontu mcp
 
 Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`. Ajan başına ayar dosyaları, yollar ve hangi sürümde neyin denendiği [integrations/](integrations/README.md) klasöründe.
 
-claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık olmalıdır. Uzak MCP bağlayıcısı v0.2 için planlandı. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık olmalıdır. Uzak MCP bağlayıcısı planlandı. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Ajan başına
 
@@ -102,7 +102,7 @@ claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık
 | Codex CLI | `~/.agents/skills` | `codex mcp add yontu -- yontu mcp` | `hooks.json` |
 | Gemini CLI | uzantı | uzantı | ayar dosyası |
 | Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
-| claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | v0.2 için planlandı | yok |
+| claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | planlandı | yok |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
 
 ### Kurulum profilleri

@@ -110,7 +110,7 @@ Other clients:
 | Codex CLI | `~/.agents/skills` | `codex mcp add yontu -- yontu mcp` | `hooks.json` |
 | Gemini CLI | extension | extension | settings file |
 | Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
-| claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned for v0.2 | none |
+| claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned | none |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
 
 Config files, exact paths and what was tested on which version: [integrations/](integrations/README.md).
@@ -199,7 +199,7 @@ Project settings go in `.yontu.json` (keys `register`, `tur`, `enable`, `rules`)
 
 Every `tdk` rule names the TDK Yazım Kılavuzu section or Güncel Türkçe Sözlük entry it comes from. The links are in `skills/yontu/references/kaynaklar.md`. Autofix runs only on deterministic rules with near-zero false positives (`herşey` → "her şey", `Türkçe'de` → "Türkçede"). Dictionary redirects are never autofixed.
 
-Every `ai-iz` rule carries an evidence label: `veri` (measured on a corpus), `hakem` (agreed by reviewers) or `hipotez` (observed, not measured). A `hipotez` rule never goes above `info`, and a `hakem` rule never goes above `warning`. The v0.1 rule set has no `veri` rules yet; see [ROADMAP.md](ROADMAP.md).
+Every `ai-iz` rule carries an evidence label: `veri` (measured on a corpus), `hakem` (agreed by reviewers) or `hipotez` (observed, not measured). A `hipotez` rule never goes above `info`, and a `hakem` rule never goes above `warning`. The current rule set has no `veri` rules yet; see [ROADMAP.md](ROADMAP.md).
 
 Run `yontu rules` for the full list and `yontu explain ID` for any rule.
 

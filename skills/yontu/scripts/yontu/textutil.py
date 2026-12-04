@@ -153,6 +153,11 @@ can will if we which but what all there their has would should could when then t
 """.split())
 
 
+# Turkish verb and case endings without Turkish letters (kurduk, mimarisini, geliyor);
+# only the hook gate uses them, the linter's sentence routing does not
+_TR_SUFFIX = re.compile(r"\w{3}(?:d[iu]k|s[iu]n[iu]|[iu]yor|[iu]yoruz)$")
+
+
 def prose(text):
     """Text with code, URLs, paths and markup blanked out (same mask as the linter)."""
     return apply_mask(text, build_mask(text))
@@ -173,7 +178,10 @@ def turkish_share(text):
 
 def is_turkish(text):
     """True when the prose is mostly Turkish: enough words, Turkish share high, little English."""
-    n, tr, en = turkish_share(text)
+    masked = prose(nfc(text))
+    n, tr, en = share(masked)
+    tr += sum(1 for w in words(masked) if _TR_SUFFIX.search(tr_lower(w))
+              and not any(c in "çğıöşü" for c in tr_lower(w)) and tr_lower(w) not in _TR_WORDS)
     return n >= MIN_WORDS and tr >= 0.3 * n and tr > 2 * en
 
 

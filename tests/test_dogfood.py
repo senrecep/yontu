@@ -69,6 +69,12 @@ class TestLanguageGuard(unittest.TestCase):
         self.assertTrue(hook.is_turkish("Bu metin Türkçe yazıldı ve dil denetimi bunu doğru bulmalı."))
         self.assertFalse(hook.is_turkish(ENGLISH))
 
+    def test_hook_keeps_turkish_with_english_terms(self):
+        # Turkish endings without Turkish letters (mimarisini, kurduk) count as Turkish
+        self.assertTrue(hook.is_turkish("Backend mimarisini microservice architecture üzerine "
+                                        "kurduk. RabbitMQ üzerinden asynchronous communication sağlıyoruz."))
+        self.assertFalse(hook.is_turkish("Kubernetes pods crashed again, restart loop, OOMKilled, nothing works here."))
+
 
 class TestMetalanguage(unittest.TestCase):
     def test_cz01_table_cell_and_named_glyph(self):
