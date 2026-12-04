@@ -387,7 +387,7 @@ def _prose_sentences(ctx, units=False):
         if re.match(r"^\s*(?:#|[-*+•]\s|\d+[.)]\s|\|)", prefix):
             continue
         ws = _sent_words(ctx, (s, e))
-        if not ws or _english_sentence(ws):
+        if not ws or _english_unit(ctx, s, ws):
             continue
         kind = None if units else _not_prose(ctx.text[s:e], ws)
         if not kind:
@@ -414,6 +414,17 @@ def _not_prose(body, ws):
     if not re.search("[.!?…][\"”’)»]*$", body) and len(ws) <= 12 and "\n" not in body:
         return "bare"
     return None
+
+
+def _english_unit(ctx, start, ws):
+    """English for the stil and yogunluk measures. Uses the linter's sentence language
+    (engine.lang_units) when lint() computed it: English and UNKNOWN sentences are
+    skipped, a MIXED one is kept, a Turkish one still passes the word test."""
+    lang = getattr(ctx, "_lang", None)
+    got = lang["by_start"].get(start) if lang else None
+    if got in ("en", "unknown"):
+        return True
+    return got != "mixed" and _english_sentence(ws)
 
 
 def _english_sentence(ws):

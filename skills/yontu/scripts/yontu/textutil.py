@@ -175,6 +175,42 @@ def share(masked):
     return len(raw), tr, en
 
 
+# Turkish case, possessive and plural suffixes written after an apostrophe (cache'i, PR'da)
+_TR_TAILS = set("""
+ı i u ü a e yı yi yu yü ya ye da de ta te dan den tan ten ın in un ün nın nin nun nün
+la le yla yle lar ler ları leri ların lerin larda lerde dır dir dur dür tır tir tur tür
+na ne nı ni nu nü nda nde ndan nden sı si su sü ki
+""".split())
+_APOS = re.compile(r"(\w+)['’]([a-zçğıöşü]{1,6})\b")
+_EN_TAILS = {"s", "t", "re", "ll", "ve", "d", "m"}
+
+
+def apostrophe_tails(masked):
+    """(Turkish suffixes, English contractions) found after apostrophes. A suffix that
+    starts with a vowel needs a consonant or a silent English e before the apostrophe
+    (Ahmet'in, cache'i): Turkish writes Ayşe'yi, so Hawai'i is not Turkish."""
+    tr = en = 0
+    for m in _APOS.finditer(masked):
+        stem, tail = m.group(1), m.group(2)
+        if tail in _EN_TAILS:
+            en += 1
+        elif tail in _TR_TAILS and not (tail[0] in "aeıioöuü" and stem[-1].lower() in "aıioöuü"):
+            tr += 1
+    return tr, en
+
+
+def hard_evidence(masked):
+    """(Turkish, English) counts of signs that do not depend on word lists: a lowercase
+    word with ğ, ı or ş, or a Turkish suffix after an apostrophe (cache'i, PR'da), for
+    Turkish; a contraction (it's, don't) for English. ç, ö and ü also occur in French and
+    German loanwords (façade, über), and capitalized words may be names (Recep Şen)."""
+    tr, en = apostrophe_tails(masked)
+    for w in words(_APOS.sub(" ", masked)):
+        if w[0].islower() and any(c in "ğış" for c in w):
+            tr += 1
+    return tr, en
+
+
 def turkish_share(text):
     """(words, Turkish-looking words, English function words) in the prose part of text."""
     return share(prose(nfc(text)))
@@ -186,6 +222,7 @@ def is_turkish(text):
     n, tr, en = share(masked)
     tr += sum(1 for w in words(masked) if _TR_SUFFIX.search(tr_lower(w))
               and not any(c in "çğıöşü" for c in tr_lower(w)) and tr_lower(w) not in _TR_WORDS)
+    tr += apostrophe_tails(masked)[0]
     return n >= MIN_WORDS and tr >= 0.3 * n and tr > 2 * en
 
 

@@ -527,19 +527,109 @@ def _english_spans(ctx):
     The rules are written for Turkish, so findings there are noise. A paragraph counts
     only when none of its sentences reads as Turkish; otherwise single English sentences
     are skipped. The whole text counts when it is English and no sentence is Turkish."""
-    text = ctx.text
-    sents = [(s, e, tu.share(text[s:e])) for s, e in ctx.sentences]
-    if tu.english(tu.share(text)) and not any(_tr_unit(c) for _, _, c in sents):
-        return [(0, len(text) + 1)]
-    out = []
-    for ps, pe in tu.split_paragraphs(text):
-        inside = [x for x in sents if ps <= x[0] < pe]
-        if tu.english(tu.share(text[ps:pe]), min_words=6) and not any(
-                _tr_unit(c) for _, _, c in inside):
-            out.append((ps, pe))
+    return lang_units(ctx)["en_spans"]
+
+
+def lang_units(ctx):
+    """Language of each sentence, computed once per Context. Returns {"units": [...],
+    "en_spans": [...]}; a unit is {"start", "end", "unit", "lang", "confidence",
+    "evidence"} with lang "tr", "en", "mixed" or "unknown"."""
+    cached = getattr(ctx, "_lang", None)
+    if cached is not None:
+        return cached
+    text, noq = ctx.text, ctx.noquote
+    # hard evidence skips quoted words: "herşey" cited in English docs is an example
+    sents = [(s, e, tu.share(text[s:e]), tu.hard_evidence(noq[s:e])) for s, e in ctx.sentences]
+
+    def turkish(x):  # a sentence that keeps its paragraph out of English
+        return _tr_unit(x[2]) or x[3][0] > 0 and not _en_unit(x[2])
+
+    def mixed(x):  # reads as English but holds a Turkish word: its findings stay
+        return x[3][0] > 0 and _en_unit(x[2])
+    spans = []
+    if tu.english(tu.share(text)) and not any(turkish(x) for x in sents):
+        spans = [(0, len(text) + 1)]
+    else:
+        for ps, pe in tu.split_paragraphs(text):
+            inside = [x for x in sents if ps <= x[0] < pe]
+            if tu.english(tu.share(text[ps:pe]), min_words=6) and not any(
+                    turkish(x) for x in inside):
+                spans.append((ps, pe))
+            else:
+                spans.extend((x[0], x[1]) for x in inside if _en_unit(x[2]) and not mixed(x))
+    spans = _carve(spans, [(x[0], x[1]) for x in sents if mixed(x)])
+    paras = tu.split_paragraphs(text)
+    para_lean = {}
+    whole = _lean(tu.share(text), tu.hard_evidence(noq))
+    units = []
+    for s, e, (n, tr, en), (htr, hen) in sents:
+        lean, conf = _lean((n, tr, en), (htr, hen))
+        if mixed((s, e, (n, tr, en), (htr, hen))):
+            lang = "mixed"
+        elif any(a <= s < b for a, b in spans):
+            lang = "en"
+        elif _tr_unit((n, tr, en)) or htr or lean != "en":
+            # no English evidence: Turkish, as before ("Kodu test ettik.")
+            lang = "tr"
         else:
-            out.extend((s, e) for s, e, c in inside if _en_unit(c))
-    return out
+            # leans English but is not clearly English ("Fix it now."): take the paragraph's
+            # or the text's language when that one is clearly Turkish, else UNKNOWN
+            pa = next(((a, b) for a, b in paras if a <= s < b), (0, len(text)))
+            if pa not in para_lean:
+                para_lean[pa] = _lean(tu.share(text[pa[0]:pa[1]]), tu.hard_evidence(noq[pa[0]:pa[1]]))
+            lang, conf = next(((g, c) for g, c in (para_lean[pa], whole)
+                               if g == "tr" and c >= UNKNOWN_BELOW), ("unknown", conf))
+        units.append({"start": s, "end": e, "unit": "sentence", "lang": lang,
+                      "confidence": conf,
+                      "evidence": {"words": n, "tr": tr, "en": en, "hard_tr": htr,
+                                   "hard_en": hen}})
+    ctx._lang = {"units": units, "en_spans": spans,
+                 "by_start": dict((u["start"], u["lang"]) for u in units)}
+    return ctx._lang
+
+
+# shortcut: guessed starting values, tuned against scripts/lang-diff.py; revisit with plan 05
+UNKNOWN_BELOW = 0.2
+HARD_WEIGHT = 0.3
+
+
+def _lean(counts, hard):
+    """(language, confidence) from word counts and hard evidence: |tr - en| / words plus
+    HARD_WEIGHT per hard sign on the winning side, at most 1.0."""
+    n, tr, en = counts
+    t, e = tr + hard[0], en + hard[1]
+    if t == e:
+        return None, 0.0
+    side = hard[0] if t > e else hard[1]
+    return ("tr" if t > e else "en"), round(min(1.0, abs(t - e) / max(n, 1) + HARD_WEIGHT * side), 2)
+
+
+def _carve(spans, holes):
+    """spans minus holes; both are (start, end) lists."""
+    for hs, he in holes:
+        out = []
+        for s, e in spans:
+            if he <= s or e <= hs:
+                out.append((s, e))
+                continue
+            if s < hs:
+                out.append((s, hs))
+            if he < e:
+                out.append((he, e))
+        spans = out
+    return spans
+
+
+def _cap_unknown(findings, ctx):
+    """In a sentence whose language is unknown, ai-iz and stil findings drop to info;
+    tdk keeps its level. Runs before the min_level filter and yields_to."""
+    unknown = [(u["start"], u["end"]) for u in lang_units(ctx)["units"] if u["lang"] == "unknown"]
+    if not unknown:
+        return findings
+    for f in findings:
+        if f["layer"] in ("ai-iz", "stil") and any(s <= f["start"] < e for s, e in unknown):
+            f["level"] = "info"
+    return findings
 
 
 def _turkish_only(findings, ctx):
@@ -562,6 +652,7 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
         text = text.replace("\r\n", "\n")
     reg, tur, how = profiller.resolve(register, tur, text, filename)
     ctx = Context(text, reg, tur, config)
+    lang_units(ctx)  # before the rules, so ozel's sentence measures share the decision
     findings = []
     for rule in all_rules():
         if layers and rule.layer not in layers:
@@ -573,7 +664,7 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
             cap = LEVELS.get(f.pop("level_cap", None), lvl)
             f["level"] = LEVEL_NAMES[min(lvl, cap)]
             findings.append(f)
-    findings = _whitelisted(_dedup(_turkish_only(findings, ctx)), ctx)
+    findings = _whitelisted(_dedup(_cap_unknown(_turkish_only(findings, ctx), ctx)), ctx)
     idx = tu.LineIndex(ctx.raw)
     blocks, nextline = _directives(ctx.raw)
     out = []

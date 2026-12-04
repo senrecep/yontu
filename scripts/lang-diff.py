@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Show how findings on the test fixtures change between two runs.
+"""Show how findings on the test fixtures and the docs change between two runs.
 
 Usage:
   scripts/lang-diff.py --save PATH      lint the fixtures and store the findings
@@ -27,7 +27,12 @@ def _files():
     out = sorted(glob.glob(os.path.join(fx, "insan", "*.md")))
     out += sorted(glob.glob(os.path.join(fx, "ai-metin-*.md")))
     out += sorted(glob.glob(os.path.join(fx, "sadakat", "*")))
-    return out + [os.path.join(ROOT, "README.tr.md")]
+    out.append(os.path.join(ROOT, "README.tr.md"))
+    # English documents: Turkish rules must stay silent on them
+    en = ["README.md", "AGENTS.md", "CONTRIBUTING.md", "ROADMAP.md", "PRODUCT.md"]
+    out += [os.path.join(ROOT, f) for f in en if os.path.exists(os.path.join(ROOT, f))]
+    out += sorted(glob.glob(os.path.join(ROOT, "docs", "*.md")))
+    return out + sorted(glob.glob(os.path.join(ROOT, "integrations", "**", "*.md"), recursive=True))
 
 
 def _register(path):
