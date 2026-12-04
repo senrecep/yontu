@@ -34,7 +34,7 @@ class Kalibrasyon(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
-        self.texts = []
+        self.texts, self.parts = [], {}
         rows = HEAD
         for name, reg, text in insan(names=True):
             if reg not in ("teknik", "commit"):
@@ -42,7 +42,10 @@ class Kalibrasyon(unittest.TestCase):
             src = os.path.join(FIX, "insan", name + ".md")
             shutil.copy(src, os.path.join(self.dir, name + ".md"))
             with open(src, "rb") as fh:
-                rows += _row(name + ".md", reg, hashlib.sha256(fh.read()).hexdigest())
+                sha = hashlib.sha256(fh.read()).hexdigest()
+            rows += _row(name + ".md", reg, sha)
+            key = (reg, cal.part(sha))
+            self.parts[key] = self.parts.get(key, 0) + 1
             self.texts.append(text)
         self.write(rows)
 
@@ -56,13 +59,18 @@ class Kalibrasyon(unittest.TestCase):
         with io.open(out, encoding="utf-8") as fh:
             d = json.load(fh)
         self.assertEqual(len(d["kurallar"]), len(engine.all_rules()))
-        self.assertEqual(set(d["corpus"]), {"teknik", "commit"})
-        total = sum(p["texts"] for reg in d["corpus"].values() for p in reg.values())
-        self.assertEqual(total, len(self.texts))
+        self.assertTrue({"schema", "yontu", "commit", "corpus", "kurallar"} <= set(d))
+        got = dict(((reg, p), c["texts"]) for reg, ps in d["corpus"].items() for p, c in ps.items())
+        self.assertEqual(got, self.parts)
+        self.assertEqual(len(set(p for _, p in self.parts)), 2)  # the fixtures reach both parts
+        cell_keys = {"raw", "raw_1k", "p50", "p95", "p99", "lint", "published", "published_1k"}
         for entry in d["kurallar"].values():
+            self.assertTrue({"layer", "evidence", "level", "registers"} <= set(entry))
+            self.assertEqual(set(entry["registers"]), set(d["corpus"]))
             for reg, parts in entry["registers"].items():
                 self.assertEqual(set(parts), set(d["corpus"][reg]))
                 for cell in parts.values():
+                    self.assertEqual(set(cell), cell_keys)
                     self.assertLessEqual(cell["p50"], cell["p95"])
                     self.assertLessEqual(cell["p95"], cell["p99"])
                     self.assertLessEqual(cell["published"], cell["lint"])
@@ -78,10 +86,9 @@ class Kalibrasyon(unittest.TestCase):
         self.assertNotIn('"match"', body)
         self.assertNotIn('"message"', body)
         for text in self.texts:
-            for line in text.split("\n"):
-                words = line.split()
-                if len(words) >= 4:
-                    self.assertNotIn(" ".join(words[:4]), body)
+            words = text.split()
+            for i in range(len(words) - 3):
+                self.assertNotIn(" ".join(words[i:i + 4]), body)
 
     def test_split_is_fixed_by_hash(self):
         self.assertEqual(cal.part("0" * 64), "ayrilmis")
@@ -95,6 +102,8 @@ class Kalibrasyon(unittest.TestCase):
         bad = {
             "date": _row(first[0], first[1], first[6], date="2023-01-02"),
             "no date": _row(first[0], first[1], first[6], date="2021"),
+            "compact date": _row(first[0], first[1], first[6], date="20210501"),
+            "impossible date": _row(first[0], first[1], first[6], date="2021-02-30"),
             "sha": _row(first[0], first[1], "0" * 64),
             "register": _row(first[0], "yok", first[6]),
         }
@@ -105,12 +114,15 @@ class Kalibrasyon(unittest.TestCase):
         self.write(HEAD + good.split("\n", 1)[1] + good.split("\n")[1] + "\n")
         with self.assertRaises(ValueError, msg="duplicate"):
             cal.read_manifest(self.dir)
+        self.write("\ufeff" + good)  # a BOM from a spreadsheet export is fine
+        self.assertEqual(len(cal.read_manifest(self.dir)), len(self.texts))
         self.write("path\tregister\n")
         self.assertEqual(_run("--derlem", self.dir, "--sayim"), 2)
 
     def test_limit_report(self):
-        res = {"kurallar": {"X": {"registers": {"teknik": {
-            "gelistirme": {"published_1k": 0.6}, "ayrilmis": {"published_1k": 0.1}}}}}}
+        cells = {"teknik": {"gelistirme": {"published_1k": 0.6}, "ayrilmis": {"published_1k": 0.1}}}
+        res = {"kurallar": {"X": {"layer": "ai-iz", "registers": cells},
+                            "T": {"layer": "tdk", "registers": cells}}}
         self.assertEqual(cal.over_limit(res, "gelistirme", 0.5), [("X", "teknik", 0.6)])
         self.assertEqual(cal.over_limit(res, "ayrilmis", 0.5), [])
 

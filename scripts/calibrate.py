@@ -7,7 +7,7 @@ Usage:
   scripts/calibrate.py --derlem DIR --cikti docs/calibration/tr-YYYYMMDD-SHA.json
       run every rule and write the aggregate counts
   scripts/calibrate.py --derlem DIR --bolum gelistirme --sinir 0.5
-      list rule and register pairs whose published level rate is above the limit
+      list non-tdk rule and register pairs whose published level rate is above the limit
 
 DIR holds the texts and a manifest.tsv with the columns
 path, register, lang, source, license, date, sha256, native.
@@ -23,6 +23,7 @@ import io
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -45,7 +46,7 @@ def part(sha):
 def read_manifest(corpus):
     """Rows of DIR/manifest.tsv, checked. Raises ValueError on the first bad row."""
     path = os.path.join(corpus, "manifest.tsv")
-    with io.open(path, encoding="utf-8", newline="") as fh:
+    with io.open(path, encoding="utf-8-sig", newline="") as fh:
         reader = csv.DictReader(fh, delimiter="\t")
         missing = [c for c in COLUMNS if c not in (reader.fieldnames or [])]
         if missing:
@@ -64,9 +65,12 @@ def read_manifest(corpus):
             raise ValueError("%s: unknown register %s" % (where, row["register"]))
         if row["lang"] != "tr":
             raise ValueError("%s: lang %s, this engine measures tr only" % (where, row["lang"]))
-        try:
-            day = datetime.date.fromisoformat(row["date"]).isoformat()
+        try:  # the regex keeps 3.11+ from accepting 20210101 or 2021-W01-1, which 3.9 refuses
+            day = re.match(r"\d{4}-\d{2}-\d{2}\Z", row["date"]) and \
+                datetime.date.fromisoformat(row["date"]).isoformat()
         except ValueError:
+            day = None
+        if not day:
             raise ValueError("%s: date %s is not YYYY-MM-DD" % (where, row["date"]))
         if day >= CUTOFF:
             raise ValueError("%s: date %s is not before %s" % (where, day, CUTOFF))
@@ -152,9 +156,11 @@ def measure(rows):
 
 
 def over_limit(result, prt, limit):
-    """(rule, register, rate) whose published level rate in part prt is above limit."""
+    """(rule, register, rate) outside tdk whose published level rate in part prt is above limit."""
     out = []
     for rid, entry in sorted(result["kurallar"].items()):
+        if entry.get("layer") == "tdk":  # real mistakes in human text; tdk rules are fixed, not lowered
+            continue
         for reg, parts in sorted(entry["registers"].items()):
             cell = parts.get(prt)
             if cell and cell["published_1k"] > limit:
@@ -169,7 +175,7 @@ def main(argv=None):
     g.add_argument("--sayim", action="store_true", help="count texts and words only")
     g.add_argument("--cikti", metavar="PATH", help="write the measurement JSON")
     g.add_argument("--sinir", type=float, metavar="N",
-                   help="list pairs above N published warnings or errors per 1,000 words")
+                   help="list non-tdk pairs above N published warnings or errors per 1,000 words")
     ap.add_argument("--bolum", choices=PARTS, default="gelistirme", help="part for --sinir")
     args = ap.parse_args(argv)
     try:

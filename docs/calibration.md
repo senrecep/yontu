@@ -19,7 +19,7 @@ A corpus is a local directory with the texts and a `manifest.tsv`, tab separated
 | `sha256` | SHA-256 of the file bytes |
 | `native` | whether the author writes the language natively; used for English only |
 
-`scripts/calibrate.py` refuses the whole manifest when a row has an empty field, an unknown register, a date that is missing, malformed or not before 2022-11-30 (the release of ChatGPT), a hash that does not match the file, or a text listed twice. A text without a date never enters the corpus.
+`scripts/calibrate.py` refuses the whole manifest when a row has an empty field other than `native`, an unknown register, a date that is missing, malformed or not before 2022-11-30 (the release of ChatGPT), a hash that does not match the file, or a text listed twice. A text without a date never enters the corpus.
 
 Third-party text, including text that contributors send, stays in the local corpus. It is never committed: `tests/fixtures/insan/` holds only text written for the project.
 
@@ -68,7 +68,7 @@ The file holds counts only. No finding text, no `match` or `message` field and n
 Other commands:
 
 - `--sayim` prints texts and words per register and part, without linting.
-- `--sinir 0.5` lists rule and register pairs whose published rate is above 0.5 in the development part and exits 1 when there is any; `--bolum ayrilmis` reports the held-out part.
+- `--sinir 0.5` lists rule and register pairs outside the `tdk` layer whose published rate is above 0.5 in the development part and exits 1 when there is any; `--bolum ayrilmis` reports the held-out part.
 
 ## Turkish sources
 
@@ -96,7 +96,7 @@ The "Turkish done" gate reads these measures for `teknik` and `commit`:
 | Separation of every `ai-iz` rule is published | (c) |
 | At least one `veri` rule, or a written note that none passed | rule data or this document |
 
-A rule above the limit in the development part drops to `info` for that register in `profiles.json`; when it is above the limit in every priority register, its `level` drops in the rule file.
+A rule outside the `tdk` layer above the limit in the development part drops to `info` for that register in `profiles.json`; when it is above the limit in every priority register, its `level` drops in the rule file. `tdk` rules are fixed under measure (d), never lowered.
 
 ## The `veri` label
 
