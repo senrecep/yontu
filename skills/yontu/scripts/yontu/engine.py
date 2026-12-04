@@ -576,7 +576,8 @@ def lang_units(ctx):
                       "confidence": conf,
                       "evidence": {"words": n, "tr": tr, "en": en, "hard_tr": htr,
                                    "hard_en": hen}})
-    ctx._lang = {"units": units, "en_spans": spans}
+    ctx._lang = {"units": units, "en_spans": spans,
+                 "en_starts": set(u["start"] for u in units if u["lang"] == "en")}
     return ctx._lang
 
 
@@ -628,6 +629,7 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
         text = text.replace("\r\n", "\n")
     reg, tur, how = profiller.resolve(register, tur, text, filename)
     ctx = Context(text, reg, tur, config)
+    lang_units(ctx)  # before the rules, so ozel's sentence measures share the decision
     findings = []
     for rule in all_rules():
         if layers and rule.layer not in layers:

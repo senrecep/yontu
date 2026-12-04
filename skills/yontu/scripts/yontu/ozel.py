@@ -387,7 +387,7 @@ def _prose_sentences(ctx, units=False):
         if re.match(r"^\s*(?:#|[-*+•]\s|\d+[.)]\s|\|)", prefix):
             continue
         ws = _sent_words(ctx, (s, e))
-        if not ws or _english_sentence(ws):
+        if not ws or _english_unit(ctx, s, ws):
             continue
         kind = None if units else _not_prose(ctx.text[s:e], ws)
         if not kind:
@@ -414,6 +414,15 @@ def _not_prose(body, ws):
     if not re.search("[.!?…][\"”’)»]*$", body) and len(ws) <= 12 and "\n" not in body:
         return "bare"
     return None
+
+
+def _english_unit(ctx, start, ws):
+    """The linter's own sentence language (engine.lang_units) when lint() computed it,
+    so stil and yogunluk measures skip the same sentences the findings do."""
+    lang = getattr(ctx, "_lang", None)
+    if lang is None:
+        return _english_sentence(ws)
+    return start in lang["en_starts"]
 
 
 def _english_sentence(ws):

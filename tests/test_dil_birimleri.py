@@ -61,6 +61,18 @@ class TestUnits(unittest.TestCase):
         self.assertEqual([f["level"] for f in engine._cap_unknown(fs, ctx)],
                          ["info", "info", "error"])
 
+    def test_style_measures_skip_the_same_sentences(self):
+        from yontu import ozel
+        text = ("Bu paragraf Türkçe yazıldı ve kısa tutuldu. The build is green and it is "
+                "fast when you want it. Sonra Türkçe devam ediyoruz.")
+        reg, tur, _ = profiller.resolve(None, None, text, None)
+        ctx = engine.Context(text, reg, tur, {})
+        en = [u["start"] for u in engine.lang_units(ctx)["units"] if u["lang"] == "en"]
+        self.assertEqual(len(en), 1)
+        kept = [s for s, _, _ in ozel._prose_sentences(ctx, units=True)]
+        self.assertNotIn(en[0], kept)
+        self.assertEqual(len(kept), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
