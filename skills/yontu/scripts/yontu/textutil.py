@@ -175,6 +175,28 @@ def share(masked):
     return len(raw), tr, en
 
 
+# after an apostrophe: English contraction tails, anything else short is a Turkish suffix
+_EN_TAILS = {"s", "t", "re", "ll", "ve", "d", "m", "n", "all", "em"}
+_APOS = re.compile(r"(\w+)['’]([a-zçğıöşü]{1,6})\b")
+
+
+def hard_evidence(masked):
+    """(Turkish, English) counts of signs that do not depend on word lists: a lowercase
+    word with a Turkish letter or a suffix after an apostrophe (cache'i, PR'da) for
+    Turkish, a contraction (it's, don't) for English. Capitalized words with Turkish
+    letters are left out: a Turkish name inside English text (Recep Şen) is not Turkish."""
+    tr = en = 0
+    for m in _APOS.finditer(masked):
+        if m.group(2) in _EN_TAILS:
+            en += 1
+        else:
+            tr += 1
+    for w in words(_APOS.sub(" ", masked)):
+        if w[0].islower() and any(c in "çğıöşü" for c in w):
+            tr += 1
+    return tr, en
+
+
 def turkish_share(text):
     """(words, Turkish-looking words, English function words) in the prose part of text."""
     return share(prose(nfc(text)))

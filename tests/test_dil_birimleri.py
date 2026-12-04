@@ -29,6 +29,22 @@ class TestUnits(unittest.TestCase):
         self.assertEqual(set(langs("Don't run the linter on generated files. It reads the text "
                                    "and reports what it finds when you want it to.")), {"en"})
 
+    def test_mixed_sentence_keeps_turkish_findings(self):
+        text = "In the end, it is fine; herşey yolunda."
+        self.assertEqual(langs(text), ["mixed"])
+        self.assertIn("BK-01", [f["id"] for f in engine.lint(text)["findings"]])
+
+    def test_turkish_name_in_english_stays_english(self):
+        text = "This tool was written by Recep Şen in Iğdır, and it is fast when you want it."
+        self.assertEqual(langs(text), ["en"])
+        self.assertEqual(engine.lint(text)["findings"], [])
+
+    def test_hard_evidence(self):
+        from yontu import textutil as tu
+        self.assertEqual(tu.hard_evidence("cache'i temizle, PR'da yaz"), (2, 0))
+        self.assertEqual(tu.hard_evidence("it's done, don't stop, I'm here, we'll see"), (0, 4))
+        self.assertEqual(tu.hard_evidence("Recep Şen wrote it"), (0, 0))
+
 
 if __name__ == "__main__":
     unittest.main()

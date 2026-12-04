@@ -538,24 +538,34 @@ def lang_units(ctx):
     if cached is not None:
         return cached
     text = ctx.text
-    sents = [(s, e, tu.share(text[s:e])) for s, e in ctx.sentences]
+    sents = [(s, e, tu.share(text[s:e]), tu.hard_evidence(text[s:e])) for s, e in ctx.sentences]
+
+    def turkish(x):  # a sentence that keeps its paragraph out of English
+        return _tr_unit(x[2]) or x[3][0] > 0
     spans = []
-    if tu.english(tu.share(text)) and not any(_tr_unit(c) for _, _, c in sents):
+    if tu.english(tu.share(text)) and not any(turkish(x) for x in sents):
         spans = [(0, len(text) + 1)]
     else:
         for ps, pe in tu.split_paragraphs(text):
             inside = [x for x in sents if ps <= x[0] < pe]
             if tu.english(tu.share(text[ps:pe]), min_words=6) and not any(
-                    _tr_unit(c) for _, _, c in inside):
+                    turkish(x) for x in inside):
                 spans.append((ps, pe))
             else:
-                spans.extend((s, e) for s, e, c in inside if _en_unit(c))
+                # an English-looking sentence with a Turkish word in it is MIXED and kept
+                spans.extend((x[0], x[1]) for x in inside if _en_unit(x[2]) and not x[3][0])
     units = []
-    for s, e, (n, tr, en) in sents:
-        lang = "en" if any(a <= s < b for a, b in spans) else "tr"
+    for s, e, (n, tr, en), (htr, hen) in sents:
+        if any(a <= s < b for a, b in spans):
+            lang = "en"
+        elif htr and _en_unit((n, tr, en)):
+            lang = "mixed"
+        else:
+            lang = "tr"
         units.append({"start": s, "end": e, "unit": "sentence", "lang": lang,
                       "confidence": round(min(1.0, abs(tr - en) / max(n, 1)), 2),
-                      "evidence": {"words": n, "tr": tr, "en": en}})
+                      "evidence": {"words": n, "tr": tr, "en": en, "hard_tr": htr,
+                                   "hard_en": hen}})
     ctx._lang = {"units": units, "en_spans": spans}
     return ctx._lang
 
