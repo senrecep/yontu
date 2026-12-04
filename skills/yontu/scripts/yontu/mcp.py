@@ -7,8 +7,8 @@ prompts/list, prompts/get. Every tool calls the public package API; nothing here
 re-implements linting. Logs go to stderr, stdout carries only protocol messages.
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide) to keep
-the agent's context small. YONTU_MCP_TOOLS=full lists all eight. tools/call accepts all
-eight either way, so older clients keep working.
+the agent's context small. YONTU_MCP_TOOLS=full lists all nine. tools/call accepts all
+nine either way, so older clients keep working.
 """
 import io
 import json
@@ -129,6 +129,10 @@ def all_tools():
               "Sentence length, Ateşman readability, paragraph count and per-300-word "
               "densities, with the band for the register or tür.",
               {"text": _TEXT, "register": _REG, "tur": _TUR}, ["text"]),
+        _tool("lang_report", "Sentence languages",
+              "Language of each sentence (tr, en, mixed, unknown) with confidence, and the "
+              "masked regions (code, url, path). Runs no rules. Offsets are code points.",
+              {"text": _TEXT}, ["text"]),
         _tool("explain_rule", "Explain a rule",
               "Full definition of one rule: message, level, evidence, source and examples.",
               {"id": _s("Rule id, for example YZ-03 or AI-E6.")}, ["id"]),
@@ -226,6 +230,10 @@ def t_compare(args):
 
 def t_stats(args):
     return metrics.stats(_str(args, "text", True), _str(args, "register"), _str(args, "tur"))
+
+
+def t_lang(args):
+    return engine.lang_report(_str(args, "text", True))
 
 
 def t_explain(args):
@@ -336,7 +344,7 @@ def _SCHEMA_KEYS():
 
 HANDLERS = {"lint_text": t_lint, "fix_text": t_fix, "compare_texts": t_compare,
             "text_stats": t_stats, "explain_rule": t_explain, "list_profiles": t_list,
-            "get_profile": t_profile, "get_style_guide": t_guide}
+            "get_profile": t_profile, "get_style_guide": t_guide, "lang_report": t_lang}
 
 
 # --- prompts --------------------------------------------------------------------------

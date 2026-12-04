@@ -16,7 +16,7 @@ For Cline globally, or for Roo, link the folder yourself, for example `ln -s /pa
 - Cline CLI: `~/.cline/data/settings/cline_mcp_settings.json` (or `CLINE_MCP_SETTINGS_PATH`).
 - Roo Code: `.roo/mcp.json` in the project or the global `mcp_settings.json`, same `mcpServers` shape. Rename `autoApprove` to `alwaysAllow`.
 
-`autoApprove` lists the 3 tools the server shows by default. None of them change anything on disk. For all 8 tools, add `"env": {"YONTU_MCP_TOOLS": "full"}` to the entry; `fix_text`, `text_stats`, `explain_rule`, `list_profiles` and `get_profile` also only return text, so you can approve them too.
+`autoApprove` lists the 3 tools the server shows by default. None of them change anything on disk. For all 9 tools, add `"env": {"YONTU_MCP_TOOLS": "full"}` to the entry; `fix_text`, `text_stats`, `explain_rule`, `list_profiles`, `get_profile` and `lang_report` also only return text, so you can approve them too.
 
 ## Hooks
 

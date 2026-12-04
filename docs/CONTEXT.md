@@ -2,7 +2,7 @@
 
 What yontu puts in an agent's context, when, and how to keep it small.
 
-Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokenizes worse than English, so treat every number as a floor. "Before" is the pre-0.1.0 layout; "after" is this tree. The method: count the characters an agent would receive for each item. MCP schemas and prompts are counted as `json.dumps` output with its default spacing. Tool names are counted with the `mcp__plugin_yontu_yontu__` prefix that Claude Code gives a plugin's server; after `claude mcp add yontu` the prefix is `mcp__yontu__` and the 3 names cost about 21. The "After" column was measured again on 2026-11-06.
+Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokenizes worse than English, so treat every number as a floor. "Before" is the pre-0.1.0 layout; "after" is this tree. The method: count the characters an agent would receive for each item. MCP schemas and prompts are counted as `json.dumps` output with its default spacing. Tool names are counted with the `mcp__plugin_yontu_yontu__` prefix that Claude Code gives a plugin's server; after `claude mcp add yontu` the prefix is `mcp__yontu__` and the 3 names cost about 21. The "After" column was measured again on 2026-11-06; the `YONTU_MCP_TOOLS=full` row on 2026-12-04, after `lang_report` was added.
 
 ## Layers
 
@@ -13,7 +13,7 @@ Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokeni
 | MCP instructions | always, when the server is on | 115 | 100 |
 | MCP tool names | always, with tool search (Claude Code) | 83 (8 tools) | 32 (3 tools) |
 | MCP tool schemas | always, in agents without tool search | 1,574 (8 tools) | 785 (3 tools) |
-| MCP tool schemas, `YONTU_MCP_TOOLS=full` | same | 1,574 | 1,624 (8 tools) |
+| MCP tool schemas, `YONTU_MCP_TOOLS=full` | same | 1,574 (8 tools) | 1,787 (9 tools) |
 | MCP prompts | only when the user picks one | 182 | 182 |
 | Hooks | only when they report a finding | 0 | 0 |
 | SKILL.md body | when the skill triggers | 3,119 | 2,124 |
@@ -62,7 +62,7 @@ In a measured run, the peak context was about 21.5k tokens with the split skill.
 - lite: the skill alone. The skill runs the linter through the shell, so most agents need nothing else. Claude Code: `/plugin install yontu-lite@yontu`. Other agents: `scripts/install.sh --<agent> --profile lite --apply`.
 - standard: lite plus hooks, for feedback after edits and replies. `install.sh --profile standard` prints the hook config to merge.
 - full: standard plus the MCP server, for agents without a shell or when you want tool calls. Claude Code: `/plugin install yontu@yontu`. Elsewhere `install.sh --profile full` prints both configs.
-- `YONTU_MCP_TOOLS=full` in the server env lists all 8 MCP tools. Without it only `lint_text`, `compare_texts` and `get_style_guide` are listed. The server still answers `fix_text`, `text_stats`, `explain_rule`, `list_profiles` and `get_profile`, but most clients show the model only listed tools, so set the variable if you need them.
+- `YONTU_MCP_TOOLS=full` in the server env lists all 9 MCP tools. Without it only `lint_text`, `compare_texts` and `get_style_guide` are listed. The server still answers `fix_text`, `text_stats`, `explain_rule`, `list_profiles`, `get_profile` and `lang_report`, but most clients show the model only listed tools, so set the variable if you need them.
 
 Install `yontu` or `yontu-lite` in Claude Code, not both.
 

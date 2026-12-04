@@ -127,6 +127,10 @@ def cmd_lint(args):
     name = "<stdin>" if args.file == "-" else args.file
     if args.write and not args.fix:
         raise UsageError("--write yalnız --fix ile kullanılır")
+    if args.lang_report and args.fix:
+        raise UsageError("--lang-report --fix ile kullanılamaz")
+    if args.lang_report and args.format != "json":
+        raise UsageError("--lang-report yalnız --format json ile kullanılır")
     if args.fix:
         if args.write and args.file == "-":
             raise UsageError("--write standart girdiyle kullanılamaz")
@@ -142,7 +146,7 @@ def cmd_lint(args):
         sys.stdout.write(fixed)
         return 0
     res = engine.lint(text, args.register, args.tur, cfg, filename=name, layers=layers,
-                      min_level=args.min_level)
+                      min_level=args.min_level, lang_report=args.lang_report)
     counts = _summary(res["findings"])
     if args.format == "json":
         out = dict(res)
@@ -306,6 +310,8 @@ def build_parser():
     lp.add_argument("--write", action="store_true", help="--fix sonucunu dosyaya yaz")
     lp.add_argument("--enable", action="append", help="kapalı kuralı aç (kimlik ya da etiket)")
     lp.add_argument("--config", help=".yontu.json yolu")
+    lp.add_argument("--lang-report", action="store_true",
+                    help="JSON çıktıya cümle dili raporunu ekle (docs/lang-report.md)")
     lp.set_defaults(func=cmd_lint)
 
     cp = sub.add_parser("compare", help="sadakat kapısı: OLD ile NEW")
