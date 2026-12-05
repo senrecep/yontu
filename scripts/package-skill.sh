@@ -25,7 +25,7 @@ command -v zip >/dev/null 2>&1 || { echo "zip not found" >&2; exit 1; }
 rm -f "$out"
 if [ "$skill" = yontu ]; then
   cd "$root/skills"
-  zip -rq "$out" yontu -x '*/__pycache__/*' '*.pyc' '*.DS_Store'
+  zip -rq "$out" yontu -x '*.egg-info/*' '*/__pycache__/*' '*.pyc' '*.DS_Store'
 else
   # -L resolves scripts/yontu, so the zip carries this commit's yontu as plain files.
   stage=$(mktemp -d)
