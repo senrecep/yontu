@@ -53,6 +53,22 @@ class HookMatchesLint(Base):
                          [(f["id"], f["start"]) for f in res["findings"]])
 
 
+    def test_finding_between_sentences_is_kept(self):
+        # AI-C13 starts on the newline before the first list marker, outside every unit
+        t = ("Sürüm notunu hazırladık, ekip değişiklikleri inceledi.\n\n"
+             "- **Hız:** iyi\n- **Güven:** iyi\n- **Fiyat:** uygun\n")
+        res = engine.lint(t, lang_report=True)
+        gap = [f for f in res["findings"] if f["id"] == "AI-C13"]
+        self.assertEqual(len(gap), 1)
+        self.assertFalse(covered(res["lang_report"]["spans"], ("tr", "mixed", "en", "unknown"),
+                                 gap[0]["start"]))
+        path = os.path.join(self.tmp, "liste.md")
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(t)
+        self.assertEqual([(f["id"], f["start"]) for f in hook.lint_file(path, "info")],
+                         [(f["id"], f["start"]) for f in res["findings"]])
+
+
 class OneDecision(Base):
     def test_dropped_findings_are_in_english_units(self):
         seen = []
@@ -86,7 +102,7 @@ class OneDecision(Base):
                 self.assertIsNotNone(found, name)
                 opened += 1
                 for f in found:
-                    self.assertTrue(covered(units, ("tr", "mixed"), f["start"]), (name, f))
+                    self.assertFalse(covered(units, ("en", "unknown"), f["start"]), (name, f))
             else:
                 self.assertIsNone(found, name)
         self.assertGreaterEqual(opened, 3)

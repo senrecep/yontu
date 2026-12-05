@@ -61,15 +61,20 @@ is_turkish = tu.is_turkish
 
 
 def _turkish_findings(text, **kw):
-    """engine.lint findings in the Turkish and MIXED sentences of text (engine.lang_units),
-    or None when no sentence there shows Turkish evidence. The gate reads the linter's own
-    sentence decision, so a Turkish sentence next to English ones is not skipped."""
+    """engine.lint findings outside the English and UNKNOWN sentences of text
+    (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence.
+    The gate reads the linter's own sentence decision, so a Turkish sentence next to
+    English ones is not skipped."""
     res = engine.lint(text, lang_report=True, **kw)
-    units = [u for u in res["lang_report"]["spans"] if u["lang"] in ("tr", "mixed")]
+    units = res["lang_report"]["spans"]
     # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
-    if not any(u["evidence"]["tr"] or u["evidence"]["hard_tr"] for u in units):
+    if not any(u["lang"] in ("tr", "mixed") and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])
+               for u in units):
         return None
-    return [f for f in res["findings"] if any(u["start"] <= f["start"] < u["end"] for u in units)]
+    # drop by the other languages, as engine._turkish_only does: a finding that starts between
+    # sentences (the newline before a list marker) belongs to no unit and stays
+    other = [u for u in units if u["lang"] in ("en", "unknown")]
+    return [f for f in res["findings"] if not any(u["start"] <= f["start"] < u["end"] for u in other)]
 
 
 # --- payload -------------------------------------------------------------------
