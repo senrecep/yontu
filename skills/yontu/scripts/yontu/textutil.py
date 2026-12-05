@@ -65,8 +65,9 @@ def is_upper_initial(word):
 
 # --- masking -------------------------------------------------------------
 
+FRONTMATTER = re.compile(r"\A---\n.*?\n---[ \t]*(?:\n|\Z)", re.S)
 _MASK_PATTERNS = [
-    re.compile(r"\A---\n.*?\n---[ \t]*(?:\n|\Z)", re.S),            # YAML frontmatter
+    FRONTMATTER,                                                      # YAML frontmatter
     re.compile(r"^(?P<f>```|~~~)[^\n]*\n.*?(?:^(?P=f)[^\n]*$|\Z)", re.S | re.M),  # fences
     re.compile(r"<!--.*?-->", re.S),                                  # HTML comments
     re.compile(r"`[^`\n]+`"),                                         # inline code

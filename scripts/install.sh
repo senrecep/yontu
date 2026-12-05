@@ -197,7 +197,8 @@ for agent in $agents; do
 	if [ "$copy" -eq 1 ]; then
 		run cp "$cpflags" "$src" "$dest"
 		if [ "$apply" -eq 1 ]; then
-			find "$dest" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
+			# python -m build writes *.egg-info into the source folder
+			find "$dest" \( -name __pycache__ -o -name '*.egg-info' \) -type d -prune -exec rm -rf {} + 2>/dev/null
 		fi
 	else
 		run ln -s "$src" "$dest"

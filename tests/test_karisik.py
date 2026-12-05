@@ -9,6 +9,7 @@ from unittest import mock
 
 from ortak import FIX, engine, read
 from yontu import hook, ozel, profiller
+from yontu import textutil as tu
 
 DIR = os.path.join(FIX, "karisik")
 NAMES = sorted(n for n in os.listdir(DIR) if n.endswith(".md"))
@@ -101,8 +102,8 @@ class OneDecision(Base):
         for name in NAMES:
             units = engine.lang_report(text(name))["spans"]
             found = hook.lint_file(self.copy(name), "info")
-            evidence = [u for u in units if u["lang"] in ("tr", "mixed")
-                        and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])]
+            masked = tu.prose(tu.nfc(text(name)))
+            evidence = [u for u in units if hook.opens(masked, u)]
             if evidence:
                 self.assertIsNotNone(found, name)
                 opened += 1
@@ -193,6 +194,83 @@ class OneDecision(Base):
         self.assertIn(("YZ-01", "error"), got)
         self.assertIn(("AI-E9", "info"), got)
         self.assertGreater(raised, 0)  # AI-E9 is a warning in teknik outside UNKNOWN
+
+
+class Gate(Base):
+    def write(self, name, t):
+        path = os.path.join(self.tmp, name)
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(t)
+        return path
+
+    def test_acronym_does_not_open_the_hook(self):
+        # tr_lower turns the I of API, CLI or MIT into dotless ı: no Turkish evidence
+        for t in ("# Usage\n\nCall the API.\n\n- Added JSON output .\n",
+                  "## CLI\n\nInstall via pip.\n\n- New flag , see docs.\n",
+                  "# Notes\n\nRepository: example. License: MIT.\n\n- Install profiles: lite, "
+                  "standard (plus hooks) , full.\n"):
+            self.assertIsNone(hook.lint_reply(t, self.tmp, "info"), t)
+            self.assertIsNone(hook.lint_file(self.write("en.md", t), "info"), t)
+
+    def test_turkish_without_turkish_letters_opens(self):
+        # no ğ, ı, ş and no _TR_WORDS word: only the verb endings show the language
+        for t in ("Projeyi kurduk. Hatalari duzeltiyoruz. Testleri yaziyoruz. "
+                  "Raporu hazirliyoruz . Herkes geliyor.\n",
+                  "Toplantiya geliyoruz. Sunumu hazirladik. Musteriye gonderdik , "
+                  "onay bekliyoruz.\n"):
+            self.assertTrue(tu.is_turkish(t), t)
+            self.assertEqual([f["id"] for f in hook.lint_reply(t, self.tmp, "error")],
+                             ["SP-01"], t)
+            self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
+                             ["SP-01"], t)
+
+    def test_acronym_list_is_not_turkish(self):
+        t = "- CLI\n- API\n- CI\n- MIT\n- UI\n- IDE\n- SDK\n- JSON\n- HTTP ,\n"
+        self.assertIsNone(hook.lint_file(self.write("en.md", t), "info"))
+
+    def test_english_line_without_evidence_stays_out(self):
+        # a Turkish sentence opens the hook; the bullet below has no evidence either way, so
+        # lang_units calls it tr, but in an English text it is not reported (YZ-02B on standard)
+        t = ("# Profiles\n\nOur reviewer wrote: Bu bölümde herşey yolunda.\n\n"
+             "- Install profiles: lite (skill only), standard (plus hooks), full (plus MCP server).\n")
+        bullet = t.index("- Install")
+        self.assertTrue(any(f["start"] >= bullet for f in engine.lint(t)["findings"]))
+        found = hook.lint_file(self.write("en.md", t), "info")
+        self.assertEqual([f["id"] for f in found], ["BK-01"])
+
+    def test_english_text_lints_only_the_turkish_paragraph(self):
+        # a long English file with one Turkish sentence used to cost a full lint plus a second
+        # language pass, past the 15 s hook timeout; only the opening paragraphs are linted now
+        en = ("The release script stops when the working tree has local changes.\n\n"
+              "```sh\nmake release   # tag it\n```\n\n") * 30
+        t = ("---\ntitle: Notes\n---\n" + en
+             + "<!-- yontu-disable SP-01 -->\n\nBu kısım tamam , ama burası değil .\n\n"
+             + "<!-- yontu-enable SP-01 -->\n\n" + en
+             + "<!-- yontu-disable-next-line BK-01 -->\nBurada birşey eksik , bakalım.\n\n"
+             + "Bu bölümde herşey yolunda , yalnızca tarih eksik.\n\n" + en)
+        calls = []
+        real = engine.lint
+
+        def spy(arg, **kw):
+            calls.append((arg, kw.get("lang_report")))
+            return real(arg, **kw)
+        with mock.patch.object(engine, "lint", spy):
+            found = hook.lint_file(self.write("en.md", t), "error")
+        self.assertEqual(len(calls), 1)
+        linted, report = calls[0]
+        self.assertFalse(report)
+        self.assertNotIn("release", linted)
+        self.assertLess(len(linted), len(t) // 10)
+        full = [(f["id"], f["start"], f["end"], f["line"], f["col"]) for f in real(t)["findings"]
+                if f["level"] == "error"]
+        self.assertEqual([(f["id"], f["start"], f["end"], f["line"], f["col"]) for f in found], full)
+        # the disable block hides the first paragraph, the next-line directive BK-01 only
+        self.assertEqual([f["id"] for f in found], ["SP-01", "BK-01", "SP-01"])
+
+    def test_turkish_sentence_still_opens(self):
+        t = "## CLI\n\nKurulum için pip yeterli , başka adım yok.\n"
+        self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
+                         ["SP-01"])
 
 
 class FixtureFiles(unittest.TestCase):

@@ -1,0 +1,2 @@
+# The tests need fixtures, scripts/ and contracts/, which the sdist does not carry.
+prune tests

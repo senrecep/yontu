@@ -12,6 +12,7 @@ Environment:
     YONTU_STOP_MODE          advisory (default) | context | block
     YONTU_HOOK_LEVEL         error (default) | warning | info
 """
+import bisect
 import io
 import json
 import os
@@ -28,6 +29,9 @@ STOP_MODES = ("advisory", "context", "block")
 TEXT_EXT = (".md", ".mdx", ".markdown", ".txt")
 IGNORE_FILE = ".yontu-ignore"
 MAX_BYTES = 512 * 1024
+# per post-edit call, across files: a full lint of MAX_BYTES of Turkish takes about 7 s on a
+# fast machine, and every hook times out at 15 s
+MAX_TOTAL_BYTES = MAX_BYTES
 MAX_TRANSCRIPT = 4 * 1024 * 1024
 MAX_CONTEXT = 3000
 MAX_ITEMS = 10
@@ -60,26 +64,101 @@ turkish_share = tu.turkish_share
 is_turkish = tu.is_turkish
 
 
+def opens(masked, unit):
+    """True when a lang_units unit of masked text (tu.prose of the NFC text) shows Turkish
+    evidence: a hard sign, or more Turkish-looking words than English ones. A sentence with
+    no evidence ("- Fixed bug") is tr by default and does not open. All-caps words do not
+    vote: tr_lower reads the I of API, CLI or MIT as Turkish dotless ı."""
+    if unit["lang"] not in ("tr", "mixed"):
+        return False
+    if unit["evidence"]["hard_tr"]:
+        return True
+    n, tr, en = tu.share(_no_caps(masked[unit["start"]:unit["end"]]))
+    return tr >= 1 and tr > en
+
+
+def _no_caps(masked):
+    return " ".join(w for w in tu.words(masked) if not w.isupper())
+
+
+def _scoped(ctx, keep):
+    """(text, lines): ctx.raw with only the lines of the keep paragraphs, frontmatter and
+    directive lines, so the profile and yontu-disable read as before; each run of other
+    lines becomes one empty line (long blank runs make some rules very slow). lines[i] is
+    the raw line number (0-based) of scoped line i."""
+    fm = tu.FRONTMATTER.match(ctx.raw)
+    fm = fm.end() if fm else 0
+    out, lines, pos, k = [], [], 0, 0
+    for n, line in enumerate(ctx.raw.split("\n")):
+        end = pos + len(line)
+        while k < len(keep) and keep[k][1] < pos:
+            k += 1
+        if k < len(keep) and keep[k][0] <= end or pos < fm or engine._DIRECTIVE.search(line):
+            out.append(line)
+            lines.append(n)
+        elif not lines or lines[-1] is not None:
+            out.append("")
+            lines.append(None)
+        pos = end + 1
+    return "\n".join(out), lines
+
+
+def _shift(findings, scoped, lines, raw):
+    """Move finding offsets and line numbers from the scoped text back to raw."""
+    src, dst = tu.LineIndex(scoped).starts, tu.LineIndex(raw).starts
+    for f in findings:
+        for key in ("start", "end"):
+            i = bisect.bisect_right(src, f[key]) - 1
+            n = lines[i] if lines[i] is not None else (lines[i - 1] + 1 if i else 0)  # emptied run
+            f[key] = dst[n] + f[key] - src[i]
+        f["line"] = bisect.bisect_right(dst, f["start"])
+
+
 def _turkish_findings(text, **kw):
     """engine.lint findings outside the English and UNKNOWN sentences of text
-    (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence.
-    The gate reads the linter's own sentence decision, so a Turkish sentence next to
-    English ones is not skipped."""
-    def opens(units):
-        # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
-        return any(u["lang"] in ("tr", "mixed") and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])
-                   for u in units)
-    # the language report runs no rule, so an English file is turned away cheaply
-    if not opens(engine.lang_report(text)["spans"]):
-        return None
-    res = engine.lint(text, lang_report=True, **kw)
-    units = res["lang_report"]["spans"]
-    if not opens(units):
-        return None
-    # drop by the other languages, as engine._turkish_only does: a finding that starts between
-    # sentences (the newline before a list marker) belongs to no unit and stays
-    other = [u for u in units if u["lang"] in ("en", "unknown")]
-    return [f for f in res["findings"] if not any(u["start"] <= f["start"] < u["end"] for u in other)]
+    (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence
+    (opens) and the text as a whole is not Turkish (is_turkish). The gate reads the
+    linter's own sentence decision, so a Turkish sentence next to English ones is not
+    skipped. In a text that is not Turkish as a whole only the sentences that open are
+    reported: an English bullet with no evidence either way is tr by default."""
+    ctx = engine.Context(text, None, None, {})
+    masked = ctx.text
+    # Turkish typed without Turkish letters (kurduk, yaziyoruz) shows no sentence evidence;
+    # is_turkish reads its verb endings over the whole text
+    plain = _no_caps(masked)
+    whole = tu.is_turkish(plain)
+    if whole:
+        res = engine.lint(text, lang_report=True, **kw)
+        units = res["lang_report"]["spans"]
+    else:
+        # no sentence can open without a Turkish-looking word or a hard sign in the text
+        if not tu.share(plain)[1] and not tu.hard_evidence(masked)[0]:
+            return None
+        # the language pass runs no rule, so an English file is turned away cheaply
+        units = engine.lang_units(ctx)["units"]
+        at = [u["start"] for u in units if opens(masked, u)]
+        keep = [(a, b) for a, b in tu.split_paragraphs(masked)
+                if bisect.bisect_left(at, a) < bisect.bisect_left(at, b)]
+        if not keep:
+            return None
+        # lint only the lines of the paragraphs that open: a 500 KB English file with one
+        # Turkish sentence must not cost a full lint (every hook has a 15 s timeout)
+        scoped, lines = _scoped(ctx, keep)
+        res = engine.lint(scoped, **kw)
+        _shift(res["findings"], scoped, lines, ctx.raw)
+    starts = [u["start"] for u in units]
+
+    def kept(pos):
+        i = bisect.bisect_right(starts, pos) - 1
+        unit = units[i] if i >= 0 and pos < units[i]["end"] else None
+        if unit is None:
+            # a finding between sentences (the newline before a list marker) stays, as in
+            # engine._turkish_only, unless it lies outside the paragraphs that open
+            return whole or any(a <= pos < b for a, b in keep)
+        if unit["lang"] in ("en", "unknown"):
+            return False
+        return whole or opens(masked, unit)
+    return [f for f in res["findings"] if kept(f["start"])]
 
 
 # --- payload -------------------------------------------------------------------
@@ -350,6 +429,7 @@ def _quoted_match(text, f):
 
 
 def lint_reply(text, start_dir, level):
+    text = text.replace("\r\n", "\n")  # one offset space for the gate, the lint and the spans
     if len(text.encode("utf-8")) > MAX_BYTES:
         return None
     found = _turkish_findings(text, register="sohbet", config=_config(start_dir))
@@ -459,8 +539,14 @@ def _handle(fmt, event, payload):
         if not paths or disabled([base, os.environ.get("CLAUDE_PROJECT_DIR")] +
                                  [os.path.dirname(p) for p in paths]):
             return {}
-        parts = []
+        parts, budget = [], MAX_TOTAL_BYTES
         for p in paths:
+            size = os.path.getsize(p) if os.path.isfile(p) else 0
+            size = size if size <= MAX_BYTES else 0  # lint_file skips it anyway
+            if size > budget:
+                log("bu çağrının boyut sınırı doldu, atlandı: %s" % p)
+                continue
+            budget -= size
             found = lint_file(p, level)
             if found:
                 parts.append(report(_display(p, base), found))

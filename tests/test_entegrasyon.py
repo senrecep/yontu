@@ -210,6 +210,45 @@ class EnglishSkillZip(unittest.TestCase):
             self.assertIn('readme = "README.md"', fh.read())
 
 
+class Sdist(unittest.TestCase):
+    def test_tests_stay_out_of_the_sdist(self):
+        # setuptools adds tests/test_*.py to the sdist on its own, but they cannot run there:
+        # fixtures, scripts/ and contracts/ are not in it
+        with io.open(os.path.join(ROOT, "MANIFEST.in"), encoding="utf-8") as fh:
+            self.assertIn("prune tests", fh.read().splitlines())
+
+
+@unittest.skipIf(os.name == "nt" or not shutil.which("sh") or not shutil.which("zip"), "POSIX shell, zip")
+class BuildLeftovers(unittest.TestCase):
+    def test_egg_info_stays_out_of_zip_and_copy(self):
+        # `python -m build` writes yontu.egg-info into skills/yontu/scripts
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        root, home = os.path.join(tmp, "repo"), os.path.join(tmp, "home")
+        shutil.copytree(os.path.join(ROOT, "skills", "yontu"), os.path.join(root, "skills", "yontu"),
+                        ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
+        os.makedirs(os.path.join(root, "scripts"))
+        for name in ("package-skill.sh", "install.sh"):
+            shutil.copy(os.path.join(ROOT, "scripts", name), os.path.join(root, "scripts", name))
+        egg = os.path.join(root, "skills", "yontu", "scripts", "yontu.egg-info")
+        os.makedirs(egg)
+        with io.open(os.path.join(egg, "PKG-INFO"), "w") as fh:
+            fh.write(u"Name: yontu\n")
+        out = os.path.join(tmp, "y.zip")
+        subprocess.run(["sh", os.path.join(root, "scripts", "package-skill.sh"), out], check=True,
+                       stdout=subprocess.PIPE)
+        with zipfile.ZipFile(out) as z:
+            self.assertFalse([n for n in z.namelist() if "egg-info" in n])
+        os.makedirs(home)
+        p = subprocess.run(["sh", os.path.join(root, "scripts", "install.sh"), "--claude", "--copy",
+                            "--apply"], env=dict(os.environ, HOME=home), stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        dest = os.path.join(home, ".claude", "skills", "yontu")
+        self.assertTrue(os.path.isfile(os.path.join(dest, "SKILL.md")))
+        self.assertFalse(os.path.exists(os.path.join(dest, "scripts", "yontu.egg-info")))
+
+
 @unittest.skipIf(os.name == "nt" or not shutil.which("sh"), "POSIX shell")
 class Install(unittest.TestCase):
     def setUp(self):
