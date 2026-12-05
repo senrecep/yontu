@@ -202,6 +202,23 @@ class TdkOrnek(unittest.TestCase):
         self.assertEqual(_run("--derlem", os.path.join(ROOT, "docs"), "--tdk-ornek", docs), 2)
         self.assertFalse(os.path.exists(docs))
 
+    def test_refuses_a_corpus_inside_the_repository(self):
+        inner = tempfile.mkdtemp(dir=ROOT)  # a valid corpus kept under the checkout
+        self.addCleanup(shutil.rmtree, inner)
+        for name in ("yanlis.md", "manifest.tsv"):
+            shutil.copy(os.path.join(self.dir, name), inner)
+        self.assertEqual(len(cal.read_manifest(inner)), 1)
+        for argv in (("--tdk-ornek", os.path.join(inner, "t.tsv")),
+                     ("--kural", "YZ-01", "--kor-paket", os.path.join(inner, "kor"))):
+            self.assertEqual(_run("--derlem", inner, *argv), 2, argv)
+        self.assertEqual(sorted(os.listdir(inner)), ["manifest.tsv", "yanlis.md"])
+        os.remove(os.path.join(inner, "manifest.tsv"))  # the guard refuses before the manifest is read
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(cal.main(["--derlem", inner, "--tdk-ornek",
+                                       os.path.join(inner, "t.tsv")]), 2)
+        self.assertIn("inside the repository", err.getvalue())
+
     def test_labels_give_precision_and_no_text(self):
         _run("--derlem", self.dir, "--tdk-ornek", self.out)
         names, rows = _tsv(self.out)
