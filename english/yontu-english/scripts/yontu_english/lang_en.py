@@ -57,8 +57,11 @@ ABBREVIATIONS = {
     "fig", "no", "vol", "approx", "dept", "inc", "ltd", "co", "corp",
     "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
 }
+# lowercase "al" is no English word, so "et al." always counts (also before "(2020)").
 # real words too: an abbreviation only when capitalized or followed by a digit or lowercase
-_AMBIGUOUS = {"no", "al", "fig", "vol", "co", "inc", "mar", "jan", "jun", "dec", "st"}
+_AMBIGUOUS = {"no", "fig", "vol", "co", "inc", "mar", "jan", "jun", "dec", "st"}
+# often end a sentence: a following capitalized word is a boundary ("etc. Then")
+_CAN_END = {"etc", "inc", "ltd", "corp", "co"}
 _ROMAN = re.compile(r"^[IVXLC]+$")
 _SENT_END = re.compile(r"[.!?…]+[\"'”’»)]*(?=\s+|$)")
 _BLOCK_LINE = re.compile(r"^\s*(?:#{1,6}\s|[-*+•]\s|\d+[.)]\s|\|)")
@@ -72,14 +75,25 @@ def _is_abbrev(text, dot_pos):
     low = token.lower()
     rest = text[dot_pos + 1:dot_pos + 4].lstrip()
     soft = bool(rest) and (rest[0].isdigit() or rest[0].islower())
+    if low in _CAN_END:
+        return soft or not rest
     if low in _AMBIGUOUS:
         return token[:1].isupper() or soft  # "No. 5" and "Fig. 2" but "I said no. Then"
     if low in ABBREVIATIONS or low.rstrip(".") in ABBREVIATIONS:
         return True
-    if _ROMAN.match(token):
-        return True
     if len(token) == 1 and token.isalpha():
-        return token.isupper() or soft  # initials: J. Smith
+        if soft or token.islower():
+            return soft
+        if j > 0 and not text[j - 1].isspace():  # Ctrl+C., X-C.
+            return False
+        if re.match(r"[A-Z]\.", text[dot_pos + 1:].lstrip()):  # J. R. Tolkien
+            return True
+        prev = re.search(r"(\S+)\s*$", text[:j])
+        # initials: a capital letter after a capitalized word, a dot or nothing ("plan B. Then" splits)
+        # shortcut: "by J. Smith" mid-sentence splits; upgrade with a name list if it matters
+        return prev is None or prev.group(1)[:1].isupper() or prev.group(1).endswith(".")
+    if _ROMAN.match(token):
+        return soft  # "part IV. 2" stays joined; acronyms like "the CLI. Then" split
     return False
 
 

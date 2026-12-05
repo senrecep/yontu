@@ -11,8 +11,8 @@ from ortak_en import EN, PKG, ROOT, contract_table, read, version
 import yontu
 import yontu_english
 
-# Not in the allowlist table: the seam's own version and yontu's release number.
-_SEAM_NAMES = ("yontu.SEAM_API", "yontu.__version__")
+# Not in the allowlist table: the seam's own version, covered by its SEAM_API section.
+_SEAM_NAMES = ("yontu.SEAM_API",)
 
 
 def _pin():
@@ -61,6 +61,11 @@ class Paket(unittest.TestCase):
                            universal_newlines=True, cwd=ROOT)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.strip(), "yontu-english " + yontu_english.__version__)
+
+    def test_license_is_a_copy_of_the_root_license(self):
+        # setuptools>=77 rejects license-files outside the project, so the package keeps a copy
+        self.assertEqual(read("english", "yontu-english", "LICENSE"), read("LICENSE"))
+        self.assertIn('license-files = ["LICENSE"]', read("english", "yontu-english", "pyproject.toml"))
 
     def test_seam_matches(self):
         self.assertEqual(yontu_english.REQUIRED_SEAM, yontu.SEAM_API)
