@@ -51,6 +51,8 @@ class Rule(object):
         elif "pattern" in d:
             self.regex = re.compile(_pattern(d["pattern"]), re.M)
         self.excl = re.compile(_pattern(d["exclude"]), re.M) if d.get("exclude") else None
+        self.reg_excl = dict((k, re.compile(_pattern(v), re.M))
+                             for k, v in (d.get("register_exclude") or {}).items())
         self.sent_pattern = None
         if d.get("sentence_pattern"):
             self.sent_pattern = re.compile(tu.expand(d["sentence_pattern"]))
@@ -283,11 +285,11 @@ def _run_regex(rule, ctx):
         start, end = m.span(grp)
         if start == end or ctx.masked_near(start, end):
             continue
-        if rule.excl is not None:
-            ws = max(0, start - 80)
-            if any(a < end and start < b for a, b in
-                   (x.span() for x in rule.excl.finditer(src, ws, min(len(src), end + 160)))):
-                continue
+        ws = max(0, start - 80)
+        if any(any(a < end and start < b for a, b in
+                   (x.span() for x in ex.finditer(src, ws, min(len(src), end + 160))))
+               for ex in (rule.excl, rule.reg_excl.get(ctx.register)) if ex is not None):
+            continue  # register_exclude: an exclude that holds only in that register
         if (ctx.register in (rule.get("para_start_registers") or ())
                 and start > 0 and src[start - 1] != "\n"):
             continue  # this register uses it mid-paragraph; only a line-opening one counts

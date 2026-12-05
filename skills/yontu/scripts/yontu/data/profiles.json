@@ -176,7 +176,9 @@
    "rules": {
     "family:ys-G": "off",
     "KY-01": "info",
-    "KS-03B": "warning"
+    "KS-03B": "warning",
+    "ST-05": "info",
+    "AI-E9": "info"
    }
   },
   "ui": {

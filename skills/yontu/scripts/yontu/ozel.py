@@ -196,9 +196,9 @@ _BACK_TO_FRONT = {"a": "e", "ı": "i", "o": "ö", "u": "ü"}
 
 # English words often written with a Turkish suffix in tech prose
 ENGLISH_WORDS = set("""
-adapter browser builder case code commit compiler container controller docker formatter
-handler helper humanizer linter node parser player provider release router server
-template type unicode update wrapper
+adapter browser builder case code commit compiler container controller database docker
+engine formatter handler helper humanizer linter node parser player provider release
+router server solver template type unicode update wrapper
 """.split())
 
 
@@ -208,18 +208,22 @@ ENGLISH_SAID = {"pipeline": "payplayn", "roadmap": "rodmep", "stakeholder": "ste
 
 
 def _english_evidence(base, raw):
-    """Positive sign that a name is an English word: a known one, CamelCase, or the
+    """Positive sign that a name is an English word: a known one, CamelCase, a spelling
+    Turkish does not use (ei, four consonants in a row: Bernstein, Firstprivate), or the
     same word shown as code elsewhere in the text."""
     low = tu.tr_lower(base)
     if low in ENGLISH_WORDS or low in ENGLISH_SAID or re.search("[a-z][A-Z]", base):
+        return True
+    if re.search("ei|[bcdfghjklmnpqrstvwxyz]{4}", low):
         return True
     return bool(re.search(r"`[^`\n]*\b" + re.escape(base) + r"\b[^`\n]*`", raw, re.I))
 
 
 def _english_name_reading(low, suf):
     """True when the suffix fits how an English word is said: -er/-or as "ır"
-    (Linter'a, Humanizer'ın), a silent final e (Unicode'u, Case'e) or a listed
-    pronunciation (Pipeline'da, Roadmap'te). The caller checks first that the word is English."""
+    (Linter'a, Humanizer'ın), a silent final e (Unicode'u, Case'e), ei as "ay"
+    (Bernstein'ın) or a listed pronunciation (Pipeline'da, Roadmap'te). The caller checks
+    first that the word is English. A d/t difference alone is KS-07's job."""
     if low in ENGLISH_SAID:
         exp = expected_suffix(base_info(ENGLISH_SAID[low]), suf)
         return bool(exp and exp[0] == suf)
@@ -234,10 +238,12 @@ def _english_name_reading(low, suf):
         vs = [i for i, c in enumerate(stem) if c in _BACK_TO_FRONT]
         if vs:
             readings.append(stem[:vs[-1]] + _BACK_TO_FRONT[stem[vs[-1]]] + stem[vs[-1] + 1:])
+    if "ei" in low:
+        readings.append(low.replace("ei", "ay"))
     for reading in readings:
         info = base_info(reading)
         exp = expected_suffix(info, suf) if info else None
-        if exp and exp[0] == suf:
+        if exp and (exp[0] == suf or exp[0][1:] == suf[1:] and exp[0][0] + suf[0] in ("dt", "td")):
             return True
     return False
 
@@ -264,8 +270,9 @@ def apostrophe_suffix(rule, ctx):
             if reading is None:
                 if rule.get("mode") == "word":
                     continue
-                if len(base) >= 4 and re.search("[AEIİOÖUÜ]", base[1:-1]):
-                    continue  # probably read as a word (TÜSİAD, ASELSAN)
+                if len(base) >= 4 and (re.search("[AEIİOÖUÜ]", base[1:-1]) or re.search(
+                        "(?:[BCDFGKPT][RL]|[CPST]H)Y[^AEIOUY]", base) and not re.search("[ÇĞİÖŞÜ]", base)):
+                    continue  # probably read as a word (TÜSİAD, ASELSAN; BCRYPT: Latin y as a vowel)
                 last = base[-1]
                 if last in "KH" and rule.get("mode") != "kh":
                     continue
@@ -349,6 +356,16 @@ def _sentence_initial(text, pos):
     return j < 0 or text[j] in ".!?…:\n"
 
 
+def _ascii_i(word, low):
+    """True for a word whose final i run follows a back vowel (dosyasi, yarisi) in a text
+    typed without Turkish letters: there ı may have been typed as i."""
+    if re.search("[çğıöşüâîû]", low):
+        return False
+    vs = "".join(c for c in word if c in tu.VOWELS)
+    head = vs.rstrip("i")
+    return head != vs and head[-1:] in ("a", "o", "u")
+
+
 def particle_harmony(rule, ctx):
     kind = rule.get("particle")
     skip = set(rule.get("skip_words") or [])
@@ -369,6 +386,8 @@ def particle_harmony(rule, ctx):
         if not info:
             continue
         good = ("d" + _v2(info)) if kind == "de" else ("m" + _v4(info))
+        if good != part and not said and _ascii_i(word, ctx.low):
+            continue  # dosyasi da: typed without Turkish letters, the final i may be ı
         if good != part:
             yield {"start": m.start(2), "end": m.end(2), "suggestion": good}
 
