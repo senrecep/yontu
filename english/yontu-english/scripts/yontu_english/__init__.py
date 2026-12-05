@@ -9,7 +9,8 @@ REQUIRED_SEAM = 1  # the yontu SEAM_API this package is written against
 try:
     from yontu import SEAM_API as _SEAM
 except ModuleNotFoundError:
-    # Source checkout without an installed yontu (python3 -m yontu_english): use the sibling.
+    # scripts/yontu is a plain text file on a clone without symlinks (core.symlinks=false):
+    # use the sibling skills/yontu/scripts of a source checkout, else let the plain error through.
     import os as _os
     import sys as _sys
     _sib = _os.path.normpath(_os.path.join(_os.path.dirname(_os.path.realpath(__file__)),

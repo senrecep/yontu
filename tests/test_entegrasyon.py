@@ -44,7 +44,8 @@ def shipped_json():
     files += [os.path.join(ROOT, p) for p in (
         "gemini-extension.json", "server.json", ".mcp.json", os.path.join("hooks", "hooks.json"),
         os.path.join(".claude-plugin", "plugin.json"),
-        os.path.join(".claude-plugin", "marketplace.json"))]
+        os.path.join(".claude-plugin", "marketplace.json"),
+        os.path.join(".well-known", "agent-skills", "index.json"))]
     if os.path.isdir(EN):
         files.append(os.path.join(EN, "server.json"))
     return sorted(files)
@@ -96,18 +97,43 @@ class Files(unittest.TestCase):
         self.assertEqual(pkg["transport"], {"type": "stdio"})
         self.assertEqual([a["value"] for a in pkg["packageArguments"]], ["mcp"])
 
+    @unittest.skipUnless(HAS_EN, "English package not present")
+    def test_english_plugin_entry(self):
+        plugins = load(os.path.join(ROOT, ".claude-plugin", "marketplace.json"))["plugins"]
+        entry = next(p for p in plugins if p["name"] == "yontu-english")
+        self.assertEqual(entry["source"], "./english/yontu-english")
+        self.assertEqual(entry["version"], yontu_english.__version__)
+        self.assertNotIn("skills", entry)
+        script = "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english"
+        self.assertEqual(entry["mcpServers"]["yontu-english"]["args"], [script, "mcp"])
+        # an entry without plugin.json is the manifest: a hooks file path validates but never runs
+        self.assertIsInstance(entry["hooks"], dict)
+        self.assertEqual(list(entry["hooks"]), ["PostToolUse"])
+        hook = entry["hooks"]["PostToolUse"][0]["hooks"][0]
+        self.assertEqual(hook["args"], [script, "hook", "--format", "claude", "--event", "post-edit"])
+        # the cached copy of the plugin finds yontu through this link
+        self.assertTrue(os.path.isfile(os.path.join(EN, "scripts", "yontu", "__init__.py")))
+
     def test_mcp_configs_start_the_server(self):
-        found = 0
+        found = {"yontu": 0, "yontu-english": 0}
         for path in shipped_json():
             data = load(path)
             for key in ("mcpServers", "servers", "context_servers", "mcp"):
-                entry = (data.get(key) or {}).get("yontu")
-                if entry:
-                    found += 1
-                    flat = json.dumps(entry)
-                    self.assertIn('"mcp"', flat, path)
-                    self.assertIn("yontu", flat, path)
-        self.assertGreaterEqual(found, 10)
+                for name in found:
+                    entry = (data.get(key) or {}).get(name)
+                    if entry:
+                        found[name] += 1
+                        flat = json.dumps(entry)
+                        self.assertIn('"mcp"', flat, path)
+                        self.assertIn(name, flat, path)
+        self.assertGreaterEqual(found["yontu"], 10)
+        # only Gemini CLI and OpenCode get an English JSON file (plan 04 step 9); Codex is TOML
+        self.assertGreaterEqual(found["yontu-english"], 2)
+        with io.open(os.path.join(ROOT, "integrations", "codex", "config.english.toml"), encoding="utf-8") as fh:
+            toml = fh.read()
+        self.assertIn("[mcp_servers.yontu-english]", toml)
+        self.assertIn('command = "yontu-english"', toml)
+        self.assertIn('args = ["mcp"]', toml)
 
     def test_skill_descriptions(self):
         skills = glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md"))
@@ -118,6 +144,22 @@ class Files(unittest.TestCase):
         first = description(os.path.join(ROOT, "skills", "yontu", "SKILL.md")).split(". ", 1)[0]
         self.assertIn("Türkçe", first)
         self.assertIn("English", description(os.path.join(EN, "SKILL.md")).split(". ", 1)[0])
+
+    def test_well_known_index(self):
+        base = os.path.join(ROOT, ".well-known", "agent-skills")
+        entries = load(os.path.join(base, "index.json"))["skills"]
+        self.assertEqual([e["name"] for e in entries], ["yontu", "yontu-english"][:1 + HAS_EN])
+        for e in entries:
+            with self.subTest(skill=e["name"]):
+                folder = os.path.join(base, e["name"])
+                want = ["SKILL.md"] + sorted(
+                    os.path.relpath(p, folder).replace(os.sep, "/") for p in
+                    glob.glob(os.path.join(folder, "references", "**", "*.md"), recursive=True))
+                self.assertEqual(sorted(e["files"]), sorted(want))
+                self.assertLess(len(e["description"]), 1024)
+        if HAS_EN:
+            self.assertEqual(os.path.realpath(os.path.join(base, "yontu-english")), os.path.realpath(EN))
+            self.assertEqual(entries[1]["description"], description(os.path.join(EN, "SKILL.md")))
 
     def test_no_em_dash(self):
         for path in shipped_json() + glob.glob(os.path.join(ROOT, "integrations", "*", "*.md")):
@@ -217,6 +259,45 @@ class Install(unittest.TestCase):
         self.assertEqual(self.sh("--claude", "--profile")[0], 2)
         self.assertEqual(self.sh("--claude", "--profile", "huge")[0], 2)
         self.assertEqual(self.sh("--claude", "--profile=")[0], 2)
+
+    def test_english_skill(self):
+        code, out, _ = self.sh("--skill", "yontu-english", "--claude", "--copy", "--profile", "full")
+        self.assertEqual(code, 0, out)
+        self.assertIn(os.path.join(self.home, ".claude", "skills", "yontu-english"), out)
+        self.assertIn("cp -RL " + EN + " ", out)
+        self.assertIn("YONTU_ENGLISH_MCP_TOOLS=full", out)
+        self.assertIn("all 6", out)
+        # --copy: the MCP hint runs the copy, and the plugin is offered instead of the folder
+        dest = os.path.join(self.home, ".claude", "skills", "yontu-english")
+        self.assertIn('python3 "' + os.path.join(dest, "scripts", "yontu_english") + '" mcp', out)
+        self.assertNotIn('python3 "' + EN, out)
+        self.assertIn("instead of this skill folder, not with it", out)
+        self.assertIn("or the skill is listed twice", out)
+        out = self.sh("--claude", "--copy", "--profile", "full")[1]
+        self.assertIn('python3 "' + os.path.join(self.home, ".claude", "skills", "yontu", "scripts", "yontu") + '" mcp', out)
+        code, out, _ = self.sh("--skill=yontu-english", "--all", "--profile=full")
+        self.assertEqual(code, 0, out)
+        for name in ("codex/config.english.toml", "gemini-cli/settings.english.json"):
+            self.assertIn(name, out)
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "integrations", name)), name)
+        self.assertEqual(os.listdir(self.home), [])
+        self.assertEqual(self.sh("--skill", "nope", "--claude")[0], 2)
+        self.assertEqual(self.sh("--claude", "--skill")[0], 2)
+        # the default skill keeps its cp -R
+        self.assertIn("cp -R " + os.path.join(ROOT, "skills", "yontu") + " ", self.sh("--claude", "--copy")[1])
+
+    @unittest.skipUnless(HAS_EN, "English package not present")
+    def test_english_copy_runs_without_yontu_installed(self):
+        code, out, _ = self.sh("--skill", "yontu-english", "--claude", "--copy", "--apply")
+        self.assertEqual(code, 0, out)
+        dest = os.path.join(self.home, ".claude", "skills", "yontu-english")
+        self.assertFalse(os.path.islink(os.path.join(dest, "scripts", "yontu")))
+        env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
+        r = subprocess.run([sys.executable, "-I", "-B", os.path.join(dest, "scripts", "yontu_english"), "--version"],
+                           cwd=self.home, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.decode("utf-8").strip(), "yontu-english " + yontu_english.__version__)
 
     def test_profiles(self):
         code, out, _ = self.sh("--codex")

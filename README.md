@@ -35,7 +35,7 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
 | Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
 | MCP server | `yontu mcp`, stdio, hand-written JSON-RPC, no SDK |
-| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/` |
+| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has one post-edit hook, in Claude Code only |
 
 ## Before and after
 
@@ -113,6 +113,8 @@ Other clients:
 | claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned | none |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
 
+For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit hook; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
+
 Config files, exact paths and what was tested on which version: [integrations/](integrations/README.md).
 
 ### Install profiles
@@ -123,9 +125,21 @@ Config files, exact paths and what was tested on which version: [integrations/](
 | `standard` | `lite` plus hooks | use `full` | `--profile standard` also prints the hook config to merge |
 | `full` | `standard` plus the MCP server | `/plugin install yontu@yontu` | `--profile full` prints the hook and MCP configs |
 
-`install.sh` is a dry run without `--apply` and writes only the skill folder. In Claude Code, install one of the two plugins, not both.
+`install.sh` is a dry run without `--apply` and writes only the skill folder. In Claude Code, install `yontu` or `yontu-lite`, not both; `yontu-english` can sit next to either.
 
 Context cost: about 150 tokens always on for the full plugin before its MCP tools, about 130 for lite, and about 3,900 tokens for a whole blog rewrite. Numbers, method and what loads when: [docs/CONTEXT.md](docs/CONTEXT.md).
+
+## yontu English
+
+[yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
+
+```
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit hook
+pipx install yontu-english               # CLI and MCP server, once it is on PyPI
+scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
+```
+
+Use the plugin or the skill folder in Claude Code, not both, or the skill is listed twice.
 
 ## Tools
 

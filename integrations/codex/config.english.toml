@@ -1,0 +1,7 @@
+# yontu-english: append to ~/.codex/config.toml
+[mcp_servers.yontu-english]
+command = "yontu-english"
+args = ["mcp"]
+
+[mcp_servers.yontu-english.env]
+PYTHONUTF8 = "1"

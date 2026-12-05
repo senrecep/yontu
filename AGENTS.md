@@ -11,7 +11,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
-| `english/yontu-english/` | The English package `yontu-english` (in progress): `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
+| `english/yontu-english/` | The English package `yontu-english`, also the `yontu-english` Claude Code plugin: `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
 | `english/yontu-english/scripts/yontu_english/` | `engine.py`, `cli.py`, `mcp.py` (on `yontu.mcp.Server`), `hook.py` (post-edit only, on `yontu.hook` helpers), `fidelity_en.py`, `stats_en.py`, `profiles_en.py`, `ozel_en.py`, `lang_en.py`, `paths.py`; `data/` holds `rules_en.json`, `lexicon_en.json`, `profiles_en.json` |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
 | `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
@@ -20,7 +20,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `.claude-plugin/`, `hooks/`, `commands/` | Claude Code plugin, hooks and slash commands |
 | `docs/research/` | Dated background notes, not rule sources. Fix spelling only; keep the findings as dated |
 
-There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` and ships `SKILL.md` and `references/` inside the wheel.
+There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` and ships `SKILL.md` and `references/` inside the wheel. `english/yontu-english/scripts/yontu` is a link to that folder, so copies of the English package (plugin cache, skill zip, `install.sh --copy`) carry yontu; the English wheel lists its packages and leaves it out. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`.
 
 ## Commands
 
@@ -32,7 +32,7 @@ python3 -m unittest discover -s tests_en
 docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-All must stay green (Turkish suite 303 tests, English suite 146 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 308 tests, English suite 148 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]

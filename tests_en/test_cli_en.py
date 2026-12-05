@@ -163,14 +163,14 @@ class Cli(unittest.TestCase):
         self.assertEqual(run("profiles", "news")[0], 2)
 
     def test_from_the_checkout(self):
-        # the file path form, with -I so yontu comes from the sibling fallback
+        # the file path form, with -I so yontu comes from the scripts/yontu link
         script = os.path.join(EN, "scripts", "yontu_english")
         for argv in (["lint", "README.md"], ["rules", "--format", "json"]):
             r = subprocess.run([sys.executable, "-I", "-B", script] + argv, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, universal_newlines=True, cwd=ROOT)
             self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len(json.loads(r.stdout)), 23)
-        # the -m form (-E -s: like -I but keeps cwd on the path): __init__ falls back to the sibling yontu before __main__ runs
+        # the -m form (-E -s: like -I but keeps cwd on the path): cwd holds the scripts/yontu link
         r = subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "yontu_english", "rules"], stdout=subprocess.PIPE,
                            stderr=subprocess.PIPE, universal_newlines=True, cwd=os.path.join(EN, "scripts"))
         self.assertEqual(r.returncode, 0, r.stderr)

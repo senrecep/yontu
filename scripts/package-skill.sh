@@ -3,8 +3,8 @@
 # The zip holds one folder with SKILL.md directly inside it.
 # Usage: scripts/package-skill.sh [--skill yontu|yontu-english] [OUTPUT.zip]
 #   default skill: yontu, written to ./yontu-skill.zip
-#   --skill yontu-english: english/yontu-english/ plus a copy of skills/yontu/scripts/yontu/
-#   as yontu-english/scripts/yontu/, written to ./yontu-english-skill.zip
+#   --skill yontu-english: english/yontu-english/ with its scripts/yontu link to
+#   skills/yontu/scripts/yontu/ resolved into a copy, written to ./yontu-english-skill.zip
 set -eu
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -27,11 +27,10 @@ if [ "$skill" = yontu ]; then
   cd "$root/skills"
   zip -rq "$out" yontu -x '*/__pycache__/*' '*.pyc' '*.DS_Store'
 else
-  # The yontu copy lives only in the zip, built from the same commit.
+  # -L resolves scripts/yontu, so the zip carries this commit's yontu as plain files.
   stage=$(mktemp -d)
   trap 'rm -rf "$stage"' EXIT
-  cp -R "$root/english/yontu-english" "$stage/yontu-english"
-  cp -R "$root/skills/yontu/scripts/yontu" "$stage/yontu-english/scripts/yontu"
+  cp -RL "$root/english/yontu-english" "$stage/yontu-english"
   cd "$stage"
   zip -rq "$out" yontu-english -x 'yontu-english/pyproject.toml' 'yontu-english/CHANGELOG.md' 'yontu-english/README.md' \
     'yontu-english/server.json' 'yontu-english/dist/*' 'yontu-english/build/*' '*.egg-info/*' '*/__pycache__/*' '*.pyc' '*.DS_Store'

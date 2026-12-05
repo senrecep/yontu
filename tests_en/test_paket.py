@@ -55,12 +55,45 @@ class Paket(unittest.TestCase):
         self.assertEqual(m.group(1), yontu_english.__version__)
 
     def test_cli_version_from_the_checkout(self):
-        # -I: no PYTHONPATH and no user site, so yontu comes from the sibling fallback
+        # -I: no PYTHONPATH and no user site, so yontu comes from the scripts/yontu link
         r = subprocess.run([sys.executable, "-I", "-B", os.path.join(EN, "scripts", "yontu_english"),
                             "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                            universal_newlines=True, cwd=ROOT)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.strip(), "yontu-english " + yontu_english.__version__)
+
+    @unittest.skipIf(os.name == "nt", "git symlink")
+    def test_scripts_yontu_links_to_the_one_copy(self):
+        # the plugin cache, the skill zip and install.sh --copy resolve this link into files
+        link = os.path.join(EN, "scripts", "yontu")
+        self.assertTrue(os.path.islink(link))
+        self.assertEqual(os.readlink(link), "../../../skills/yontu/scripts/yontu")
+        self.assertEqual(os.path.realpath(link), os.path.realpath(os.path.dirname(yontu.__file__)))
+        # explicit packages keep the link's yontu out of the yontu-english wheel
+        self.assertIn('packages = ["yontu_english", "yontu_english.skill"]',
+                      read("english", "yontu-english", "pyproject.toml"))
+
+    def test_clone_without_symlinks_falls_back_to_the_sibling(self):
+        # core.symlinks=false turns scripts/yontu into a text file; a checkout still runs
+        import shutil
+        import tempfile
+        tmp = tempfile.mkdtemp()
+        try:
+            scripts = os.path.join(tmp, "english", "yontu-english", "scripts")
+            shutil.copytree(os.path.join(EN, "scripts", "yontu_english"), os.path.join(scripts, "yontu_english"),
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            with open(os.path.join(scripts, "yontu"), "w") as f:
+                f.write("../../../skills/yontu/scripts/yontu")
+            os.makedirs(os.path.join(tmp, "skills", "yontu"))
+            os.symlink(os.path.join(ROOT, "skills", "yontu", "scripts"), os.path.join(tmp, "skills", "yontu", "scripts"))
+            env = dict(os.environ)
+            env.pop("PYTHONPATH", None)
+            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(scripts, "yontu_english"), "--version"],
+                               cwd=tmp, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.decode("utf-8").strip(), "yontu-english " + yontu_english.__version__)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_license_is_a_copy_of_the_root_license(self):
         # setuptools>=77 rejects license-files outside the project, so the package keeps a copy

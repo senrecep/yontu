@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "yontu-english": {
+      "command": "yontu-english",
+      "args": ["mcp"],
+      "timeout": 30000
+    }
+  }
+}

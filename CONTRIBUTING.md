@@ -65,17 +65,32 @@ Before and after pairs (`references/ornekler.md`, `tests/fixtures/sadakat/`) mus
 
 ## Releasing
 
-Releases are automated with release-please. Commit messages on `main` use Conventional Commits (`feat:`, `fix:`, `perf:`; `feat!:` or a `BREAKING CHANGE:` footer for breaking changes). After each push, `.github/workflows/release.yml` opens or updates a release PR that bumps the version in every file (`scripts/check-versions.py` lists them and CI fails if they drift) and prepends the entry to `CHANGELOG.md`. Merging that PR tags `vX.Y.Z`, creates the GitHub release and publishes to PyPI and the MCP Registry, and attaches the wheel, sdist, `yontu-skill.zip` and `SHA256SUMS` to the release.
+Releases are automated with release-please. Commit messages on `main` use Conventional Commits (`feat:`, `fix:`, `perf:`; `feat!:` or a `BREAKING CHANGE:` footer for breaking changes). After each push, `.github/workflows/release.yml` opens or updates a release PR that bumps the version in every file (`scripts/check-versions.py` lists them and CI fails if they drift) and prepends the entry to `CHANGELOG.md`. Merging that PR tags `vX.Y.Z` for `yontu`, creates the GitHub release and publishes to PyPI and the MCP Registry, and attaches the wheel, sdist, `yontu-skill.zip` and `SHA256SUMS` to the release.
 
 The first release is 0.1.0 through `"initial-version"` in `release-please-config.json`; later versions follow the commit types. A release PR made with the default `GITHUB_TOKEN` does not start CI; close and reopen it, or merge with admin rights. If a publish job fails, use "Re-run failed jobs"; "Re-run all jobs" skips publishing because the release already exists.
 
-The English package `yontu-english` lives under `english/yontu-english/` and is kept out of the `yontu` release (`exclude-paths` in `release-please-config.json`). It will get its own tag, `yontu-english-vX.Y.Z`, and its own `english/yontu-english/CHANGELOG.md`; that release wiring comes in a later change. A change that touches both packages goes in two commits, one per package, so each changelog gets only its own entry.
+The English package `yontu-english` lives under `english/yontu-english/` and has its own release: tag `yontu-english-vX.Y.Z`, changelog `english/yontu-english/CHANGELOG.md`, versions bumped in the files of that folder and in the `yontu-english` entry of `.claude-plugin/marketplace.json`. Its first version is 0.1.0 (`"initial-version"`), but release-please skips a package with no user-facing commits: the first English release needs a `feat:` or `fix:` commit under `english/yontu-english/`, or one with a `Release-As: 0.1.0` footer that touches only files under `english/yontu-english/` or `tests_en/`. release-please applies the footer to every package whose files the commit touches, so a footer commit that also edits a root file such as `AGENTS.md` or `.claude-plugin/marketplace.json` would set `yontu` to 0.1.0 too. Both packages share one release PR on the branch `release-please--branches--main`. The first push to `main` after the second package was added opens that PR and leaves the old single-package PR (#15, on `release-please--branches--main--components--yontu`) open: close it and remove its `autorelease: pending` label (`gh pr close 15 --comment "superseded by the combined release PR" && gh pr edit 15 --remove-label "autorelease: pending"`), or merge #15 before the second package lands. Later English `feat:` and `fix:` commits join the combined PR, so create the `pypi-english` environment and the PyPI publisher before the first such commit reaches `main`, and check it first with `npx release-please release-pr --dry-run`. The root package excludes that folder (`exclude-paths`), so English commits do not bump `yontu`. The shared PR means a `SEAM_API` change ships both at once. A change that touches both packages goes in two commits, one per package, so each changelog gets only its own entry. Shared files outside `english/yontu-english/` (`contracts/`, the marketplace entry, `.well-known/`, workflows) count toward `yontu`; give English-only changes there a `chore:`, `ci:` or `docs:` type so they bump nothing.
+
+When a `yontu-english` release is created, the `*-english` jobs in `release.yml` run the two test suites, build the English wheel, sdist and `yontu-english-skill.zip`, smoke-test the wheel against a `yontu` wheel built from the same commit, wait until the `yontu` version that `english/yontu-english/pyproject.toml` requires is on PyPI, then publish to PyPI (environment `pypi-english`) and the MCP Registry (`english/yontu-english/server.json`) and attach the files to the release.
+
+Manual release of `yontu-english`, when the workflow cannot publish (for example the first version, before the trusted publisher exists). The tag and the GitHub release still come from the release-please PR; the tools below live on the maintainer's machine, not in the package:
+
+```
+python -m build english/yontu-english --outdir dist-en
+twine upload dist-en/*        # a PyPI API token scoped to yontu-english
+sh scripts/package-skill.sh --skill yontu-english yontu-english-skill.zip
+gh release upload yontu-english-v0.1.0 dist-en/* yontu-english-skill.zip
+cd english/yontu-english && mcp-publisher login github && mcp-publisher publish
+```
+
+A manual first upload creates the PyPI project. Then add a trusted publisher in the project settings (workflow `release.yml`, environment `pypi-english`) and delete the API token. Check the release with `curl -s -o /dev/null -w '%{http_code}' https://pypi.org/pypi/yontu-english/json` (200), `gh release view yontu-english-v0.1.0` and `curl -s 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.senrecep/yontu-english'`.
 
 One-time setup by the repository owner:
 
 1. PyPI: add a pending publisher at https://pypi.org/manage/account/publishing/ with project `yontu`, owner `senrecep`, repository `yontu`, workflow `release.yml`, environment `pypi`.
-2. GitHub: create the environments `pypi` and `mcp-registry` (Settings > Environments). A required reviewer on `pypi` is optional and adds a manual approval before upload.
-3. GitHub: turn on "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General). release-please cannot open its PR without it.
+2. PyPI: the same for `yontu-english`, with environment `pypi-english`. Skip it if the first version goes out by the manual path above; add a normal trusted publisher after that upload instead.
+3. GitHub: create the environments `pypi`, `pypi-english` and `mcp-registry` (Settings > Environments). Both packages publish to the MCP Registry through `mcp-registry`. A required reviewer on `pypi` or `pypi-english` is optional and adds a manual approval before upload.
+4. GitHub: turn on "Allow GitHub Actions to create and approve pull requests" (Settings > Actions > General). release-please cannot open its PR without it.
 
 ## Human text
 

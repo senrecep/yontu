@@ -20,6 +20,16 @@ The skill works in claude.ai. The MCP server does not yet: claude.ai connects on
 
 Skills are available on Free, Pro, Max, Ultra, Team and Enterprise plans. A skill uploaded on claude.ai does not appear in Claude Code or the API; install it there separately (see the [main README](../../README.md)).
 
+## yontu-english
+
+The English skill uploads the same way:
+
+```
+scripts/package-skill.sh --skill yontu-english   # writes ./yontu-english-skill.zip
+```
+
+The zip holds one folder, `yontu-english/`, with `SKILL.md` inside it and a copy of yontu's linter code under `scripts/yontu/`, so its linter runs with code execution on. Release pages attach the same zip from release `yontu-english-v0.1.0` on. Not uploaded to claude.ai yet.
+
 ## Mobile apps (iOS, Android)
 
 Anthropic's help pages do not say whether the iOS and Android apps run custom skills or sync them from claude.ai. Upload on the web, then ask for a Turkish text check in the mobile app to see if the skill triggers. Treat mobile as not tested until that works for you.

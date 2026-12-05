@@ -33,7 +33,7 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
 | Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio, SDK'siz JSON-RPC |
-| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe |
+| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin tek kancası düzenleme sonrasında çalışır ve yalnız Claude Code'da vardır |
 
 ## Önce ve sonra
 
@@ -105,6 +105,8 @@ claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık
 | claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | planlandı | yok |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
 
+yontu-english için Claude Code'da düzenleme sonrası kancası olan `yontu-english` eklentisi var. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
+
 ### Kurulum profilleri
 
 | Profil | Ne yüklenir | Claude Code | Diğer ajanlar |
@@ -113,9 +115,21 @@ claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık
 | `standard` | `lite` ve kancalar | `full` kullanılır | `--profile standard` kanca ayarını da yazdırır |
 | `full` | `standard` ve MCP sunucusu | `/plugin install yontu@yontu` | `--profile full` kanca ve MCP ayarlarını yazdırır |
 
-`install.sh`, `--apply` verilmezse yalnız ne yapacağını gösterir. Diske yalnız skill klasörünü yazar, ayarları elle eklemeniz gerekir. Claude Code için iki eklentiden yalnız birini kurun.
+`install.sh`, `--apply` verilmezse yalnız ne yapacağını gösterir. Diske yalnız skill klasörünü yazar, ayarları elle eklemeniz gerekir. Claude Code'da `yontu` ve `yontu-lite` eklentilerinden yalnız birini kurun. `yontu-english` eklentisi ikisinin yanına da kurulabilir.
 
 Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 150, lite yaklaşık 130 token tutar. Bir blog yazısını baştan sona yeniden yazmak toplam yaklaşık 3.900 token harcar. Sayılar, yöntem ve neyin ne zaman yüklendiği: [docs/CONTEXT.md](docs/CONTEXT.md).
+
+## yontu English
+
+[yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki yapay zekâ izlerini ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
+
+```
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası kancası
+pipx install yontu-english               # CLI ve MCP sunucusu, PyPI'a çıkınca
+scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
+```
+
+Claude Code'da eklentiyi ya da skill klasörünü kurun, ikisini birden kurmayın. İkisi birden kurulursa skill iki kez listelenir.
 
 ## Araçlar
 
