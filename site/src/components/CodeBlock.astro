@@ -11,11 +11,13 @@ interface Props {
   size?: 'lg' | 'md';
 }
 const { code, copy, copied, label, tone = 'slate', size = 'md' } = Astro.props;
+// A wrapped path breaks after a slash, not inside a name.
+const slash = /(?<=\S\/)(?=[^/\s])/;
 ---
 <div class={`code code--${tone} code--${size}`}>
   {label && <p class="code-label">{label}</p>}
   <div class="code-row">
-    <pre><code>{code}</code></pre>
+    <pre><code>{code.split('\n').map((line) => <span class="code-line">{line.split(slash).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</span>)}</code></pre>
     <button type="button" class="code-copy" data-copy={code} data-label={copy} data-done={copied} hidden>
       <span class="code-icon code-icon--copy"><Icon name="copy" size={18} /></span>
       <span class="code-icon code-icon--done"><Icon name="check" size={18} /></span>

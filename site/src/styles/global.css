@@ -396,7 +396,9 @@ a:hover { text-decoration-thickness: 2px; }
   line-height: 20px;
   padding-block: 8px;
 }
-.code--md .code-row pre { overflow-x: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* One block per command; a wrapped command indents its continuation so it does not read as a new command. */
+.code-line { display: block; padding-left: 2ch; text-indent: -2ch; }
+.code--md .code-row pre { overflow-x: visible; white-space: pre-wrap; overflow-wrap: break-word; }
 .code--lg .code-row pre { font-size: 18px; line-height: 28px; padding-block: 4px; }
 .code--slate .code-row { background: var(--slate); color: var(--chalk); }
 .code--stone .code-row { background: var(--chalk); color: var(--slate); }
@@ -432,6 +434,8 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 479.98px) {
   .code--lg .code-copy .code-copy-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .code--lg .code-copy { padding: 8px; }
+  /* A sideways scroll gives no hint that the command goes on, so wrap it instead. */
+  .code--lg .code-row pre { white-space: pre-wrap; overflow-wrap: break-word; }
 }
 
 /* Slate tablet (chiselled panel) */
