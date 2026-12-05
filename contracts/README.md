@@ -1,0 +1,53 @@
+# Contracts
+
+The seams between yontu and packages built on it, such as `yontu-english`. A package outside `skills/yontu` may import from `yontu` only the names in the allowlist below. Everything else in `yontu` can change in any release.
+
+`tests/test_dikis.py` reads the tables in this file. It checks that every allowed name exists and that its signature matches the one written here, so a signature cannot change without this file and `SEAM_API` changing in the same pull request.
+
+## Allowlist
+
+| Name | Signature | Since |
+|---|---|---|
+| `yontu.lang_report` | `(text)` | 0.3.0 |
+| `yontu.textutil.build_mask` | `(text)` | 0.1.0 |
+| `yontu.textutil.apply_mask` | `(text, mask)` | 0.1.0 |
+| `yontu.textutil.code_spans` | `(text, inline=True)` | 0.1.0 |
+| `yontu.textutil.split_paragraphs` | `(text)` | 0.1.0 |
+| `yontu.textutil.LineIndex` | `(text)` | 0.1.0 |
+| `yontu.textutil.nfc` | `(text)` | 0.1.0 |
+| `yontu.fidelity.number_keys` | `(raw)` | 0.1.0 |
+
+"Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
+
+`yontu.lang_report` returns the report described in [docs/lang-report.md](../docs/lang-report.md); `tests/test_lang_report.py` checks it. Other packages read the language of a sentence only through that report.
+
+## Forbidden
+
+These stay private to the Turkish package, even though Python can import them:
+
+- the modules `yontu.engine` and `yontu.ozel`: each language package has its own rule runner;
+- `yontu.textutil.tr_lower`, `split_sentences`, `words`, `ABBREVIATIONS`, `syllables` and `atesman`: sentence splitting, word splitting and lowercasing are language rules;
+- any name that starts with an underscore.
+
+A language package does not define its own `share`, `english` or `_english_spans`: the language of a sentence comes from `yontu.lang_report` only, so the two packages never disagree about it.
+
+## SEAM_API
+
+`yontu.SEAM_API` is an integer. It changes when a name in the allowlist is removed or renamed, or when its signature or meaning changes in a way old callers cannot use.
+
+| SEAM_API | First yontu release |
+|---|---|
+| 1 | 0.4.0 |
+
+When it changes, the commit is `feat!:`, and the same pull request updates this table, the allowlist, the dependent package's required value and its `yontu` lower bound; both packages ship in the same release PR. Adding a name does not change `SEAM_API`, but its "Since" raises the lower bound of any package that imports it.
+
+## Schemas and policy
+
+- [finding.schema.json](finding.schema.json): one lint finding, in the slim form (MCP `lint_text` default) and the detail form (CLI JSON, `yontu.lint()`, `lint_text` with `detail: true`). Extra keys are allowed, because builtin rules add their own.
+- [compare.schema.json](compare.schema.json): the result of `yontu.compare` and the `compare_texts` MCP tool.
+- [policy.json](policy.json): the level ceilings by evidence and by layer, for both languages. A finding's level is the lowest of the rule's level, its evidence ceiling and its layer ceiling. With two rule runners, this table is what keeps them from drifting apart.
+- [check.py](check.py): a standard-library checker for the JSON Schema subset these files use.
+
+## When to extract a shared core
+
+No `yontu-core` package until one of these happens: a third language package starts; the allowlist grows past 25 names; or the same bug is fixed separately in two packages in two releases in a row.

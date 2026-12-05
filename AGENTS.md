@@ -10,6 +10,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `skills/yontu/references/` | Reference files read on demand; `turler/` holds one guide per genre (tür) |
 | `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
+| `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
 | `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
 | `integrations/<agent>/` | Config and hook files per agent; status table in `integrations/README.md` |
@@ -27,7 +28,7 @@ python3 -m unittest discover -s tests
 /usr/bin/python3 -m unittest discover -s tests    # macOS system Python 3.9
 ```
 
-Both must stay green (284 tests today). Run the CLI from the checkout without installing:
+Both must stay green (294 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]

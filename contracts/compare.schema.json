@@ -1,0 +1,25 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "yontu compare result",
+ "description": "Output of yontu.compare(old, new) and the compare_texts MCP tool: fidelity findings and their counts.",
+ "type": "object",
+ "required": ["findings", "errors", "warnings"],
+ "properties": {
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["id", "level", "message"],
+    "properties": {
+     "id": {"type": "string"},
+     "level": {"type": "string", "enum": ["info", "warning", "error"]},
+     "message": {"type": "string"}
+    },
+    "additionalProperties": true
+   }
+  },
+  "errors": {"type": "integer"},
+  "warnings": {"type": "integer"}
+ },
+ "additionalProperties": true
+}
