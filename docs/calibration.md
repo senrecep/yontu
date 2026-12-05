@@ -169,21 +169,22 @@ The last two rows are the fallback when third-party licenses cannot be confirmed
 
 These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands from the repository root unless a step says otherwise. They work in bash, zsh and fish.
 
-1. Make the corpus folders outside the repository, so no text can be committed by mistake:
+1. Make the corpus folders outside the repository, so no text can be committed by mistake, and write the header of both manifests. Run this step once: `>` empties a manifest that already has rows.
 
    ```sh
    mkdir -p ~/yontu-derlem/insan/teknik ~/yontu-derlem/insan/commit ~/yontu-derlem/karsi/teknik ~/yontu-derlem/karsi/commit
+   printf 'path\tregister\tlang\tsource\tlicense\tdate\tsha256\tnative\n' > ~/yontu-derlem/insan/manifest.tsv
+   printf 'path\tregister\tlang\tmodel\tdate\tprompt\tsha256\n' > ~/yontu-derlem/karsi/manifest.tsv
    ```
 
 2. Pick sources from [Turkish sources](#turkish-sources). Before you save any text, find its license or get written permission, and note the exact wording and where it is written. Skip a source that has neither. The targets per register are in [Parts](#parts). Since about 3 in 10 texts are held out, both word limits need roughly 22,000 words per register.
 
 3. Save one text per file, UTF-8, under `insan/teknik/` or `insan/commit/`. Do not correct the text: `tdk` counts real mistakes ([Measures](#measures), (d)).
 
-4. Add a row to `manifest.tsv` for each file ([Corpus](#corpus) lists the columns). Write the header once, then one row per file, from inside the corpus folder; `cd -` goes back to the repository. The arguments are the path, the register, the source, the license and the date:
+4. Add a row to `manifest.tsv` for each file ([Corpus](#corpus) lists the columns). Step 1 wrote the header. Add one row per file, from inside the corpus folder; `cd -` goes back to the repository. The arguments are the path, the register, the source, the license and the date:
 
    ```sh
    cd ~/yontu-derlem/insan
-   printf 'path\tregister\tlang\tsource\tlicense\tdate\tsha256\tnative\n' > manifest.tsv
    python3 -c 'import hashlib,sys; p,r,s,l,d=sys.argv[1:]; print("\t".join([p,r,"tr",s,l,d,hashlib.sha256(open(p,"rb").read()).hexdigest(),""]))' teknik/001.txt teknik "project, docs/kurulum.md, commit 1a2b3c4" "CC BY 4.0, LICENSE at 1a2b3c4" 2021-03-14 >> manifest.tsv
    cd -
    ```
@@ -196,7 +197,7 @@ These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands
    python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --sayim
    ```
 
-   On a three text test corpus it prints:
+   On a three-text test corpus it prints:
 
    ```
    commit	gelistirme	1 texts	18 words
@@ -230,7 +231,6 @@ These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands
 
    ```sh
    cd ~/yontu-derlem/karsi
-   printf 'path\tregister\tlang\tmodel\tdate\tprompt\tsha256\n' > manifest.tsv
    python3 -c 'import hashlib,sys; p,r,m,d,q=sys.argv[1:]; print("\t".join([p,r,"tr",m,d,q,hashlib.sha256(open(p,"rb").read()).hexdigest()]))' teknik/teknik-01-a.txt teknik MODEL-ID 2026-12-05 teknik-01 >> manifest.tsv
    cd -
    ```
