@@ -210,6 +210,14 @@ class EnglishSkillZip(unittest.TestCase):
             self.assertIn('readme = "README.md"', fh.read())
 
 
+class Sdist(unittest.TestCase):
+    def test_tests_stay_out_of_the_sdist(self):
+        # setuptools adds tests/test_*.py to the sdist on its own, but they cannot run there:
+        # fixtures, scripts/ and contracts/ are not in it
+        with io.open(os.path.join(ROOT, "MANIFEST.in"), encoding="utf-8") as fh:
+            self.assertIn("prune tests", fh.read().splitlines())
+
+
 @unittest.skipIf(os.name == "nt" or not shutil.which("sh") or not shutil.which("zip"), "POSIX shell, zip")
 class BuildLeftovers(unittest.TestCase):
     def test_egg_info_stays_out_of_zip_and_copy(self):
