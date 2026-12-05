@@ -41,7 +41,7 @@ python3 english/yontu-english/scripts/yontu_english lint FILE [--register docs] 
 python3 english/yontu-english/scripts/yontu_english compare OLD NEW
 ```
 
-Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md` and `skills/yontu/SKILL.md`. English text in `english/yontu-english/` must pass `yontu-english lint` with no warnings or errors; CI runs it on that package's `SKILL.md`, `README.md` and `references/*.md`. Run `claude plugin validate . --strict` after changing `.claude-plugin/`.
+Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md`, `skills/yontu/SKILL.md` and `docs/ENGLISH.tr.md`. English text in `english/yontu-english/` must pass `yontu-english lint` with no warnings or errors; CI runs it on that package's `SKILL.md`, `README.md` and `references/*.md`, and on `docs/ENGLISH.md`. Run `claude plugin validate . --strict` after changing `.claude-plugin/`.
 
 ## Rule layers and limits
 

@@ -159,7 +159,7 @@ const tr = {
 
   footerLicense: 'MIT lisansı',
   footerCredit: 'Kaynaklar: Türk Dil Kurumu, Yazım Kuralları ve Güncel Türkçe Sözlük.',
-  footerLinks: { repo: 'GitHub', changelog: 'Değişiklikler', readme: 'README', contributing: 'Katkı rehberi' },
+  footerLinks: { repo: 'GitHub', changelog: 'Değişiklikler', readme: 'README', contributing: 'Katkı rehberi', english: 'İngilizce metin için: yontu English' },
 
   notFoundTitle: 'Bu sayfa yok',
   notFoundBody: 'Aradığınız adres taşınmış ya da hiç olmamış olabilir.',
@@ -326,7 +326,7 @@ const en: typeof tr = {
 
   footerLicense: 'MIT license',
   footerCredit: 'Sources: Türk Dil Kurumu, Yazım Kuralları and Güncel Türkçe Sözlük.',
-  footerLinks: { repo: 'GitHub', changelog: 'Changelog', readme: 'README', contributing: 'Contributing' },
+  footerLinks: { repo: 'GitHub', changelog: 'Changelog', readme: 'README', contributing: 'Contributing', english: 'For English text: yontu English' },
 
   notFoundTitle: 'This page does not exist',
   notFoundBody: 'The address may have moved, or it never existed.',

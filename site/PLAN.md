@@ -2,6 +2,20 @@
 
 Working notes for the GitHub Pages site in this folder. Turkish is the primary page (`/yontu/`), English sits at `/yontu/en/`. Every claim below comes from the repository; the page carries no testimonials, user counts, stars or benchmarks.
 
+## Paths
+
+Each path is one product in one language. `/` is the Turkish product in Turkish. `/en/` is the same Turkish product introduced in English; it is a translation of `/`, and the two pages point at each other with `hreflang`. `/english/` is the second product, yontu English, which checks English text. It is not a translation of either page, so it carries its own canonical URL and no `hreflang` links, and the sitemap lists it without alternates.
+
+The site has three pages:
+
+| Path | Product | Component | Text |
+|---|---|---|---|
+| `/yontu/` | yontu (Turkish) | `Landing.astro` with `lang="tr"` | `src/i18n/strings.ts` |
+| `/yontu/en/` | yontu (Turkish), English intro | `Landing.astro` with `lang="en"` | `src/i18n/strings.ts` |
+| `/yontu/english/` | yontu English | `EnglishLanding.astro` | `src/i18n/english.ts` |
+
+The first two pages carry a one-line link to `/english/`, and `/english/` carries one plain link back to `/`. The outline below describes the first two pages.
+
 ## Page outline
 
 1. Floating nav: brand, Örnek, Nasıl çalışır, Kanıt, SSS, Kurulum, language switch, GitHub.

@@ -313,6 +313,7 @@ let wordIndex = 0;
         <li><a href={`${repo}/blob/main/${lang === 'tr' ? 'README.tr.md' : 'README.md'}`}>{t.footerLinks.readme}</a></li>
         <li><a href={`${repo}/blob/main/CHANGELOG.md`}>{t.footerLinks.changelog}</a></li>
         <li><a href={`${repo}/blob/main/CONTRIBUTING.md`}>{t.footerLinks.contributing}</a></li>
+        <li><a href={`${base}english/`} hreflang={lang === 'tr' ? 'en' : undefined}>{t.footerLinks.english}</a></li>
         <li><a href={otherHref} hreflang={other} lang={other}>{t.switchLabel}</a></li>
       </ul>
     </div>

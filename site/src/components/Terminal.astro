@@ -10,7 +10,7 @@ interface Props {
 }
 const { cmd, lines = [], summary, exit, exitLabel, label } = Astro.props;
 const level = (line: string) =>
-  /(^|:\s)hata\s/.test(line) ? 'err' : /(^|:\s)uyarı\s/.test(line) ? 'warn' : /(^|:\s)bilgi\s/.test(line) ? 'info' : '';
+  /(^|:\s)(hata|error)\s/.test(line) ? 'err' : /(^|:\s)(uyarı|warning)\s/.test(line) ? 'warn' : /(^|:\s)(bilgi|info)\s/.test(line) ? 'info' : '';
 ---
 <figure class="term">
   {label && <figcaption class="term-label">{label}</figcaption>}

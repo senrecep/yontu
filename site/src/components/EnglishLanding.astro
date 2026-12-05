@@ -1,0 +1,184 @@
+---
+// The /english/ page: yontu English, the second product. Not a translation of
+// Landing.astro, so it has no language switch; it links once to the Turkish product.
+import Mark from './Mark.astro';
+import Icon from './Icon.astro';
+import Terminal from './Terminal.astro';
+import CodeBlock from './CodeBlock.astro';
+import { en as t, sample, lintBefore, lintAfter, gate } from '../i18n/english';
+
+const base = import.meta.env.BASE_URL;
+const home = `${base}english/`;
+const repo = 'https://github.com/senrecep/yontu';
+const pluginCmd = t.routes[0].code;
+---
+<style is:inline>
+  /* global.css styles these at the heading levels Landing.astro uses; this page sits one level higher. */
+  .proof-col h2 { font-size: 24px; line-height: 32px; }
+  .proof-col h2:not(:first-child) { margin-top: 40px; }
+  .route h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+</style>
+<a class="skip" href="#main">{t.skip}</a>
+
+<header class="nav-shell">
+  <div class="nav">
+    <a class="brand" href={home} aria-label={t.home}>
+      <Mark size={28} />
+      <span class="brand-word" aria-hidden="true">{t.brand}</span>
+    </a>
+    <div class="nav-end">
+      <a class="btn-head" href={base}>{t.turkishLink}</a>
+      <a class="btn-head icon-only" href={repo} aria-label="GitHub: senrecep/yontu"><Icon name="github" size={20} /></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title" class="display grad">
+          {t.heroTitle.map((line) => <span class="line">{line}</span>)}
+        </h1>
+        <p class="hero-sub">{t.heroSub}</p>
+        <CodeBlock code={pluginCmd} copy={t.copy} copied={t.copied} label={t.ctaLabel} size="lg" />
+        <ul class="proof-line" role="list">
+          {t.proof.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+      {/* The sample section repeats this run next to its text, so screen readers hear it there once. */}
+      <figure class="tablet hero-run" aria-hidden="true">
+        <Terminal cmd={lintBefore.cmd} lines={lintBefore.lines} summary={lintBefore.summary} />
+      </figure>
+    </div>
+  </section>
+
+  <section class="band band--slate" aria-labelledby="sample-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="sample-title">{t.sampleTitle}</h2>
+      </div>
+      <div class="slabs">
+        <article class="slab slab--rough" aria-labelledby="slab-before">
+          <h3 id="slab-before" class="slab-label">{t.sampleBefore}</h3>
+          <div class="slab-text">
+            {sample.before.map((p, i) => <p class={i === 0 ? 'slab-title' : ''}>{p}</p>)}
+          </div>
+          <Terminal cmd={lintBefore.cmd} lines={lintBefore.lines} summary={lintBefore.summary} />
+        </article>
+        <article class="slab slab--dressed" aria-labelledby="slab-after">
+          <h3 id="slab-after" class="slab-label">{t.sampleAfter}</h3>
+          <div class="slab-text">
+            {sample.after.map((p, i) => <p class={i === 0 ? 'slab-title' : ''}>{p}</p>)}
+          </div>
+          <Terminal cmd={lintAfter.cmd} summary={lintAfter.summary} />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band benefits" aria-labelledby="checks-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="checks-title">{t.checksTitle}</h2>
+        <p>{t.checksIntro}</p>
+      </div>
+      <ul class="benefit-list" role="list">
+        {t.layers.map((l) => (
+          <li class="benefit groove">
+            <div class="benefit-head">
+              <h3>{l.title}</h3>
+              <code class="benefit-tag">{l.tag}</code>
+            </div>
+            <p>{l.body}</p>
+          </li>
+        ))}
+        <li class="benefit groove">
+          <div class="benefit-head">
+            <h3>{t.registersTitle}</h3>
+            <code class="benefit-tag">--register</code>
+          </div>
+          <p>{t.registersBody}</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band proof" aria-labelledby="gate-title">
+    <div class="wrap">
+      <div class="tablet proof-slate">
+        <div class="proof-col">
+          <h2 id="gate-title">{t.gateTitle}</h2>
+          <p>{t.gateBody}</p>
+          <div class="gate-pair">
+            <div class="gate-file">
+              <p class="gate-name">notes-new.md</p>
+              <p>{gate.old}</p>
+            </div>
+            <div class="gate-file">
+              <p class="gate-name">notes-bad.md</p>
+              <p>{gate.new[0]}<ins>{gate.new[1]}</ins>{gate.new[2]}</p>
+            </div>
+          </div>
+          <Terminal cmd={gate.cmd} lines={gate.lines} summary={gate.summary} exit={gate.exit} exitLabel={t.gateExit} />
+        </div>
+        <div class="proof-col">
+          <h2>{t.limitsTitle}</h2>
+          {t.limits.map((l) => <p>{l}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="band band--slate final" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title" class="routes-title">{t.installTitle}</h2>
+      <ul class="routes" role="list">
+        {t.routes.map((r) => (
+          <li class="route">
+            <h3>{r.name}</h3>
+            <p>{r.note}</p>
+            <CodeBlock code={r.code} copy={t.copy} copied={t.copied} tone="slate" />
+          </li>
+        ))}
+      </ul>
+      <p class="note">{t.pipNote}</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div class="foot-brand">
+      <Mark size={28} />
+      <p><span class="brand-word">{t.brand}</span> · {t.footerLicense} · <a href="https://github.com/senrecep">senrecep</a></p>
+    </div>
+    <ul class="foot-links" role="list">
+      <li><a href={repo}>{t.footerLinks.repo}</a></li>
+      <li><a href={`${repo}/blob/main/english/yontu-english/README.md`}>{t.footerLinks.readme}</a></li>
+      <li><a href={base}>{t.footerLinks.turkish}</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // Copy buttons; without JavaScript the commands stay selectable.
+  document.querySelectorAll<HTMLButtonElement>('.code-copy').forEach((btn) => {
+    if (!navigator.clipboard) return;
+    btn.hidden = false;
+    const text = btn.querySelector<HTMLElement>('.code-copy-text')!;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        text.textContent = btn.dataset.done ?? '';
+        btn.classList.add('is-done');
+        setTimeout(() => {
+          text.textContent = btn.dataset.label ?? '';
+          btn.classList.remove('is-done');
+        }, 1800);
+      } catch {
+        /* clipboard refused; the text stays selectable */
+      }
+    });
+  });
+</script>
