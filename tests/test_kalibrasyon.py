@@ -220,6 +220,9 @@ class TdkOrnek(unittest.TestCase):
                          {"labelled": n, "real": n - 3, "precision": round((n - 3.0) / n, 4)})
         self.assertNotIn("herşey", body)
         self.assertNotIn("Toplantı", body)
+        labelled = _sha(self.out)
+        self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", self.out), 2)
+        self.assertEqual(_sha(self.out), labelled)  # a rerun never wipes the labels
         rows[0]["etiket"] = "belki"
         cal.write_tsv(self.out, names, rows)
         self.assertEqual(_run("--derlem", self.dir, "--cikti", out, "--tdk-etiket", self.out), 2)

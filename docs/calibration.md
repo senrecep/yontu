@@ -73,11 +73,11 @@ Other commands:
 - `--sinir 0.5` lists rule and register pairs outside the `tdk` layer whose published rate is above 0.5 in the development part and exits 1 when there is any; `--bolum ayrilmis` reports the held-out part.
 - `--tdk-ornek PATH`, `--kor-paket DIR` and `--kor-sonuc KEY` are described in the next sections.
 
-Only `--tdk-ornek` and `--kor-paket` write corpus text. They refuse any target that is not inside the corpus directory and any target inside the repository, `docs/` included, and exit 2 without writing.
+Only `--tdk-ornek` and `--kor-paket` write corpus text. They refuse any target that is not inside the corpus directory, any target inside the repository, `docs/` included, and any file that already exists, and exit 2 without writing.
 
 ## `tdk` samples and labels
 
-`scripts/calibrate.py --derlem DIR --tdk-ornek DIR/tdk-ornek.tsv` collects the `tdk` findings of `lint()` on the corpus and writes at most 30 per rule. When a rule has more, the 30 whose ids sort first are taken, so a rerun on the same corpus writes the same rows and labels already given still match.
+`scripts/calibrate.py --derlem DIR --tdk-ornek DIR/tdk-ornek.tsv` collects the `tdk` findings of `lint()` on the corpus and writes at most 30 per rule. When a rule has more, the 30 whose ids sort first are taken, so a rerun on the same corpus writes the same rows. A rerun never writes over an existing file, so labels already given are never lost: it exits 2, and a new sample goes to a new path. Labels can be copied to the new file by `ornek`.
 
 The file is tab separated, with a header:
 
