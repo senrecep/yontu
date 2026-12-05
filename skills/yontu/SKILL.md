@@ -1,12 +1,13 @@
 ---
 name: yontu
 description: >-
-  Türkçe metni yontar: yapay zekâ ve çeviri kalıplarını işaretler ve sadeleştirir (humanizer),
-  yazımı ve noktalamayı TDK kurallarına göre denetler, metni türüne (akademik, haber, blog, e-posta, hukuk,
-  arayüz, sosyal medya) uydurur ve kısaltır. Türkçe metin yazarken, düzeltirken, Türkçeleştirirken ya da
+  Yalnızca Türkçe metin içindir (İngilizce teknik terim içeren Türkçe dâhil). Türkçe metni
+  yontar: yapay zekâ ve çeviri kalıplarını işaretler ve sadeleştirir (humanizer), yazımı ve
+  noktalamayı TDK kurallarına göre denetler, metni türüne (akademik, haber, blog, e-posta,
+  hukuk, arayüz, sosyal medya) uydurur ve kısaltır. Türkçe metin yazarken, düzeltirken, Türkçeleştirirken ya da
   "doğallaştır", "AI kokusunu gider", "kısalt", "TDK'ye göre düzelt" istendiğinde kullan.
-  Turkish humanizer: flags and simplifies AI tells and translationese, TDK spelling and
-  punctuation linter, genre-aware Turkish style and concise rewriting.
+  Turkish-only writing toolkit: AI tells and translationese, TDK spelling and punctuation,
+  genre style and concise rewriting.
 license: MIT
 compatibility: >-
   Works from the references alone. Optional offline linter needs Python 3.9+ (no network).
