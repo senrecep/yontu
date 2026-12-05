@@ -20,6 +20,9 @@ LEVEL_NAMES = {1: "info", 2: "warning", 3: "error"}
 EVIDENCE_CAP = {"hipotez": 1, "hakem": 2, "veri": 2, "kaynak": 2}
 LAYER_CAP = {"ai": 2, "style": 2, "density": 1}
 LAYERS = ("ai", "style", "density")
+# set by the CLI and MCP lint when the language gate skipped all of a non-empty text,
+# otherwise that result looks clean
+NOT_LINTED = "no English span found (lang_report); text was not linted"
 
 DIRECTIVE = "yontu-english"
 CONFIG_NAME = ".yontu-english.json"

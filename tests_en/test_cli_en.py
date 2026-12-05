@@ -72,6 +72,17 @@ class Cli(unittest.TestCase):
         self.assertEqual(res["file"], "<stdin>")
         self.assertEqual(res["counts"]["warning"], 1)
 
+    def test_lint_says_when_nothing_was_linted(self):
+        # too short for lang_report to call English: not linted, which must not look clean
+        code, out, _ = run("lint", "-", stdin="I hope this helps.\n")
+        self.assertEqual(code, 0)
+        self.assertIn("<stdin>: " + engine.NOT_LINTED, out)
+        self.assertRegex(out.splitlines()[-1], r"^<stdin>: 0 errors, 0 warnings, 0 info · ")
+        res = json.loads(run("lint", "-", "--format", "json", stdin="I hope this helps.\n")[1])
+        self.assertEqual((res["words"], res["note"]), (0, engine.NOT_LINTED))
+        self.assertNotIn("note", json.loads(run("lint", "-", "--format", "json", stdin=AI_TEXT)[1]))
+        self.assertNotIn(engine.NOT_LINTED, run("lint", "-", stdin="")[1])
+
     def test_lint_findings_match_the_detail_schema(self):
         schema = check.load("finding.schema.json")
         detail = schema["$defs"]["detail"]
