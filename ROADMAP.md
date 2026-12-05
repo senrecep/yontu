@@ -6,10 +6,10 @@ The English product, yontu English, has its own summary: [docs/ENGLISH.md](docs/
 
 ## Calibration corpus
 
-Every style threshold today comes from the literature or from review. None is measured against human Turkish text, so `hipotez` rules stay at `info` and no rule has the `veri` label.
+Outside `teknik` and `commit`, every style threshold comes from the literature or from review and is not measured against human Turkish text. `hipotez` rules stay at `info`, and no rule has the `veri` label yet.
 
-- First round: `teknik` and `commit`. `docs/calibration.md` defines the corpus manifest, the measures and the split; `scripts/calibrate.py` runs them. The corpus stays local and only aggregate counts are committed, under `docs/calibration/`.
-- Collect at least 50 human texts per register from third parties. `tests/fixtures/insan/` holds 3 human-register reference texts per register today, written for the project, enough to catch false positives in tests but not to calibrate. Candidate sources: DergiPark abstracts from 2016 to 2021 (akademik), pre-2022 news archives (haber), Turkish documentation and blogs (teknik), Bilkent Turkish Writings (deneme), the Resmî Gazete (hukuk), open i18n files (ui), and repositories with Turkish commit history (commit).
+- First round: `teknik` and `commit`, measured on 2026-12-06 (results in `docs/calibration.md`); separation and the blind review are still open. `docs/calibration.md` defines the corpus manifest, the measures and the split; `scripts/calibrate.py` runs them. The corpus stays local and only aggregate counts are committed, under `docs/calibration/`.
+- Collect at least 50 human texts from third parties for each register not yet measured. `tests/fixtures/insan/` holds 3 human-register reference texts per register today, written for the project, enough to catch false positives in tests but not to calibrate. Candidate sources: DergiPark abstracts from 2016 to 2021 (akademik), pre-2022 news archives (haber), Turkish documentation and blogs (teknik), Bilkent Turkish Writings (deneme), the Resmî Gazete (hukuk), open i18n files (ui), and repositories with Turkish commit history (commit).
 - Acceptance: a rule may produce at most 0.5 `warning` or `error` findings per 1,000 words on that corpus. A rule above that drops to `info`.
 - Counter corpus: the same 50 prompts answered by several models, to measure how well each rule separates the two sets.
 - Passing calibration is the only way a rule can rise above its evidence ceiling.

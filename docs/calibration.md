@@ -257,6 +257,33 @@ The "Turkish done" gate reads these measures for `teknik` and `commit`:
 
 A rule outside the `tdk` layer above the limit in the development part drops to `info` for that register in `profiles.json`; when it is above the limit in every priority register, its `level` drops in the rule file. `tdk` rules are fixed under measure (d), never lowered.
 
+## First round (2026-12-06)
+
+Measurement file: [`tr-20261206-c1004a1.json`](calibration/tr-20261206-c1004a1.json), taken at commit c1004a1.
+
+| Register | Part | Texts | Words |
+|---|---|---|---|
+| `teknik` | development | 42 | 16,272 |
+| `teknik` | held-out | 18 | 7,462 |
+| `commit` | development | 3,896 | 26,793 |
+| `commit` | held-out | 1,671 | 11,677 |
+
+Sources. `teknik`: Turkish documentation from Pro Git (progit2-tr), TRUBA (TRUBA-HPC/Belgeler), the Python documentation translation (python-docs-tr), sentry-tr, the old `tr` pages of nodejs.org and Linux Dersleri. Each file is read at the last commit before 2022-11-30; markup and code are removed and the words are kept as written. `commit`: Turkish commit messages written before 2022-11-30 in 44 public repositories under an open license (CC, MIT, GPL, BSD, Apache and others). Repositories without a license were left out. Most of the repositories were found by a GitHub commit search for common Turkish commit words. 895 of the 5,567 messages are typed without Turkish letters and carry `; ascii`.
+
+Gate status:
+
+| Condition | Status |
+|---|---|
+| At least 50 third-party human texts per register | met: 60 `teknik`, 5,567 `commit` |
+| No `ai-iz` or `stil` rule above 0.5 | met after two changes: ST-05 (commit title over 72 characters, 9.1 per 1,000 words) and AI-E9 (placeholder, 0.6, from bracket tags like `[Diary]-[Name]`) dropped to `info` in the `commit` register. `--sinir 0.5` prints nothing in either part at c1004a1. |
+| Precision of every `tdk` rule is known | met, with a caveat: the 289 sampled findings were labelled by two independent model labelers, and a third settled the 7 findings they disagreed on. The maintainer has not checked the labels yet. 257 were real mistakes, 31 were false alarms, 1 was left unlabelled because text extraction caused it. |
+| Separation of every `ai-iz` rule is published | open: no command yet |
+| At least one `veri` rule, or a written note | none passed: a blind review by people has not been done |
+
+The precision values in the measurement file describe the rules before the fixes in c1004a1. That commit fixed 24 of the 30 false alarms, each with a regression test in `tests/test_yanlis_alarm.py`. Six remain: `customer da` and `iabc de` (DD-07; an English word and an acronym in lower case), `Apı'de` (KS-07V; API with the dotted I lost), `Action'ları` (KS-03B, kept at `warning` by design for technical terms), and `sect,on` and `a et,keti` (SP-02; typos inside a word).
+
+Known limits of the extracted text: a few words inside code spans were lost, and broken markup in the source (roles without closing backticks) stays in three `teknik` texts. Neither caused a false alarm in the labelled sample.
+
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.
