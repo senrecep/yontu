@@ -1,0 +1,345 @@
+"""English rule runner: masking, the language filter, rule execution, level resolution,
+disables. It follows the layout of yontu's engine.py but imports from yontu only the
+names on the allowlist (contracts/README.md)."""
+import io
+import json
+import math
+import os
+import re
+
+from yontu import lang_report
+from yontu.textutil import LineIndex, apply_mask, build_mask, code_spans, nfc, split_paragraphs
+
+from . import lang_en
+
+LEVELS = {"info": 1, "warning": 2, "error": 3}
+LEVEL_NAMES = {1: "info", 2: "warning", 3: "error"}
+# The "en" rows of contracts/policy.json; tests_en/test_engine_en.py keeps them equal.
+# contracts/ is not in the wheel, so the values live here.
+EVIDENCE_CAP = {"hipotez": 1, "hakem": 2, "veri": 2, "kaynak": 2}
+LAYER_CAP = {"ai": 2, "style": 2, "density": 1}
+LAYERS = ("ai", "style", "density")
+
+DIRECTIVE = "yontu-english"
+CONFIG_NAME = ".yontu-english.json"
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+RULE_FILES = ("rules_en.json", "lexicon_en.json")
+
+_rules_cache = None
+
+
+class Rule(object):
+    def __init__(self, d):
+        self.d = d
+        self.id = d["id"]
+        self.layer = d["layer"]
+        self.kind = d.get("kind", "regex")
+        self.level = d.get("level", "info")
+        self.evidence = d.get("evidence", "hipotez")
+        self.case = d.get("case", "lower")
+        self.default_on = d.get("default", "on") == "on"
+        self.scope = d.get("scope", "span" if self.kind == "regex" else "doc")
+        self.regex = re.compile(lang_en.expand(d["pattern"]), re.M) if "pattern" in d else None
+        self.excl = re.compile(lang_en.expand(d["exclude"]), re.M) if d.get("exclude") else None
+
+    def get(self, key, default=None):
+        return self.d.get(key, default)
+
+
+def load_rules(path):
+    with io.open(path, encoding="utf-8") as fh:
+        return [Rule(d) for d in json.load(fh)["rules"]]
+
+
+def all_rules():
+    global _rules_cache
+    if _rules_cache is None:
+        rules = []
+        for name in RULE_FILES:
+            path = os.path.join(DATA, name)
+            if os.path.isfile(path):  # shortcut: no rule data before plan 03 step 5; then require it
+                rules += load_rules(path)
+        _rules_cache = rules
+    return _rules_cache
+
+
+def rule_by_id(rid):
+    """Rule by id, case-insensitive. None when unknown."""
+    key = (rid or "").strip().lower()
+    for r in all_rules():
+        if r.id.lower() == key:
+            return r
+    return None
+
+
+def explain(rid):
+    """The rule definition by id, case-insensitive. None when unknown."""
+    r = rule_by_id(rid)
+    return r.d if r else None
+
+
+# --- config ------------------------------------------------------------------
+
+def _normalize(cfg):
+    """A string "enable" value is a comma-separated list, not a list of characters."""
+    if isinstance(cfg, dict) and isinstance(cfg.get("enable"), str):
+        cfg = dict(cfg)
+        cfg["enable"] = [x.strip() for x in cfg["enable"].split(",") if x.strip()]
+    return cfg
+
+
+def load_config(path=None, start_dir=None):
+    """Load .yontu-english.json from path, or from start_dir or a parent. Missing gives {}."""
+    if path:
+        with io.open(path, encoding="utf-8") as fh:
+            return _normalize(json.load(fh))
+    d = os.path.abspath(start_dir or os.getcwd())
+    while True:
+        cand = os.path.join(d, CONFIG_NAME)
+        if os.path.isfile(cand):
+            with io.open(cand, encoding="utf-8") as fh:
+                return _normalize(json.load(fh))
+        parent = os.path.dirname(d)
+        if parent == d:
+            return {}
+        d = parent
+
+
+def check_config(cfg):
+    """Raise ValueError for unknown rule ids, tags, families, layers or levels in a config."""
+    rules = all_rules()
+    ids = set(r.id for r in rules)
+    tags = set(t for r in rules for t in (r.get("tags") or []))
+    keys = ids | set("family:" + str(r.get("family")) for r in rules) | set("layer:" + l for l in LAYERS)
+    enable = cfg.get("enable") or []
+    if not isinstance(enable, list) or not all(isinstance(x, str) for x in enable):
+        raise ValueError('"enable" in the config must be a list of strings')
+    bad = [x for x in enable if x not in ids and x not in tags]
+    table = cfg.get("rules") or {}
+    if not isinstance(table, dict):
+        raise ValueError('"rules" in the config must be an object')
+    bad += [k for k in table if k not in keys]
+    values = ("off", "on", "info", "warning", "error")
+    bad += ["%s=%s" % (k, v) for k, v in table.items() if k in keys and v not in values]
+    if bad:
+        raise ValueError("unknown rule, tag or level: %s" % ", ".join(bad))
+
+
+# --- level resolution --------------------------------------------------------
+
+def _cap(rule):
+    return min(EVIDENCE_CAP.get(rule.evidence, 1), LAYER_CAP.get(rule.layer, 1))
+
+
+def _lookup(table, rule):
+    for key in (rule.id, "family:" + str(rule.get("family")), "layer:" + rule.layer):
+        if key in (table or {}):
+            return table[key]
+    return None
+
+
+def resolve_level(rule, reg, config):
+    """Return level int (0 = off). Order: default, register, config, cap.
+    shortcut: register data (layers_off, overrides, neutral's ai_info) comes with
+    profiles_en in plan 03 step 3; until then a register only gates registers/registers_off."""
+    config = config or {}
+    enabled = set(config.get("enable") or [])
+    on = rule.default_on or rule.id in enabled or bool(enabled & set(rule.get("tags") or []))
+    level = LEVELS.get(rule.level, 1) if on else 0
+    allowed = rule.get("registers")
+    if allowed and reg not in allowed:
+        level = 0
+    if reg in rule.get("registers_off", []):
+        level = 0
+    value = _lookup(config.get("rules"), rule)
+    if value == "off":
+        level = 0
+    elif value == "on":
+        level = level or LEVELS.get(rule.level, 1)
+    elif value is not None:
+        level = LEVELS.get(value, level)
+    return min(level, _cap(rule)) if level else 0
+
+
+# --- running -----------------------------------------------------------------
+
+_QUOTES = [re.compile(r"\"[^\"\n]{1,400}\""), re.compile(r"“[^”\n]{1,400}”")]  # small copy of tu.quote_mask
+
+
+def _quote_mask(text):
+    mask = [False] * len(text)
+    for pat in _QUOTES:
+        for m in pat.finditer(text):
+            mask[m.start():m.end()] = [True] * (m.end() - m.start())
+    return mask
+
+
+class Context(object):
+    def __init__(self, text, register, config):
+        self.raw = text
+        self.mask = build_mask(text)
+        self.units = lang_report(text)["spans"]
+        # rules see English and unknown sentences only: tr and mixed ones are blanked
+        other = list(self.mask)
+        for u in self.units:
+            if u["lang"] in ("tr", "mixed"):
+                other[u["start"]:u["end"]] = [True] * (u["end"] - u["start"])
+        self.text = apply_mask(text, other)
+        self.low = lang_en.en_lower(self.text)
+        self.noquote = apply_mask(self.text, _quote_mask(self.text))
+        self.noquote_low = lang_en.en_lower(self.noquote)
+        self.register = register
+        self.config = config or {}
+        self.sentences = lang_en.split_sentences(self.text)
+        self.paragraphs = split_paragraphs(self.text)
+        self.nwords = len(lang_en.words(self.text))
+
+    def masked_near(self, start, end):
+        return any(self.mask[max(start - 1, 0):min(end + 1, len(self.mask))])
+
+    def need(self, rule):
+        """Hits a count or density rule needs: min, or per300 scaled to the word count."""
+        minimum = rule.get("min", 2)
+        per300 = rule.get("per300")
+        if rule.kind != "density" or per300 is None:
+            return minimum
+        return max(minimum, int(math.ceil(per300 * max(self.nwords, 1) / 300.0)))
+
+
+def _source_text(ctx, rule):
+    if rule.get("skip_quotes"):
+        return ctx.noquote if rule.case == "exact" else ctx.noquote_low
+    return ctx.text if rule.case == "exact" else ctx.low
+
+
+def _make(rule, ctx, start, end, **kw):
+    f = {
+        "id": rule.id, "layer": rule.layer, "start": start, "end": end,
+        "match": ctx.raw[start:end], "message": rule.get("message", ""),
+        "suggestion": rule.get("suggestion"), "fix": None,
+        "evidence": rule.evidence, "source": rule.get("source"),
+        "family": rule.get("family"),
+    }
+    f.update(kw)
+    return f
+
+
+def _excluded(rule, src, start, end):
+    """True when the rule's exclude pattern overlaps the match on its line."""
+    ls = src.rfind("\n", 0, start) + 1
+    le = src.find("\n", end)
+    le = len(src) if le < 0 else le
+    return any(a < end and start < b for a, b in
+               (x.span() for x in rule.excl.finditer(src, max(0, ls - 1), le)))
+
+
+def _run_regex(rule, ctx):
+    src = _source_text(ctx, rule)
+    out = []
+    for m in rule.regex.finditer(src):
+        start, end = m.span(rule.get("group", 0))
+        if start == end or ctx.masked_near(start, end):
+            continue
+        if rule.excl is not None and _excluded(rule, src, start, end):
+            continue
+        out.append(_make(rule, ctx, start, end))
+    return out
+
+
+def _run_count(rule, ctx):
+    """count and density: aggregate the matches of each group, one finding at the first."""
+    src = _source_text(ctx, rule)
+    per = rule.get("per", "doc")
+    groups = {"paragraph": ctx.paragraphs, "sentence": ctx.sentences}.get(per, [(0, len(src))])
+    out = []
+    for gs, ge in groups:
+        hits = [m for m in rule.regex.finditer(src, gs, ge)
+                if not ctx.masked_near(m.start(), m.end())
+                and not (rule.excl is not None and _excluded(rule, src, m.start(), m.end()))]
+        need = ctx.need(rule)
+        if hits and len(hits) >= need:
+            msg = "%s (%d times, threshold %d)" % (rule.get("message", ""), len(hits), need)
+            out.append(_make(rule, ctx, hits[0].start(), hits[0].end(), message=msg, count=len(hits)))
+    return out
+
+
+def _run_rule(rule, ctx):
+    if rule.kind == "regex":
+        return _run_regex(rule, ctx)
+    if rule.kind in ("count", "density"):
+        return _run_count(rule, ctx)
+    # builtin arrives with ozel_en in plan 03 step 4
+    raise ValueError("unknown rule kind: %s" % rule.kind)
+
+
+_DIRECTIVE = re.compile(r"<!--\s*" + DIRECTIVE + r"-(disable-next-line|disable|enable)\b([^>]*?)-->")
+
+
+def _directives(raw):
+    """Return (blocks, nextline): blocks is a list of (start_line, end_line, id).
+    Directives shown inside fenced or inline code are examples, not directives."""
+    idx = LineIndex(raw)
+    code = code_spans(raw)
+    blocks, nextline, open_ = [], {}, {}
+    for m in _DIRECTIVE.finditer(raw):
+        if any(a <= m.start() < b for a, b in code):
+            continue
+        kind = m.group(1)
+        ids = frozenset(x for x in re.split(r"[\s,]+", m.group(2).strip()) if x) or frozenset(["*"])
+        line, _ = idx.pos(m.start())
+        if kind == "disable-next-line":
+            nextline.setdefault(line + 1, set()).update(ids)
+        elif kind == "disable":
+            for i in ids:
+                open_.setdefault(i, line)
+        else:
+            for i in ids:
+                for k in (list(open_) if i == "*" else [i]):
+                    if k in open_:
+                        blocks.append((open_.pop(k), line, k))
+    blocks += [(start, 10 ** 9, k) for k, start in open_.items()]
+    return blocks, nextline
+
+
+def _disabled(f, blocks, nextline):
+    ids = nextline.get(f["line"], ())
+    if "*" in ids or f["id"] in ids:
+        return True
+    return any(s <= f["line"] <= e and k in ("*", f["id"]) for s, e, k in blocks)
+
+
+def _orig_offset(pos, crs):
+    """Map an offset in CRLF-normalized text back to the original text."""
+    return pos + sum(1 for k, i in enumerate(crs) if i - k < pos)
+
+
+def lint(text, register=None, config=None, filename=None):
+    """Lint English text. Returns {"register", "detected_by", "words", "sentences", "findings"}.
+    filename is for register detection, which comes with profiles_en (plan 03 step 3)."""
+    config = config or {}
+    register = register or config.get("register")
+    text = nfc(text)
+    crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
+    text = text.replace("\r\n", "\n")  # work on LF text, report offsets in the original
+    ctx = Context(text, register, config)
+    unknown = [(u["start"], u["end"]) for u in ctx.units if u["lang"] == "unknown"]
+    blocks, nextline = _directives(text)
+    idx = LineIndex(text)
+    out = []
+    for rule in all_rules():
+        lvl = resolve_level(rule, register, config)
+        if not lvl:
+            continue
+        for f in _run_rule(rule, ctx):
+            # in a sentence that may not be English, ai and style drop to info
+            unsure = f["layer"] in ("ai", "style") and any(s <= f["start"] < e for s, e in unknown)
+            f["level"] = LEVEL_NAMES[1 if unsure else lvl]
+            f["line"], f["col"] = idx.pos(f["start"])
+            if not _disabled(f, blocks, nextline):
+                out.append(f)
+    out.sort(key=lambda f: (f["start"], f["id"]))
+    if crs:
+        for f in out:
+            f["start"], f["end"] = _orig_offset(f["start"], crs), _orig_offset(f["end"], crs)
+    return {"register": register, "detected_by": "argument" if register else "default",
+            "words": ctx.nwords, "sentences": len(ctx.sentences), "findings": out}
