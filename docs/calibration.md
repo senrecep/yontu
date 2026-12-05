@@ -149,7 +149,7 @@ The three English sentences labelled `tr` are a two word heading, a short senten
 
 Until yontu English is calibrated (v0.2), its human texts are held to a fixed budget: no warning or error, and at most one info finding per rule, in each of the 9 human texts in `tests_en/fixtures/human/` (three each for `docs`, `commit` and `blog`). The Turkish budget of `max(1, words // 300)` findings is not carried over, because it was never measured.
 
-`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The maintainer writes the 9 texts by hand; until they exist, that test is skipped. A measured budget replaces this one after the English corpus (v0.2).
+`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The 9 texts are public-domain or CC0 excerpts from before 2022-11-30, listed with their sources in `tests_en/fixtures/human/SOURCES.md`. A measured budget replaces this one after the English corpus (v0.2).
 
 ## Turkish sources
 
