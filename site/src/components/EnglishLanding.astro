@@ -17,6 +17,8 @@ const pluginCmd = t.routes[0].code;
   .proof-col h2 { font-size: 24px; line-height: 32px; }
   .proof-col h2:not(:first-child) { margin-top: 40px; }
   .route h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  .slab h3.slab-label { font-family: inherit; }
+  .section-head .legend { margin-top: 16px; }
   /* The full Turkish link label does not fit next to the brand on a phone. */
   .nav-short { display: none; }
   @media (max-width: 479.98px) {
@@ -67,12 +69,23 @@ const pluginCmd = t.routes[0].code;
     <div class="wrap">
       <div class="section-head">
         <h2 id="sample-title">{t.sampleTitle}</h2>
+        <ul class="legend" role="list">
+          <li><del class="legend-cut">abc</del> {t.legendDrop}</li>
+          <li><span class="rule-tag">EAI-03</span> {t.legendRule}</li>
+        </ul>
       </div>
       <div class="slabs">
         <article class="slab slab--rough" aria-labelledby="slab-before">
           <h3 id="slab-before" class="slab-label">{t.sampleBefore}</h3>
           <div class="slab-text">
-            {sample.before.map((p, i) => <p class={i === 0 ? 'slab-title' : ''}>{p}</p>)}
+            {sample.before.map((para, i) => (
+              <p class={i === 0 ? 'slab-title' : ''}>
+                {para.map((s) => {
+                  const tag = s.rule && <sup class="rule-tag">{s.rule}</sup>;
+                  return s.drop ? <del class="cut">{s.t}{tag}</del> : <span>{s.t}{tag}</span>;
+                })}
+              </p>
+            ))}
           </div>
           <Terminal cmd={lintBefore.cmd} lines={lintBefore.lines} summary={lintBefore.summary} />
         </article>
@@ -84,6 +97,8 @@ const pluginCmd = t.routes[0].code;
           <Terminal cmd={lintAfter.cmd} summary={lintAfter.summary} />
         </article>
       </div>
+      <p class="note">{t.sampleKept}</p>
+      <p class="source">{t.sampleSource}</p>
     </div>
   </section>
 
@@ -152,7 +167,7 @@ const pluginCmd = t.routes[0].code;
           </li>
         ))}
       </ul>
-      <p class="note">{t.pipNote}</p>
+      <p class="note">{t.pipNote[0]}<code>{t.pipNote[1]}</code>{t.pipNote[2]}</p>
     </div>
   </section>
 </main>
