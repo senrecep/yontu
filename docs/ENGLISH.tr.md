@@ -20,7 +20,7 @@ Düşünülüp bırakılan adlar: İngilizce araç için ayrı bir marka adı ve
 
 ## Tek depo, iki paket
 
-yontu English ayrı bir depoda değil, aynı depoda ikinci paket olarak durur. Kendi sürüm numarasıyla ayrı yayımlanır ve ayrı bir değişiklik günlüğü tutar. `yontu` paketinden yalnızca [contracts/README.md](../contracts/README.md) dosyasında listelenen adları içe aktarır. Böylece kural yürütücüsü, MCP katmanı ve kanca yardımcıları tek kopya kalır. yontu English'i kuran kişi Türkçe veriyi de kurar, bunun maliyeti küçüktür. İki paketin katkıcıları ya da sürüm temposu ayrışırsa depo ikiye bölünür.
+yontu English ayrı bir depoda değil, aynı depoda ikinci paket olarak durur. Kendi sürüm numarası vardır. Ayrı değişiklik günlüğü ve sürüm etiketi release-please ayarlarında hazırdır, ilk yayımla birlikte oluşur. `yontu` paketinden yalnızca [contracts/README.md](../contracts/README.md) dosyasında listelenen adları içe aktarır. Böylece kural yürütücüsü, MCP katmanı ve kanca yardımcıları tek kopya kalır. yontu English'i kuran kişi Türkçe veriyi de kurar, bunun maliyeti küçüktür. İki paketin katkıcıları ya da sürüm temposu ayrışırsa depo ikiye bölünür.
 
 ## Önce Türkçe
 

@@ -20,7 +20,7 @@ Names that were considered and dropped: a separate brand name for the English to
 
 ## One repository, two packages
 
-yontu English is a second package in the same repository, not a separate repository. It has its own version, changelog and release tag. It imports from `yontu` only the names listed in [contracts/README.md](../contracts/README.md), so the rule runner, the MCP transport and the hook helpers exist once. Someone who installs yontu English also installs the Turkish data; that cost is small. The packages split into two repositories only if their contributors or release pace drift apart.
+yontu English is a second package in the same repository, not a separate repository. It has its own version. Its own changelog and release tag are configured in release-please and appear with the first release. It imports from `yontu` only the names listed in [contracts/README.md](../contracts/README.md), so the rule runner, the MCP transport and the hook helpers exist once. Someone who installs yontu English also installs the Turkish data; that cost is small. The packages split into two repositories only if their contributors or release pace drift apart.
 
 ## Turkish first
 
