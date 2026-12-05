@@ -28,7 +28,7 @@ python3 -m unittest discover -s tests
 /usr/bin/python3 -m unittest discover -s tests    # macOS system Python 3.9
 ```
 
-Both must stay green (294 tests today). Run the CLI from the checkout without installing:
+Both must stay green (296 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
