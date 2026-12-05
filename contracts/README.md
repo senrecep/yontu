@@ -16,13 +16,13 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.textutil.LineIndex` | `(text)` | 0.1.0 |
 | `yontu.textutil.nfc` | `(text)` | 0.1.0 |
 | `yontu.fidelity.number_keys` | `(raw)` | 0.1.0 |
-| `yontu.mcp.Server` | `(handlers=None, tools=None, prompts=None, info=None)` | 0.5.0 |
-| `yontu.mcp.serve` | `(inp=None, out=None, server=None)` | 0.5.0 |
-| `yontu.hook.base_dir` | `(payload)` | 0.5.0 |
-| `yontu.hook.read_only_tool` | `(payload)` | 0.5.0 |
-| `yontu.hook.edited_paths` | `(payload)` | 0.5.0 |
-| `yontu.hook.disabled` | `(dirs)` | 0.5.0 |
-| `yontu.hook.post_edit_output` | `(fmt, payload, msg)` | 0.5.0 |
+| `yontu.mcp.Server` | `(handlers=None, tools=None, prompts=None, info=None)` | 0.4.0 |
+| `yontu.mcp.serve` | `(inp=None, out=None, server=None)` | 0.4.0 |
+| `yontu.hook.base_dir` | `(payload)` | 0.2.0 |
+| `yontu.hook.read_only_tool` | `(payload)` | 0.2.0 |
+| `yontu.hook.edited_paths` | `(payload)` | 0.2.0 |
+| `yontu.hook.disabled` | `(dirs)` | 0.2.0 |
+| `yontu.hook.post_edit_output` | `(fmt, payload, msg)` | 0.2.0 |
 
 "Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
 

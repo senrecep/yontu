@@ -45,8 +45,9 @@ class IzinListesi(unittest.TestCase):
             self.assertNotIn("._", name, "private names are never allowed: " + name)
             obj = _resolve(name)
             self.assertEqual(str(inspect.signature(obj)), sig, name)
-            # "Since" may name a release still to come: a new name ships in the next one.
-            self.assertGreaterEqual(_version(since), (0, 1, 0), name)
+            # "Since" is a shipped release or the next one, which the SEAM_API table names
+            nxt = _version(_table("SEAM_API")[-1][1])
+            self.assertLessEqual(_version(since), max(_version(yontu.__version__), nxt), name)
 
     def test_forbidden_names_are_not_allowed(self):
         allowed = set(r[0] for r in _table("Allowlist"))
@@ -66,9 +67,9 @@ class IzinListesi(unittest.TestCase):
         rows = _table("SEAM_API")
         self.assertEqual(int(rows[-1][0]), yontu.SEAM_API)
         self.assertEqual([int(r[0]) for r in rows], list(range(1, len(rows) + 1)))
-        # Adding a name keeps SEAM_API, so a "Since" may be newer than the value's first
-        # release; the dependent package's lower bound covers it (tests_en/test_paket.py).
-        self.assertGreaterEqual(_version(rows[-1][1]), (0, 1, 0))
+        # the first release of the current value is never older than any "Since" it covers
+        since = max(_version(r[2]) for r in _table("Allowlist"))
+        self.assertGreaterEqual(_version(rows[-1][1]), since)
 
 
 class Semalar(unittest.TestCase):
