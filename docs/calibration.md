@@ -37,7 +37,7 @@ Each priority register needs at least 50 texts, at least 15,000 words in the dev
 
 (b) Published level rate. `lint(text, register=...)` with the default settings, counting `warning` and `error` findings per 1,000 words, by rule. This is the ROADMAP acceptance limit: at most 0.5 per 1,000 words. Evidence ceilings keep `hipotez` rules at `info`, so this measure binds only `hakem`, `veri` and `kaynak` rules. `yogunluk` rules are always `info` and never count.
 
-(c) Separation. The raw rate of a rule on the counter corpus (the same prompts answered by models) divided by its raw rate on the human corpus, and the AUC of per-text rates between the two sets. This is not recall: nobody marked which spans a model wrote badly. AUC describes how well one rule separates the sets; yontu never reports whether a document was written by a model.
+(c) Separation. The raw rate of a rule on the counter corpus (the same prompts answered by models) divided by its raw rate on the human corpus, and the AUC of per-text rates between the two sets. This is not recall: nobody marked which spans a model wrote badly. AUC describes how well one rule separates the sets; yontu never reports whether a document was written by a model. `scripts/calibrate.py` has no command for separation yet: the ratio and the AUC are pending, and every step below that needs them waits for that command.
 
 (d) `tdk` candidate rate. `tdk` findings per 1,000 words in the human corpus. Third-party text has real spelling mistakes, so this is not a false positive rate. Precision is known only after a person labels a sample of the findings: at most 30 per rule, each marked as a real mistake or a false alarm. A `tdk` rule that raises false alarms is fixed, not lowered.
 
@@ -174,7 +174,7 @@ The "Turkish done" gate reads these measures for `teknik` and `commit`:
 | At least 50 third-party human texts per register | `corpus` in the measurement file, `--sayim` |
 | No `ai-iz` or `stil` rule above 0.5 published warnings or errors per 1,000 words | (b) on the development part, `--sinir 0.5` prints nothing; held-out rates reported |
 | Precision of every `tdk` rule that fires on the human corpus is known | (d) and the labelled sample |
-| Separation of every `ai-iz` rule is published | (c) |
+| Separation of every `ai-iz` rule is published | (c); no command yet |
 | At least one `veri` rule, or a written note that none passed | rule data or this document |
 
 A rule outside the `tdk` layer above the limit in the development part drops to `info` for that register in `profiles.json`; when it is above the limit in every priority register, its `level` drops in the rule file. `tdk` rules are fixed under measure (d), never lowered.
@@ -185,4 +185,4 @@ A rule outside the `tdk` layer above the limit in the development part drops to 
 
 ## Model drift
 
-Models change, so separation measured on old answers goes stale. Before a release PR that bumps the minor version of `yontu` is merged, and at least every 6 months, the maintainer answers the same prompts with current models and reruns the measurement for `veri` and `warning` rules only. A rule whose separation fell below 2 becomes `hipotez` or is retired in the next minor release. Each run adds a dated measurement file under `docs/calibration/`. This is done by hand, not in CI.
+Models change, so separation measured on old answers goes stale. Before a release PR that bumps the minor version of `yontu` is merged, and at least every 6 months, the maintainer answers the same prompts with current models and measures separation again for `veri` and `warning` rules only, once measure (c) has a command. A rule whose separation fell below 2 becomes `hipotez` or is retired in the next minor release. Each run adds a dated measurement file under `docs/calibration/`. This is done by hand, not in CI.
