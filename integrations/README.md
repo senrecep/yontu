@@ -16,9 +16,9 @@ Pick the smallest setup that does the job. Token figures are estimates (characte
 
 | Profile | What loads | Always in context | Claude Code |
 |---|---|---|---|
-| lite | skill only; the skill runs the linter through the shell | about 130 tokens (skill description) | `/plugin install yontu-lite@yontu`, or `install.sh --profile lite` |
+| lite | skill only; the skill runs the linter through the shell | about 185 tokens (skill description) | `/plugin install yontu-lite@yontu`, or `install.sh --profile lite` |
 | standard | lite plus the hooks | same; hooks add nothing until they report | `install.sh --profile standard` |
-| full | standard plus the MCP server (3 tools) | about 150 plus 100 for the MCP instructions, and up to 785 for tool schemas if the agent loads them upfront | `/plugin install yontu@yontu` |
+| full | standard plus the MCP server (3 tools) | about 210 plus 100 for the MCP instructions, and up to 785 for tool schemas if the agent loads them upfront | `/plugin install yontu@yontu` |
 
 The MCP server lists `lint_text`, `compare_texts` and `get_style_guide`. Set `YONTU_MCP_TOOLS=full` in its env to list all 9 tools (about 1,790 tokens of schemas). The server still answers the other 6 when called, but most clients show the model only listed tools, so set the variable if you need `fix_text`, `text_stats`, `explain_rule`, `list_profiles`, `get_profile` or `lang_report`.
 
