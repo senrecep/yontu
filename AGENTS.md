@@ -11,8 +11,10 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
+| `english/yontu-english/` | The English package `yontu-english` (in progress): `pyproject.toml`, `SKILL.md`, `server.json`, `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
 | `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
+| `tests_en/` | English suite; `tests_en/ortak_en.py` holds shared paths and loaders |
 | `integrations/<agent>/` | Config and hook files per agent; status table in `integrations/README.md` |
 | `.claude-plugin/`, `hooks/`, `commands/` | Claude Code plugin, hooks and slash commands |
 | `docs/research/` | Dated background notes, not rule sources. Fix spelling only; keep the findings as dated |
@@ -21,14 +23,15 @@ There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/y
 
 ## Commands
 
-Run the suite on the newest and the oldest supported Python:
+Run both suites on the newest and the oldest supported Python:
 
 ```
 python3 -m unittest discover -s tests
-/usr/bin/python3 -m unittest discover -s tests    # macOS system Python 3.9
+python3 -m unittest discover -s tests_en
+docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-Both must stay green (296 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 296 tests, English suite 32 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
