@@ -4,7 +4,7 @@ yontu ships three things. Each agent can use any subset.
 
 | Part | What it is | How it gets installed |
 |---|---|---|
-| Skill | `skills/yontu/` (SKILL.md, references, offline linter); the English skill, in progress, is `english/yontu-english/` | `scripts/install.sh`, `npx skills add`, or a copy; for the English skill, the zip from `scripts/package-skill.sh --skill yontu-english`, which carries its own copy of `yontu` (`install.sh` installs only `skills/yontu/`) |
+| Skill | `skills/yontu/` (SKILL.md, references, offline linter); the English skill is `english/yontu-english/` | `scripts/install.sh` (`--skill yontu-english` for the English one), `npx skills add`, or a copy; for claude.ai, the zip from `scripts/package-skill.sh` (`--skill yontu-english` for the English one) |
 | MCP server | `yontu mcp`, stdio, no dependencies | one config entry per agent, see below |
 | Hooks | `yontu hook --format <agent> --event post-edit\|stop` | Claude Code plugin, or a manual hook file |
 
@@ -31,26 +31,36 @@ The configs here call `yontu`. Make it available in one of these ways:
 
 GUI apps (Claude Desktop, some IDEs) often do not see your shell PATH. Use absolute paths there.
 
+## yontu-english
+
+The English package `yontu-english` installs the same way, with its own names. It can sit next to yontu: each package lints only its own language.
+
+- Command: `yontu-english mcp` (`pipx install yontu-english`), or without an install `python3 /path/to/yontu/english/yontu-english/scripts/yontu_english mcp`. That folder holds a `scripts/yontu` link to `skills/yontu/scripts/yontu`, so no `yontu` install is needed either.
+- Server name `yontu-english`. It lists `lint_text`, `compare_texts` and `get_style_guide`, the same names as yontu, so the agent must keep tools apart by server; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
+- Files: `codex/config.english.toml`, `gemini-cli/settings.english.json`, `opencode/opencode.english.json`. For any other agent, copy its yontu MCP entry, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp`.
+- Hook: Claude Code post-edit only, through the `yontu-english` plugin. No Stop hook and no hook files for other agents.
+- Skill: `scripts/install.sh --skill yontu-english` or `npx skills add https://github.com/senrecep/yontu/tree/main/english/yontu-english` (a local clone path to that folder was tested; the GitHub URL form was not). `npx skills add senrecep/yontu` offers only the yontu skill, since it does not look under `english/`.
+
 ## Status per agent
 
-| Agent | Skill | MCP | Hooks | Folder |
-|---|---|---|---|---|
-| Claude Code | verified | verified | verified (plugin) | [claude-code](claude-code/) |
-| Codex CLI | documented | config parsed by `codex mcp list` | output checked against the 0.142.0 schemas, not run in a session | [codex](codex/) |
-| Cursor | documented | documented | `postToolUse` documented, tool names not tested yet | [cursor](cursor/) |
-| Gemini CLI | verified (extension) | verified (`gemini mcp list`) | fields read from the 0.58.0 source, not run in a session | [gemini-cli](gemini-cli/) |
-| Antigravity | documented | documented | Stop only, from the reference in `agy`, not run | [antigravity](antigravity/) |
-| Hermes | documented | documented | none (no feedback hook) | [hermes](hermes/) |
-| OpenCode | documented | verified (`opencode mcp list`) | none | [opencode](opencode/) |
-| Windsurf | documented | path not tested yet | none | [windsurf](windsurf/) |
-| GitHub Copilot | documented | standard VS Code shape | `postToolUse` documented, not tested | [copilot](copilot/) |
-| Cline | documented | documented | none | [cline](cline/) |
-| Zed | not tested yet | documented | none | [zed](zed/) |
-| claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | remote connector planned for v0.2 | none | [claude-ai](claude-ai/) |
-| Claude Desktop | zip upload | documented | none | [claude-desktop](claude-desktop/) |
-| Any other agent | `AGENTS.md` snippet | any stdio MCP client | none | [generic](generic/) |
+| Agent | Skill | MCP | Hooks | yontu-english | Folder |
+|---|---|---|---|---|---|
+| Claude Code | verified | verified | verified (plugin) | verified (plugin, local marketplace) | [claude-code](claude-code/) |
+| Codex CLI | documented | config parsed by `codex mcp list` | output checked against the 0.142.0 schemas, not run in a session | documented (`config.english.toml`) | [codex](codex/) |
+| Cursor | documented | documented | `postToolUse` documented, tool names not tested yet | generic snippet | [cursor](cursor/) |
+| Gemini CLI | verified (extension) | verified (`gemini mcp list`) | fields read from the 0.58.0 source, not run in a session | MCP verified (`gemini mcp list`), no extension | [gemini-cli](gemini-cli/) |
+| Antigravity | documented | documented | Stop only, from the reference in `agy`, not run | generic snippet | [antigravity](antigravity/) |
+| Hermes | documented | documented | none (no feedback hook) | generic snippet | [hermes](hermes/) |
+| OpenCode | documented | verified (`opencode mcp list`) | none | documented (`opencode.english.json`) | [opencode](opencode/) |
+| Windsurf | documented | path not tested yet | none | generic snippet | [windsurf](windsurf/) |
+| GitHub Copilot | documented | standard VS Code shape | `postToolUse` documented, not tested | generic snippet | [copilot](copilot/) |
+| Cline | documented | documented | none | generic snippet | [cline](cline/) |
+| Zed | not tested yet | documented | none | generic snippet | [zed](zed/) |
+| claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | remote connector planned for v0.2 | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
+| Claude Desktop | zip upload | documented | none | zip upload, not tested yet | [claude-desktop](claude-desktop/) |
+| Any other agent | `AGENTS.md` snippet | any stdio MCP client | none | generic snippet | [generic](generic/) |
 
-"verified" means run against the installed tool on 2026-11-06 (Claude Code, Codex 0.142.0, Gemini CLI 0.58.0, OpenCode). "documented" means taken from the agent's docs, not run. The protocol side of the MCP server is covered by `tests/test_mcp.py`, and every hook format by `tests/test_hook.py`.
+"verified" means run against the installed tool on 2026-11-06 (Claude Code, Codex 0.142.0, Gemini CLI 0.58.0, OpenCode); for the yontu-english column, on 2026-12-05 (Claude Code 2.1.336, Gemini CLI 0.68.0). "generic snippet" means the rule above. "documented" means taken from the agent's docs, not run. The protocol side of the MCP server is covered by `tests/test_mcp.py`, and every hook format by `tests/test_hook.py`.
 
 ## Hook behavior
 

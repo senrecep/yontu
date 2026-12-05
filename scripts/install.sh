@@ -1,12 +1,13 @@
 #!/bin/sh
-# Install the yontu skill into the skill folders of local agents.
+# Install the yontu (or yontu-english) skill into the skill folders of local agents.
 # Dry run by default. Touches only the skill folders, never agent configs. No network.
 # --profile standard|full also prints the hook and MCP config to merge by hand.
 set -u
 
 usage() {
 	cat <<'EOF'
-Usage: scripts/install.sh [agents] [--profile lite|standard|full] [--apply] [--copy] [--force]
+Usage: scripts/install.sh [agents] [--skill yontu|yontu-english] [--profile lite|standard|full]
+                          [--apply] [--copy] [--force]
 
 Agents (one or more):
   --claude        ~/.claude/skills/yontu
@@ -16,6 +17,7 @@ Agents (one or more):
   --antigravity   ~/.gemini/config/skills/yontu
   --hermes        ~/.hermes/skills/yontu
   --all           all of the above
+  (with --skill yontu-english the folder is named yontu-english)
 
 Profiles (what the agent loads; docs/CONTEXT.md lists the token cost):
   lite       skill only (default)
@@ -23,6 +25,7 @@ Profiles (what the agent loads; docs/CONTEXT.md lists the token cost):
   full       skill, plus the hook and MCP server config to merge by hand
 
 Options:
+  --skill S     yontu (default, Turkish) or yontu-english (also --skill=S)
   --profile P   one of the profiles above (also --profile=P)
   --apply       make the changes (without it, only print what would happen)
   --copy        copy the skill instead of linking to this checkout
@@ -36,18 +39,12 @@ EOF
 
 here=$(cd "$(dirname "$0")" && pwd -P) || exit 1
 root=$(dirname "$here")
-src="$root/skills/yontu"
-
-if [ ! -f "$src/SKILL.md" ]; then
-	echo "error: $src/SKILL.md not found" >&2
-	exit 1
-fi
 if [ -z "${HOME:-}" ]; then
 	echo "error: HOME is not set" >&2
 	exit 1
 fi
 
-apply=0 copy=0 force=0 agents="" profile=lite
+apply=0 copy=0 force=0 agents="" profile=lite skill=yontu
 add() {
 	case " $agents " in
 	*" $1 "*) ;;
@@ -59,6 +56,13 @@ set_profile() {
 	case "$1" in
 	lite | standard | full) profile=$1 ;;
 	*) echo "error: --profile takes lite, standard or full" >&2; exit 2 ;;
+	esac
+}
+
+set_skill() {
+	case "$1" in
+	yontu | yontu-english) skill=$1 ;;
+	*) echo "error: --skill takes yontu or yontu-english" >&2; exit 2 ;;
 	esac
 }
 
@@ -78,6 +82,15 @@ while [ $# -gt 0 ]; do
 		set_profile "$1"
 		shift
 		;;
+	--skill=*) set_skill "${arg#--skill=}" ;;
+	--skill)
+		if [ $# -eq 0 ]; then
+			echo "error: --skill needs a value" >&2
+			exit 2
+		fi
+		set_skill "$1"
+		shift
+		;;
 	--apply) apply=1 ;;
 	--copy) copy=1 ;;
 	--force) force=1 ;;
@@ -90,19 +103,38 @@ if [ -z "$agents" ]; then
 	exit 2
 fi
 
+# cp -RL for yontu-english: its scripts/yontu link to skills/yontu/scripts/yontu becomes files.
+if [ "$skill" = yontu ]; then
+	src="$root/skills/yontu" cli=yontu script=yontu cpflags=-R tools=YONTU_MCP_TOOLS nfull=9
+else
+	src="$root/english/yontu-english" cli=yontu-english script=yontu_english cpflags=-RL
+	tools=YONTU_ENGLISH_MCP_TOOLS nfull=6
+fi
+if [ ! -f "$src/SKILL.md" ]; then
+	echo "error: $src/SKILL.md not found" >&2
+	exit 1
+fi
+
 target() {
 	case "$1" in
-	claude) echo "$HOME/.claude/skills/yontu" ;;
-	codex) echo "$HOME/.agents/skills/yontu" ;;
-	cursor) echo "$HOME/.cursor/skills/yontu" ;;
-	gemini) echo "$HOME/.gemini/skills/yontu" ;;
-	antigravity) echo "$HOME/.gemini/config/skills/yontu" ;;
-	hermes) echo "$HOME/.hermes/skills/yontu" ;;
+	claude) echo "$HOME/.claude/skills/$skill" ;;
+	codex) echo "$HOME/.agents/skills/$skill" ;;
+	cursor) echo "$HOME/.cursor/skills/$skill" ;;
+	gemini) echo "$HOME/.gemini/skills/$skill" ;;
+	antigravity) echo "$HOME/.gemini/config/skills/$skill" ;;
+	hermes) echo "$HOME/.hermes/skills/$skill" ;;
 	esac
 }
 
 # Config to merge by hand: "<file under integrations/> -> <agent config>".
 hook_config() {
+	if [ "$skill" = yontu-english ]; then
+		case "$1" in
+		claude) echo "the plugin: /plugin install yontu-english@yontu (post-edit only)" ;;
+		*) echo "none (yontu-english has a hook only in the Claude Code plugin)" ;;
+		esac
+		return
+	fi
 	case "$1" in
 	claude) echo "claude-code/README.md (hooks block) -> ~/.claude/settings.json" ;;
 	codex) echo "codex/hooks.json -> ~/.codex/hooks.json" ;;
@@ -114,6 +146,15 @@ hook_config() {
 }
 
 mcp_config() {
+	if [ "$skill" = yontu-english ]; then
+		case "$1" in
+		claude) echo "run: claude mcp add yontu-english -- python3 \"$src/scripts/yontu_english\" mcp" ;;
+		codex) echo "codex/config.english.toml -> ~/.codex/config.toml" ;;
+		gemini) echo "gemini-cli/settings.english.json -> ~/.gemini/settings.json" ;;
+		*) echo "README.md, yontu-english section: the yontu entry with yontu-english mcp" ;;
+		esac
+		return
+	fi
 	case "$1" in
 	claude) echo "run: claude mcp add yontu -- python3 \"$src/scripts/yontu\" mcp" ;;
 	codex) echo "codex/config.toml -> ~/.codex/config.toml" ;;
@@ -152,7 +193,7 @@ for agent in $agents; do
 	fi
 	run mkdir -p "$(dirname "$dest")"
 	if [ "$copy" -eq 1 ]; then
-		run cp -R "$src" "$dest"
+		run cp "$cpflags" "$src" "$dest"
 		if [ "$apply" -eq 1 ]; then
 			find "$dest" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
 		fi
@@ -181,10 +222,11 @@ for agent in $agents; do
 	fi
 done
 echo
-echo "The configs call 'yontu'. Without a pip install, use 'python3 \"$src/scripts/yontu\"'"
+echo "The configs call '$cli'. Without a pip install, use 'python3 \"$src/scripts/$script\"'"
 echo "in its place, followed by 'hook ...' or 'mcp'."
 if [ "$profile" = full ]; then
-	echo "The MCP server lists 3 tools. Set YONTU_MCP_TOOLS=full in its env for all 9."
+	echo "The MCP server lists 3 tools. Set $tools=full in its env for all $nfull."
 	echo "In Claude Code the plugin gives all of this: /plugin marketplace add senrecep/yontu"
+	[ "$skill" = yontu ] || echo "then /plugin install yontu-english@yontu"
 fi
 exit "$status"

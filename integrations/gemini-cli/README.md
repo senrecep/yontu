@@ -26,6 +26,10 @@ Merge `settings.json` into `~/.gemini/settings.json` or `.gemini/settings.json`,
 
 Gemini CLI starts no MCP server, user-level ones included, in a folder you have not trusted. `gemini mcp list` then shows the server as `Disabled`.
 
+## yontu-english
+
+The English package has no Gemini CLI extension. `gemini extensions install` takes a repository or a local path and reads `gemini-extension.json` at its root, with no option for a subfolder (checked with `gemini extensions install --help`, Gemini CLI 0.68.0, 2026-12-05), so the root extension stays Turkish only. Add the MCP server by hand: merge `settings.english.json` into the same settings file, or run `gemini mcp add -s user yontu-english yontu-english mcp`. Install the command with `pipx install yontu-english`. For the skill, use `scripts/install.sh --skill yontu-english --gemini --apply`. There is no English hook for Gemini CLI.
+
 ## Hooks (opt-in)
 
 Merge `hooks.settings.json` into the same settings file.
@@ -37,5 +41,6 @@ Merge `hooks.settings.json` into the same settings file.
 ## Status
 
 - `settings.json`: `gemini mcp list` shows `yontu ... Connected` in a trusted folder.
+- `settings.english.json` shape: `gemini mcp list` shows `yontu-english ... Connected` next to `yontu` (Gemini CLI 0.68.0, 2026-12-05, isolated `HOME`, with `python3 <checkout>/english/yontu-english/scripts/yontu_english` in place of `yontu-english`, since the package is not on PyPI yet).
 - Extension: `gemini extensions validate` passes, and `gemini mcp list` shows `yontu ... Connected` with the extension linked (Gemini CLI 0.58.0, 2026-11-06).
 - Hook field names (`tool_input`, `prompt_response`, `stop_hook_active`, `hookSpecificOutput.additionalContext`, `decision: deny`) and tool names `write_file`, `replace`: read from the Gemini CLI 0.58.0 source. Not run in a live session.
