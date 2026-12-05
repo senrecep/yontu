@@ -1,6 +1,6 @@
 // Text for /english/, the yontu English product page. English only.
 // Terminal output below is real: yontu-english 0.0.0 run from the repository
-// checkout on the sample shown on the page.
+// checkout on the sample shown on the page, with the command as shown.
 
 export const en = {
   htmlLang: 'en',
@@ -92,7 +92,7 @@ export const sample = {
 };
 
 export const lintBefore = {
-  cmd: 'yontu-english lint notes.md --register docs',
+  cmd: 'python3 english/yontu-english/scripts/yontu_english lint notes.md --register docs',
   lines: [
     'notes.md:3:53: info EAI-03 [ai] A trailing "-ing" clause adds a vague comment on significance "highlighting" -> cut the clause or state the concrete fact behind it',
     'notes.md:3:95: info EAI-07 [ai] Didactic aside: "it\'s important to note" "It\'s important to note" -> drop the frame and state the point',
@@ -104,7 +104,7 @@ export const lintBefore = {
 };
 
 export const lintAfter = {
-  cmd: 'yontu-english lint notes-new.md --register docs',
+  cmd: 'python3 english/yontu-english/scripts/yontu_english lint notes-new.md --register docs',
   summary: 'notes-new.md: 0 errors, 0 warnings, 0 info · docs (argument)',
 };
 
@@ -112,7 +112,7 @@ export const gate = {
   old: 'The new parser is the core of the build. The cache skips unchanged files because it hashes each input.',
   // The new text split around the added fact, so the page can mark it.
   new: ['The new parser is the core of the build. The cache skips ', '90% of', ' unchanged files because it hashes each input.'],
-  cmd: 'yontu-english compare notes-new.md notes-bad.md',
+  cmd: 'python3 english/yontu-english/scripts/yontu_english compare notes-new.md notes-bad.md',
   lines: ['error SD-01 New number: 90%'],
   summary: 'fidelity: 1 errors, 0 warnings',
   exit: 1,
