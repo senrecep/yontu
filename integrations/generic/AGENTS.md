@@ -28,3 +28,16 @@ Workflow:
 Register notes: `akademik` allows `-mAktAdIr`, passive and semicolons. `hukuk` gets TDK and fidelity checks only, no rewrite unless asked. `edebi` gets TDK fixes only. `sohbet` answers first, with no praise opener and no "Umarım yardımcı olur" closer.
 
 Output: for a rewrite, return only the text. For a review, list span, problem, fix and rule id, grouped by structure, sentence and surface, and say plainly when nothing needs to change.
+
+## English prose (yontu-english)
+
+Apply this section to English text only. Leave Turkish text, and the Turkish sentences of a mixed document, to the section above.
+
+Tools, in this order of preference:
+- MCP server `yontu-english`: `lint_text`, `compare_texts`, `get_style_guide` (pass a register such as `docs`, `commit` or `blog`). The names match yontu's tools; call the ones of the `yontu-english` server.
+- CLI: `yontu-english lint FILE [--register ID]`, `yontu-english compare OLD NEW`.
+- Neither available: follow the rules below by hand.
+
+No English rule is an `error`. `ai` findings are hints with an evidence label; `hipotez` ones are weak hints. It is not an AI detector and does not check grammar or spelling.
+
+Hard rules: keep every claim, number, date, name, negation and modal verb. Do not edit code, URLs or quotations. Do not add an em dash inside a sentence. Delete chatbot residue, such as a closing offer of more help, instead of rewording it. Compare the old and new text and revert any edit that adds a fact.

@@ -30,6 +30,22 @@ Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokeni
 | `yontu` after | about 154 | skill about 1.6k |
 | `yontu-lite` | about 129 | skill about 1.6k |
 
+## yontu-english
+
+The English package, measured the same way on 2026-12-05. Tool names carry the `mcp__plugin_yontu-english_yontu-english__` prefix of the `yontu-english` plugin.
+
+| Layer | Loads | Tokens |
+|---|---|---|
+| Skill name and description | always (skill listing) | 142 |
+| MCP instructions | always, when the server is on | 65 |
+| MCP tool names | always, with tool search (Claude Code) | 45 (3 tools) |
+| MCP tool schemas | always, in agents without tool search | 715 (3 tools) |
+| MCP tool schemas, `YONTU_ENGLISH_MCP_TOOLS=full` | same | 1,135 (6 tools) |
+| Hook | only when it reports a finding | 0 |
+| SKILL.md body | when the skill triggers | 970 |
+
+`claude plugin details` for `yontu-english` (Claude Code 2.1.336): about 132 always on, skill about 870 on invoke, MCP not counted.
+
 ## A typical task
 
 Rewrite a short blog post, run the checklist once. "Lint the input" was measured again on 2026-11-06 on a 144-word blog post with 15 findings.
