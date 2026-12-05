@@ -333,16 +333,18 @@ class KorDegerlendirme(unittest.TestCase):
         self.assertEqual(_run("--derlem", hum, "--kural", rules[0], "--kor-paket",
                               os.path.join(ROOT, "docs", "kor-test")), 2)
         self.assertFalse(os.path.exists(os.path.join(ROOT, "docs", "kor-test")))
-        self.assertEqual(_run("--derlem", hum, "--kural", "YOK-99", "--kor-paket", out), 2)
-        # a link at a file name inside the corpus must not carry the text out
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(cal.main(["--derlem", hum, "--kural", "YOK-99", "--kor-paket",
+                                       os.path.join(hum, "kor-yok")]), 2)
+        self.assertIn("unknown rule", err.getvalue())
+        # a linked folder inside the corpus must not carry the text out
         outside = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, outside)
         linked = os.path.join(hum, "kor2")
         os.makedirs(linked)
         for name in ("paket", "anahtar"):
-            os.makedirs(os.path.join(linked, name))
-            os.symlink(os.path.join(outside, name + ".tsv"),
-                       os.path.join(linked, name, name + ".tsv"))
+            os.symlink(outside, os.path.join(linked, name))
         self.assertEqual(_run("--derlem", hum, "--kural", rules[0], "--kor-paket", linked), 2)
         self.assertEqual(os.listdir(outside), [])
 
