@@ -14,7 +14,7 @@ Usage:
       the measurement JSON with the precision of each labelled tdk rule
   scripts/calibrate.py --derlem DIR --karsi DIR2 --kural ID,ID --kor-paket DIR/kor
       a shuffled blind review package and its key; written under DIR only
-  scripts/calibrate.py --kor-sonuc DIR/kor/anahtar.tsv --etiket A.tsv --etiket B.tsv
+  scripts/calibrate.py --kor-sonuc DIR/kor/anahtar/anahtar.tsv --etiket A.tsv --etiket B.tsv
       precision per rule and Krippendorff's alpha, as JSON on stdout
 
 DIR holds the texts and a manifest.tsv with the columns
@@ -423,8 +423,8 @@ def main(argv=None):
         if args.tdk_ornek:
             target = guard(args.tdk_ornek, args.derlem)
         if args.kor_paket:  # each file is checked, since a link at either name could lead out
-            targets = [guard(os.path.join(args.kor_paket, n), args.derlem)
-                       for n in ("paket.tsv", "anahtar.tsv")]
+            targets = [guard(os.path.join(args.kor_paket, n, n + ".tsv"), args.derlem)
+                       for n in ("paket", "anahtar")]  # apart, so paket/ can be handed out whole
             rule_ids = [r for r in (args.kural or "").split(",") if r]
             for rid in rule_ids:
                 if engine.rule_by_id(rid) is None:
@@ -458,8 +458,9 @@ def main(argv=None):
         return 0
     if args.kor_paket:
         package, key = blind_package(sources, rule_ids, args.adet)
-        if not os.path.isdir(os.path.dirname(targets[0])):
-            os.makedirs(os.path.dirname(targets[0]))
+        for t in targets:
+            if not os.path.isdir(os.path.dirname(t)):
+                os.makedirs(os.path.dirname(t))
         write_tsv(targets[0], ("ornek", "metin", "etiket"), package)
         write_tsv(targets[1], ("ornek", "kural", "kaynak", "path", "start", "end"), key)
         print("wrote %d spans to %s" % (len(package), args.kor_paket))

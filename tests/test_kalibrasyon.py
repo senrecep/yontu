@@ -299,15 +299,16 @@ class KorDegerlendirme(unittest.TestCase):
         out = os.path.join(hum, "kor")
         self.assertEqual(_run("--derlem", hum, "--karsi", karsi, "--kural", ",".join(rules),
                               "--adet", "2", "--kor-paket", out), 0)
-        names, package = _tsv(os.path.join(out, "paket.tsv"))
+        names, package = _tsv(os.path.join(out, "paket", "paket.tsv"))
         self.assertEqual(names, ["ornek", "metin", "etiket"])
-        _, key = _tsv(os.path.join(out, "anahtar.tsv"))
+        _, key = _tsv(os.path.join(out, "anahtar", "anahtar.tsv"))
+        self.assertEqual(os.listdir(os.path.join(out, "paket")), ["paket.tsv"])
         self.assertEqual(sorted(r["ornek"] for r in package), sorted(r["ornek"] for r in key))
         self.assertEqual([r["ornek"] for r in package], sorted(r["ornek"] for r in package))
         per = collections.Counter((r["kural"], r["kaynak"]) for r in key)
         self.assertLessEqual(max(per.values()), 2)
         self.assertTrue(any(k == "model" for _, k in per))
-        with io.open(os.path.join(out, "paket.tsv"), encoding="utf-8") as fh:
+        with io.open(os.path.join(out, "paket", "paket.tsv"), encoding="utf-8") as fh:
             body = fh.read()
         for word in rules + ["insan", "model", "a.md", "t.md"]:
             self.assertNotIn(word, body)
@@ -320,8 +321,10 @@ class KorDegerlendirme(unittest.TestCase):
         self.addCleanup(shutil.rmtree, outside)
         linked = os.path.join(hum, "kor2")
         os.makedirs(linked)
-        for name in ("paket.tsv", "anahtar.tsv"):
-            os.symlink(os.path.join(outside, name), os.path.join(linked, name))
+        for name in ("paket", "anahtar"):
+            os.makedirs(os.path.join(linked, name))
+            os.symlink(os.path.join(outside, name + ".tsv"),
+                       os.path.join(linked, name, name + ".tsv"))
         self.assertEqual(_run("--derlem", hum, "--kural", rules[0], "--kor-paket", linked), 2)
         self.assertEqual(os.listdir(outside), [])
 
