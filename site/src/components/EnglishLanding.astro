@@ -12,6 +12,12 @@ const home = `${base}english/`;
 const repo = 'https://github.com/senrecep/yontu';
 const pluginCmd = t.routes[0].code;
 ---
+<style is:inline>
+  /* global.css styles these at the heading levels Landing.astro uses; this page sits one level higher. */
+  .proof-col h2 { font-size: 24px; line-height: 32px; }
+  .proof-col h2:not(:first-child) { margin-top: 40px; }
+  .route h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+</style>
 <a class="skip" href="#main">{t.skip}</a>
 
 <header class="nav-shell">
