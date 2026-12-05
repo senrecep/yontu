@@ -69,24 +69,29 @@ def opens(masked, unit):
         return False
     if unit["evidence"]["hard_tr"]:
         return True
-    seg = masked[unit["start"]:unit["end"]]
-    n, tr, en = tu.share(" ".join(w for w in tu.words(seg) if not w.isupper()))
+    n, tr, en = tu.share(_no_caps(masked[unit["start"]:unit["end"]]))
     return tr >= 1 and tr > en
+
+
+def _no_caps(masked):
+    return " ".join(w for w in tu.words(masked) if not w.isupper())
 
 
 def _turkish_findings(text, **kw):
     """engine.lint findings outside the English and UNKNOWN sentences of text
-    (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence.
+    (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence
+    and the text as a whole is not Turkish (is_turkish).
     The gate reads the linter's own sentence decision, so a Turkish sentence next to
     English ones is not skipped."""
     masked = tu.prose(tu.nfc(text))
+    # Turkish typed without Turkish letters (kurduk, yaziyoruz) shows no sentence evidence;
+    # is_turkish reads its verb endings over the whole text
+    whole = tu.is_turkish(_no_caps(masked))
     # the language report runs no rule, so an English file is turned away cheaply
-    if not any(opens(masked, u) for u in engine.lang_report(text)["spans"]):
+    if not whole and not any(opens(masked, u) for u in engine.lang_report(text)["spans"]):
         return None
     res = engine.lint(text, lang_report=True, **kw)
     units = res["lang_report"]["spans"]
-    if not any(opens(masked, u) for u in units):
-        return None
     # drop by the other languages, as engine._turkish_only does: a finding that starts between
     # sentences (the newline before a list marker) belongs to no unit and stays
     other = [u for u in units if u["lang"] in ("en", "unknown")]

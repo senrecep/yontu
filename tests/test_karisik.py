@@ -212,6 +212,22 @@ class Gate(Base):
             self.assertIsNone(hook.lint_reply(t, self.tmp, "info"), t)
             self.assertIsNone(hook.lint_file(self.write("en.md", t), "info"), t)
 
+    def test_turkish_without_turkish_letters_opens(self):
+        # no ğ, ı, ş and no _TR_WORDS word: only the verb endings show the language
+        for t in ("Projeyi kurduk. Hatalari duzeltiyoruz. Testleri yaziyoruz. "
+                  "Raporu hazirliyoruz . Herkes geliyor.\n",
+                  "Toplantiya geliyoruz. Sunumu hazirladik. Musteriye gonderdik , "
+                  "onay bekliyoruz.\n"):
+            self.assertTrue(tu.is_turkish(t), t)
+            self.assertEqual([f["id"] for f in hook.lint_reply(t, self.tmp, "error")],
+                             ["SP-01"], t)
+            self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
+                             ["SP-01"], t)
+
+    def test_acronym_list_is_not_turkish(self):
+        t = "- CLI\n- API\n- CI\n- MIT\n- UI\n- IDE\n- SDK\n- JSON\n- HTTP ,\n"
+        self.assertIsNone(hook.lint_file(self.write("en.md", t), "info"))
+
     def test_turkish_sentence_still_opens(self):
         t = "## CLI\n\nKurulum için pip yeterli , başka adım yok.\n"
         self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
