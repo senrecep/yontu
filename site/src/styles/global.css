@@ -174,6 +174,7 @@ a:hover { text-decoration-thickness: 2px; }
   font-size: 20px;
   line-height: 28px;
   letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 /* Floating nav */
@@ -225,7 +226,7 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--chalk);
 }
 .nav-end { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
-.btn-head.icon-only { padding: 8px; }
+.btn-head.icon-only { padding: 8px; flex-shrink: 0; }
 
 .menu-toggle .bars {
   position: relative;
@@ -335,6 +336,8 @@ a:hover { text-decoration-thickness: 2px; }
 /* Hero */
 .hero { padding: 128px 0 64px; }
 .hero-grid { display: grid; gap: 48px; align-items: center; }
+/* Grid items default to min-width: auto, so a long command line would widen the page. */
+.hero-grid > * { min-width: 0; }
 .hero-copy { max-width: 680px; }
 .hero-sub {
   margin-top: 24px;

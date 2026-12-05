@@ -12,6 +12,7 @@ export const en = {
   brand: 'yontu English',
   home: 'yontu English home',
   turkishLink: 'Checking Turkish? Use yontu',
+  turkishLinkShort: 'Turkish',
   copy: 'Copy',
   copied: 'Copied',
 
