@@ -1,0 +1,181 @@
+"""The yontu-english command line and stats_en (plan 03 steps 7 and 8)."""
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+
+from ortak_en import EN, FIX, ROOT, check
+from yontu_english import cli, engine, stats_en
+
+AI_TEXT = ("It's important to note that the new parser serves as a bridge between teams. "
+           "I hope this helps! The parser is able to read files in order to save time.\n")
+STATS_KEYS = {"register", "tur", "detected_by", "words", "sentences", "paragraphs", "sentence_mean",
+              "sentence_stdev", "sentence_max", "per300", "band", "long_sentences"}
+
+
+def run(*argv, stdin=None):
+    out, err = io.StringIO(), io.StringIO()
+    old = sys.stdin
+    try:
+        if stdin is not None:
+            sys.stdin = io.StringIO(stdin)
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                code = cli.main(list(argv))
+            except SystemExit as exc:
+                code = exc.code
+    finally:
+        sys.stdin = old
+    return code, out.getvalue(), err.getvalue()
+
+
+class Stats(unittest.TestCase):
+    def test_keys(self):
+        res = stats_en.stats(AI_TEXT)
+        self.assertEqual(set(res), STATS_KEYS)
+        self.assertEqual(set(res["band"]), {"sentence_words", "sentence_max"})
+        self.assertIsNone(res["tur"])
+
+    def test_detected_by_is_english(self):
+        self.assertEqual(stats_en.stats("x", "docs")["detected_by"], "argument")
+        self.assertEqual(stats_en.stats("Some text.", filename="README.md")["detected_by"], "filename")
+        self.assertEqual(stats_en.stats("")["detected_by"], "default")
+
+    def test_figures(self):
+        res = stats_en.stats("One two three four. Five six.\n\nSeven eight nine.", "docs")
+        self.assertEqual((res["words"], res["sentences"], res["paragraphs"], res["sentence_max"]), (9, 3, 2, 4))
+        self.assertEqual(res["band"]["sentence_max"], 40)
+        self.assertGreater(stats_en.stats(AI_TEXT)["per300"]["EDN-01"], 0)
+
+
+class Cli(unittest.TestCase):
+    def test_help_lists_six_commands(self):
+        code, out, _ = run("--help")
+        self.assertEqual(code, 0)
+        for name in ("lint", "compare", "stats", "rules", "explain", "profiles"):
+            self.assertIn(name, out)
+
+    def test_no_command_is_a_usage_error(self):
+        self.assertEqual(run()[0], 2)
+
+    def test_lint_text_and_json(self):
+        code, out, _ = run("lint", "-", "--register", "docs", stdin=AI_TEXT)
+        self.assertEqual(code, 0)  # no English rule is an error
+        self.assertIn("warning EAI-09 [ai]", out)
+        self.assertRegex(out.splitlines()[-1], r"^<stdin>: 0 errors, 1 warnings, \d+ info · ")
+        code, out, _ = run("lint", "-", "--format", "json", "--register", "docs", stdin=AI_TEXT)
+        res = json.loads(out)
+        self.assertEqual(res["file"], "<stdin>")
+        self.assertEqual(res["counts"]["warning"], 1)
+
+    def test_lint_findings_match_the_detail_schema(self):
+        schema = check.load("finding.schema.json")
+        detail = schema["$defs"]["detail"]
+        res = json.loads(run("lint", "-", "--format", "json", stdin=AI_TEXT)[1])
+        self.assertTrue(res["findings"])
+        found = res["findings"] + engine.lint(AI_TEXT)["findings"]
+        # every rule's own examples (builtins and count rules add their own keys) and the AI samples
+        for r in engine.all_rules():
+            reg = r.get("test_register") or (r.get("registers") or ["neutral"])[0]
+            for text in r.get("examples", {}).get("pos", []):
+                found += engine.lint(text, reg, {"enable": [r.id]})["findings"]
+        for name in sorted(os.listdir(os.path.join(FIX, "ai"))):
+            with io.open(os.path.join(FIX, "ai", name), encoding="utf-8") as fh:
+                found += engine.lint(fh.read(), name.split("-")[0])["findings"]
+        self.assertGreaterEqual(len(set(f["id"] for f in found)), 23)
+        for f in found:
+            self.assertEqual(check.validate(f, detail, root=schema), [], f["id"])
+
+    def test_lint_filters(self):
+        res = json.loads(run("lint", "-", "--format", "json", "--register", "blog", "--min-level", "warning", stdin=AI_TEXT)[1])
+        self.assertEqual([f["id"] for f in res["findings"]], ["EAI-09"])
+        res = json.loads(run("lint", "-", "--format", "json", "--layer", "density", stdin=AI_TEXT)[1])
+        self.assertTrue(res["findings"])
+        self.assertEqual(set(f["layer"] for f in res["findings"]), {"density"})
+        res = json.loads(run("lint", "-", "--format", "json", "--register", "neutral", stdin=AI_TEXT)[1])
+        self.assertEqual(res["counts"]["warning"], 0)  # neutral: ai drops to info
+
+    def test_lint_usage_errors(self):
+        self.assertEqual(run("lint", "-", "--layer", "tdk", stdin="x")[0], 2)
+        self.assertEqual(run("lint", "-", "--enable", "EAI-99", stdin="x")[0], 2)
+        self.assertEqual(run("lint", "-", "--register", "news", stdin="x")[0], 2)
+        self.assertEqual(run("lint", os.path.join(ROOT, "no-such-file.md"))[0], 2)
+
+    def test_lint_config(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, engine.CONFIG_NAME)
+            with io.open(path, "w", encoding="utf-8") as fh:
+                json.dump({"rules": {"EAI-09": "off"}}, fh)
+            res = json.loads(run("lint", "-", "--format", "json", "--config", path, stdin=AI_TEXT)[1])
+            self.assertNotIn("EAI-09", [f["id"] for f in res["findings"]])
+
+    def test_compare(self):
+        with tempfile.TemporaryDirectory() as d:
+            old, new = os.path.join(d, "old.txt"), os.path.join(d, "new.txt")
+            for path, text in ((old, "We will not ship five apps.\n"), (new, "We will ship six apps.\n")):
+                with io.open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            code, out, _ = run("compare", old, new)
+            self.assertEqual(code, 1)
+            self.assertIn("error SD-07", out)
+            self.assertIn("warning SD-06 Removed number: five", out)
+            self.assertEqual(out.splitlines()[-1], "fidelity: 1 errors, 1 warnings")
+            code, out, _ = run("compare", old, old, "--format", "json")
+            self.assertEqual((code, json.loads(out)["errors"]), (0, 0))
+
+    def test_stats(self):
+        code, out, _ = run("stats", "-", "--register", "docs", stdin=AI_TEXT)
+        self.assertEqual(code, 0)
+        self.assertIn("register        docs (argument)", out)
+        self.assertEqual(set(json.loads(run("stats", "-", "--format", "json", stdin=AI_TEXT)[1])), STATS_KEYS)
+
+    def test_stats_drops_git_comments_in_commits(self):
+        msg = "Fix the parser crash\n\n# Please enter the commit message for your changes. Lines starting\n" \
+              "# with '#' will be ignored.\n#\n# On branch main\n# Changes to be committed:\n#\tmodified: a.py\n"
+        res = stats_en.stats(msg, "commit")
+        lint = engine.lint(msg, register="commit")
+        self.assertEqual((res["words"], res["sentences"]), (4, 1))
+        self.assertEqual((res["words"], res["sentences"]), (lint["words"], lint["sentences"]))
+
+    def test_rules(self):
+        code, out, _ = run("rules", "--format", "json")
+        self.assertEqual(len(set(r["id"] for r in json.loads(out))), 23)
+        code, out, _ = run("rules", "--layer", "density")
+        self.assertEqual(out.splitlines()[-1], "5 rules")
+        self.assertEqual(run("rules", "--layer", "ai,style")[1].splitlines()[-1], "18 rules")
+
+    def test_explain(self):
+        code, out, _ = run("explain", "eai-07")
+        self.assertEqual(code, 0)
+        self.assertIn("id             EAI-07", out)
+        self.assertIn("catches", out)
+        self.assertEqual(json.loads(run("explain", "EDN-02", "--format", "json")[1])["id"], "EDN-02")
+        self.assertEqual(run("explain", "AI-A1")[0], 2)
+
+    def test_profiles(self):
+        code, out, _ = run("profiles")
+        self.assertEqual(out.splitlines()[-1], "4 registers")
+        self.assertEqual(json.loads(run("profiles", "neutral", "--format", "json")[1])["ai_info"], True)
+        self.assertEqual(run("profiles", "news")[0], 2)
+
+    def test_from_the_checkout(self):
+        # the file path form, with -I so yontu comes from the sibling fallback
+        script = os.path.join(EN, "scripts", "yontu_english")
+        for argv in (["lint", "README.md"], ["rules", "--format", "json"]):
+            r = subprocess.run([sys.executable, "-I", "-B", script] + argv, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, universal_newlines=True, cwd=ROOT)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(json.loads(r.stdout)), 23)
+        # the -m form (-E -s: like -I but keeps cwd on the path): __init__ falls back to the sibling yontu before __main__ runs
+        r = subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "yontu_english", "rules"], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, universal_newlines=True, cwd=os.path.join(EN, "scripts"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[-1], "23 rules")
+
+
+if __name__ == "__main__":
+    unittest.main()

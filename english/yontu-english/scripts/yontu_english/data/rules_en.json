@@ -1,0 +1,470 @@
+{
+ "description": "English ai and style rules. Messages are our own words; Wikipedia is cited by oldid, not copied (CC BY-SA). Examples are written for the project.",
+ "rules": [
+  {
+   "id": "EAI-01",
+   "layer": "ai",
+   "kind": "density",
+   "level": "info",
+   "evidence": "hakem",
+   "model_era": "2023-2025",
+   "fp_risk": "medium",
+   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:es|ed|ing)|underscore (?:the|its|their|how|that)|meticulous(?:ly)?|pivotal|testament|interplay)%E",
+   "min": 2,
+   "per300": 3,
+   "skip_quotes": true,
+   "message": "Several words that chatbots overuse appear close together",
+   "suggestion": "say it with the plain word the sentence needs",
+   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); its era list puts most of these words in 2023 to mid-2025 (showcasing also in mid-2025 to mid-2026)",
+   "examples": {
+    "pos": [
+     "The report delves into the intricate tapestry of local history."
+    ],
+    "neg": [
+     "The report covers local history in detail.",
+     "Use an underscore in snake_case names, and keep the delve command for later."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-02",
+   "layer": "ai",
+   "kind": "count",
+   "level": "info",
+   "evidence": "hakem",
+   "model_era": "2023+",
+   "fp_risk": "medium",
+   "pattern": "%B(?:serves?|served|serving|stands|stood) as (?:a|an|the)%E",
+   "min": 2,
+   "message": "\"serves as\" and \"stands as\" stand in for a plain \"is\"",
+   "suggestion": "is",
+   "source": "Wikipedia: Signs of AI writing, \"Avoidance of basic copulatives (\"is\"/\"are\" phrases)\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "examples": {
+    "pos": [
+     "The library serves as a hub for the town. The old bridge stands as a symbol of the past."
+    ],
+    "neg": [
+     "The library is a hub for the town. The old bridge is a symbol of the past.",
+     "The config file serves as the entry point for the build."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-03",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hakem",
+   "model_era": "2023+",
+   "fp_risk": "medium",
+   "pattern": ",\\s+(highlighting|underscoring|emphasizing|emphasising|reflecting(?!\\s+on%E)|symbolizing|symbolising|showcasing|fostering|cultivating|contributing to)%E[^.!?\\n]{3,160}[.!?]",
+   "group": 1,
+   "message": "A trailing \"-ing\" clause adds a vague comment on significance",
+   "suggestion": "cut the clause or state the concrete fact behind it",
+   "source": "Wikipedia: Signs of AI writing, \"Superficial analyses\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "examples": {
+    "pos": [
+     "The town opened a new library in 2019, highlighting its commitment to education."
+    ],
+    "neg": [
+     "The town opened a new library in 2019.",
+     "Highlighting text with the mouse copies it.",
+     "We added the flag, reflecting on it later in the review."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-04",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hakem",
+   "model_era": "2023+",
+   "fp_risk": "medium",
+   "pattern": "%B(?:(?:some|many|most|several) )?(?:experts|critics|observers|analysts|scholars) (?:say|argue|agree|believe|note|suggest|have (?:noted|cited|argued|said|suggested))%E|%Bindustry reports%E|%Bseveral (?:sources|publications) (?:say|note|describe|suggest|have)%E",
+   "message": "Vague attribution: the claim is given to an unnamed group",
+   "suggestion": "name the source, or state the claim without the attribution",
+   "source": "Wikipedia: Signs of AI writing, \"Vague attributions and overgeneralization of opinions\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "examples": {
+    "pos": [
+     "Some critics argue that the film is too long.",
+     "Experts say the new policy will help."
+    ],
+    "neg": [
+     "Roger Ebert wrote that the film is too long.",
+     "The experts on our team reviewed the patch."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-05",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hakem",
+   "model_era": "2023+",
+   "fp_risk": "low",
+   "pattern": "%Bdespite (?:its|their|these|those|this|such|the|many|several|some)(?: [%W-]+){0,4} challenges%E|%Bfaces? (?:several|many|numerous|significant|various) challenges%E",
+   "message": "Formula close: praise, then \"despite these challenges\"",
+   "suggestion": "say which problem, with the source that reports it",
+   "source": "Wikipedia: Signs of AI writing, \"Outline-like conclusions about challenges and future prospects\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "examples": {
+    "pos": [
+     "Despite these challenges, the project remains a vital part of the community.",
+     "Despite its rich history, the town faces several challenges."
+    ],
+    "neg": [
+     "The challenge is to keep the build under a minute.",
+     "Despite the rain, the match went ahead."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-06",
+   "layer": "ai",
+   "kind": "count",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2023+",
+   "fp_risk": "high",
+   "pattern": "(?<![%W-])(?<![%W],\\s)(?<![%W],)[%W]+(?:[ -][%W]+)?(?:,\\s+[%W]+(?:[ -][%W]+)?)+,\\s+and\\s+[%W]+(?:-[%W]+)*",
+   "per": "paragraph",
+   "min": 2,
+   "exclude": "^[ \\t]*\\|.*",
+   "message": "More than one list of three in the same paragraph",
+   "suggestion": "keep the items that carry information; a list of two is fine",
+   "source": "Wikipedia: Signs of AI writing, \"Rule of three\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); evidence matches the Turkish AI-C8",
+   "examples": {
+    "pos": [
+     "We offer speed, trust, and quality. The team, the process, and the tools are ready."
+    ],
+    "neg": [
+     "We offer speed, trust, and quality.\n\nThe team, the process, and the tools are ready.",
+     "We offer speed and trust. The tools are ready."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-07",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hakem",
+   "model_era": "2023-2024",
+   "fp_risk": "low",
+   "pattern": "%B(?:it%As|it is|it was) (?:important|crucial|essential) to (?:note|remember|keep in mind)%E",
+   "message": "Didactic aside: \"it's important to note\"",
+   "suggestion": "drop the frame and state the point",
+   "source": "Wikipedia: Signs of AI writing, \"Hedging disclaimers about source availability and recommended usage\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), subsection 2023-2024, which names \"important to note\"; the crucial, essential, it was, remember and keep in mind variants are a project extension",
+   "examples": {
+    "pos": [
+     "However, it's important to note that the caucuses have no formal power.",
+     "It is important to remember that results may vary."
+    ],
+    "neg": [
+     "The caucuses have no formal power.",
+     "Note that the flag is ignored on Windows."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-08",
+   "layer": "ai",
+   "kind": "count",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2023+",
+   "fp_risk": "high",
+   "pattern": "%Bnot (?:just|only|merely|simply)%E[^.!?\\n]{1,80}?%Bbut%E|%B(?:it%As|it is|this is|that%As|that is) not%E[^.!?\\n]{1,60}?[,;]\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E[^.!?\\n]{1,60}?[,;]\\s*(?:it%As|they%Are|but)%E",
+   "min": 2,
+   "message": "Negative parallelism (\"not just X, but Y\") repeats",
+   "suggestion": "state what the thing is",
+   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "examples": {
+    "pos": [
+     "It's not a tool, it's a movement. The app is not just fast but also friendly."
+    ],
+    "neg": [
+     "The app is fast and friendly. It is not ready for production.",
+     "It's not a tool, it's a movement."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-09",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "warning",
+   "evidence": "hakem",
+   "model_era": "2023+",
+   "fp_risk": "low",
+   "pattern": "%B(?:i hope this helps|as an ai language model|as a (?:large )?language model|as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)|up to my last training update)%E",
+   "message": "Chatbot reply text left in the document",
+   "suggestion": "delete it; it was written to the person who asked, not to the reader",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (I hope this helps; the other phrases there, such as would you like and let me know, are left out because people write them too), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); knowledge-cutoff and refusal phrases from the same revision, \"Statements about knowledge cutoffs (2022-2023)\" and \"Prompt refusal\" under Historical indicators. model_era covers both",
+   "examples": {
+    "pos": [
+     "I hope this helps! Here is the summary you asked for.",
+     "As of my last knowledge update, the bridge was still closed.",
+     "As an AI language model, I cannot browse the web."
+    ],
+    "neg": [
+     "This guide helps you set up the bridge.",
+     "As an aside, the bridge was closed in May.",
+     "As an AI company, we take the privacy of our users seriously and never sell their data to anyone.",
+     "As an AI researcher, I spent the last ten years building tools for teams.",
+     "Let me know if you'd like me to send the logs. Would you like me to call first?"
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-10",
+   "layer": "ai",
+   "kind": "count",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2023+",
+   "fp_risk": "medium",
+   "pattern": "^\\s*(?:[-*+]|\\d+[.)]|[✅✔☑➡]️?|\\d️?⃣)\\s+\\*\\*[^*\\n]{1,50}(?::\\*\\*|\\*\\*\\s*:)",
+   "min": 3,
+   "registers_off": [
+    "commit"
+   ],
+   "message": "List items open with a bold label and a colon",
+   "suggestion": "use plain list items, or a table if the labels matter",
+   "source": "Wikipedia: Signs of AI writing, \"Style\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) (inline-header vertical lists, boldface); pattern and evidence match the Turkish AI-C13",
+   "examples": {
+    "pos": [
+     "- **Speed:** good\n- **Trust:** good\n- **Price:** fair"
+    ],
+    "neg": [
+     "- Speed: good\n- Trust: good\n- Price: fair",
+     "- **Speed:** good\n- Trust: good"
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EAI-11",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2023-2024",
+   "fp_risk": "high",
+   "pattern": "^(?![ \\t]*#)[ \\t]*\\S[^\\n]*\\n[ \\t]*\\n[ \\t]*(in conclusion|in summary|to sum up|overall),",
+   "group": 1,
+   "message": "Paragraph opens with a summary phrase that restates what came before",
+   "suggestion": "end on the last real point, or cut the summary",
+   "source": "Wikipedia: Signs of AI writing, \"Section summaries\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) under Historical indicators",
+   "examples": {
+    "pos": [
+     "The tests pass.\n\nIn conclusion, the change is safe to merge."
+    ],
+    "neg": [
+     "The tests pass, and overall, the change is safe to merge.",
+     "The tests pass.\n\nOverall scores went up in May.",
+     "Overall, the change is fine.",
+     "# Results\n\nOverall, the change is fine."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-01",
+   "layer": "style",
+   "kind": "builtin",
+   "builtin": "sentence_band",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "test_register": "docs",
+   "message": "Average sentence length is outside the register's band",
+   "source": "yontu builtin sentence_band, copied from skills/yontu/scripts/yontu/ozel.py (Turkish rule ST-01); the band in profiles_en.json is not measured",
+   "examples": {
+    "pos": [
+     "Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short. Keep the file short."
+    ],
+    "neg": [
+     "The tool reads the config file and checks every field before it starts the server. It writes a short report to the log and stops when a field is missing or wrong. You can run it again after you fix the file, and it picks up the new values. The report lists each field with its value and the line where it was found. Most users run it once a day from a cron job on the build machine."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-02",
+   "layer": "style",
+   "kind": "builtin",
+   "builtin": "burstiness",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "threshold": 0.3,
+   "min_mean": 18,
+   "min_sentences": 10,
+   "message": "Sentence lengths are very even",
+   "source": "yontu builtin burstiness, copied from skills/yontu/scripts/yontu/ozel.py (Turkish rule AI-C4); threshold, min_mean and min_sentences are the Turkish values, not measured for English",
+   "examples": {
+    "pos": [
+     "The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records. The tool reads new files every day and sends the results to the team as a short report but keeps old records."
+    ],
+    "neg": [
+     "The tool reads new files. It sends the results to the team every morning as a short report that lists each file with its size, its owner and the time it was last changed on disk. The tool reads new files. It sends the results to the team every morning as a short report that lists each file with its size, its owner and the time it was last changed on disk. The tool reads new files. It sends the results to the team every morning as a short report that lists each file with its size, its owner and the time it was last changed on disk. The tool reads new files. It sends the results to the team every morning as a short report that lists each file with its size, its owner and the time it was last changed on disk. The tool reads new files. It sends the results to the team every morning as a short report that lists each file with its size, its owner and the time it was last changed on disk."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-03",
+   "layer": "style",
+   "kind": "builtin",
+   "builtin": "short_sentence_share",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "min_sentences": 8,
+   "max_words": 3,
+   "threshold": 0.3,
+   "message": "Many very short sentences give a clipped rhythm",
+   "source": "yontu builtin short_sentence_share, copied from skills/yontu/scripts/yontu/ozel.py (Turkish rule AI-C18); the values are the Turkish ones, not measured for English",
+   "examples": {
+    "pos": [
+     "Speed matters. We built the new build system over the winter with the whole team. It works. The old one took twenty minutes on a clean checkout of the main branch. No more. Now a full build takes about three minutes on the same machine. Huge win. We will write up the details in the next post on this blog."
+    ],
+    "neg": [
+     "We built the new build system over the winter with the whole team. The old one took twenty minutes on a clean checkout of the main branch. Now a full build takes about three minutes on the same machine. We will write up the details in the next post on this blog. The numbers come from the build logs of the last two months. Each run starts from an empty cache on a fresh virtual machine. We left the test suite out of the timing on purpose. It runs in a separate job after the build finishes."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-04",
+   "layer": "style",
+   "kind": "count",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "case": "exact",
+   "per": "paragraph",
+   "min": 2,
+   "skip_quotes": true,
+   "pattern": "(?:^|(?<=[.!?]\\s))[%U][^.!?\\n]{0,60}\\?[ \\t]+[%U][%W'’-]*(?:[ ][^ .!?\\n]+){0,5}[.!]",
+   "message": "A question followed by a short answer, more than once in a paragraph",
+   "suggestion": "state the point directly",
+   "source": "project hypothesis from yontu builtin qa_pairs (Turkish AI-C10Q) in skills/yontu/scripts/yontu/ozel.py; written here as a data rule",
+   "examples": {
+    "pos": [
+     "The result? A faster build. The cost? Two lines of config."
+    ],
+    "neg": [
+     "The result was a faster build. It cost two lines of config.",
+     "The result? A faster build.\n\nThe cost? Two lines of config."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-05",
+   "layer": "style",
+   "kind": "count",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "low",
+   "pattern": "^[ \\t]*(?:[-*+][ \\t]*|#{1,6}[ \\t]*)?(?:[🌀-🫿☀-➿⭐✅❌]|\\d️?⃣)",
+   "min": 3,
+   "registers": [
+    "docs",
+    "commit"
+   ],
+   "message": "Emoji open headings or list items",
+   "suggestion": "drop the emoji; let the words carry the heading",
+   "source": "Wikipedia: Signs of AI writing, \"Style\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) (emoji at the start of section titles or list entries)",
+   "examples": {
+    "pos": [
+     "- ✅ Fast\n- ✅ Small\n- 🚀 Free"
+    ],
+    "neg": [
+     "## Install\n\n- Fast\n- Small",
+     "The build is green ✅ and ready."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-06",
+   "layer": "style",
+   "kind": "builtin",
+   "builtin": "mixed_quotes",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "low",
+   "message": "Straight and curly quotes are mixed",
+   "source": "yontu builtin mixed_quotes, copied from skills/yontu/scripts/yontu/ozel.py (Turkish rule ST-11); Wikipedia lists curly quotes as a sign in https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581, section \"Style\"; mixing is the project's narrower test",
+   "examples": {
+    "pos": [
+     "The status says \"ready\" in one line and “waiting” in the next one of the report."
+    ],
+    "neg": [
+     "The status says \"ready\" in one line and \"waiting\" in the next one of the report."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EST-07",
+   "layer": "style",
+   "kind": "builtin",
+   "builtin": "sentence_max",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "min": 2,
+   "test_register": "docs",
+   "message": "Sentences longer than the register's limit",
+   "source": "yontu builtin sentence_max, copied from skills/yontu/scripts/yontu/ozel.py (Turkish rule ST-02); the limit in profiles_en.json is not measured",
+   "examples": {
+    "pos": [
+     "The tool reads the file and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field. The tool reads the file and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field and checks the field."
+    ],
+    "neg": [
+     "The tool reads the file and checks each field. It stops when a field is wrong."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  }
+ ]
+}

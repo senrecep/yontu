@@ -1,0 +1,5 @@
+# number word kept · docs
+=== before
+The release has five fixes and two new flags.
+=== after
+The release has 5 fixes and 2 new flags.

@@ -1,0 +1,5 @@
+# vague experts · blog
+=== before
+Experts say that short meetings save time. We keep ours under 15 minutes.
+=== after
+We keep meetings under 15 minutes.

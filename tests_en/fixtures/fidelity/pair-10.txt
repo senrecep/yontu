@@ -1,0 +1,5 @@
+# despite challenges · blog
+=== before
+Despite its challenges, the project shipped its first release in March 2025.
+=== after
+The project shipped its first release in March 2025.

@@ -1,0 +1,5 @@
+# big number · docs
+=== before
+The index holds 2 million records and grows by 1,500 a day.
+=== after
+The index holds 2,000,000 records and grows by 1500 a day.

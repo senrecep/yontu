@@ -4,7 +4,7 @@ yontu ships three things. Each agent can use any subset.
 
 | Part | What it is | How it gets installed |
 |---|---|---|
-| Skill | `skills/yontu/` (SKILL.md, references, offline linter) | `scripts/install.sh`, `npx skills add`, or a copy |
+| Skill | `skills/yontu/` (SKILL.md, references, offline linter); the English skill, in progress, is `english/yontu-english/` | `scripts/install.sh`, `npx skills add`, or a copy; for the English skill, the zip from `scripts/package-skill.sh --skill yontu-english`, which carries its own copy of `yontu` (`install.sh` installs only `skills/yontu/`) |
 | MCP server | `yontu mcp`, stdio, no dependencies | one config entry per agent, see below |
 | Hooks | `yontu hook --format <agent> --event post-edit\|stop` | Claude Code plugin, or a manual hook file |
 

@@ -1,0 +1,5 @@
+# url kept · docs
+=== before
+Read the full guide at https://example.com/guide for more details on the options.
+=== after
+The full guide is at https://example.com/guide.

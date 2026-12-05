@@ -1,0 +1,5 @@
+# date kept · blog
+=== before
+On 12 March 2026 we finally released the first version of the app.
+=== after
+We released the first version of the app on 12 March 2026.

@@ -10,9 +10,10 @@ No dependencies. Python 3.9 or newer is enough.
 git clone https://github.com/senrecep/yontu
 cd yontu
 python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests_en
 ```
 
-Run the suite on the oldest supported Python too (3.9) before you open a pull request. If you change a plugin or marketplace file, run `claude plugin validate . --strict` from the repository root. The root holds `.claude-plugin/`, so do not point it at `skills/yontu`. To run the tests before every commit, enable the repository hook once: `git config core.hooksPath .githooks`.
+Run both suites on the oldest supported Python too (3.9) before you open a pull request. If you change a plugin or marketplace file, run `claude plugin validate . --strict` from the repository root. The root holds `.claude-plugin/`, so do not point it at `skills/yontu`. To run the tests before every commit, enable the repository hook once: `git config core.hooksPath .githooks`.
 
 The CLI runs from the checkout without installing:
 
@@ -31,8 +32,11 @@ python3 skills/yontu/scripts/yontu lint FILE
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json` (concision), `profiles.json`, `ozel_adlar.json` (proper names for KS-03) |
 | `tests/`, `tests/fixtures/` | unittest suite, human-register reference texts per genre, before and after pairs |
 | `integrations/<agent>/` | Config and hook files per agent |
+| `english/yontu-english/` | The English package yontu-english: engine, data, skill, server.json |
+| `tests_en/`, `tests_en/fixtures/` | unittest suite for the English package |
+| `contracts/` | The yontu names the English package may import (README.md allowlist) |
 
-There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` directly, with `SKILL.md` and `references/` inside the wheel.
+There is one copy of the Turkish code. `pyproject.toml` packages `skills/yontu/scripts/yontu` directly, with `SKILL.md` and `references/` inside the wheel. The English package has its own pyproject under `english/yontu-english/`.
 
 ## Adding or changing a rule
 
@@ -64,6 +68,8 @@ Before and after pairs (`references/ornekler.md`, `tests/fixtures/sadakat/`) mus
 Releases are automated with release-please. Commit messages on `main` use Conventional Commits (`feat:`, `fix:`, `perf:`; `feat!:` or a `BREAKING CHANGE:` footer for breaking changes). After each push, `.github/workflows/release.yml` opens or updates a release PR that bumps the version in every file (`scripts/check-versions.py` lists them and CI fails if they drift) and prepends the entry to `CHANGELOG.md`. Merging that PR tags `vX.Y.Z`, creates the GitHub release and publishes to PyPI and the MCP Registry, and attaches the wheel, sdist, `yontu-skill.zip` and `SHA256SUMS` to the release.
 
 The first release is 0.1.0 through `"initial-version"` in `release-please-config.json`; later versions follow the commit types. A release PR made with the default `GITHUB_TOKEN` does not start CI; close and reopen it, or merge with admin rights. If a publish job fails, use "Re-run failed jobs"; "Re-run all jobs" skips publishing because the release already exists.
+
+The English package `yontu-english` lives under `english/yontu-english/` and is kept out of the `yontu` release (`exclude-paths` in `release-please-config.json`). It will get its own tag, `yontu-english-vX.Y.Z`, and its own `english/yontu-english/CHANGELOG.md`; that release wiring comes in a later change. A change that touches both packages goes in two commits, one per package, so each changelog gets only its own entry.
 
 One-time setup by the repository owner:
 

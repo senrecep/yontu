@@ -1,0 +1,5 @@
+# quote kept · blog
+=== before
+My mentor once told me "ship small things often" and it stuck.
+=== after
+My mentor told me "ship small things often" and it stuck.

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yontu-english"
+version = "0.0.0"
+description = "Offline English writing linter: AI tells, style and wordy phrasing, each finding with an evidence label."
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "senrecep" }]
+keywords = ["english", "linter", "writing", "ai", "mcp", "claude"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Text Processing :: Linguistic",
+]
+# The lower bound is the first yontu release with the SEAM_API value in REQUIRED_SEAM
+# (contracts/README.md); tests_en/test_paket.py checks it.
+dependencies = ["yontu>=0.4.0,<1"]
+
+[project.urls]
+Homepage = "https://github.com/senrecep/yontu"
+Repository = "https://github.com/senrecep/yontu"
+Issues = "https://github.com/senrecep/yontu/issues"
+
+[project.scripts]
+yontu-english = "yontu_english.cli:main"
+
+[tool.setuptools]
+# yontu_english.skill carries SKILL.md and references/** so the guide tools work from a wheel.
+package-dir = { "" = "scripts", "yontu_english.skill" = "." }
+packages = ["yontu_english", "yontu_english.skill"]
+# Only the package-data globs below; yontu_english.skill's directory also holds scripts/.
+include-package-data = false
+
+[tool.setuptools.package-data]
+yontu_english = ["data/*.json"]
+"yontu_english.skill" = ["SKILL.md", "references/*.md", "references/**/*.md"]

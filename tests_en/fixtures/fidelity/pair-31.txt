@@ -1,0 +1,5 @@
+# pronoun one · blog
+=== before
+One of the reasons I left was the commute.
+=== after
+The commute was one reason I left.

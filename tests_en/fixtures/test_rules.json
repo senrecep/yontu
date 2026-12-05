@@ -1,0 +1,16 @@
+{
+ "description": "Two rules for tests_en/test_engine_en.py only; the real rules come in data/.",
+ "rules": [
+  {
+   "id": "ETEST-01", "layer": "ai", "kind": "regex", "level": "warning", "evidence": "hakem",
+   "pattern": "%Bdelve into%E", "skip_quotes": true,
+   "message": "\"delve into\" is a common AI word", "suggestion": "look at",
+   "source": "test fixture"
+  },
+  {
+   "id": "ETEST-02", "layer": "density", "kind": "density", "level": "info", "evidence": "hipotez",
+   "pattern": "%Bin order to%E", "min": 2, "per300": 10, "family": "filler",
+   "message": "\"in order to\" can be \"to\"", "source": "test fixture"
+  }
+ ]
+}

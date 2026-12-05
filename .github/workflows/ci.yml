@@ -31,6 +31,9 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests
 
+      - name: English unit tests
+        run: python -m unittest discover -s tests_en
+
       - name: Version consistency
         run: python scripts/check-versions.py
 
@@ -49,3 +52,6 @@ jobs:
 
       - name: Unit tests
         run: python -m unittest discover -s tests
+
+      - name: English unit tests
+        run: python -m unittest discover -s tests_en

@@ -1,0 +1,5 @@
+# evidence kept · blog
+=== before
+The survey suggests that most users read the changelog.
+=== after
+Most users read the changelog, the survey suggests.

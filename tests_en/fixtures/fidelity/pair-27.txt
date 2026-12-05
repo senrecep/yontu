@@ -1,0 +1,9 @@
+# commit body · commit
+=== before
+fix(cli): handle empty input
+
+This change serves as a fix for the crash that happens when the input file is empty.
+=== after
+fix(cli): handle empty input
+
+Fix the crash on an empty input file.

@@ -1,0 +1,5 @@
+# triplet · blog
+=== before
+The app is fast, simple, and reliable.
+=== after
+The app is fast and simple, and it is reliable.

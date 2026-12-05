@@ -1,0 +1,5 @@
+# serves as · docs
+=== before
+The config file serves as the single source of truth for the build.
+=== after
+The config file is the single source of truth for the build.

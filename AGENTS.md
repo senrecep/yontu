@@ -11,8 +11,11 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
+| `english/yontu-english/` | The English package `yontu-english` (in progress): `pyproject.toml`, `SKILL.md`, `server.json`, `references/ai-patterns.md` (source record of the `ai` rules), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
+| `english/yontu-english/scripts/yontu_english/` | `engine.py`, `cli.py`, `fidelity_en.py`, `stats_en.py`, `profiles_en.py`, `ozel_en.py`, `lang_en.py`, `paths.py`; `data/` holds `rules_en.json`, `lexicon_en.json`, `profiles_en.json` |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
 | `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
+| `tests_en/` | English suite; `tests_en/ortak_en.py` holds shared paths and loaders; `tests_en/fixtures/README.md` lists the English fixtures |
 | `integrations/<agent>/` | Config and hook files per agent; status table in `integrations/README.md` |
 | `.claude-plugin/`, `hooks/`, `commands/` | Claude Code plugin, hooks and slash commands |
 | `docs/research/` | Dated background notes, not rule sources. Fix spelling only; keep the findings as dated |
@@ -21,18 +24,21 @@ There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/y
 
 ## Commands
 
-Run the suite on the newest and the oldest supported Python:
+Run both suites on the newest and the oldest supported Python:
 
 ```
 python3 -m unittest discover -s tests
-/usr/bin/python3 -m unittest discover -s tests    # macOS system Python 3.9
+python3 -m unittest discover -s tests_en
+docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-Both must stay green (297 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 300 tests, English suite 115 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
 python3 skills/yontu/scripts/yontu compare OLD NEW
+python3 english/yontu-english/scripts/yontu_english lint FILE [--register docs] [--layer ai] [--format json]
+python3 english/yontu-english/scripts/yontu_english compare OLD NEW
 ```
 
 Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md` and `skills/yontu/SKILL.md`. Run `claude plugin validate . --strict` after changing `.claude-plugin/`.
@@ -50,7 +56,17 @@ Each rule is a JSON object with a unique `id`, a `layer`, a `level` and an `evid
 
 Autofix only where the rule is deterministic and false positives are near zero. Never autofix a dictionary redirect. A rule rises above its ceiling only after calibration on human text (see [ROADMAP.md](ROADMAP.md)). `tests/test_kurallar.py` enforces these limits.
 
-Every rule needs `examples.pos` (text it must catch, at least one) and `examples.neg` (text it must leave alone). After a change, check that the clean files in `tests/fixtures/insan/` stay silent.
+English rules (`EAI-`, `EST-`, `EDN-` ids) use their own layers, with the same ceilings in `contracts/policy.json`. None is `error` and none carries a fix.
+
+| Layer | Limit |
+|---|---|
+| `ai` | At most `warning`. `hipotez` stays at `info`; `hakem` goes up to `warning` |
+| `style` | At most `warning`, `info` today |
+| `density` | Always `info` |
+
+Each English rule also has `model_era` (an open range like `2023+` or a closed one like `2023-2025`; `null` only for `style` and `density`), `first_seen` and `last_verified` (ISO dates) and `fp_risk` (`low`, `medium`, `high`). A Wikipedia `source` names its `oldid`. `tests_en/test_kurallar_en.py` enforces these fields.
+
+Every rule needs `examples.pos` (text it must catch, at least one) and `examples.neg` (text it must leave alone). After a change, check that the clean files in `tests/fixtures/insan/` (Turkish) or `tests_en/fixtures/human/` (English, once the maintainer adds it) stay silent.
 
 ## Rules for changes
 

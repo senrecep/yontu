@@ -1,0 +1,5 @@
+# stacked fillers · blog
+=== before
+For the purpose of testing, we ran the job with regard to memory use.
+=== after
+For testing, we measured the memory use of the job.
