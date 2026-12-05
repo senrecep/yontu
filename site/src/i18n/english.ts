@@ -7,7 +7,7 @@ export const en = {
   title: 'yontu English · AI-pattern and style linter for English text',
   description:
     'An offline, evidence-labelled AI-pattern and style linter for agent output, with a fidelity gate on rewrites. It is not an AI detector.',
-  ogImageAlt: 'yontu English: offline AI-pattern and style linter for English text written with AI agents',
+  ogImageAlt: 'yontu English: AI-pattern and style linter for AI agents',
   skip: 'Skip to content',
   brand: 'yontu English',
   home: 'yontu English home',
