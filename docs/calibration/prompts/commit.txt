@@ -1,0 +1,50 @@
+commit-01	Şu değişiklik için Türkçe bir commit mesajı yaz: giriş sayfasında boş parola gönderilince sunucu hatası dönüyordu, artık form uyarı veriyor. Tek satır yeter. Yalnızca mesajı yaz.
+commit-02	Şu değişiklik için Türkçe bir commit mesajı yaz: kullanıcı listesine sayfalama eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-03	Şu değişiklik için Türkçe bir commit mesajı yaz: eski ödeme modülü kaldırıldı, yerine yeni sağlayıcı kullanılıyor. Konu satırı ve neden yapıldığını anlatan bir gövde. Yalnızca mesajı yaz.
+commit-04	Şu değişiklik için Türkçe bir commit mesajı yaz: README dosyasındaki kurulum adımları güncellendi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-05	Şu değişiklik için Türkçe bir commit mesajı yaz: önbellek süresi beş dakikadan bir saate çıkarıldı. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-06	Şu değişiklik için Türkçe bir commit mesajı yaz: tarih alanı saat dilimi yüzünden bir gün kayıyordu, düzeltildi. Konu satırı ve hatanın nasıl oluştuğunu anlatan bir gövde. Yalnızca mesajı yaz.
+commit-07	Şu değişiklik için Türkçe bir commit mesajı yaz: bağımlılıklar güncellendi, bir kütüphanenin ana sürümü değişti. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-08	Şu değişiklik için Türkçe bir commit mesajı yaz: CI'da testler paralel çalışacak şekilde ayarlandı. Tek satır yeter. Yalnızca mesajı yaz.
+commit-09	Şu değişiklik için Türkçe bir commit mesajı yaz: arama kutusuna yazarken her tuşta istek gidiyordu, gecikme eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-10	Şu değişiklik için Türkçe bir commit mesajı yaz: e-posta doğrulama bağlantısının süresi 24 saate indirildi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-11	Şu değişiklik için Türkçe bir commit mesajı yaz: sipariş tablosuna indeks eklendi, rapor sorgusu hızlandı. Konu satırı ve ölçülen farkı anlatan bir gövde. Yalnızca mesajı yaz.
+commit-12	Şu değişiklik için Türkçe bir commit mesajı yaz: mobil görünümde menü butonu tıklanmıyordu. Tek satır yeter. Yalnızca mesajı yaz.
+commit-13	Şu değişiklik için Türkçe bir commit mesajı yaz: yazım hatası düzeltildi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-14	Şu değişiklik için Türkçe bir commit mesajı yaz: kullanıcı silinince ona ait dosyalar da siliniyor. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-15	Şu değişiklik için Türkçe bir commit mesajı yaz: loglarda parola alanı açık yazılıyordu, artık maskeleniyor. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-16	Şu değişiklik için Türkçe bir commit mesajı yaz: Dockerfile küçültüldü, imaj boyutu yarıya indi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-17	Şu değişiklik için Türkçe bir commit mesajı yaz: API yanıtlarına istek kimliği başlığı eklendi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-18	Şu değişiklik için Türkçe bir commit mesajı yaz: kullanılmayan yardımcı fonksiyonlar silindi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-19	Şu değişiklik için Türkçe bir commit mesajı yaz: dosya yükleme sınırı 10 megabayttan 50 megabayta çıkarıldı. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-20	Şu değişiklik için Türkçe bir commit mesajı yaz: Türkçe karakter içeren dosya adları indirilemiyordu. Konu satırı ve hatanın nedenini anlatan bir gövde. Yalnızca mesajı yaz.
+commit-21	Şu değişiklik için Türkçe bir commit mesajı yaz: ayarlar sayfasına karanlık tema seçeneği eklendi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-22	Şu değişiklik için Türkçe bir commit mesajı yaz: başarısız işler artık üç kez yeniden deneniyor. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-23	Şu değişiklik için Türkçe bir commit mesajı yaz: test verisi üreten betik yeniden yazıldı. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-24	Şu değişiklik için Türkçe bir commit mesajı yaz: fatura PDF'inde vergi tutarı yanlış yuvarlanıyordu. Konu satırı ve hatanın nasıl bulunduğunu anlatan bir gövde. Yalnızca mesajı yaz.
+commit-25	Şu değişiklik için Türkçe bir commit mesajı yaz: sürüm 2.4.0 için değişiklik günlüğü hazırlandı. Tek satır yeter. Yalnızca mesajı yaz.
+commit-26	Şu değişiklik için Türkçe bir commit mesajı yaz: webhook isteklerine imza doğrulaması eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-27	Şu değişiklik için Türkçe bir commit mesajı yaz: oturum açma denemeleri dakikada beşle sınırlandı. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-28	Şu değişiklik için Türkçe bir commit mesajı yaz: bir önceki commit geri alındı, üretimde hataya yol açmıştı. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-29	Şu değişiklik için Türkçe bir commit mesajı yaz: İngilizce arayüz metinleri ayrı dosyaya taşındı. Tek satır yeter. Yalnızca mesajı yaz.
+commit-30	Şu değişiklik için Türkçe bir commit mesajı yaz: rapor ekranında boş veri olunca sayfa çöküyordu. Tek satır yeter. Yalnızca mesajı yaz.
+commit-31	Şu değişiklik için Türkçe bir commit mesajı yaz: veritabanı bağlantı havuzunun boyutu ortam değişkeninden okunuyor. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-32	Şu değişiklik için Türkçe bir commit mesajı yaz: eski API sürümü için kullanımdan kaldırma uyarısı eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-33	Şu değişiklik için Türkçe bir commit mesajı yaz: lint kuralları sıkılaştırıldı ve çıkan uyarılar giderildi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-34	Şu değişiklik için Türkçe bir commit mesajı yaz: ürün görsellerine alternatif metin eklendi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-35	Şu değişiklik için Türkçe bir commit mesajı yaz: gece çalışan yedekleme görevi iki kez başlıyordu. Konu satırı ve hatanın nedenini anlatan bir gövde. Yalnızca mesajı yaz.
+commit-36	Şu değişiklik için Türkçe bir commit mesajı yaz: sepet sayfasında indirim kodu iki kez uygulanabiliyordu. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-37	Şu değişiklik için Türkçe bir commit mesajı yaz: TLS sertifikası yenileme betiği eklendi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-38	Şu değişiklik için Türkçe bir commit mesajı yaz: sağlık denetimi uç noktası veritabanını da kontrol ediyor. Tek satır yeter. Yalnızca mesajı yaz.
+commit-39	Şu değişiklik için Türkçe bir commit mesajı yaz: kullanıcı rolleri tablosu yeniden adlandırıldı, göç dosyası eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-40	Şu değişiklik için Türkçe bir commit mesajı yaz: dışa aktarılan CSV dosyasında sütun sırası değişti. Konu satırı ve bu değişikliği kullananları uyaran bir gövde. Yalnızca mesajı yaz.
+commit-41	Şu değişiklik için Türkçe bir commit mesajı yaz: bildirim e-postalarının konu satırları kısaltıldı. Tek satır yeter. Yalnızca mesajı yaz.
+commit-42	Şu değişiklik için Türkçe bir commit mesajı yaz: Kubernetes dağıtımına kaynak sınırları eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-43	Şu değişiklik için Türkçe bir commit mesajı yaz: hata sayfasında destek ekibinin e-posta adresi gösteriliyor. Tek satır yeter. Yalnızca mesajı yaz.
+commit-44	Şu değişiklik için Türkçe bir commit mesajı yaz: parola sıfırlama bağlantısı bir kez kullanılınca geçersiz oluyor. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-45	Şu değişiklik için Türkçe bir commit mesajı yaz: yavaş testler ayrı bir CI işine alındı. Tek satır yeter. Yalnızca mesajı yaz.
+commit-46	Şu değişiklik için Türkçe bir commit mesajı yaz: harita bileşeni yüklenirken sayfa donuyordu, geç yükleme eklendi. Konu satırı ve kısa bir gövde. Yalnızca mesajı yaz.
+commit-47	Şu değişiklik için Türkçe bir commit mesajı yaz: aylık rapor e-postası yanlış kişilere gidiyordu. Konu satırı ve hatanın nedenini anlatan bir gövde. Yalnızca mesajı yaz.
+commit-48	Şu değişiklik için Türkçe bir commit mesajı yaz: komut satırı aracına sürüm bayrağı eklendi. Tek satır yeter. Yalnızca mesajı yaz.
+commit-49	Şu değişiklik için Türkçe bir commit mesajı yaz: Excel içe aktarmada boş satırlar atlanıyor. Tek satır yeter. Yalnızca mesajı yaz.
+commit-50	Şu değişiklik için Türkçe bir commit mesajı yaz: geliştirme ortamı için örnek ayar dosyası eklendi. Tek satır yeter. Yalnızca mesajı yaz.

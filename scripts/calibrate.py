@@ -8,10 +8,20 @@ Usage:
       run every rule and write the aggregate counts
   scripts/calibrate.py --derlem DIR --bolum gelistirme --sinir 0.5
       list non-tdk rule and register pairs whose published level rate is above the limit
+  scripts/calibrate.py --derlem DIR --tdk-ornek DIR/tdk-ornek.tsv
+      at most 30 tdk findings per rule for a person to label; written under DIR only
+  scripts/calibrate.py --derlem DIR --cikti OUT.json --tdk-etiket DIR/tdk-ornek.tsv
+      the measurement JSON with the precision of each labelled tdk rule
+  scripts/calibrate.py --derlem DIR --karsi DIR2 --kural ID,ID --kor-paket DIR/kor
+      a shuffled blind review package and its key; written under DIR only
+  scripts/calibrate.py --kor-sonuc DIR/kor/anahtar/anahtar.tsv --etiket A.tsv --etiket B.tsv
+      precision per rule and Krippendorff's alpha, as JSON on stdout
 
 DIR holds the texts and a manifest.tsv with the columns
 path, register, lang, source, license, date, sha256, native.
-The output holds counts only: no finding text, no match, no file content.
+A counter corpus (--karsi) has the columns path, register, lang, model, date, prompt, sha256.
+The measurement JSON holds counts only: no finding text, no match, no file content.
+Only --tdk-ornek and --kor-paket write corpus text, and only inside the corpus directory.
 docs/calibration.md defines every measure. Developer tool only; not part of the package.
 """
 import argparse
@@ -26,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "yontu", "scripts"))
@@ -33,6 +44,11 @@ import yontu  # noqa: E402
 from yontu import engine, profiller  # noqa: E402
 
 COLUMNS = ("path", "register", "lang", "source", "license", "date", "sha256", "native")
+COUNTER_COLUMNS = ("path", "register", "lang", "model", "date", "prompt", "sha256")
+PROMPTS = os.path.join(ROOT, "docs", "calibration", "prompts")
+TDK_SAMPLE = 30  # labelled findings per tdk rule
+TDK_LABELS = ("gercek", "yanlis")  # a real mistake, a false alarm
+SAMPLE_COLUMNS = ("ornek", "kural", "path", "start", "end", "match", "baglam", "etiket")
 CUTOFF = "2022-11-30"  # ChatGPT release: later text may be model-written
 PARTS = ("gelistirme", "ayrilmis")
 SCHEMA = 1
@@ -43,23 +59,40 @@ def part(sha):
     return "ayrilmis" if int(sha, 16) % 10 < 3 else "gelistirme"
 
 
-def read_manifest(corpus):
-    """Rows of DIR/manifest.tsv, checked. Raises ValueError on the first bad row."""
-    path = os.path.join(corpus, "manifest.tsv")
+def prompt_ids(register):
+    """Prompt ids of docs/calibration/prompts/REGISTER.txt; empty when there is no file."""
+    try:
+        with io.open(os.path.join(PROMPTS, register + ".txt"), encoding="utf-8") as fh:
+            return set(line.split("\t", 1)[0] for line in fh if line.strip())
+    except IOError:
+        return set()
+
+
+def _tsv(path):
+    """Rows of a tab-separated file with a header, as dicts."""
     with io.open(path, encoding="utf-8-sig", newline="") as fh:
         reader = csv.DictReader(fh, delimiter="\t")
-        missing = [c for c in COLUMNS if c not in (reader.fieldnames or [])]
-        if missing:
-            raise ValueError("manifest.tsv: missing columns: %s" % ", ".join(missing))
-        rows = list(reader)
+        return reader.fieldnames or [], list(reader)
+
+
+def read_manifest(corpus, karsi=False):
+    """Rows of DIR/manifest.tsv, checked. Raises ValueError on the first bad row.
+
+    karsi reads a counter corpus of model answers: model, date and prompt instead of
+    source, license and native, a date after the cutoff allowed, the prompt id checked."""
+    cols = COUNTER_COLUMNS if karsi else COLUMNS
+    names, rows = _tsv(os.path.join(corpus, "manifest.tsv"))
+    missing = [c for c in cols if c not in names]
+    if missing:
+        raise ValueError("manifest.tsv: missing columns: %s" % ", ".join(missing))
     regs = profiller.registers()
-    seen = set()
+    seen, prompts = set(), {}
     for n, row in enumerate(rows, 2):
         where = "manifest.tsv:%d" % n
-        for c in COLUMNS:
+        for c in cols:
             row[c] = (row[c] or "").strip()
-        for c in ("path", "register", "lang", "source", "license", "date", "sha256"):
-            if not row[c]:
+        for c in cols:
+            if c != "native" and not row[c]:
                 raise ValueError("%s: empty %s" % (where, c))
         if row["register"] not in regs:
             raise ValueError("%s: unknown register %s" % (where, row["register"]))
@@ -72,7 +105,11 @@ def read_manifest(corpus):
             day = None
         if not day:
             raise ValueError("%s: date %s is not YYYY-MM-DD" % (where, row["date"]))
-        if day >= CUTOFF:
+        if karsi:
+            ids = prompts.setdefault(row["register"], prompt_ids(row["register"]))
+            if row["prompt"] not in ids:
+                raise ValueError("%s: no prompt %s for %s" % (where, row["prompt"], row["register"]))
+        elif day >= CUTOFF:
             raise ValueError("%s: date %s is not before %s" % (where, day, CUTOFF))
         full = os.path.join(corpus, row["path"])
         with open(full, "rb") as fh:
@@ -168,18 +205,246 @@ def over_limit(result, prt, limit):
     return out
 
 
+def _inside(path, folder):
+    return os.path.commonpath([path, folder]) == folder
+
+
+def guard(target, corpus):
+    """Corpus text may be written only inside the corpus directory, never into the repository,
+    and never over an existing file: the manifest, a corpus text or labels already given."""
+    t, c = os.path.realpath(target), os.path.realpath(corpus)
+    if _inside(t, os.path.realpath(ROOT)):
+        raise ValueError("refusing to write corpus text inside the repository: %s" % target)
+    if t == c or not _inside(t, c):
+        raise ValueError("corpus text goes only under the corpus directory %s, not %s"
+                         % (corpus, target))
+    if os.path.lexists(target):
+        raise ValueError("refusing to overwrite %s; move it away or pick a new name" % target)
+    return t
+
+
+def write_tsv(path, columns, rows):
+    with io.open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(columns)
+        for row in rows:
+            w.writerow([row.get(c, "") for c in columns])
+
+
+def _flat(s):
+    return " ".join(s.split())
+
+
+def context(raw, start, end, width=80):
+    """The span marked with [[ ]] and up to width characters on each side, on one line."""
+    return _flat(raw[max(0, start - width):start]) + " [[" + _flat(raw[start:end]) + "]] " + \
+        _flat(raw[end:end + width])
+
+
+def _key(*parts):
+    return hashlib.sha256(":".join(str(p) for p in parts).encode("utf-8")).hexdigest()
+
+
+def first_by_hash(items, n):
+    """A fixed sample of n items: the ones whose id sorts first. No random state."""
+    return sorted(items, key=lambda x: x[0])[:n]
+
+
+def tdk_samples(rows):
+    """Step 7: at most TDK_SAMPLE lint() findings of each tdk rule, for a person to label."""
+    found = collections.defaultdict(list)
+    for row in rows:
+        raw = unicodedata.normalize("NFC", row["text"])  # lint() offsets: NFC, CRLF kept
+        for f in engine.lint(row["text"], register=row["register"])["findings"]:
+            if f["layer"] != "tdk":
+                continue
+            item = {"ornek": _key(row["sha256"], f["id"], f["start"], f["end"])[:12],
+                    "kural": f["id"], "path": row["path"], "start": f["start"], "end": f["end"],
+                    "match": _flat(f["match"]), "baglam": context(raw, f["start"], f["end"]),
+                    "etiket": ""}
+            found[f["id"]].append((item["ornek"], item))
+    out = []
+    for rid in sorted(found):
+        out += [item for _, item in first_by_hash(found[rid], TDK_SAMPLE)]
+    return out
+
+
+def tdk_precision(path):
+    """Per rule {labelled, real, precision} from a labelled --tdk-ornek file; empty labels skipped."""
+    names, rows = _tsv(path)
+    if not {"ornek", "kural", "etiket"} <= set(names):
+        raise ValueError("%s: needs the ornek, kural and etiket columns" % path)
+    known = set(r.id for r in engine.all_rules())
+    counts, seen = collections.defaultdict(lambda: [0, 0]), set()
+    for n, row in enumerate(rows, 2):
+        rid, label = (row["kural"] or "").strip(), (row["etiket"] or "").strip()
+        oid = (row["ornek"] or "").strip()
+        if oid in seen:  # a merged or appended file would count a span twice
+            raise ValueError("%s:%d: sample %s is listed twice" % (path, n, oid))
+        seen.add(oid)
+        if not label:
+            continue
+        if label not in TDK_LABELS:
+            raise ValueError("%s:%d: label %s is not %s" % (path, n, label, " or ".join(TDK_LABELS)))
+        if rid not in known:
+            raise ValueError("%s:%d: unknown rule %s" % (path, n, rid))
+        counts[rid][0] += 1
+        counts[rid][1] += label == "gercek"
+    return dict((rid, {"labelled": n, "real": k, "precision": round(float(k) / n, 4)})
+                for rid, (n, k) in counts.items())
+
+
+def blind_package(sources, rule_ids, per_rule):
+    """Step 10: up to per_rule raw spans of each rule from each source, shuffled.
+
+    sources is a list of (name, rows). Returns (package rows, key rows). The package shows
+    only an opaque id and the marked text; the key says which rule and source each id is."""
+    package, key = [], []
+    for name, rows in sources:
+        found = collections.defaultdict(list)
+        for row in rows:
+            text, _ = engine._lf(row["text"])
+            reg, tur, _ = profiller.resolve(row["register"], None, text, None)
+            ctx = engine.Context(text, reg, tur, {})
+            engine.lang_units(ctx)
+            for rid in rule_ids:
+                for f in engine._run_rule(engine.rule_by_id(rid), ctx):
+                    oid = _key(name, row["sha256"], rid, f["start"], f["end"])[:12]
+                    found[rid].append((oid, {
+                        "ornek": oid, "kural": rid, "kaynak": name, "path": row["path"],
+                        "start": f["start"], "end": f["end"],
+                        "metin": context(text, f["start"], f["end"])}))
+        for rid in rule_ids:
+            for _, item in first_by_hash(found[rid], per_rule):
+                package.append({"ornek": item["ornek"], "metin": item["metin"], "etiket": ""})
+                key.append(item)
+    package.sort(key=lambda r: r["ornek"])  # the ids are hashes, so this order is a shuffle
+    key.sort(key=lambda r: r["ornek"])
+    return package, key
+
+
+def alpha_nominal(units):
+    """Krippendorff's alpha for nominal data. units: one list of values per item, None for
+    a reviewer who gave none. Items with fewer than two values do not count. None when the
+    expected disagreement is zero (every value the same), where alpha is undefined."""
+    o = collections.Counter()
+    for vals in units:
+        vals = [v for v in vals if v is not None]
+        m = len(vals)
+        for i, a in enumerate(vals):
+            for j, b in enumerate(vals):
+                if i != j:
+                    o[(a, b)] += 1.0 / (m - 1)
+    n_c = collections.Counter()
+    for (a, _), w in o.items():
+        n_c[a] += w
+    n = sum(n_c.values())
+    d_o = sum(w for (a, b), w in o.items() if a != b)
+    d_e = sum(n_c[a] * n_c[b] for a in n_c for b in n_c if a != b)
+    if not d_e:
+        return None
+    return 1 - (n - 1) * d_o / d_e
+
+
+def wilson(k, n, z=1.96):
+    """95% Wilson score interval for k successes in n trials; None for n == 0."""
+    if not n:
+        return None
+    p = float(k) / n
+    mid = p + z * z / (2 * n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return [round((mid - half) / (1 + z * z / n), 4), round((mid + half) / (1 + z * z / n), 4)]
+
+
+def blind_result(key_path, label_paths):
+    """Precision per rule (majority of reviewers, ties left open) and alpha over all items."""
+    _, key = _tsv(key_path)
+    rule_of = dict((r["ornek"], r["kural"]) for r in key)
+    votes = collections.defaultdict(lambda: [None] * len(label_paths))
+    for i, path in enumerate(label_paths):
+        _, rows = _tsv(path)
+        seen = set()
+        for n, row in enumerate(rows, 2):
+            oid, label = (row.get("ornek") or "").strip(), (row.get("etiket") or "").strip()
+            if oid not in rule_of:
+                raise ValueError("%s:%d: item %s is not in the key" % (path, n, oid))
+            if oid in seen:  # a second row would silently replace this reviewer's vote
+                raise ValueError("%s:%d: item %s is listed twice" % (path, n, oid))
+            seen.add(oid)
+            if label not in ("", "0", "1"):
+                raise ValueError("%s:%d: label %s is not 1, 0 or empty" % (path, n, label))
+            if label:
+                votes[oid][i] = int(label)
+    rules = {}
+    for oid, rid in sorted(rule_of.items()):
+        c = rules.setdefault(rid, {"spans": 0, "confirmed": 0, "rejected": 0, "open": 0})
+        c["spans"] += 1
+        given = [v for v in votes[oid] if v is not None]
+        yes, no = given.count(1), given.count(0)
+        if len(given) < 2 or yes == no:  # one reviewer never decides alone
+            c["open"] += 1
+        else:
+            c["confirmed" if yes > no else "rejected"] += 1
+    for c in rules.values():
+        decided = c["confirmed"] + c["rejected"]
+        c["precision"] = round(float(c["confirmed"]) / decided, 4) if decided else None
+        c["ci95"] = wilson(c["confirmed"], decided)
+    alpha = alpha_nominal([votes[oid] for oid in sorted(rule_of)])
+    return {"reviewers": len(label_paths),
+            "alpha": None if alpha is None else round(alpha, 4), "kurallar": rules}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--derlem", required=True, metavar="DIR", help="corpus directory")
+    ap.add_argument("--derlem", metavar="DIR", help="corpus directory")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--sayim", action="store_true", help="count texts and words only")
     g.add_argument("--cikti", metavar="PATH", help="write the measurement JSON")
     g.add_argument("--sinir", type=float, metavar="N",
                    help="list non-tdk pairs above N published warnings or errors per 1,000 words")
+    g.add_argument("--tdk-ornek", metavar="PATH",
+                   help="write tdk findings to label, inside the corpus directory only")
+    g.add_argument("--kor-paket", metavar="DIR",
+                   help="write a blind review package, inside the corpus directory only")
+    g.add_argument("--kor-sonuc", metavar="KEY", help="score a blind review from its key")
     ap.add_argument("--bolum", choices=PARTS, default="gelistirme", help="part for --sinir")
+    ap.add_argument("--tdk-etiket", metavar="PATH", help="labelled --tdk-ornek file, for --cikti")
+    ap.add_argument("--karsi", metavar="DIR", help="counter corpus of model answers, for --kor-paket")
+    ap.add_argument("--kural", metavar="IDS", help="comma-separated candidate rules, for --kor-paket")
+    ap.add_argument("--adet", type=int, default=96, help="spans per rule and source, for --kor-paket")
+    ap.add_argument("--etiket", action="append", default=[], metavar="PATH",
+                    help="a reviewer's labelled package, for --kor-sonuc; give at least two")
     args = ap.parse_args(argv)
     try:
+        if args.kor_sonuc:
+            if len(args.etiket) < 2:
+                raise ValueError("--kor-sonuc needs at least two --etiket files")
+            json.dump(blind_result(args.kor_sonuc, args.etiket), sys.stdout, indent=1, sort_keys=True)
+            print()
+            return 0
+        if not args.derlem:
+            raise ValueError("--derlem is required")
+        if args.karsi and not args.kor_paket or args.kural and not args.kor_paket:
+            raise ValueError("--karsi and --kural go with --kor-paket")
+        if args.tdk_etiket and not args.cikti:
+            raise ValueError("--tdk-etiket goes with --cikti")
+        if args.tdk_ornek:
+            target = guard(args.tdk_ornek, args.derlem)
+        if args.kor_paket:  # each file is checked, since a link at either name could lead out
+            targets = [guard(os.path.join(args.kor_paket, n, n + ".tsv"), args.derlem)
+                       for n in ("paket", "anahtar")]  # apart, so paket/ can be handed out whole
+            rule_ids = [r for r in (args.kural or "").split(",") if r]
+            for rid in rule_ids:
+                if engine.rule_by_id(rid) is None:
+                    raise ValueError("unknown rule %s" % rid)
+            if not rule_ids:
+                raise ValueError("--kor-paket needs --kural")
         rows = read_manifest(args.derlem)
+        if args.kor_paket:
+            sources = [("insan", rows)]
+            if args.karsi:
+                sources.append(("model", read_manifest(args.karsi, karsi=True)))
+        precision = tdk_precision(args.tdk_etiket) if args.tdk_etiket else {}
     except (OSError, ValueError, UnicodeDecodeError) as e:
         print("calibrate: %s" % e, file=sys.stderr)
         return 2
@@ -192,7 +457,25 @@ def main(argv=None):
         for (reg, prt), (n, w) in sorted(counts.items()):
             print("%s\t%s\t%d texts\t%d words" % (reg, prt, n, w))
         return 0
+    if args.tdk_ornek:
+        samples = tdk_samples(rows)
+        if not os.path.isdir(os.path.dirname(target)):
+            os.makedirs(os.path.dirname(target))
+        write_tsv(target, SAMPLE_COLUMNS, samples)
+        print("wrote %d tdk findings to %s" % (len(samples), target))
+        return 0
+    if args.kor_paket:
+        package, key = blind_package(sources, rule_ids, args.adet)
+        for t in targets:
+            if not os.path.isdir(os.path.dirname(t)):
+                os.makedirs(os.path.dirname(t))
+        write_tsv(targets[0], ("ornek", "metin", "etiket"), package)
+        write_tsv(targets[1], ("ornek", "kural", "kaynak", "path", "start", "end"), key)
+        print("wrote %d spans to %s" % (len(package), args.kor_paket))
+        return 0
     result = measure(rows)
+    for rid, p in precision.items():
+        result["kurallar"][rid]["precision"] = p
     if args.cikti:
         with io.open(args.cikti, "w", encoding="utf-8") as fh:
             json.dump(result, fh, ensure_ascii=False, indent=1, sort_keys=True)

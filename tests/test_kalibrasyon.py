@@ -1,5 +1,7 @@
-"""scripts/calibrate.py: manifest checks, output schema, no text leaks, no network in runtime."""
+"""scripts/calibrate.py: manifest checks, output schema, no text leaks, tdk samples and labels,
+the blind review package and its scoring, the counter corpus prompts, no network in runtime."""
 import ast
+import collections
 import contextlib
 import glob
 import hashlib
@@ -28,6 +30,19 @@ def _run(*argv):
 
 def _row(path, reg, sha, date="2021-05-01"):
     return "\t".join([path, reg, "tr", "test", "project", date, sha, "yes"]) + "\n"
+
+
+def _sha(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def _tsv(path):
+    return cal._tsv(path)
+
+
+# written for this test: 35 tdk mistakes of one rule, more than one sample holds
+YANLIS = "".join("Toplantı %d bitti, herşey yolunda.\n" % i for i in range(35))
 
 
 class Kalibrasyon(unittest.TestCase):
@@ -131,6 +146,241 @@ class Kalibrasyon(unittest.TestCase):
         self.assertEqual(cal.percentile([3, 1, 2, 4], 50), 2)
         self.assertEqual(cal.percentile(list(range(1, 101)), 95), 95)
         self.assertEqual(cal.percentile(list(range(1, 101)), 99), 99)
+
+
+class TdkOrnek(unittest.TestCase):
+    """Step 7: tdk samples stay in the corpus directory; labels come back as counts only."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        path = os.path.join(self.dir, "yanlis.md")
+        with io.open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(YANLIS.replace("\n", "\r\n"))  # lint() offsets keep CRLF; the context must too
+        with io.open(os.path.join(self.dir, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write(HEAD + _row("yanlis.md", "teknik", _sha(path)))
+        self.out = os.path.join(self.dir, "etiket", "tdk-ornek.tsv")  # the folder is created
+
+    def test_at_most_30_per_rule_and_stable(self):
+        self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", self.out), 0)
+        names, rows = _tsv(self.out)
+        self.assertEqual(tuple(names), cal.SAMPLE_COLUMNS)
+        per_rule = collections.Counter(r["kural"] for r in rows)
+        self.assertTrue(per_rule)
+        self.assertLessEqual(max(per_rule.values()), cal.TDK_SAMPLE)
+        self.assertEqual(max(per_rule.values()), cal.TDK_SAMPLE)  # 35 mistakes, capped
+        self.assertTrue(all(engine.rule_by_id(r).layer == "tdk" for r in per_rule))
+        self.assertTrue(all("[[%s]]" % r["match"] in r["baglam"] and not r["etiket"] for r in rows))
+        with io.open(self.out, encoding="utf-8") as fh:
+            first = fh.read()
+        again = os.path.join(self.dir, "etiket", "tdk-ornek-2.tsv")
+        self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", again), 0)
+        with io.open(again, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), first)  # a rerun keeps the sample and its ids
+
+    def test_never_overwrites(self):
+        manifest = os.path.join(self.dir, "manifest.tsv")
+        for target in (manifest, os.path.join(self.dir, "yanlis.md")):
+            before = _sha(target)
+            self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", target), 2, target)
+            self.assertEqual(_sha(target), before, target)
+
+    def test_refuses_targets_outside_the_corpus(self):
+        other = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, other)
+        docs = os.path.join(ROOT, "docs", "calibration", "tdk-ornek-test.tsv")
+        for target in (docs, os.path.join(ROOT, "tdk-ornek-test.tsv"),
+                       os.path.join(other, "x.tsv"), self.dir,
+                       os.path.join(self.dir, "..", os.path.basename(other), "x.tsv")):
+            self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", target), 2, target)
+            self.assertFalse(os.path.exists(target) and not os.path.isdir(target), target)
+        self.assertEqual(os.listdir(other), [])
+        self.assertEqual(_run("--derlem", self.dir, "--karsi", other, "--cikti",
+                              os.path.join(self.dir, "o.json")), 2)  # --karsi needs --kor-paket
+        # a corpus inside the repository cannot carry its text into docs/ either
+        self.assertEqual(_run("--derlem", os.path.join(ROOT, "docs"), "--tdk-ornek", docs), 2)
+        self.assertFalse(os.path.exists(docs))
+
+    def test_refuses_a_corpus_inside_the_repository(self):
+        inner = tempfile.mkdtemp(dir=ROOT)  # a valid corpus kept under the checkout
+        self.addCleanup(shutil.rmtree, inner)
+        for name in ("yanlis.md", "manifest.tsv"):
+            shutil.copy(os.path.join(self.dir, name), inner)
+        self.assertEqual(len(cal.read_manifest(inner)), 1)
+        for argv in (("--tdk-ornek", os.path.join(inner, "t.tsv")),
+                     ("--kural", "YZ-01", "--kor-paket", os.path.join(inner, "kor"))):
+            self.assertEqual(_run("--derlem", inner, *argv), 2, argv)
+        self.assertEqual(sorted(os.listdir(inner)), ["manifest.tsv", "yanlis.md"])
+        os.remove(os.path.join(inner, "manifest.tsv"))  # the guard refuses before the manifest is read
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(cal.main(["--derlem", inner, "--tdk-ornek",
+                                       os.path.join(inner, "t.tsv")]), 2)
+        self.assertIn("inside the repository", err.getvalue())
+
+    def test_labels_give_precision_and_no_text(self):
+        _run("--derlem", self.dir, "--tdk-ornek", self.out)
+        names, rows = _tsv(self.out)
+        rid = rows[0]["kural"]
+        mine = [r for r in rows if r["kural"] == rid]
+        for i, r in enumerate(mine):
+            r["etiket"] = "yanlis" if i < 3 else "gercek"
+        mine[-1]["etiket"] = ""  # not labelled yet: does not count
+        cal.write_tsv(self.out, names, rows)
+        out = os.path.join(self.dir, "out.json")
+        self.assertEqual(_run("--derlem", self.dir, "--cikti", out, "--tdk-etiket", self.out), 0)
+        with io.open(out, encoding="utf-8") as fh:
+            body = fh.read()
+        n = len(mine) - 1
+        self.assertEqual(json.loads(body)["kurallar"][rid]["precision"],
+                         {"labelled": n, "real": n - 3, "precision": round((n - 3.0) / n, 4)})
+        self.assertNotIn("herşey", body)
+        self.assertNotIn("Toplantı", body)
+        labelled = _sha(self.out)
+        self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", self.out), 2)
+        self.assertEqual(_sha(self.out), labelled)  # a rerun never wipes the labels
+        cal.write_tsv(self.out, names, rows + rows[-1:])  # a duplicated row
+        self.assertEqual(_run("--derlem", self.dir, "--cikti", out, "--tdk-etiket", self.out), 2)
+        rows[0]["etiket"] = "belki"
+        cal.write_tsv(self.out, names, rows)
+        self.assertEqual(_run("--derlem", self.dir, "--cikti", out, "--tdk-etiket", self.out), 2)
+
+
+class KarsiDerlem(unittest.TestCase):
+    """Step 9: the prompts and the counter corpus manifest."""
+
+    def test_prompt_files(self):
+        for reg in ("teknik", "commit"):
+            path = os.path.join(cal.PROMPTS, reg + ".txt")
+            with io.open(path, encoding="utf-8") as fh:
+                rows = [line.rstrip("\n").split("\t") for line in fh]
+            self.assertEqual([r[0] for r in rows], ["%s-%02d" % (reg, i) for i in range(1, 51)])
+            self.assertTrue(all(len(r) == 2 and len(r[1]) > 40 for r in rows), reg)
+            self.assertEqual(len(set(r[1] for r in rows)), 50, reg)
+            self.assertEqual(cal.prompt_ids(reg), set(r[0] for r in rows))
+
+    def test_counter_manifest(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        src = os.path.join(FIX, "ai-metin-blog.md")
+        shutil.copy(src, os.path.join(d, "a.md"))
+        head = "\t".join(cal.COUNTER_COLUMNS) + "\n"
+
+        def manifest(prompt, date="2026-11-02"):
+            with io.open(os.path.join(d, "manifest.tsv"), "w", encoding="utf-8") as fh:
+                fh.write(head + "\t".join(["a.md", "teknik", "tr", "model-x-2026", date, prompt,
+                                           _sha(src)]) + "\n")
+        manifest("teknik-07")  # a model answer is written after the cutoff
+        self.assertEqual(cal.read_manifest(d, karsi=True)[0]["prompt"], "teknik-07")
+        with self.assertRaises(ValueError):
+            cal.read_manifest(d)  # not a human corpus: no source or license
+        for bad in (("teknik-51",), ("commit-07",), ("teknik-07", "2026-13-01")):
+            manifest(*bad)
+            with self.assertRaises(ValueError, msg=bad):
+                cal.read_manifest(d, karsi=True)
+
+
+class KorDegerlendirme(unittest.TestCase):
+    """Step 10: the blind package hides rule and source; the result counts votes and alpha."""
+
+    def test_alpha_hand_computed(self):
+        # units (1,1) (1,1) (0,0) (1,0) (0,0); the last unit has one value and does not count.
+        # coincidences o11 = 4, o00 = 4, o01 = o10 = 1; n1 = n0 = 5, n = 10
+        # alpha = 1 - (n - 1) * (o01 + o10) / (n0 * n1 + n1 * n0) = 1 - 9 * 2 / 50 = 0.64
+        units = [[1, 1], [1, 1], [0, 0], [1, 0], [0, 0], [1, None]]
+        self.assertAlmostEqual(cal.alpha_nominal(units), 0.64)
+        self.assertAlmostEqual(cal.alpha_nominal([[1, 1, 1], [0, 0, 0]]), 1.0)
+        self.assertIsNone(cal.alpha_nominal([[1, 1], [1, 1]]))  # one value everywhere
+
+    def test_wilson(self):
+        # p = 0.8, z = 1.96: (0.8 + 0.19208 -+ 1.96 * sqrt(0.016 + 0.009604)) / 1.38416
+        self.assertEqual(cal.wilson(8, 10), [0.4902, 0.9433])
+        self.assertIsNone(cal.wilson(0, 0))
+
+    def test_package_hides_rule_and_source(self):
+        hum, karsi = tempfile.mkdtemp(), tempfile.mkdtemp()
+        for d in (hum, karsi):
+            self.addCleanup(shutil.rmtree, d)
+        src = os.path.join(FIX, "ai-metin-blog.md")
+        shutil.copy(src, os.path.join(karsi, "a.md"))
+        with io.open(os.path.join(karsi, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write("\t".join(cal.COUNTER_COLUMNS) + "\n" + "\t".join(
+                ["a.md", "teknik", "tr", "model-x", "2026-11-02", "teknik-01", _sha(src)]) + "\n")
+        h = os.path.join(FIX, "insan", "teknik.md")
+        shutil.copy(h, os.path.join(hum, "t.md"))
+        with io.open(os.path.join(hum, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write(HEAD + _row("t.md", "teknik", _sha(h)))
+        rows = cal.read_manifest(karsi, karsi=True)
+        raw = cal.raw_counts(rows[0]["text"], "teknik")
+        rules = sorted(r for r, n in raw.items() if n and engine.rule_by_id(r).layer == "ai-iz")[:2]
+        self.assertTrue(rules)
+        out = os.path.join(hum, "kor")
+        self.assertEqual(_run("--derlem", hum, "--karsi", karsi, "--kural", ",".join(rules),
+                              "--adet", "2", "--kor-paket", out), 0)
+        names, package = _tsv(os.path.join(out, "paket", "paket.tsv"))
+        self.assertEqual(names, ["ornek", "metin", "etiket"])
+        _, key = _tsv(os.path.join(out, "anahtar", "anahtar.tsv"))
+        self.assertEqual(os.listdir(os.path.join(out, "paket")), ["paket.tsv"])
+        self.assertEqual(sorted(r["ornek"] for r in package), sorted(r["ornek"] for r in key))
+        self.assertEqual([r["ornek"] for r in package], sorted(r["ornek"] for r in package))
+        per = collections.Counter((r["kural"], r["kaynak"]) for r in key)
+        self.assertLessEqual(max(per.values()), 2)
+        self.assertTrue(any(k == "model" for _, k in per))
+        with io.open(os.path.join(out, "paket", "paket.tsv"), encoding="utf-8") as fh:
+            body = fh.read()
+        for word in rules + ["insan", "model", "a.md", "t.md"]:
+            self.assertNotIn(word, body)
+        self.assertEqual(_run("--derlem", hum, "--kural", rules[0], "--kor-paket",
+                              os.path.join(ROOT, "docs", "kor-test")), 2)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "docs", "kor-test")))
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(cal.main(["--derlem", hum, "--kural", "YOK-99", "--kor-paket",
+                                       os.path.join(hum, "kor-yok")]), 2)
+        self.assertIn("unknown rule", err.getvalue())
+        # a linked folder inside the corpus must not carry the text out
+        outside = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, outside)
+        linked = os.path.join(hum, "kor2")
+        os.makedirs(linked)
+        for name in ("paket", "anahtar"):
+            os.symlink(outside, os.path.join(linked, name))
+        self.assertEqual(_run("--derlem", hum, "--kural", rules[0], "--kor-paket", linked), 2)
+        self.assertEqual(os.listdir(outside), [])
+
+    def test_result(self):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        key = os.path.join(d, "anahtar.tsv")
+        cal.write_tsv(key, ("ornek", "kural", "kaynak"), [
+            {"ornek": "a", "kural": "R1", "kaynak": "insan"},
+            {"ornek": "b", "kural": "R1", "kaynak": "model"},
+            {"ornek": "c", "kural": "R1", "kaynak": "insan"},
+            {"ornek": "d", "kural": "R2", "kaynak": "model"},
+            {"ornek": "e", "kural": "R2", "kaynak": "insan"}])
+        votes = {"A": {"a": "1", "b": "1", "c": "0", "d": "1", "e": "1"},
+                 "B": {"a": "1", "b": "0", "c": "0", "d": "", "e": "1"}}
+        paths = []
+        for who, v in sorted(votes.items()):
+            paths.append(os.path.join(d, who + ".tsv"))
+            cal.write_tsv(paths[-1], ("ornek", "metin", "etiket"),
+                          [{"ornek": o, "etiket": e} for o, e in sorted(v.items())])
+        res = cal.blind_result(key, paths)
+        # R1: a confirmed, b a tie (left open), c rejected
+        # R2: d has one vote (left open, one reviewer never decides alone), e confirmed
+        r1, r2 = res["kurallar"]["R1"], res["kurallar"]["R2"]
+        self.assertEqual((r1["confirmed"], r1["rejected"], r1["open"]), (1, 1, 1))
+        self.assertEqual(r1["precision"], 0.5)
+        self.assertEqual((r2["confirmed"], r2["open"], r2["precision"]), (1, 1, 1.0))
+        # pairable units a (1,1), b (1,0), c (0,0), e (1,1): o11 = 4, o00 = 2, o10 = o01 = 1;
+        # n1 = 5, n0 = 3, n = 8; alpha = 1 - 7 * 2 / (5 * 3 * 2) = 1 - 14 / 30 = 0.5333
+        self.assertEqual(res["alpha"], 0.5333)
+        self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0]), 2)
+        cal.write_tsv(paths[1], ("ornek", "etiket"), [{"ornek": "a", "etiket": "1"},
+                                                      {"ornek": "a", "etiket": "0"}])
+        self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0], "--etiket", paths[1]), 2)
+        cal.write_tsv(paths[1], ("ornek", "etiket"), [{"ornek": "z", "etiket": "1"}])
+        self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0], "--etiket", paths[1]), 2)
 
 
 class AgYok(unittest.TestCase):
