@@ -59,7 +59,7 @@ class Budget(unittest.TestCase):
             self.assertEqual(budget_problems(res["findings"]), [], name)
         missing = sorted(set(HUMAN) - set(present))
         if missing:
-            # the maintainer writes these by hand (fixtures/README.md); an agent may not
+            # public-domain excerpts, see fixtures/human/SOURCES.md
             self.skipTest("human texts not written yet: " + ", ".join(missing))
 
 
