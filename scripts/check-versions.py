@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Assert that every version string in the repository is the same.
+"""Assert that the version strings of each package in the repository agree.
 
-Usage: scripts/check-versions.py [--tag vX.Y.Z]
+Usage: scripts/check-versions.py [--tag vX.Y.Z | --tag yontu-english-vX.Y.Z]
 
-Exit 0 when all locations agree (and match --tag if given), exit 1 with a table otherwise.
+Two groups: yontu (the Turkish package) and yontu-english (only when
+english/yontu-english/pyproject.toml exists). Each group must agree with itself; the
+groups need not agree with each other. A tag picks its group by prefix ("v" for
+yontu, "yontu-english-v" for yontu-english) and that group must equal it.
+Exit 0 when everything agrees, 1 with a table otherwise, 2 for an unknown tag prefix.
 Stdlib only; reads the files as text, so it works on Python 3.9+ without tomllib.
 """
 import argparse
@@ -32,8 +36,12 @@ def _regex(rel, pattern):
     return m.group(1)
 
 
+EN = "english/yontu-english"
+PREFIXES = (("yontu-english-v", "yontu-english"), ("v", "yontu"))
+
+
 def collect():
-    """Return [(location, version)] for every place a version is written."""
+    """Return {group: [(location, version)]} for every place a version is written."""
     plugin = _json(".claude-plugin/plugin.json")
     market = _json(".claude-plugin/marketplace.json")
     server = _json("server.json")
@@ -45,34 +53,75 @@ def collect():
     ]
     if "version" in market.get("metadata", {}):
         found.append((".claude-plugin/marketplace.json metadata.version", market["metadata"]["version"]))
+    english = []
     for i, p in enumerate(market.get("plugins", [])):
-        found.append((".claude-plugin/marketplace.json plugins[%d] (%s)" % (i, p.get("name")), p.get("version")))
+        entry = (".claude-plugin/marketplace.json plugins[%d] (%s)" % (i, p.get("name")), p.get("version"))
+        (english if p.get("name") == "yontu-english" else found).append(entry)
+    has_en = os.path.exists(os.path.join(ROOT, EN, "pyproject.toml"))
+    if not has_en:  # an English entry without the package is checked with yontu, so it shows
+        found += english
+        english = []
     found.append(("server.json version", server.get("version")))
     for i, p in enumerate(server.get("packages", [])):
         found.append(("server.json packages[%d].version" % i, p.get("version")))
     found.append(("gemini-extension.json version", _json("gemini-extension.json").get("version")))
     found.append(("skills/yontu/SKILL.md metadata.version",
                   _regex("skills/yontu/SKILL.md", r'^  version:\s*"([^"]+)"')))
-    return found
+    groups = {"yontu": found}
+    if has_en:
+        en_server = _json(EN + "/server.json")
+        english = [
+            (EN + "/pyproject.toml [project].version",
+             _regex(EN + "/pyproject.toml", r'^version\s*=\s*"([^"]+)"')),
+            (EN + "/scripts/yontu_english/__init__.py __version__",
+             _regex(EN + "/scripts/yontu_english/__init__.py", r'^__version__\s*=\s*"([^"]+)"')),
+            (EN + "/server.json version", en_server.get("version")),
+        ] + [(EN + "/server.json packages[%d].version" % i, p.get("version"))
+             for i, p in enumerate(en_server.get("packages", []))] + [
+            (EN + "/SKILL.md metadata.version", _regex(EN + "/SKILL.md", r'^  version:\s*"([^"]+)"')),
+        ] + english
+    if english:
+        groups["yontu-english"] = english
+    return groups
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--tag", help="release tag (vX.Y.Z) that every version must equal")
-    args = ap.parse_args(argv)
-    found = collect()
-    expected = args.tag[1:] if args.tag and args.tag.startswith("v") else args.tag
-    if expected is None:
-        expected = found[0][1]
+def _report(found, expected, group):
+    """0 when every location equals expected, else 1 with a table on stderr."""
     bad = [(loc, v) for loc, v in found if v != expected]
     if not bad:
         print("all %d versions are %s" % (len(found), expected))
         return 0
     width = max(len(loc) for loc, _ in found)
-    print("version mismatch (expected %s):" % expected, file=sys.stderr)
+    print("%s version mismatch (expected %s):" % (group, expected), file=sys.stderr)
     for loc, v in found:
         print("  %-*s  %s%s" % (width, loc, v, "" if v == expected else "   <-- differs"), file=sys.stderr)
     return 1
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--tag", help="release tag: vX.Y.Z (yontu) or yontu-english-vX.Y.Z")
+    args = ap.parse_args(argv)
+    groups = collect()
+    tagged, want = None, None
+    if args.tag:
+        for prefix, group in PREFIXES:
+            if args.tag.startswith(prefix) and args.tag[len(prefix):][:1].isdigit():
+                tagged, want = group, args.tag[len(prefix):]
+                break
+        else:
+            print("unknown tag prefix: %s" % args.tag, file=sys.stderr)
+            return 2
+        if tagged not in groups:
+            print("no %s package in this repository" % tagged, file=sys.stderr)
+            return 2
+    rc = 0
+    for group, found in groups.items():
+        expected = want if group == tagged else found[0][1]
+        if len(groups) > 1:
+            print("%s:" % group, flush=True)
+        rc = max(rc, _report(found, expected, group))
+    return rc
 
 
 if __name__ == "__main__":
