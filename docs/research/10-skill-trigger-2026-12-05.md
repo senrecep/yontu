@@ -13,6 +13,7 @@ Date of both runs: 2026-12-05. This note records how often Claude Code loads the
 ## Method
 
 - Script and prompts: `scripts/tetiklenme/skill_tetiklenme.py` and `scripts/tetiklenme/istemler.json`. The prompts were written for this project.
+- Script revision: the runs used a scratch copy of the script that is byte-identical to commit b756a16. That revision's `--cwd` guard took the repo root as three directories above the script, so for the scratch copy it refuses the `--cwd` the runs used. The exact script that launched the runs is therefore not recorded. What is checked: re-parsing all 120 raw streams with b756a16's `parse_stream`, `classify` and `check_isolation` gives the same loads and the same category for every run, and passes isolation. A later commit on this branch takes the repo root from `git rev-parse --show-toplevel` instead, and the guard no longer refuses that setup.
 - Four groups of 5 prompts: Turkish writing or editing (`tr`), English writing or editing (`en`), mixed documents or a document in a different language from the request (`mixed`), and prompts unrelated to writing (`negative`). Every prompt asks for an answer in chat only.
 - 3 runs per prompt, 60 runs per arm, run one after another within each arm. The two arms ran in parallel, both starting at about 15:17 local time.
 - Each run is `claude -p` with `--output-format stream-json`, `--model claude-opus-5-5` and one `--plugin-dir` per plugin.
