@@ -2,7 +2,7 @@
 
 All files here were written for this project. Nothing is collected from third parties.
 
-- `human/` holds human-register reference texts for the English rules, three per register: `docs-1.md`, `docs-2.md`, `docs-3.md`, `commit-1.md`, `commit-2.md`, `commit-3.md`, `blog-1.md`, `blog-2.md`, `blog-3.md`. They were written for this project, not collected from elsewhere. They are plain, specific texts with no AI tells; the maintainer should review them and may replace any of them with a text of their own. The v0.1 budget applies to each one: no warning, and at most one info per rule.
+- `human/` holds human-register reference texts for the English rules, three per register: `docs-1.md`, `docs-2.md`, `docs-3.md`, `commit-1.md`, `commit-2.md`, `commit-3.md`, `blog-1.md`, `blog-2.md`, `blog-3.md`. The maintainer writes them by hand. They are not machine-written, and an agent does not add or edit them. The v0.1 budget applies to each one: no warning, and at most one info per rule.
 - `ai/` holds two AI-style samples per register (`docs-1.md`, `docs-2.md`, `commit-1.md`, `commit-2.md`, `blog-1.md`, `blog-2.md`). They are hand-written imitations that carry the target patterns, not text produced by a model.
 - `fidelity/` holds before and after pairs, one per file, with a `# title · register` line and `=== before` and `=== after` sections. The "after" text must not add a fact, number, name, date, example or claim, and `compare` must report no error for it.
 - `masking.md` hides rule triggers in front matter, code, URLs, paths, quotes and comments. With every rule turned on it gets no finding.

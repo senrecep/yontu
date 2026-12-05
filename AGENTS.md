@@ -66,7 +66,7 @@ English rules (`EAI-`, `EST-`, `EDN-` ids) use their own layers, with the same c
 
 Each English rule also has `model_era` (an open range like `2023+` or a closed one like `2023-2025`; `null` only for `style` and `density`), `first_seen` and `last_verified` (ISO dates) and `fp_risk` (`low`, `medium`, `high`). A Wikipedia `source` names its `oldid`. `tests_en/test_kurallar_en.py` enforces these fields.
 
-Every rule needs `examples.pos` (text it must catch, at least one) and `examples.neg` (text it must leave alone). After a change, check that the clean files in `tests/fixtures/insan/` (Turkish) or `tests_en/fixtures/human/` (English) stay silent.
+Every rule needs `examples.pos` (text it must catch, at least one) and `examples.neg` (text it must leave alone). After a change, check that the clean files in `tests/fixtures/insan/` (Turkish) or `tests_en/fixtures/human/` (English, once the maintainer adds it) stay silent.
 
 ## Rules for changes
 
