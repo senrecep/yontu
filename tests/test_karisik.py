@@ -125,6 +125,19 @@ class OneDecision(Base):
         found = hook.lint_file(self.copy("tr-en-belirsiz.md"), "info")
         self.assertEqual([f["id"] for f in found], ["BK-01"])
 
+    def test_mixed_sentence_is_reported(self):
+        # an English sentence holding a Turkish word is MIXED: its findings stay with yontu.
+        # The lang check keeps the fixture from drifting to tr or en unnoticed.
+        t = text("en-tr-karisik.md")
+        res = engine.lint(t, lang_report=True)
+        units = res["lang_report"]["spans"]
+        self.assertEqual([u["lang"] for u in units], ["en", "mixed"])
+        self.assertEqual([f["id"] for f in res["findings"]], ["BK-01"])
+        self.assertTrue(covered(units, ("mixed",), res["findings"][0]["start"]))
+        found = hook.lint_file(self.copy("en-tr-karisik.md"), "error")
+        self.assertEqual([(f["id"], f["start"]) for f in found],
+                         [(f["id"], f["start"]) for f in res["findings"]])
+
     def test_short_line_without_evidence_does_not_open_the_hook(self):
         # documented design: a sentence with no evidence either way is tr in lang_units
         # ("Kodu test ettik."), but the hook needs Turkish evidence to open
