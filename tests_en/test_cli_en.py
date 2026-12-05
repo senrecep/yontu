@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from ortak_en import EN, ROOT, check
+from ortak_en import EN, FIX, ROOT, check
 from yontu_english import cli, engine, stats_en
 
 AI_TEXT = ("It's important to note that the new parser serves as a bridge between teams. "
@@ -77,7 +77,17 @@ class Cli(unittest.TestCase):
         detail = schema["$defs"]["detail"]
         res = json.loads(run("lint", "-", "--format", "json", stdin=AI_TEXT)[1])
         self.assertTrue(res["findings"])
-        for f in res["findings"] + engine.lint(AI_TEXT)["findings"]:
+        found = res["findings"] + engine.lint(AI_TEXT)["findings"]
+        # every rule's own examples (builtins and count rules add their own keys) and the AI samples
+        for r in engine.all_rules():
+            reg = r.get("test_register") or (r.get("registers") or ["neutral"])[0]
+            for text in r.get("examples", {}).get("pos", []):
+                found += engine.lint(text, reg, {"enable": [r.id]})["findings"]
+        for name in sorted(os.listdir(os.path.join(FIX, "ai"))):
+            with io.open(os.path.join(FIX, "ai", name), encoding="utf-8") as fh:
+                found += engine.lint(fh.read(), name.split("-")[0])["findings"]
+        self.assertGreaterEqual(len(set(f["id"] for f in found)), 23)
+        for f in found:
             self.assertEqual(check.validate(f, detail, root=schema), [], f["id"])
 
     def test_lint_filters(self):
