@@ -1,6 +1,6 @@
 # Calibration
 
-How yontu measures its Turkish rules against human text. The corpus stays on the maintainer's machine; only aggregate counts enter the repository, under `docs/calibration/`.
+How yontu measures its Turkish rules against human text. The corpus stays on the maintainer's machine; only aggregate counts and the counter corpus prompts enter the repository, under `docs/calibration/`.
 
 Scope for the first round: the `teknik` and `commit` registers. Other registers keep their current thresholds until they are measured, and the README says which registers are measured.
 
@@ -63,12 +63,93 @@ Each priority register needs at least 50 texts, at least 15,000 words in the dev
 
 `kurallar` holds every rule id that `engine.all_rules()` returns, including rules that never fired, with every register and part of the corpus. `raw` and `raw_1k` are measure (a); `p50`, `p95` and `p99` are percentiles of the per-text raw rate; `lint` counts findings at any level in `lint()` output and gives measure (d) for `tdk` rules; `published` and `published_1k` are measure (b).
 
+With `--tdk-etiket FILE` (see below), each labelled `tdk` rule also gets `"precision": {"labelled": 30, "real": 27, "precision": 0.9}`.
+
 The file holds counts only. No finding text, no `match` or `message` field and no part of a corpus text is written. The file name carries the date and the short commit hash; the version is inside, because a release PR sets it only after merge.
 
 Other commands:
 
 - `--sayim` prints texts and words per register and part, without linting.
 - `--sinir 0.5` lists rule and register pairs outside the `tdk` layer whose published rate is above 0.5 in the development part and exits 1 when there is any; `--bolum ayrilmis` reports the held-out part.
+- `--tdk-ornek PATH`, `--kor-paket DIR` and `--kor-sonuc KEY` are described in the next sections.
+
+Only `--tdk-ornek` and `--kor-paket` write corpus text. They refuse any target that is not inside the corpus directory and any target inside the repository, `docs/` included, and exit 2 without writing.
+
+## `tdk` samples and labels
+
+`scripts/calibrate.py --derlem DIR --tdk-ornek DIR/tdk-ornek.tsv` collects the `tdk` findings of `lint()` on the corpus and writes at most 30 per rule. When a rule has more, the 30 whose ids sort first are taken, so a rerun on the same corpus writes the same rows and labels already given still match.
+
+The file is tab separated, with a header:
+
+| Column | Meaning |
+|---|---|
+| `ornek` | a stable id: the first 12 hex digits of SHA-256 over the text hash, the rule, the start and the end |
+| `kural` | the rule id |
+| `path` | the corpus file |
+| `start`, `end` | code point offsets after line endings are mapped to LF |
+| `match` | the flagged text |
+| `baglam` | the flagged text in `[[ ]]` with up to 80 characters on each side, on one line |
+| `etiket` | empty; the person who labels fills it |
+
+The label is `gercek` for a real spelling or punctuation mistake and `yanlis` for a false alarm. An empty label is not counted. Any other value stops the run with exit 2.
+
+`--cikti OUT.json --tdk-etiket DIR/tdk-ornek.tsv` reads the labelled file back and adds the precision of each rule to the measurement file: `real / labelled`. Only the counts enter the JSON. The labelled file stays in the corpus directory with the texts.
+
+Each false alarm gets a regression test in `tests/test_yanlis_alarm.py` with a sentence written for the project, never the corpus sentence. The rule is fixed, not lowered.
+
+## Counter corpus
+
+The counter corpus holds model answers to fixed prompts. The prompts are written for the project and committed: `docs/calibration/prompts/teknik.txt` and `docs/calibration/prompts/commit.txt`, 50 each, one per line as `<id><TAB><prompt>`. Ids run from `teknik-01` to `teknik-50` and from `commit-01` to `commit-50`; an id never changes meaning, so a new prompt gets a new id.
+
+The maintainer sends the prompts with their own account, outside the repository. No script in the repository calls a model API. The answers stay local: the providers' terms for redistribution were not read. The gate needs answers from at least 2 model families; 3 are preferred.
+
+A counter corpus is a directory like the human corpus, with its own `manifest.tsv`:
+
+| Column | Meaning |
+|---|---|
+| `path` | file path relative to the directory, UTF-8, one answer per file |
+| `register` | the register of the prompt |
+| `lang` | `tr` |
+| `model` | the model id exactly as the provider names it, with its version or date suffix |
+| `date` | when the answer was generated, `YYYY-MM-DD` |
+| `prompt` | the prompt id, which must exist in `docs/calibration/prompts/<register>.txt` |
+| `sha256` | SHA-256 of the file bytes |
+
+`read_manifest(DIR, karsi=True)` applies the same checks as for the human corpus, except that the date has no cutoff and the prompt id is checked instead of source and license. The prompts ask for the paragraph or the message alone. If an answer still opens or closes with chat text such as a greeting or an offer to help, the maintainer cuts it before hashing, because that text would inflate the separation of some rules.
+
+## Blind review
+
+A `hipotez` rule is a candidate for `veri` when its raw human rate in the held-out part is below 0.5 per 1,000 words and its separation is at least 2. Each candidate gets at least 96 reviewed spans and at least 2 reviewers, and a third person settles ties. The maintainer is only the third person. Without reviewers no rule is promoted, and this document says so; the G1 gate does not need a promotion.
+
+`scripts/calibrate.py --derlem DIR --karsi DIR2 --kural ID,ID --adet 96 --kor-paket DIR/kor` runs the candidate rules directly (measure (a)) on both corpora and takes up to `--adet` spans per rule from each, the ones whose ids sort first. It writes two files into `DIR/kor`:
+
+- `paket.tsv` for the reviewers, with the columns `ornek` (an opaque 12 digit hash), `metin` (the span in `[[ ]]` with up to 80 characters on each side) and `etiket` (empty). Rows are sorted by `ornek`, which shuffles them. Nothing in the file names the rule, the source or the file.
+- `anahtar.tsv` for the maintainer, with the columns `ornek`, `kural`, `kaynak` (`insan` or `model`), `path`, `start` and `end`.
+
+Each reviewer gets a copy of `paket.tsv` and an instruction written by the maintainer that names no rule: does the marked part read as formulaic or unnatural Turkish? The reviewer writes `1` for yes, `0` for no, or leaves the label empty.
+
+`scripts/calibrate.py --kor-sonuc DIR/kor/anahtar.tsv --etiket A.tsv --etiket B.tsv` prints JSON with, per rule, the spans, the spans confirmed and rejected by a majority, the ties left open, the precision `confirmed / (confirmed + rejected)` and its 95% Wilson interval, and, over all spans, Krippendorff's alpha for nominal data. Spans with fewer than two labels do not count toward alpha. When every label is the same, alpha is undefined and printed as `null`. A tie is settled by adding the third person's file as one more `--etiket`.
+
+## Language labels
+
+`lang-report` labels each sentence `tr`, `en`, `mixed` or `unknown` (docs/lang-report.md). Labelling a Turkish sentence `en` is the expensive error: the `tdk` findings in it are dropped without notice. The limit for project fixtures is zero such sentences.
+
+The numbers below come from project fixtures only, not from a corpus: the 10 files in `tests/fixtures/karisik/`, the mixed fidelity pair `tests_en/fixtures/sadakat-karisik/karisik-1.txt` and the 48 files in `tests/fixtures/insan/`. Each sentence of the mixed files has a gold label written by hand in `tests/test_dil_dogrulugu.py`, which pins these numbers. They describe a small hand-written set, not Turkish text in general.
+
+| Measure | Mixed fixtures | `insan/` |
+|---|---|---|
+| Sentences | 34 | 471 |
+| Turkish or mixed sentences labelled `en` | 0 of 15 | 0 of 471 |
+| English sentences labelled `tr` or `mixed` | 3 of 19 (16%) | not measured |
+| Sentences labelled `unknown` | 3 of 34 (9%) | 0 |
+
+The three English sentences labelled `tr` are a two word heading, a short sentence of technical terms and a three word sentence at the end of a Turkish paragraph. All three are short, which leaves the classifier little evidence. The three `unknown` sentences are short English sentences that stand alone or carry a misspelt or placeholder word. Neither error drops a Turkish finding.
+
+## English v0.1 budget
+
+Until yontu English is calibrated (v0.2), its human texts are held to a fixed budget: no warning or error, and at most one info finding per rule, in each of the 9 human texts in `tests_en/fixtures/human/` (three each for `docs`, `commit` and `blog`). The Turkish budget of `max(1, words // 300)` findings is not carried over, because it was never measured.
+
+`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The maintainer writes the 9 texts by hand; until they exist, that test is skipped. A measured budget replaces this one after the English corpus (v0.2).
 
 ## Turkish sources
 
@@ -101,3 +182,7 @@ A rule outside the `tdk` layer above the limit in the development part drops to 
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.
+
+## Model drift
+
+Models change, so separation measured on old answers goes stale. Before a release PR that bumps the minor version of `yontu` is merged, and at least every 6 months, the maintainer answers the same prompts with current models and reruns the measurement for `veri` and `warning` rules only. A rule whose separation fell below 2 becomes `hipotez` or is retired in the next minor release. Each run adds a dated measurement file under `docs/calibration/`. This is done by hand, not in CI.
