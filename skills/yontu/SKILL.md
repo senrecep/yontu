@@ -1,8 +1,9 @@
 ---
 name: yontu
 description: >-
-  Yalnızca Türkçe metin içindir (İngilizce teknik terim içeren Türkçe dâhil). Türkçe metni
-  yontar: yapay zekâ ve çeviri kalıplarını işaretler ve sadeleştirir (humanizer), yazımı ve
+  Yalnızca Türkçe metin içindir (İngilizce teknik terim içeren Türkçe dâhil). İngilizce metin
+  için yontu-english skill'ini kullan. Karışık bir belgede iki skill de yalnız kendi dilindeki
+  cümleleri denetler. Türkçe metni yontar: yapay zekâ ve çeviri kalıplarını işaretler ve sadeleştirir (humanizer), yazımı ve
   noktalamayı TDK kurallarına göre denetler, metni türüne (akademik, haber, blog, e-posta,
   hukuk, arayüz, sosyal medya) uydurur ve kısaltır. Türkçe metin yazarken, düzeltirken, Türkçeleştirirken ya da
   "doğallaştır", "AI kokusunu gider", "kısalt", "TDK'ye göre düzelt" istendiğinde kullan.

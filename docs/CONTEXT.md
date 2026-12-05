@@ -2,13 +2,13 @@
 
 What yontu puts in an agent's context, when, and how to keep it small.
 
-Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokenizes worse than English, so treat every number as a floor. "Before" is the pre-0.1.0 layout; "after" is this tree. The method: count the characters an agent would receive for each item. MCP schemas and prompts are counted as `json.dumps` output with its default spacing. Tool names are counted with the `mcp__plugin_yontu_yontu__` prefix that Claude Code gives a plugin's server; after `claude mcp add yontu` the prefix is `mcp__yontu__` and the 3 names cost about 21. The "After" column was measured again on 2026-11-06; the `YONTU_MCP_TOOLS=full` row on 2026-12-04, after `lang_report` was added.
+Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokenizes worse than English, so treat every number as a floor. "Before" is the pre-0.1.0 layout; "after" is this tree. The method: count the characters an agent would receive for each item. MCP schemas and prompts are counted as `json.dumps` output with its default spacing. Tool names are counted with the `mcp__plugin_yontu_yontu__` prefix that Claude Code gives a plugin's server; after `claude mcp add yontu` the prefix is `mcp__yontu__` and the 3 names cost about 21. The "After" column was measured again on 2026-11-06; the `YONTU_MCP_TOOLS=full` row on 2026-12-04, after `lang_report` was added; the description rows and the `claude plugin details` table on 2026-12-05, after the description started naming yontu-english.
 
 ## Layers
 
 | Layer | Loads | Before | After |
 |---|---|---|---|
-| Skill name and description | always (skill listing) | 214 | 151 |
+| Skill name and description | always (skill listing) | 214 | 201 |
 | Slash commands `/turkcelestir`, `/yontu-lint` | always (Claude Code listing) | 53 | 0 (`disable-model-invocation`) |
 | MCP instructions | always, when the server is on | 115 | 100 |
 | MCP tool names | always, with tool search (Claude Code) | 83 (8 tools) | 32 (3 tools) |
@@ -22,13 +22,13 @@ Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokeni
 | Other references | when SKILL.md routes to them | 1,147 to 4,421 each | unchanged |
 | `get_style_guide` on a reference | MCP call | the whole file | section list (about 150 to 180), then one section |
 
-`claude plugin details` (Claude Code's own estimate, MCP not counted; not re-run after the 2026-11-06 SKILL.md changes):
+`claude plugin details` (Claude Code's own estimate, MCP not counted; Claude Code 2.1.336):
 
 | Plugin | Always on | On invoke |
 |---|---|---|
 | `yontu` before | about 240 | skill about 2.8k |
-| `yontu` after | about 154 | skill about 1.6k |
-| `yontu-lite` | about 129 | skill about 1.6k |
+| `yontu` after | about 209 | skill about 1.9k |
+| `yontu-lite` | about 184 | skill about 1.9k |
 
 ## yontu-english
 
@@ -52,14 +52,14 @@ Rewrite a short blog post, run the checklist once. "Lint the input" was measured
 
 | Step | Before | After |
 |---|---|---|
-| Description | 214 | 151 |
+| Description | 214 | 201 |
 | SKILL.md body | 3,119 | 2,124 |
 | Tür guidance | 6,881 | 510 |
 | Lint the input | 1,043 (JSON) | 476 (text) |
 | Lint the rewrite | 175 (JSON) | 80 (text) |
 | Compare | 170 (JSON) | 70 (text) |
 | Text in and out | 502 | 502 |
-| Total | 12,104 | 3,913 |
+| Total | 12,104 | 3,963 |
 
 With JSON output in both columns the after total was 4,652 before the 2026-11-06 rule and SKILL.md changes; it was not measured again. The skill now asks for text output; `--format json` is there when character offsets are needed. Through MCP, `lint_text` returns trimmed findings (576 against 903 before); `detail: true` returns every field.
 
