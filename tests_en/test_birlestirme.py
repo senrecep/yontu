@@ -67,6 +67,19 @@ class Birlestirme(unittest.TestCase):
                     if a["start"] < b["end"] and b["start"] < a["end"]:
                         self.assertTrue(shared(a) and shared(b), (name, a, b))
 
+    def test_triggers_in_the_other_language_are_not_reported(self):
+        # tr-en-capraz.md carries each engine's trigger in the other language's sentence:
+        # "I hope this helps" (EAI-09) inside the Turkish one, "orjinal" (YZ-01) inside an
+        # English one. Both fire there when routing breaks; with routing intact neither does.
+        text = read(os.path.join(ROOT, "tests", "fixtures", "karisik", "tr-en-capraz.md"))
+        units = lang_report(text)["spans"]
+        self.assertEqual([u["lang"] for u in units], ["tr", "en", "en", "en"])
+        tr_end, en_start = units[0]["end"], units[1]["start"]
+        tr = yontu.lint(text)["findings"]
+        en = engine.lint(text)["findings"]
+        self.assertEqual([(f["id"], f["start"] < tr_end) for f in tr], [("BK-01", True)])
+        self.assertEqual([(f["id"], f["start"] >= en_start) for f in en], [("EAI-09", True)])
+
 
 class KarisikSadakat(unittest.TestCase):
     def test_english_negation_is_caught_in_a_mixed_pair(self):
