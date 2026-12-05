@@ -346,6 +346,14 @@ jobs:
           EN_TAG: ${{ needs.release-please.outputs.en_tag_name }}
         run: gh release upload "$EN_TAG" out/dist-en/* out/yontu-english-skill.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
 
+      # The site links releases/latest/download/yontu-skill.zip, so "Latest" stays on the newest yontu (vX.Y.Z) release.
+      - name: Keep the newest yontu release marked Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases --limit 100 --json tagName -q '[.[] | select(.tagName | test("^v[0-9]"))][0].tagName')
+          if [ -n "$tag" ]; then gh release edit "$tag" --latest --repo "$GITHUB_REPOSITORY"; fi
+
   publish-mcp-registry-english:
     needs: [release-please, publish-pypi-english]
     runs-on: ubuntu-latest
