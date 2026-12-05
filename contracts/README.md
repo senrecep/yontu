@@ -26,7 +26,7 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 
 "Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
 
-`yontu.mcp.Server` and `serve` carry the JSON-RPC transport: a package passes its own `handlers` (tool name to a function of the arguments dict; a `ValueError` becomes a tool result with `isError`), `tools` (a function of `mode`, where `"full"` returns every schema), `prompts` and `info` (`name`, `title`, `version`, `instructions`). The `yontu.hook` names read an agent's hook payload, check the shared kill switches (`YONTU_DISABLE`, `.yontu-ignore`) and shape the post-edit reply per agent; none of them holds Turkish text.
+`yontu.mcp.Server` and `serve` carry the JSON-RPC transport: a package passes its own `handlers` (tool name to a function of the arguments dict; a `ValueError` becomes a tool result with `isError`), `tools` (a function of `mode`: `None` returns the default set, `"full"` returns every schema), `prompts` (`[]`: only yontu's own prompts have text, and a server with no prompts does not advertise the capability) and `info` (`name`, `title`, `version`, `instructions`). The `yontu.hook` names read an agent's hook payload, check the shared kill switches (`YONTU_DISABLE`, `.yontu-ignore`) and shape the post-edit reply per agent; none of them holds Turkish text.
 
 `yontu.lang_report` returns the report described in [docs/lang-report.md](../docs/lang-report.md); `tests/test_lang_report.py` checks it. Other packages read the language of a sentence only through that report.
 

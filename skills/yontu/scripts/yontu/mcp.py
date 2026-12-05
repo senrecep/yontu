@@ -431,9 +431,9 @@ def _error(mid, code, message):
 class Server(object):
     """JSON-RPC session. The arguments let another package serve its own tool set over the
     same transport (contracts/README.md); None means this module's own value:
-    handlers HANDLERS, tools tools() (called with mode "full" for argument checks),
-    prompts PROMPTS (prompts/get builds the text with prompt_text), info
-    {"name", "title", "version", "instructions"}."""
+    handlers HANDLERS, tools tools() (called with None for tools/list and "full" for argument
+    checks), prompts PROMPTS (only yontu's own prompts have text, so another package passes []),
+    info {"name", "title", "version", "instructions"}."""
 
     def __init__(self, handlers=None, tools=None, prompts=None, info=None):
         self.protocol = PROTOCOLS[0]
@@ -450,9 +450,11 @@ class Server(object):
         info = self._get()[3]
         asked = params.get("protocolVersion")
         self.protocol = asked if asked in PROTOCOLS else PROTOCOLS[0]
+        caps = {"tools": {"listChanged": False}}
+        if self._get()[2]:  # a server with no prompts does not advertise them
+            caps["prompts"] = {"listChanged": False}
         return {"protocolVersion": self.protocol,
-                "capabilities": {"tools": {"listChanged": False},
-                                 "prompts": {"listChanged": False}},
+                "capabilities": caps,
                 "serverInfo": {"name": info["name"], "title": info["title"],
                                "version": info["version"]},
                 "instructions": info["instructions"]}
@@ -485,7 +487,7 @@ class Server(object):
     def get_prompt(self, params):
         name = params.get("name")
         spec = [p for p in self._get()[2] if p["name"] == name]
-        if not spec:
+        if not spec or self._prompts is not None:  # prompt_text builds only yontu's prompts
             raise RpcError(-32602, "unknown prompt: %s" % name)
         args = params.get("arguments") or {}
         try:
@@ -501,7 +503,7 @@ class Server(object):
         if method == "ping":
             return {}
         if method == "tools/list":
-            return {"tools": self._get()[1]()}
+            return {"tools": self._get()[1](None)}
         if method == "tools/call":
             return self.call_tool(params)
         if method == "prompts/list":
