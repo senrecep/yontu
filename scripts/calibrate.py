@@ -419,8 +419,9 @@ def main(argv=None):
             raise ValueError("--tdk-etiket goes with --cikti")
         if args.tdk_ornek:
             target = guard(args.tdk_ornek, args.derlem)
-        if args.kor_paket:
-            target = guard(args.kor_paket, args.derlem)
+        if args.kor_paket:  # each file is checked, since a link at either name could lead out
+            targets = [guard(os.path.join(args.kor_paket, n), args.derlem)
+                       for n in ("paket.tsv", "anahtar.tsv")]
             rule_ids = [r for r in (args.kural or "").split(",") if r]
             for rid in rule_ids:
                 if engine.rule_by_id(rid) is None:
@@ -454,12 +455,11 @@ def main(argv=None):
         return 0
     if args.kor_paket:
         package, key = blind_package(sources, rule_ids, args.adet)
-        if not os.path.isdir(target):
-            os.makedirs(target)
-        write_tsv(os.path.join(target, "paket.tsv"), ("ornek", "metin", "etiket"), package)
-        write_tsv(os.path.join(target, "anahtar.tsv"),
-                  ("ornek", "kural", "kaynak", "path", "start", "end"), key)
-        print("wrote %d spans to %s" % (len(package), target))
+        if not os.path.isdir(os.path.dirname(targets[0])):
+            os.makedirs(os.path.dirname(targets[0]))
+        write_tsv(targets[0], ("ornek", "metin", "etiket"), package)
+        write_tsv(targets[1], ("ornek", "kural", "kaynak", "path", "start", "end"), key)
+        print("wrote %d spans to %s" % (len(package), args.kor_paket))
         return 0
     result = measure(rows)
     for rid, p in precision.items():

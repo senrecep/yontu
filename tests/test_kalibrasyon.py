@@ -304,6 +304,15 @@ class KorDegerlendirme(unittest.TestCase):
                               os.path.join(ROOT, "docs", "kor-test")), 2)
         self.assertFalse(os.path.exists(os.path.join(ROOT, "docs", "kor-test")))
         self.assertEqual(_run("--derlem", hum, "--kural", "YOK-99", "--kor-paket", out), 2)
+        # a link at a file name inside the corpus must not carry the text out
+        outside = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, outside)
+        linked = os.path.join(hum, "kor2")
+        os.makedirs(linked)
+        for name in ("paket.tsv", "anahtar.tsv"):
+            os.symlink(os.path.join(outside, name), os.path.join(linked, name))
+        self.assertEqual(_run("--derlem", hum, "--kural", rules[0], "--kor-paket", linked), 2)
+        self.assertEqual(os.listdir(outside), [])
 
     def test_result(self):
         d = tempfile.mkdtemp()
