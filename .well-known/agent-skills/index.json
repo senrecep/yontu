@@ -43,6 +43,17 @@
         "references/turler/x.md",
         "references/yogunlastirma.md"
       ]
+    },
+    {
+      "name": "yontu-english",
+      "description": "English prose only. Flags AI-writing patterns and style issues in English text with evidence-labelled, capped findings, and checks that a rewrite keeps numbers, dates, names, negation and modality. Use when writing, reviewing or rewriting English docs, READMEs, commit and PR text, or blog posts. Diagnoses only: not an AI detector, no detector bypass, no grammar or spelling checks (use Harper or LanguageTool for those). For Turkish text or Turkish spans in a mixed document, use the yontu skill.",
+      "files": [
+        "SKILL.md",
+        "references/ai-patterns.md",
+        "references/blog.md",
+        "references/commit.md",
+        "references/docs.md"
+      ]
     }
   ]
 }

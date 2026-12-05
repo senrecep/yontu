@@ -44,7 +44,8 @@ def shipped_json():
     files += [os.path.join(ROOT, p) for p in (
         "gemini-extension.json", "server.json", ".mcp.json", os.path.join("hooks", "hooks.json"),
         os.path.join(".claude-plugin", "plugin.json"),
-        os.path.join(".claude-plugin", "marketplace.json"))]
+        os.path.join(".claude-plugin", "marketplace.json"),
+        os.path.join(".well-known", "agent-skills", "index.json"))]
     if os.path.isdir(EN):
         files.append(os.path.join(EN, "server.json"))
     return sorted(files)
@@ -143,6 +144,22 @@ class Files(unittest.TestCase):
         first = description(os.path.join(ROOT, "skills", "yontu", "SKILL.md")).split(". ", 1)[0]
         self.assertIn("Türkçe", first)
         self.assertIn("English", description(os.path.join(EN, "SKILL.md")).split(". ", 1)[0])
+
+    def test_well_known_index(self):
+        base = os.path.join(ROOT, ".well-known", "agent-skills")
+        entries = load(os.path.join(base, "index.json"))["skills"]
+        self.assertEqual([e["name"] for e in entries], ["yontu", "yontu-english"][:1 + HAS_EN])
+        for e in entries:
+            with self.subTest(skill=e["name"]):
+                folder = os.path.join(base, e["name"])
+                want = ["SKILL.md"] + sorted(
+                    os.path.relpath(p, folder).replace(os.sep, "/") for p in
+                    glob.glob(os.path.join(folder, "references", "**", "*.md"), recursive=True))
+                self.assertEqual(sorted(e["files"]), sorted(want))
+                self.assertLess(len(e["description"]), 1024)
+        if HAS_EN:
+            self.assertEqual(os.path.realpath(os.path.join(base, "yontu-english")), os.path.realpath(EN))
+            self.assertEqual(entries[1]["description"], description(os.path.join(EN, "SKILL.md")))
 
     def test_no_em_dash(self):
         for path in shipped_json() + glob.glob(os.path.join(ROOT, "integrations", "*", "*.md")):
