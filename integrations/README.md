@@ -12,7 +12,7 @@ Hooks come only with the Claude Code plugin or with a hook file you add yourself
 
 ## Context cost
 
-Pick the smallest setup that does the job. Token figures are estimates (characters / 3.6); [docs/CONTEXT.md](../docs/CONTEXT.md) has the full table.
+Pick the smallest setup that does the job. Token figures are estimates: the skill rows are Claude Code's `claude plugin details` figures, the MCP rows are characters / 3.6; [docs/CONTEXT.md](../docs/CONTEXT.md) has the full table.
 
 | Profile | What loads | Always in context | Claude Code |
 |---|---|---|---|
