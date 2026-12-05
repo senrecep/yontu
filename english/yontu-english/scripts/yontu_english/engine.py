@@ -56,9 +56,7 @@ def all_rules():
     if _rules_cache is None:
         rules = []
         for name in RULE_FILES:
-            path = os.path.join(DATA, name)
-            if os.path.isfile(path):  # shortcut: no rule data before plan 03 step 5; then require it
-                rules += load_rules(path)
+            rules += load_rules(os.path.join(DATA, name))
         _rules_cache = rules
     return _rules_cache
 

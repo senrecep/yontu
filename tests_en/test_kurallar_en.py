@@ -1,0 +1,174 @@
+"""English rule data: schema, ceilings and each rule's own examples."""
+import datetime
+import io
+import json
+import os
+import re
+import unittest
+
+from ortak_en import PKG
+from yontu_english import engine, profiles_en
+
+LAYERS = {"ai", "style", "density"}
+EVIDENCE = {"hipotez", "hakem"}  # veri only with measured_in (plan 05)
+PREFIX = {"ai": "EAI", "style": "EST", "density": "EDN"}
+NEVER = ("fix", "fixable", "map", "skip_names")
+ERA = re.compile(r"^\d{4}(-\d{4}|\+)$")
+REQUIRED = ("id", "layer", "kind", "level", "evidence", "message", "source",
+            "model_era", "first_seen", "last_verified", "fp_risk", "examples")
+# rules whose registers list leaves out neutral on purpose
+NO_NEUTRAL = {"EST-05"}
+
+
+def _files():
+    paths = [os.path.join(PKG, "data", name) for name in engine.RULE_FILES]
+    for path in paths:
+        if not os.path.isfile(path):
+            raise AssertionError("rule data file is missing: %s" % path)
+    return paths
+
+
+def load_raw():
+    out = []
+    for path in _files():
+        with io.open(path, encoding="utf-8") as fh:
+            out += json.load(fh)["rules"]
+    return out
+
+
+def ids(res):
+    return [f["id"] for f in res["findings"]]
+
+
+def example_register(d):
+    return d.get("test_register") or (d.get("registers") or ["neutral"])[0]
+
+
+class Sema(unittest.TestCase):
+    def setUp(self):
+        self.raw = load_raw()
+
+    def test_count(self):
+        self.assertEqual(len(engine.all_rules()), 23)
+        by = {}
+        for d in self.raw:
+            by[d["layer"]] = by.get(d["layer"], 0) + 1
+        self.assertEqual(by, {"ai": 11, "style": 7, "density": 5})
+
+    def test_required_fields(self):
+        for d in self.raw:
+            for key in REQUIRED:
+                self.assertIn(key, d, (d.get("id"), key))
+
+    def test_ids(self):
+        seen = [d["id"] for d in self.raw]
+        self.assertEqual(len(seen), len(set(seen)))
+        for d in self.raw:
+            self.assertIn(d["layer"], LAYERS, d["id"])
+            self.assertRegex(d["id"], r"^%s-\d\d$" % PREFIX[d["layer"]])
+
+    def test_evidence_and_level(self):
+        for d in self.raw:
+            ev = d["evidence"]
+            if ev == "veri":
+                self.assertTrue(d.get("measured_in"), d["id"])
+            else:
+                self.assertIn(ev, EVIDENCE, d["id"])
+            self.assertIn(d["level"], ("info", "warning"), d["id"])
+
+    def test_no_fix_and_no_turkish_keys(self):
+        for d in self.raw:
+            for key in NEVER:
+                self.assertNotIn(key, d, d["id"])
+            for key in ("pattern", "exclude"):
+                self.assertNotIn("%N", d.get(key) or "", d["id"])
+
+    def test_source(self):
+        for d in self.raw:
+            src = d["source"]
+            self.assertTrue(src.strip(), d["id"])
+            if "wikipedia.org" in src:
+                for url in re.findall(r"https://\S*wikipedia\.org\S*", src):
+                    self.assertIn("oldid=", url, d["id"])
+
+    def test_model_era(self):
+        for d in self.raw:
+            era = d["model_era"]
+            if era is None:
+                self.assertIn(d["layer"], ("style", "density"), d["id"])
+            else:
+                self.assertRegex(era, ERA, d["id"])
+
+    def test_dates(self):
+        for d in self.raw:
+            seen = datetime.date(*map(int, d["first_seen"].split("-")))
+            checked = datetime.date(*map(int, d["last_verified"].split("-")))
+            self.assertRegex(d["first_seen"], r"^\d{4}-\d\d-\d\d$", d["id"])
+            self.assertRegex(d["last_verified"], r"^\d{4}-\d\d-\d\d$", d["id"])
+            self.assertGreaterEqual(checked, seen, d["id"])
+
+    def test_fp_risk(self):
+        for d in self.raw:
+            self.assertIn(d["fp_risk"], ("low", "medium", "high"), d["id"])
+
+    def test_registers(self):
+        known = set(profiles_en.registers())
+        for d in self.raw:
+            regs = d.get("registers")
+            for reg in (regs or []) + d.get("registers_off", []):
+                self.assertIn(reg, known, d["id"])
+            if regs and d["id"] not in NO_NEUTRAL:
+                self.assertIn("neutral", regs, d["id"])
+        for rid in NO_NEUTRAL:
+            self.assertNotIn("neutral", engine.explain(rid)["registers"], rid)
+
+    def test_builtins_exist(self):
+        from yontu_english import ozel_en
+        for d in self.raw:
+            if d["kind"] == "builtin":
+                self.assertTrue(callable(getattr(ozel_en, d["builtin"], None)), d["id"])
+            else:
+                self.assertIn(d["kind"], ("regex", "count", "density"), d["id"])
+
+    def test_caps(self):
+        regs = list(profiles_en.registers()) + [None]
+        for r in engine.all_rules():
+            for reg in regs:
+                lvl = engine.resolve_level(r, reg, {"enable": [r.id]})
+                self.assertLessEqual(lvl, 2, (r.id, reg))
+                if r.evidence == "hipotez" or r.layer == "density":
+                    self.assertLessEqual(lvl, 1, (r.id, reg))
+
+    def test_missing_file_names_its_path(self):
+        saved = engine.RULE_FILES
+        engine.RULE_FILES = ("nope_en.json",)
+        try:
+            with self.assertRaises(AssertionError) as cm:
+                _files()
+            self.assertIn("nope_en.json", str(cm.exception))
+        finally:
+            engine.RULE_FILES = saved
+
+
+class Ornekler(unittest.TestCase):
+    """Every rule hits its pos examples and leaves its neg examples alone."""
+
+    def test_examples(self):
+        bad, n = [], 0
+        for d in load_raw():
+            ex = d["examples"]
+            self.assertTrue(ex.get("pos"), d["id"])
+            self.assertTrue(ex.get("neg"), d["id"])
+            cfg = {"enable": [d["id"]], "rules": {d["id"]: "on"}}
+            for kind in ("pos", "neg"):
+                for t in ex[kind]:
+                    n += 1
+                    hit = d["id"] in ids(engine.lint(t, register=example_register(d), config=cfg))
+                    if hit != (kind == "pos"):
+                        bad.append((d["id"], kind, t[:60]))
+        self.assertGreaterEqual(n, 46)
+        self.assertEqual(bad, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
