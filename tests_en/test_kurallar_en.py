@@ -191,6 +191,13 @@ class SourceRecord(unittest.TestCase):
             text = fh.read()
         rows = re.findall(r"^\| (EAI-\d\d) \|", text, re.M)
         self.assertEqual(rows, sorted(r.id for r in engine.all_rules() if r.layer == "ai"))
+        for r in (r for r in engine.all_rules() if r.layer == "ai"):
+            row = re.search(r"^\| %s \|.*$" % r.id, text, re.M).group(0)
+            self.assertIn("| %s |" % r.get("evidence"), row)
+            self.assertIn("`%s`" % r.get("model_era"), row)
+            oldid = re.search(r"oldid=(\d+)", r.get("source") or "")
+            if oldid:
+                self.assertIn("oldid=%s" % oldid.group(1), text, r.id)
         self.assertNotIn("\u2014", text)
         self.assertEqual([f for f in engine.lint(text, filename="ai-patterns.md")["findings"]
                           if f["level"] != "info"], [])

@@ -20,7 +20,7 @@ All Wikipedia rules point to one revision of the project page Signs of AI writin
 | EAI-04 | A claim given to an unnamed group, such as `experts say` or `some critics argue` | Vague attributions and overgeneralization of opinions | 2026-12-05 | hakem | `2023+`: listed as a current sign |
 | EAI-05 | A closing formula built on `despite these challenges` | Outline-like conclusions about challenges and future prospects | 2026-12-05 | hakem | `2023+`: listed as a current sign |
 | EAI-06 | More than one list of three in a paragraph | Rule of three | 2026-12-05 | hipotez | `2023+`: listed as a current sign; the label matches the Turkish AI-C8 |
-| EAI-07 | The aside `it's important to note` and its close variants | Hedging disclaimers, 2023-2024 subsection | 2026-12-05 | hakem | `2023-2024`: the page names the phrase under that subsection. The `crucial`, `essential` and `keep in mind` variants are our extension |
+| EAI-07 | The aside `it's important to note` and its close variants | Hedging disclaimers, 2023-2024 subsection | 2026-12-05 | hakem | `2023-2024`: the page names the phrase under that subsection. The `crucial`, `essential`, `it was`, `remember` and `keep in mind` variants are our extension |
 | EAI-08 | Repeated negative parallelism, such as `not just X but Y` | Negative parallelisms | 2026-12-05 | hipotez | `2023+`: listed as a current sign |
 | EAI-09 | Chatbot reply text left in a document: `I hope this helps`, `as an AI language model`, a note about a knowledge cutoff | Collaborative communication; Statements about knowledge cutoffs and Prompt refusal under Historical indicators | 2026-12-05 | hakem | `2023+`: the reply phrase is current; the cutoff and refusal phrases are older and the range covers both |
 | EAI-10 | List items that open with a bold label and a colon | Style (inline-header vertical lists, boldface) | 2026-12-05 | hipotez | `2023+`: listed as a current sign; pattern and label match the Turkish AI-C13 |
@@ -34,4 +34,8 @@ The English `compare` keeps the ids SD-01 to SD-16 and their meaning, with two d
 
 Number words. A removed number word (`five` replaced by `six`) is an SD-06 warning with the message `Removed number: five`. It is never an SD-01 error, because `one` and `no` are often pronouns; the contexts `no one`, `one of`, `the one`, `a second` and `one another` are skipped. The Turkish gate does not report number words at all. A changed digit is an SD-01 error and an SD-06 warning in both languages.
 
-Negation. A change in the number of negations (SD-07) is an error, so deleting `will not` stops the edit. In the Turkish gate it is a warning. `can not` and `cannot` count the same, and `will not` and `won't` count the same.
+Negation. A change in the number of negations (SD-07) is an error, so deleting `will not` stops the edit. In the Turkish gate it is a warning. `can not` and `cannot` count the same, and `will not` and `won't` count the same. The `not` of a `not just X but Y` frame (also `only`, `merely`, `simply`) is not counted: it asserts X, so the EAI-08 rewrite `X and Y` reverses nothing.
+
+Dates. A bare month or weekday name (`June`, `Monday`) counts as a date, so changing it is an SD-02 error. `May` and `March` count only next to a digit, because alone they are often a modal or a verb.
+
+Direction. SD-15 also reads the irregular past forms `rose`, `grew` and `fell`.

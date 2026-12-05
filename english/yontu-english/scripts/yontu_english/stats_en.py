@@ -23,6 +23,8 @@ def stats(text, register=None, filename=None):
     """Figures for the English sentences of text, with the band of the resolved register."""
     raw = nfc(text).replace("\r\n", "\n")
     reg, how = profiles_en.resolve(register, raw, filename)
+    if reg == "commit":
+        raw = engine._strip_git_comments(raw)  # as engine.lint does
     ctx = engine.Context(raw, reg, {})
     lens = [n for n in (len(lang_en.words(ctx.text[s:e])) for s, e in ctx.sentences) if n]
     regd = profiles_en.register_data(reg)

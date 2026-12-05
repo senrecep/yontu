@@ -133,11 +133,20 @@ class Cli(unittest.TestCase):
         self.assertIn("register        docs (argument)", out)
         self.assertEqual(set(json.loads(run("stats", "-", "--format", "json", stdin=AI_TEXT)[1])), STATS_KEYS)
 
+    def test_stats_drops_git_comments_in_commits(self):
+        msg = "Fix the parser crash\n\n# Please enter the commit message for your changes. Lines starting\n" \
+              "# with '#' will be ignored.\n#\n# On branch main\n# Changes to be committed:\n#\tmodified: a.py\n"
+        res = stats_en.stats(msg, "commit")
+        lint = engine.lint(msg, register="commit")
+        self.assertEqual((res["words"], res["sentences"]), (4, 1))
+        self.assertEqual((res["words"], res["sentences"]), (lint["words"], lint["sentences"]))
+
     def test_rules(self):
         code, out, _ = run("rules", "--format", "json")
         self.assertEqual(len(set(r["id"] for r in json.loads(out))), 23)
         code, out, _ = run("rules", "--layer", "density")
         self.assertEqual(out.splitlines()[-1], "5 rules")
+        self.assertEqual(run("rules", "--layer", "ai,style")[1].splitlines()[-1], "18 rules")
 
     def test_explain(self):
         code, out, _ = run("explain", "eai-07")
@@ -161,6 +170,11 @@ class Cli(unittest.TestCase):
                                stderr=subprocess.PIPE, universal_newlines=True, cwd=ROOT)
             self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len(json.loads(r.stdout)), 23)
+        # the -m form (-E -s: like -I but keeps cwd on the path): __init__ falls back to the sibling yontu before __main__ runs
+        r = subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "yontu_english", "rules"], stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, universal_newlines=True, cwd=os.path.join(EN, "scripts"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.splitlines()[-1], "23 rules")
 
 
 if __name__ == "__main__":

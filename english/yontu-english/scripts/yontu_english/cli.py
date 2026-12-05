@@ -156,8 +156,8 @@ def cmd_stats(args):
 
 
 def cmd_rules(args):
-    layer = _layers([args.layer])[0] if args.layer else None
-    rules = [r.d for r in engine.all_rules() if not layer or r.layer == layer]
+    layers = _layers([args.layer]) if args.layer else None
+    rules = [r.d for r in engine.all_rules() if not layers or r.layer in layers]
     if args.format == "json":
         keys = ("id", "layer", "level", "evidence", "message", "default", "model_era", "fp_risk")
         sys.stdout.write(_dump([dict((k, d.get(k)) for k in keys) for d in rules]) + "\n")

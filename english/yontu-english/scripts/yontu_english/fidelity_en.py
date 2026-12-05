@@ -69,18 +69,25 @@ _QUOTE = re.compile(r"\"([^\"\n]{2,400})\"|“([^”\n]{2,400})”")
 _MONTH = "|".join(m.capitalize() for m in MONTHS[:12]) + "|" + "|".join(m.capitalize() + r"\.?" for m in MONTHS[12:])
 _DATE = re.compile(r"(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2})(?!\d)"
                    r"|(?<![" + L + r"])(?:\d{1,2}(?:st|nd|rd|th)?\s+)?(?:" + _MONTH + r")"
-                   r"(?:\s+\d{1,2}(?:st|nd|rd|th)?(?!\d))?(?:,?\s+\d{4})?(?![" + L + r"])")
+                   r"(?:\s+\d{1,2}(?:st|nd|rd|th)?(?!\d))?(?:,?\s+\d{4})?(?![" + L + r"])"
+                   r"|(?<![" + L + r"])(?:" + "|".join(d.capitalize() for d in DAYS) + r")(?![" + L + r"])")
 _NUM = re.compile(r"(?<![\w.,])(?:[-−](?=\d))?%?\s?\d+(?:[.,:]\d+)*\s?%?")
 _SCALED = re.compile(r"(?<![\w.,])([-−]?\d+(?:[.,]\d+)?)\s+(thousand|million|billion|trillion)(?![" + L + r"])")
 _WORD = re.compile(r"[" + L + r"0-9]+(?:['’][" + L + r"]+)?")
 _NEG = re.compile(r"(?<![" + L + r"])(?:can\s+not|cannot|not|never|no(?!\.\s*\d)|none|neither|nor|nobody|nothing|without)"
                   r"(?![" + L + r"])|n['’]t(?![" + L + r"])")
+# "not just X but Y" asserts X; rewriting it as "X and Y" (the EAI-08 fix) reverses nothing
+_RHET_NEG = re.compile(r"(?:(?<![" + L + r"])not|n['’]t)\s+(?:just|only|merely|simply)(?![" + L + r"])"
+                       r"(?=[^.!?\n]{1,80}?(?<![" + L + r"])but(?![" + L + r"]))")
 _MODALITY = dict((k, _words_re(v)) for k, v in MODALITY.items())
 _LADDER = [(w, _words_re([w[:-1] if w.endswith("s") else w], stem=True)) for w in EVIDENCE_LADDER]
 _FIRST_PERSON = re.compile(r"(?<![" + L + r"])(?:i(?![.'’]?[a-z]\.)|we|me|us|my|our)(?![" + L + r"])")
 _CAUSE = _words_re(CAUSE)
 _UP = _words_re(UP, stem=True)
 _DOWN = _words_re(DOWN, stem=True)
+# irregular past forms as exact words: a stem would match "fellow" and "roses"
+_UP_PAST = _words_re(("rose", "grew"))
+_DOWN_PAST = _words_re(("fell",))
 _CLAIM = dict((w, _words_re([w], stem=True)) for w in CLAIM_WORDS)
 
 
@@ -175,8 +182,8 @@ def extract(text):
     spans = []
     for m in _DATE.finditer(work):
         raw = m.group(0)
-        if not re.search(r"\d", raw):
-            continue  # a bare month name ("May", "March") is often a word, not a date
+        if not re.search(r"\d", raw) and raw in ("May", "March"):
+            continue  # these two bare month names are often a modal or a verb, not a date
         key = re.sub(r"(?<=\d)(?:st|nd|rd|th)|[,.]", "", lang_en.en_lower(raw))
         items["date"][re.sub(r"\s+", " ", key).strip()] = raw
         spans.append(m.span())
@@ -229,7 +236,7 @@ def _names(work):
         start_of_sentence = True
         for m in _WORD.finditer(body):
             w = m.group(0)
-            before = body[:m.start()].rstrip()
+            before = body[:m.start()].rstrip(" \t)]*_")  # look past ".)" and "**Tip:**"
             if before and before[-1] in ".!?:…|(\"“'‘-–·/•;":
                 start_of_sentence = True
             stem = re.split(r"['’]", w)[0]
@@ -339,7 +346,9 @@ def compare(old, new):
         if key not in b["quote"] and key not in low_new:
             add("SD-06", "warning", "Removed quotation: \"%s\"" % shown[:60], shown)
 
-    no, nn = _count(_NEG, lang_en.en_lower(work_a)), _count(_NEG, lang_en.en_lower(work_b))
+    neg_a, neg_b = lang_en.en_lower(work_a), lang_en.en_lower(work_b)
+    no = _count(_NEG, neg_a) - _count(_RHET_NEG, neg_a)
+    nn = _count(_NEG, neg_b) - _count(_RHET_NEG, neg_b)
     if no != nn:
         add("SD-07", "error", "Number of negations changed: %d -> %d." % (no, nn))
     for name, pat in _MODALITY.items():
@@ -352,8 +361,10 @@ def compare(old, new):
         moved = ", ".join("%s %d -> %d" % (_LADDER[i][0], o, n)
                           for i, (o, n) in enumerate(zip(ladder_old, ladder_new)) if o != n)
         add("SD-09", "warning", "Evidence strength changed: %s." % moved)
-    uo, do_ = _count(_UP, low_old), _count(_DOWN, low_old)
-    un, dn = _count(_UP, low_new), _count(_DOWN, low_new)
+    uo = _count(_UP, low_old) + _count(_UP_PAST, low_old)
+    do_ = _count(_DOWN, low_old) + _count(_DOWN_PAST, low_old)
+    un = _count(_UP, low_new) + _count(_UP_PAST, low_new)
+    dn = _count(_DOWN, low_new) + _count(_DOWN_PAST, low_new)
     if (un < uo and dn > do_) or (un > uo and dn < do_):
         add("SD-15", "warning", "Direction changed: up %d -> %d, down %d -> %d." % (uo, un, do_, dn))
     fo, fn = _count(_FIRST_PERSON, low_old), _count(_FIRST_PERSON, low_new)

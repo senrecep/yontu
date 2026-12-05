@@ -87,6 +87,34 @@ class Sadakat(unittest.TestCase):
             self.assertEqual(check.validate(res, schema), [])
             self.assertEqual(res["errors"] + res["warnings"], len(res["findings"]))
 
+    def test_rhetorical_not_just_is_not_a_negation(self):
+        # the EAI-08 fix drops the "not" of "not just X but Y": no SD-07
+        self.assertEqual(ids("The app is not just fast but also friendly.", "The app is fast and friendly."), [])
+        self.assertEqual(ids("That isn't only a bug, but a design flaw.", "That is a bug and a design flaw."), [])
+        # without "but" it is a real negation
+        self.assertIn(("SD-07", "error"), ids("Do not just restart the server.", "Just restart the server."))
+        self.assertIn(("SD-07", "error"), ids("It is not ready.", "It is ready."))
+
+    def test_bare_month_and_weekday_changes(self):
+        for old, new in (("Ship it in June.", "Ship it in July."),
+                         ("The meeting is on Monday.", "The meeting is on Tuesday.")):
+            found = ids(old, new)
+            self.assertIn(("SD-02", "error"), found)
+            self.assertIn(("SD-06", "warning"), found)
+
+    def test_sentence_start_after_paren_and_bold_label(self):
+        for old, new in (("Note: back up your data first.", "**Tip:** Save your data first."),
+                         ("Read the guide (see the docs.) Then run it.", "Read the guide (see the docs.) Next run it."),
+                         ("Done. Then go.", "Done. **Next** go.")):
+            self.assertNotIn("SD-05", [i for i, _ in ids(old, new)], new)
+        self.assertIn(("SD-05", "error"), ids("Use the tool.", "Use the **Kafka** tool."))
+        self.assertIn(("SD-05", "error"), ids("It is fast.", "It is (fast) with Kafka."))
+
+    def test_irregular_past_direction(self):
+        self.assertIn("SD-15", [i for i, _ in ids("Latency fell.", "Latency rose.")])
+        self.assertIn("SD-15", [i for i, _ in ids("Sales grew.", "Sales fell.")])
+        self.assertNotIn("SD-15", [i for i, _ in ids("A fellow grew roses.", "A fellow grew roses.")])
+
     def test_lists_are_exported(self):
         for name in ("MONTHS", "NUMBER_WORDS", "SCALES", "NUMBER_WORD_SKIP", "NEG", "MODALITY",
                      "EVIDENCE_LADDER", "FIRST_PERSON", "CAUSE", "UP", "DOWN", "CLAIM_WORDS"):
