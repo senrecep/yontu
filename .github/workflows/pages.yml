@@ -14,8 +14,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   # Pull requests only build; they must not queue behind or ahead of a deploy.
@@ -26,6 +24,10 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # configure-pages calls GET /repos/{owner}/{repo}/pages.
+      pages: read
     defaults:
       run:
         working-directory: site
@@ -57,6 +59,9 @@ jobs:
     needs: build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
