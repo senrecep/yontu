@@ -66,7 +66,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 
 - `post-edit` reads the edited `.md`, `.mdx`, `.markdown` or `.txt` file from disk and reports at most 3000 characters.
 - `stop` lints the last assistant reply with the `sohbet` register.
-- Both skip text that is not mostly Turkish prose (code is masked first).
+- Both report findings only in the Turkish and mixed sentences of the text (the linter's own sentence languages; code is masked first). English and unknown sentences are left out, and text where no sentence shows Turkish evidence is skipped.
 - By default only TDK `error` findings and clear chatbot artifacts (`AI-E6`, `AI-E7`, `AI-E8`) are reported. `YONTU_HOOK_LEVEL=warning` or `info` widens this.
 - Stop is advisory by default. `YONTU_STOP_MODE=context` (Claude Code) feeds the findings back to the model, `YONTU_STOP_MODE=block` asks the agent to continue. Neither acts when the agent is already continuing from a stop hook.
 - Off switch: `YONTU_DISABLE=1`, or a `.yontu-ignore` file in the project or any parent directory.
