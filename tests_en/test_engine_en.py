@@ -66,7 +66,7 @@ class Calistirma(_Rules):
         self.assertEqual(ids(res, "info"), ["ETEST-02"])
         self.assertIn("(2 times, threshold 2)", res["findings"][0]["message"])
 
-    def test_quoted_phrase_is_skipped(self):
+    def test_quoted_phrase_is_ignored(self):
         self.assertEqual(ids(engine.lint('The word "delve into" is on the list of things we check.\n')), [])
 
     def test_crlf_offsets_are_in_the_original(self):
