@@ -2,7 +2,7 @@
 import unittest
 
 from ortak import engine  # noqa: F401
-from yontu import profiller
+from yontu import profiller, textutil
 
 
 def units(text):
@@ -15,6 +15,13 @@ def langs(text):
 
 
 class TestUnits(unittest.TestCase):
+    def test_capital_i_word_is_no_turkish_evidence(self):
+        # "Install" lowers to "ınstall" in Turkish; that ı is not Turkish evidence
+        self.assertEqual(textutil.share("Install the Index now."), (4, 0, 1))
+        self.assertEqual(textutil.share("## Install")[1], 0)
+        self.assertEqual(textutil.share("KAPI açık")[1], 2)  # all caps stays Turkish
+        self.assertEqual(textutil.share("Işık yandı.")[1], 2)
+
     def test_turkish_and_english(self):
         self.assertEqual(langs("Bu cümle Türkçe yazıldı. The rest of this line is in English."),
                          ["tr", "en"])
