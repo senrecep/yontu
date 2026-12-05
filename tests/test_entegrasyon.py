@@ -117,6 +117,7 @@ class Files(unittest.TestCase):
                 self.assertLess(len(description(path)), 1024)  # the agent skill spec limit
         first = description(os.path.join(ROOT, "skills", "yontu", "SKILL.md")).split(". ", 1)[0]
         self.assertIn("Türkçe", first)
+        self.assertIn("English", description(os.path.join(EN, "SKILL.md")).split(". ", 1)[0])
 
     def test_no_em_dash(self):
         for path in shipped_json() + glob.glob(os.path.join(ROOT, "integrations", "*", "*.md")):
@@ -138,7 +139,8 @@ class EnglishSkillZip(unittest.TestCase):
             z.extractall(tmp)
         self.assertIn("yontu-english/SKILL.md", names)
         self.assertIn("yontu-english/scripts/yontu/__init__.py", names)
-        for bad in ("pyproject.toml", "CHANGELOG.md", "server.json", "egg-info", "__pycache__", ".pyc",
+        for bad in ("pyproject.toml", "CHANGELOG.md", "README.md", "server.json", "egg-info",
+                    "__pycache__", ".pyc",
                     "/dist/", "/build/"):
             self.assertFalse([n for n in names if bad in n], bad)
         env = dict(os.environ)
@@ -154,6 +156,13 @@ class EnglishSkillZip(unittest.TestCase):
         version, path = got.split(" ", 1)
         self.assertEqual(version, want)
         self.assertTrue(os.path.realpath(path).startswith(os.path.realpath(tmp)), path)
+
+    def test_pypi_readme_carries_the_registry_marker(self):
+        # the MCP Registry checks PyPI ownership with this comment
+        with io.open(os.path.join(EN, "README.md"), encoding="utf-8") as fh:
+            self.assertIn("<!-- mcp-name: io.github.senrecep/yontu-english -->", fh.read())
+        with io.open(os.path.join(EN, "pyproject.toml"), encoding="utf-8") as fh:
+            self.assertIn('readme = "README.md"', fh.read())
 
 
 @unittest.skipIf(os.name == "nt" or not shutil.which("sh"), "POSIX shell")
