@@ -43,9 +43,13 @@ jobs:
           python skills/yontu/scripts/yontu lint skills/yontu/SKILL.md
 
       - name: Lint own English docs
+        # No English rule is an error, so fail on warnings: the exit code alone checks nothing.
         run: |
-          python english/yontu-english/scripts/yontu_english lint english/yontu-english/SKILL.md
-          python english/yontu-english/scripts/yontu_english lint english/yontu-english/README.md
+          for f in english/yontu-english/SKILL.md english/yontu-english/README.md english/yontu-english/references/*.md; do
+            out=$(python english/yontu-english/scripts/yontu_english lint "$f" --min-level warning) || exit 1
+            echo "$out"
+            echo "$out" | grep -q ': 0 errors, 0 warnings' || { echo "::error file=$f::yontu-english warnings"; exit 1; }
+          done
 
   test-py39:
     # Ubuntu runner images no longer ship 3.9; use the official image.

@@ -32,7 +32,7 @@ python3 -m unittest discover -s tests_en
 docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-All must stay green (Turkish suite 302 tests, English suite 145 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 303 tests, English suite 146 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
@@ -41,7 +41,7 @@ python3 english/yontu-english/scripts/yontu_english lint FILE [--register docs] 
 python3 english/yontu-english/scripts/yontu_english compare OLD NEW
 ```
 
-Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md` and `skills/yontu/SKILL.md`. English text in `english/yontu-english/` must pass `yontu-english lint` with no errors; CI runs it on that package's `SKILL.md` and `README.md`. Run `claude plugin validate . --strict` after changing `.claude-plugin/`.
+Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md` and `skills/yontu/SKILL.md`. English text in `english/yontu-english/` must pass `yontu-english lint` with no warnings or errors; CI runs it on that package's `SKILL.md`, `README.md` and `references/*.md`. Run `claude plugin validate . --strict` after changing `.claude-plugin/`.
 
 ## Rule layers and limits
 
