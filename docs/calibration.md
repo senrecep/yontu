@@ -276,7 +276,7 @@ Gate status:
 |---|---|
 | At least 50 third-party human texts per register | met: 60 `teknik`, 5,567 `commit` |
 | No `ai-iz` or `stil` rule above 0.5 | met after two changes: ST-05 (commit title over 72 characters, 9.1 per 1,000 words) and AI-E9 (placeholder, 0.6, from bracket tags like `[Diary]-[Name]`) dropped to `info` in the `commit` register. `--sinir 0.5` prints nothing in either part at c1004a1. |
-| Precision of every `tdk` rule is known | met, with a caveat: the 289 sampled findings were labelled by two independent model labelers, and a third settled the 7 findings they disagreed on. The maintainer has not checked the labels yet. 257 were real mistakes, 31 were false alarms, 1 was left unlabelled because text extraction caused it. |
+| Precision of every `tdk` rule is known | met, with a caveat: the 289 sampled findings were labelled by two independent model labelers, and a third settled the 7 findings they disagreed on. The maintainer has not checked the labels yet. 258 were real mistakes, 30 were false alarms, and 1 was left unlabelled because text extraction caused it. |
 | Separation of every `ai-iz` rule is published | open: no command yet |
 | At least one `veri` rule, or a written note | none passed: a blind review by people has not been done |
 
