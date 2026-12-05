@@ -60,6 +60,18 @@ turkish_share = tu.turkish_share
 is_turkish = tu.is_turkish
 
 
+def _turkish_findings(text, **kw):
+    """engine.lint findings in the Turkish and MIXED sentences of text (engine.lang_units),
+    or None when no sentence there shows Turkish evidence. The gate reads the linter's own
+    sentence decision, so a Turkish sentence next to English ones is not skipped."""
+    res = engine.lint(text, lang_report=True, **kw)
+    units = [u for u in res["lang_report"]["spans"] if u["lang"] in ("tr", "mixed")]
+    # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
+    if not any(u["evidence"]["tr"] or u["evidence"]["hard_tr"] for u in units):
+        return None
+    return [f for f in res["findings"] if any(u["start"] <= f["start"] < u["end"] for u in units)]
+
+
 # --- payload -------------------------------------------------------------------
 
 def _as_obj(value):
@@ -295,11 +307,8 @@ def lint_file(path, level):
     except (IOError, OSError, UnicodeDecodeError) as exc:
         log("okunamadı: %s (%s)" % (path, exc))
         return None
-    if not is_turkish(text):
-        return None
-    cfg = _config(os.path.dirname(path))
-    res = engine.lint(text, config=cfg, filename=path)
-    return select(res["findings"], level)
+    found = _turkish_findings(text, config=_config(os.path.dirname(path)), filename=path)
+    return None if found is None else select(found, level)
 
 
 _QUOTED = re.compile(r'"([^"\n]{1,80})"|“([^”\n]{1,80})”')
@@ -331,11 +340,13 @@ def _quoted_match(text, f):
 
 
 def lint_reply(text, start_dir, level):
-    if len(text.encode("utf-8")) > MAX_BYTES or not is_turkish(text):
+    if len(text.encode("utf-8")) > MAX_BYTES:
         return None
-    res = engine.lint(text, register="sohbet", config=_config(start_dir))
+    found = _turkish_findings(text, register="sohbet", config=_config(start_dir))
+    if found is None:
+        return None
     spans = _mentions(text)
-    found = [f for f in res["findings"]
+    found = [f for f in found
              if not any(f["start"] <= e and s <= f["end"] for s, e in spans)
              and not _quoted_match(text, f)]
     return select(found, level)
