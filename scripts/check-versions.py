@@ -4,7 +4,7 @@
 Usage: scripts/check-versions.py [--tag vX.Y.Z | --tag yontu-english-vX.Y.Z]
 
 Two groups: yontu (the Turkish package) and yontu-english (only when
-skills/yontu-english/pyproject.toml exists). Each group must agree with itself; the
+english/yontu-english/pyproject.toml exists). Each group must agree with itself; the
 groups need not agree with each other. A tag picks its group by prefix ("v" for
 yontu, "yontu-english-v" for yontu-english) and that group must equal it.
 Exit 0 when everything agrees, 1 with a table otherwise, 2 for an unknown tag prefix.
@@ -36,7 +36,7 @@ def _regex(rel, pattern):
     return m.group(1)
 
 
-EN = "skills/yontu-english"
+EN = "english/yontu-english"
 PREFIXES = (("yontu-english-v", "yontu-english"), ("v", "yontu"))
 
 

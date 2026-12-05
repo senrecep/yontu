@@ -34,7 +34,7 @@ class TestSurum(unittest.TestCase):
     def test_repository_is_consistent(self):
         r = run()
         self.assertEqual(r.returncode, 0, r.stderr)
-        if not os.path.isdir(os.path.join(ROOT, "skills", "yontu-english")):
+        if not os.path.isdir(os.path.join(ROOT, "english", "yontu-english")):
             # one group: the output stays the single line it was before groups existed
             self.assertRegex(r.stdout, r"^all \d+ versions are \S+\n$")
             self.assertEqual(run("--tag", "yontu-english-v0.1.0").returncode, 2)
@@ -55,7 +55,7 @@ class TestSurum(unittest.TestCase):
         try:
             with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
                 cur = re.search(r'^version\s*=\s*"([^"]+)"', fh.read(), re.M).group(1)
-            en = os.path.join(tmp, "skills", "yontu-english")
+            en = os.path.join(tmp, "english", "yontu-english")
             shutil.rmtree(en, ignore_errors=True)
             os.makedirs(os.path.join(en, "scripts", "yontu_english"))
             market = os.path.join(tmp, ".claude-plugin", "marketplace.json")
