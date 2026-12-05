@@ -6,6 +6,22 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.4.0](https://github.com/senrecep/yontu/compare/v0.3.0...v0.4.0) (2026-12-05)
+
+
+### Added
+
+* **contracts:** add SEAM_API and the import allowlist for sibling packages ([#14](https://github.com/senrecep/yontu/issues/14)) ([01a8d3b](https://github.com/senrecep/yontu/commit/01a8d3bd5c9e21dc32f1a9874d3337d68a277da9))
+* **mcp:** open the MCP transport and hook helpers to other language packages ([#19](https://github.com/senrecep/yontu/issues/19)) ([065faa4](https://github.com/senrecep/yontu/commit/065faa45485d23128f5fd8d4aea3f19ea1770b3c))
+* **skill:** point English text from the yontu description to yontu-english ([#23](https://github.com/senrecep/yontu/issues/23)) ([8f4c759](https://github.com/senrecep/yontu/commit/8f4c759003707d873fd532ddaee48d5ddcb278be))
+
+
+### Fixed
+
+* **hook:** gate on the linter's sentence languages, not a file-level share ([#26](https://github.com/senrecep/yontu/issues/26)) ([94438d1](https://github.com/senrecep/yontu/commit/94438d1ea20f0d186d16ce83076920f72803cf39))
+* **hook:** tighter Turkish gate for English files, ASCII Turkish back, hook time bounded ([#29](https://github.com/senrecep/yontu/issues/29)) ([08f912d](https://github.com/senrecep/yontu/commit/08f912dfa8269aa24db69d2a00611ee3a2484872))
+* **lang:** a capital I opening an English word is no Turkish evidence ([#17](https://github.com/senrecep/yontu/issues/17)) ([fecfc72](https://github.com/senrecep/yontu/commit/fecfc72acd89cdfacf287f8d4caa0b681698186c))
+
 ## [0.3.0](https://github.com/senrecep/yontu/compare/v0.2.0...v0.3.0) (2026-12-04)
 
 
