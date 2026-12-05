@@ -10,7 +10,7 @@ import re
 from yontu import lang_report
 from yontu.textutil import LineIndex, apply_mask, build_mask, code_spans, nfc, split_paragraphs
 
-from . import lang_en
+from . import lang_en, profiles_en
 
 LEVELS = {"info": 1, "warning": 2, "error": 3}
 LEVEL_NAMES = {1: "info", 2: "warning", 3: "error"}
@@ -140,8 +140,7 @@ def _lookup(table, rule):
 
 def resolve_level(rule, reg, config):
     """Return level int (0 = off). Order: default, register, config, cap.
-    shortcut: register data (layers_off, overrides, neutral's ai_info) comes with
-    profiles_en in plan 03 step 3; until then a register only gates registers/registers_off."""
+    reg None means no register data: only the rule and the config count."""
     config = config or {}
     enabled = set(config.get("enable") or [])
     on = rule.default_on or rule.id in enabled or bool(enabled & set(rule.get("tags") or []))
@@ -151,13 +150,19 @@ def resolve_level(rule, reg, config):
         level = 0
     if reg in rule.get("registers_off", []):
         level = 0
-    value = _lookup(config.get("rules"), rule)
-    if value == "off":
+    rdata = profiles_en.register_data(reg) if reg else {}
+    if rule.layer in rdata.get("layers_off", []):
         level = 0
-    elif value == "on":
-        level = level or LEVELS.get(rule.level, 1)
-    elif value is not None:
-        level = LEVELS.get(value, level)
+    for table in (rdata.get("rules"), config.get("rules")):
+        value = _lookup(table, rule)
+        if value == "off":
+            level = 0
+        elif value == "on":
+            level = level or LEVELS.get(rule.level, 1)
+        elif value is not None:
+            level = LEVELS.get(value, level)
+    if level and rdata.get("ai_info") and rule.layer in ("ai", "style"):
+        level = 1
     return min(level, _cap(rule)) if level else 0
 
 
@@ -189,6 +194,7 @@ class Context(object):
         self.noquote = apply_mask(self.text, _quote_mask(self.text))
         self.noquote_low = lang_en.en_lower(self.noquote)
         self.register = register
+        self.reg = profiles_en.register_data(register)
         self.config = config or {}
         self.sentences = lang_en.split_sentences(self.text)
         self.paragraphs = split_paragraphs(self.text)
@@ -268,7 +274,6 @@ def _run_rule(rule, ctx):
         return _run_regex(rule, ctx)
     if rule.kind in ("count", "density"):
         return _run_count(rule, ctx)
-    # builtin arrives with ozel_en in plan 03 step 4
     raise ValueError("unknown rule kind: %s" % rule.kind)
 
 
@@ -315,10 +320,10 @@ def _orig_offset(pos, crs):
 
 def lint(text, register=None, config=None, filename=None):
     """Lint English text. Returns {"register", "detected_by", "words", "sentences", "findings"}.
-    filename is for register detection, which comes with profiles_en (plan 03 step 3)."""
+    Without a register, it is detected from filename, then from the text (profiles_en.resolve)."""
     config = config or {}
-    register = register or config.get("register")
     text = nfc(text)
+    register, detected_by = profiles_en.resolve(register or config.get("register"), text, filename)
     crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
     text = text.replace("\r\n", "\n")  # work on LF text, report offsets in the original
     ctx = Context(text, register, config)
@@ -341,5 +346,5 @@ def lint(text, register=None, config=None, filename=None):
     if crs:
         for f in out:
             f["start"], f["end"] = _orig_offset(f["start"], crs), _orig_offset(f["end"], crs)
-    return {"register": register, "detected_by": "argument" if register else "default",
+    return {"register": register, "detected_by": detected_by,
             "words": ctx.nwords, "sentences": len(ctx.sentences), "findings": out}

@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "description": "English registers. Band numbers are not measured; the rules that read them are hipotez and stay at info.",
+ "registers": {
+  "docs": {"name": "Documentation", "sentence_words": [8, 24], "sentence_max": 40},
+  "commit": {"name": "Commit message"},
+  "blog": {"name": "Blog post"},
+  "neutral": {"name": "Neutral (not detected)", "ai_info": true}
+ }
+}

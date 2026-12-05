@@ -48,7 +48,7 @@ class Tavanlar(_Rules):
 
 class Calistirma(_Rules):
     def test_finding_matches_the_detail_form(self):
-        res = engine.lint(EN_TEXT)
+        res = engine.lint(EN_TEXT, register="docs")
         self.assertEqual(ids(res, "warning"), ["ETEST-01"])
         finding = check.load("finding.schema.json")
         form = {"$ref": "#/$defs/detail", "$defs": finding["$defs"]}
