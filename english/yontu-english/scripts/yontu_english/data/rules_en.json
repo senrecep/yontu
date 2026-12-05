@@ -61,7 +61,7 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": ",\\s+(highlighting|underscoring|emphasizing|emphasising|reflecting|symbolizing|symbolising|showcasing|fostering|cultivating|contributing to)%E[^.!?\\n]{3,160}[.!?]",
+   "pattern": ",\\s+(highlighting|underscoring|emphasizing|emphasising|reflecting(?!\\s+on%E)|symbolizing|symbolising|showcasing|fostering|cultivating|contributing to)%E[^.!?\\n]{3,160}[.!?]",
    "group": 1,
    "message": "A trailing \"-ing\" clause adds a vague comment on significance",
    "suggestion": "cut the clause or state the concrete fact behind it",
@@ -72,7 +72,8 @@
     ],
     "neg": [
      "The town opened a new library in 2019.",
-     "Highlighting text with the mouse copies it."
+     "Highlighting text with the mouse copies it.",
+     "We added the flag, reflecting on it later in the review."
     ]
    },
    "first_seen": "2026-12-04",
