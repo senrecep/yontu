@@ -61,10 +61,11 @@ class IkiKanca(unittest.TestCase):
                               "tool_input": {"paths": list(paths)}})
         out = {}
         for name, cmd in self.cmds.items():
-            p = subprocess.run(cmd, input=payload, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               universal_newlines=True, env=self.env, cwd=self.tmp, timeout=60)
-            self.assertEqual(p.returncode, 0, p.stderr)
-            res = json.loads(p.stdout)
+            # bytes both ways: the hooks print UTF-8, whatever the parent's locale is
+            p = subprocess.run(cmd, input=payload.encode("utf-8"), stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, env=self.env, cwd=self.tmp, timeout=60)
+            self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
+            res = json.loads(p.stdout.decode("utf-8"))
             out[name] = res["hookSpecificOutput"]["additionalContext"] if res else None
         return out
 
