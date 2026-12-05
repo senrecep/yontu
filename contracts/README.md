@@ -50,6 +50,26 @@ A language package does not define its own `share`, `english` or `_english_spans
 
 When it changes, the commit is `feat!:`, and the same pull request updates this table, the allowlist, the dependent package's required value and its `yontu` lower bound; both packages ship in the same release PR. Adding a name does not change `SEAM_API`, but its "Since" raises the lower bound of any package that imports it.
 
+## Identifiers
+
+Every name a user or an agent sees, per package. The two packages never share one, except the kill switches noted in the table.
+
+| Surface | yontu | yontu-english |
+|---|---|---|
+| PyPI package, CLI | `yontu` | `yontu-english` |
+| Import name | `yontu` | `yontu_english` |
+| MCP Registry | `io.github.senrecep/yontu` | `io.github.senrecep/yontu-english` |
+| MCP server key and `serverInfo.name` | `yontu` | `yontu-english` |
+| Full tool list variable | `YONTU_MCP_TOOLS` | `YONTU_ENGLISH_MCP_TOOLS` |
+| Config file | `.yontu.json` | `.yontu-english.json` |
+| Disable comment | `yontu-disable` family | `yontu-english-disable` family |
+| Hook kill switch | `YONTU_DISABLE`, `.yontu-ignore` | `YONTU_DISABLE` and `.yontu-ignore` turn off both packages; `YONTU_ENGLISH_DISABLE` and `.yontu-english-ignore` turn off only yontu-english |
+| Hook level | `YONTU_HOOK_LEVEL` | `YONTU_ENGLISH_HOOK_LEVEL` |
+| Stop mode | `YONTU_STOP_MODE` | none: yontu-english has no Stop hook |
+| Release tag | `vX.Y.Z` | `yontu-english-vX.Y.Z` |
+| Skill zip | `yontu-skill.zip` | `yontu-english-skill.zip` |
+| Claude Code plugin | `yontu`, `yontu-lite` | `yontu-english` |
+
 ## Schemas and policy
 
 - [finding.schema.json](finding.schema.json): one lint finding, in the slim form (MCP `lint_text` default) and the detail form (CLI JSON, `yontu.lint()`, `lint_text` with `detail: true`). Extra keys are allowed, because builtin rules add their own.
