@@ -30,7 +30,7 @@ Date of both runs: 2026-12-05. This note records how often Claude Code loads the
 | Model reported in the stream | `claude-opus-5-5`, in all 120 runs |
 | Gemini CLI, Codex | not measured |
 
-All 120 runs exited 0, passed the isolation checks and ended with a success result. None hit the turn limit.
+All 120 runs exited 0, passed the isolation checks and ended with result subtype `success`. None hit the turn limit. `success` only means the session ended normally. It does not mean every tool call worked: every plugin MCP call was refused (see Limits).
 
 ## Results
 
@@ -92,7 +92,7 @@ The tr, en and negative groups do not change: every MCP call there came in a run
 
 ## Recommendation
 
-Use of both plugins in the mixed group is low and did not change with the description (6/15 in each arm, counting MCP calls). The recommendation is to add one step to both SKILL.md files: in a mixed document, first run `yontu lint --lang-report`. The report lists which sentences are Turkish and which are English, so whichever skill loaded first can see that the other language is present and point to the other skill. This note does not change either SKILL.md.
+Use of both plugins in the mixed group is low and did not change with the description (6/15 in each arm, counting MCP calls). The recommendation is to add one step to both SKILL.md files: in a mixed document, first run `yontu lint --lang-report`. The report lists which sentences are Turkish and which are English, so whichever skill loaded first can see that the other language is present and point to the other skill. This measurement did not test that step: the harness blocked every route to linter output (see Limits). This note does not change either SKILL.md.
 
 The low English rate (finding 2) is a separate issue for the `yontu-english` description and is not part of this measurement's question.
 
@@ -101,4 +101,5 @@ The low English rate (finding 2) is a separate issue for the `yontu-english` des
 - 3 runs per prompt. Differences of one or two runs per group are noise.
 - One agent and one model. Results may change with other Claude Code versions or models.
 - Chat-only prompts. Prompts that edit files may trigger skills differently.
+- Every plugin MCP call was refused. The raw streams hold 61 `system/permission_denied` events (30 BASELINE, 31 AFTER), one for each plugin MCP call, all `lint_text` or `get_style_guide` ("Claude requested permissions to use mcp__plugin_yontu_yontu__lint_text, but you haven't granted it yet"). No MCP call returned a result, and Bash was disallowed, so no run ever saw linter or `--lang-report` output. If the second skill loads only after the model sees that output, this setup cannot show it. The Recommendation's `yontu lint --lang-report` step is exactly what was blocked, so this measurement neither supports nor tests it.
 - Re-measure only when the model or the descriptions change.
