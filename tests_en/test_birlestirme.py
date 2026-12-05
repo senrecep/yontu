@@ -48,7 +48,9 @@ class Birlestirme(unittest.TestCase):
             for f in en:
                 # by design (plan 03) the English runner also covers UNKNOWN units, and a
                 # sentence with no evidence at all counts as unknown in an English text
+                # the English hook keeps only findings inside an en unit: one between units is lost
                 u = unit_at(units, f["start"])
+                self.assertIsNotNone(u, (name, f))
                 self.assertIn(engine._lang(u, en_doc), ("en", "unknown"), (name, f))
                 n_en += 1
         self.assertGreater(n_tr, 0)
