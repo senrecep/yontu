@@ -68,6 +68,11 @@ class HookMatchesLint(Base):
         self.assertEqual([(f["id"], f["start"]) for f in hook.lint_file(path, "info")],
                          [(f["id"], f["start"]) for f in res["findings"]])
 
+    def test_reply_with_a_turkish_sentence_next_to_english_is_linted(self):
+        # the Stop hook path: is_turkish used to skip this reply as English
+        found = hook.lint_reply(text("tr-en-tdk.md"), self.tmp, "error")
+        self.assertEqual([f["id"] for f in found], ["BK-01"])
+
 
 class OneDecision(Base):
     def test_dropped_findings_are_in_english_units(self):
