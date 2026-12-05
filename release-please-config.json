@@ -7,7 +7,6 @@
   "initial-version": "0.1.0",
   "packages": {
     ".": {
-      "package-name": "yontu",
       "exclude-paths": ["english/yontu-english", "tests_en"],
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
