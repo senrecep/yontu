@@ -96,6 +96,8 @@ def cmd_lint(args):
     layers = _layers(args.layer)
     name = "<stdin>" if args.file == "-" else args.file
     res = engine.lint(text, args.register, cfg, filename=name)
+    if res["words"] == 0 and text.strip():  # as mcp.t_lint
+        res["note"] = engine.NOT_LINTED
     floor = engine.LEVELS[args.min_level]
     res["findings"] = [f for f in res["findings"] if engine.LEVELS[f["level"]] >= floor
                        and (layers is None or f["layer"] in layers)]
@@ -108,6 +110,8 @@ def cmd_lint(args):
     else:
         for f in res["findings"]:
             sys.stdout.write(_finding_line(name, f) + "\n")
+        if res.get("note"):
+            sys.stdout.write("%s: %s\n" % (name, res["note"]))
         sys.stdout.write("%s: %d errors, %d warnings, %d info · %s (%s)\n" % (
             name, counts["error"], counts["warning"], counts["info"], res["register"], res["detected_by"]))
     return 1 if counts["error"] else 0

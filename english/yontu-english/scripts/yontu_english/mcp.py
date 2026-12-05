@@ -166,7 +166,7 @@ def t_lint(args):
     engine.check_config(cfg)
     res = engine.lint(text, _register(args), cfg, filename=_str(args, "filename"))
     if res["words"] == 0 and text.strip():  # otherwise this looks like a clean result
-        res["note"] = "no English span found (lang_report); text was not linted"
+        res["note"] = engine.NOT_LINTED
     floor = engine.LEVELS[level]
     res["findings"] = [f for f in res["findings"] if engine.LEVELS[f["level"]] >= floor
                        and (not layers or f["layer"] in layers)]
