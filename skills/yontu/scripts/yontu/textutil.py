@@ -196,7 +196,12 @@ def share(masked):
     # Turkish sentence may open with "If" too. All-caps words (KAPI, ILIK) stay Turkish.
     ws = [tr_lower(w) for w in raw if w.isupper() or w.lower() == tr_lower(w)
           or w.lower() not in _EN_WORDS]
-    tr = sum(1 for w in ws if w in _TR_WORDS or any(c in "çğıöşü" for c in w))
+    # a capital I opening a mixed-case word ("Install", "Index") is English I, not
+    # Turkish I: its dotless ı from tr_lower is no Turkish evidence (Irmak loses its vote)
+    keep = [w for w in raw if w.isupper() or w.lower() == tr_lower(w) or w.lower() not in _EN_WORDS]
+    letters = [w[1:] if w[0] == "I" and not w.isupper() else w for w in keep]
+    tr = sum(1 for w, l in zip(ws, letters)
+             if w in _TR_WORDS or any(c in "çğıöşü" for c in tr_lower(l)))
     en = sum(1 for w in ws if w in _EN_WORDS)
     return len(raw), tr, en
 
