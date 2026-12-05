@@ -15,7 +15,7 @@ yontu-english compare old.md new.md
 Agents can use it three ways:
 
 - MCP server on stdio: `uvx yontu-english mcp`. Tools: `lint_text`, `compare_texts`, `get_style_guide`; set `YONTU_ENGLISH_MCP_TOOLS=full` for `explain_rule`, `list_profiles` and `text_stats`.
-- Post-edit hook: `yontu-english hook --format claude --event post-edit` reads the agent's hook payload on stdin. By default it reports only chatbot residue such as `I hope this helps`; `YONTU_ENGLISH_HOOK_LEVEL=warning` or `info` adds more. Turn it off with `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file; `YONTU_DISABLE=1` and `.yontu-ignore` turn off the yontu hooks too.
+- Post-edit hook: `yontu-english hook --format claude --event post-edit` reads the agent's hook payload on stdin. By default it reports only chatbot residue such as `I hope this helps`; `YONTU_ENGLISH_HOOK_LEVEL=info` adds the other `ai` findings; `warning` adds only `ai` rules that `.yontu-english.json` raises to warning. Turn it off with `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file; `YONTU_DISABLE=1` and `.yontu-ignore` turn off the yontu hooks too.
 - Skill: the `SKILL.md` and `references/` in the [repository](https://github.com/senrecep/yontu/tree/main/english/yontu-english).
 
 ## Limits

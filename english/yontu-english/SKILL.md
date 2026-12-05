@@ -37,7 +37,7 @@ stock AI phrasing and wordy filler, and keep the register. Never change what the
 `PATH`). Type it in full each time; never set a shell variable. If none runs, follow the
 references by hand. Write temp files with your file tools in the working directory and
 delete them at the end. MCP only: `lint_text`, `compare_texts`, `get_style_guide` (topic =
-register id or `skill`).
+`docs`, `commit`, `blog`, `ai-patterns` or `skill`; `neutral` has no guide).
 
 | Command | Use |
 |---|---|

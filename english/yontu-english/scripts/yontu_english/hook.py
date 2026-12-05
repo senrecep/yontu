@@ -63,7 +63,9 @@ def hook_level():
 
 
 def select(findings, level):
-    """error: only HIGH_CONFIDENCE ids. warning and info add ai findings at that level or above."""
+    """error: only HIGH_CONFIDENCE ids. warning and info add ai findings at that level or above.
+    Stock ai rules other than EAI-09 are info, so warning widens the set only when a config
+    raises a rule."""
     floor = engine.LEVELS[level] if level != "error" else None
     return [f for f in findings if f["id"] in HIGH_CONFIDENCE
             or (floor and f["layer"] == "ai" and engine.LEVELS[f["level"]] >= floor)]

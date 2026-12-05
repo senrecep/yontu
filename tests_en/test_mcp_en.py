@@ -65,6 +65,7 @@ class Session(unittest.TestCase):
         self.assertEqual(res["serverInfo"]["title"], "yontu-english")
         self.assertTrue(res["instructions"].startswith("yontu-english checks English prose"))
         self.assertIn("English only", res["instructions"])
+        self.assertEqual(res["capabilities"], {"tools": {"listChanged": False}})  # no prompts
 
     def test_default_tool_list_is_small(self):
         listed = self.r[1]["result"]["tools"]
@@ -73,6 +74,8 @@ class Session(unittest.TestCase):
         lint = [t for t in listed if t["name"] == "lint_text"][0]["inputSchema"]["properties"]
         self.assertEqual(lint["layers"]["items"]["enum"], ["ai", "style", "density"])
         self.assertNotIn("tur", lint)
+        guide = [t for t in listed if t["name"] == "get_style_guide"][0]["description"]
+        self.assertIn("register guide (blog, commit, docs), 'ai-patterns' for", guide)
 
     def test_no_prompts(self):
         self.assertEqual(self.r[2]["result"]["prompts"], [])
@@ -83,6 +86,11 @@ class Session(unittest.TestCase):
         ids = [f["id"] for f in res["structuredContent"]["findings"]]
         self.assertIn("EAI-09", ids)
         self.assertNotIn("start", res["structuredContent"]["findings"][0])  # slim form
+        self.assertNotIn("note", res["structuredContent"])
+
+    def test_unlinted_text_says_so(self):
+        self.assertIn("not linted", mcp.t_lint({"text": "I hope this helps."})["note"])
+        self.assertNotIn("note", mcp.t_lint({"text": ""}))
 
     def test_compare_flags_a_new_number(self):
         res = self.r[11]["result"]["structuredContent"]

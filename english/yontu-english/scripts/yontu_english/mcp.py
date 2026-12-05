@@ -98,9 +98,12 @@ def all_tools():
     ]
     tops = topics()
     if tops:
+        regs = [t for t in tops if t in profiles_en.registers()]
+        desc = "Markdown guidance: a register guide (%s)" % ", ".join(regs)
+        if "ai-patterns" in tops:
+            desc += ", 'ai-patterns' for where each ai rule comes from"
         out.append(_tool("get_style_guide", "Get a style guide",
-                         "Markdown guidance: a register guide (%s) or 'skill' for the workflow."
-                         % ", ".join(t for t in tops if t != "skill"),
+                         desc + ", or 'skill' for the workflow.",
                          {"topic": _s("Topic name.", enum=tops)}, ["topic"]))
     return out
 
@@ -162,6 +165,8 @@ def t_lint(args):
     cfg = {"enable": _list(args, "enable") or []}
     engine.check_config(cfg)
     res = engine.lint(text, _register(args), cfg, filename=_str(args, "filename"))
+    if res["words"] == 0 and text.strip():  # otherwise this looks like a clean result
+        res["note"] = "no English span found (lang_report); text was not linted"
     floor = engine.LEVELS[level]
     res["findings"] = [f for f in res["findings"] if engine.LEVELS[f["level"]] >= floor
                        and (not layers or f["layer"] in layers)]
