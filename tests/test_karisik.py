@@ -9,6 +9,7 @@ from unittest import mock
 
 from ortak import FIX, engine, read
 from yontu import hook, ozel, profiller
+from yontu import textutil as tu
 
 DIR = os.path.join(FIX, "karisik")
 NAMES = sorted(n for n in os.listdir(DIR) if n.endswith(".md"))
@@ -101,8 +102,8 @@ class OneDecision(Base):
         for name in NAMES:
             units = engine.lang_report(text(name))["spans"]
             found = hook.lint_file(self.copy(name), "info")
-            evidence = [u for u in units if u["lang"] in ("tr", "mixed")
-                        and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])]
+            masked = tu.prose(tu.nfc(text(name)))
+            evidence = [u for u in units if hook.opens(masked, u)]
             if evidence:
                 self.assertIsNotNone(found, name)
                 opened += 1
@@ -193,6 +194,28 @@ class OneDecision(Base):
         self.assertIn(("YZ-01", "error"), got)
         self.assertIn(("AI-E9", "info"), got)
         self.assertGreater(raised, 0)  # AI-E9 is a warning in teknik outside UNKNOWN
+
+
+class Gate(Base):
+    def write(self, name, t):
+        path = os.path.join(self.tmp, name)
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write(t)
+        return path
+
+    def test_acronym_does_not_open_the_hook(self):
+        # tr_lower turns the I of API, CLI or MIT into dotless ı: no Turkish evidence
+        for t in ("# Usage\n\nCall the API.\n\n- Added JSON output .\n",
+                  "## CLI\n\nInstall via pip.\n\n- New flag , see docs.\n",
+                  "# Notes\n\nRepository: example. License: MIT.\n\n- Install profiles: lite, "
+                  "standard (plus hooks) , full.\n"):
+            self.assertIsNone(hook.lint_reply(t, self.tmp, "info"), t)
+            self.assertIsNone(hook.lint_file(self.write("en.md", t), "info"), t)
+
+    def test_turkish_sentence_still_opens(self):
+        t = "## CLI\n\nKurulum için pip yeterli , başka adım yok.\n"
+        self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
+                         ["SP-01"])
 
 
 class FixtureFiles(unittest.TestCase):

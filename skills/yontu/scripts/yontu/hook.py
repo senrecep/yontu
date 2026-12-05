@@ -60,21 +60,32 @@ turkish_share = tu.turkish_share
 is_turkish = tu.is_turkish
 
 
+def opens(masked, unit):
+    """True when a lang_units unit of masked text (tu.prose of the NFC text) shows Turkish
+    evidence: a hard sign, or more Turkish-looking words than English ones. A sentence with
+    no evidence ("- Fixed bug") is tr by default and does not open. All-caps words do not
+    vote: tr_lower reads the I of API, CLI or MIT as Turkish dotless ı."""
+    if unit["lang"] not in ("tr", "mixed"):
+        return False
+    if unit["evidence"]["hard_tr"]:
+        return True
+    seg = masked[unit["start"]:unit["end"]]
+    n, tr, en = tu.share(" ".join(w for w in tu.words(seg) if not w.isupper()))
+    return tr >= 1 and tr > en
+
+
 def _turkish_findings(text, **kw):
     """engine.lint findings outside the English and UNKNOWN sentences of text
     (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence.
     The gate reads the linter's own sentence decision, so a Turkish sentence next to
     English ones is not skipped."""
-    def opens(units):
-        # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
-        return any(u["lang"] in ("tr", "mixed") and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])
-                   for u in units)
+    masked = tu.prose(tu.nfc(text))
     # the language report runs no rule, so an English file is turned away cheaply
-    if not opens(engine.lang_report(text)["spans"]):
+    if not any(opens(masked, u) for u in engine.lang_report(text)["spans"]):
         return None
     res = engine.lint(text, lang_report=True, **kw)
     units = res["lang_report"]["spans"]
-    if not opens(units):
+    if not any(opens(masked, u) for u in units):
         return None
     # drop by the other languages, as engine._turkish_only does: a finding that starts between
     # sentences (the newline before a list marker) belongs to no unit and stays
@@ -350,6 +361,7 @@ def _quoted_match(text, f):
 
 
 def lint_reply(text, start_dir, level):
+    text = text.replace("\r\n", "\n")  # one offset space for the gate, the lint and the spans
     if len(text.encode("utf-8")) > MAX_BYTES:
         return None
     found = _turkish_findings(text, register="sohbet", config=_config(start_dir))
