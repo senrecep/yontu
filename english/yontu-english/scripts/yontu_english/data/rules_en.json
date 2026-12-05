@@ -15,7 +15,7 @@
    "skip_quotes": true,
    "message": "Several words that chatbots overuse appear close together",
    "suggestion": "say it with the plain word the sentence needs",
-   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); the era list there puts these words in 2023 to mid-2025",
+   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); its era list puts most of these words in 2023 to mid-2025 (showcasing also in mid-2025 to mid-2026)",
    "examples": {
     "pos": [
      "The report delves into the intricate tapestry of local history."
@@ -166,7 +166,7 @@
    "pattern": "%B(?:it%As|it is|it was) (?:important|crucial|essential) to (?:note|remember|keep in mind)%E",
    "message": "Didactic aside: \"it's important to note\"",
    "suggestion": "drop the frame and state the point",
-   "source": "Wikipedia: Signs of AI writing, \"Hedging disclaimers about source availability and recommended usage\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), subsection 2023-2024; the remember and keep in mind variants are a project extension",
+   "source": "Wikipedia: Signs of AI writing, \"Hedging disclaimers about source availability and recommended usage\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), subsection 2023-2024, which names \"important to note\"; the crucial, essential, it was, remember and keep in mind variants are a project extension",
    "examples": {
     "pos": [
      "However, it's important to note that the caucuses have no formal power.",
