@@ -65,6 +65,8 @@ Releases are automated with release-please. Commit messages on `main` use Conven
 
 The first release is 0.1.0 through `"initial-version"` in `release-please-config.json`; later versions follow the commit types. A release PR made with the default `GITHUB_TOKEN` does not start CI; close and reopen it, or merge with admin rights. If a publish job fails, use "Re-run failed jobs"; "Re-run all jobs" skips publishing because the release already exists.
 
+The English package `yontu-english` lives under `english/yontu-english/` and is kept out of the `yontu` release (`exclude-paths` in `release-please-config.json`). It will get its own tag, `yontu-english-vX.Y.Z`, and its own `english/yontu-english/CHANGELOG.md`; that release wiring comes in a later change. A change that touches both packages goes in two commits, one per package, so each changelog gets only its own entry.
+
 One-time setup by the repository owner:
 
 1. PyPI: add a pending publisher at https://pypi.org/manage/account/publishing/ with project `yontu`, owner `senrecep`, repository `yontu`, workflow `release.yml`, environment `pypi`.
