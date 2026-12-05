@@ -10,9 +10,10 @@ No dependencies. Python 3.9 or newer is enough.
 git clone https://github.com/senrecep/yontu
 cd yontu
 python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests_en
 ```
 
-Run the suite on the oldest supported Python too (3.9) before you open a pull request. If you change a plugin or marketplace file, run `claude plugin validate . --strict` from the repository root. The root holds `.claude-plugin/`, so do not point it at `skills/yontu`. To run the tests before every commit, enable the repository hook once: `git config core.hooksPath .githooks`.
+Run both suites on the oldest supported Python too (3.9) before you open a pull request. If you change a plugin or marketplace file, run `claude plugin validate . --strict` from the repository root. The root holds `.claude-plugin/`, so do not point it at `skills/yontu`. To run the tests before every commit, enable the repository hook once: `git config core.hooksPath .githooks`.
 
 The CLI runs from the checkout without installing:
 
@@ -31,8 +32,11 @@ python3 skills/yontu/scripts/yontu lint FILE
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json` (concision), `profiles.json`, `ozel_adlar.json` (proper names for KS-03) |
 | `tests/`, `tests/fixtures/` | unittest suite, human-register reference texts per genre, before and after pairs |
 | `integrations/<agent>/` | Config and hook files per agent |
+| `english/yontu-english/` | The English package yontu-english: engine, data, skill, server.json |
+| `tests_en/`, `tests_en/fixtures/` | unittest suite for the English package |
+| `contracts/` | The yontu names the English package may import (README.md allowlist) |
 
-There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` directly, with `SKILL.md` and `references/` inside the wheel.
+There is one copy of the Turkish code. `pyproject.toml` packages `skills/yontu/scripts/yontu` directly, with `SKILL.md` and `references/` inside the wheel. The English package has its own pyproject under `english/yontu-english/`.
 
 ## Adding or changing a rule
 
