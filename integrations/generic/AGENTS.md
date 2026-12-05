@@ -1,6 +1,6 @@
 ## Turkish prose (yontu)
 
-Apply this section whenever you write, edit, translate or review Turkish text, and only to Turkish text (Turkish with English technical terms counts as Turkish). Do not ask which genre it is: detect it.
+Apply this section whenever you write, edit, translate or review Turkish text, and only to Turkish text (Turkish with English technical terms counts as Turkish). For English text, use the yontu-english section below. Do not ask which genre it is: detect it.
 
 Tools, in this order of preference:
 - MCP server `yontu`: `lint_text`, `compare_texts`, `get_style_guide` (pass a tür id such as `blog` for its profile).
