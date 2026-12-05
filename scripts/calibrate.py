@@ -36,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "yontu", "scripts"))
@@ -250,7 +251,7 @@ def tdk_samples(rows):
     """Step 7: at most TDK_SAMPLE lint() findings of each tdk rule, for a person to label."""
     found = collections.defaultdict(list)
     for row in rows:
-        raw = engine._lf(row["text"])[0]
+        raw = unicodedata.normalize("NFC", row["text"])  # lint() offsets: NFC, CRLF kept
         for f in engine.lint(row["text"], register=row["register"])["findings"]:
             if f["layer"] != "tdk":
                 continue
@@ -369,7 +370,10 @@ def blind_result(key_path, label_paths):
         c["spans"] += 1
         given = [v for v in votes[oid] if v is not None]
         yes, no = given.count(1), given.count(0)
-        c["confirmed" if yes > no else "rejected" if no > yes else "open"] += 1
+        if len(given) < 2 or yes == no:  # one reviewer never decides alone
+            c["open"] += 1
+        else:
+            c["confirmed" if yes > no else "rejected"] += 1
     for c in rules.values():
         decided = c["confirmed"] + c["rejected"]
         c["precision"] = round(float(c["confirmed"]) / decided, 4) if decided else None
@@ -409,6 +413,10 @@ def main(argv=None):
             return 0
         if not args.derlem:
             raise ValueError("--derlem is required")
+        if args.karsi and not args.kor_paket or args.kural and not args.kor_paket:
+            raise ValueError("--karsi and --kural go with --kor-paket")
+        if args.tdk_etiket and not args.cikti:
+            raise ValueError("--tdk-etiket goes with --cikti")
         if args.tdk_ornek:
             target = guard(args.tdk_ornek, args.derlem)
         if args.kor_paket:

@@ -156,8 +156,8 @@ class TdkOrnek(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
         path = os.path.join(self.dir, "yanlis.md")
-        with io.open(path, "w", encoding="utf-8") as fh:
-            fh.write(YANLIS)
+        with io.open(path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(YANLIS.replace("\n", "\r\n"))  # lint() offsets keep CRLF; the context must too
         with io.open(os.path.join(self.dir, "manifest.tsv"), "w", encoding="utf-8") as fh:
             fh.write(HEAD + _row("yanlis.md", "teknik", _sha(path)))
         self.out = os.path.join(self.dir, "etiket", "tdk-ornek.tsv")  # the folder is created
@@ -171,7 +171,7 @@ class TdkOrnek(unittest.TestCase):
         self.assertLessEqual(max(per_rule.values()), cal.TDK_SAMPLE)
         self.assertEqual(max(per_rule.values()), cal.TDK_SAMPLE)  # 35 mistakes, capped
         self.assertTrue(all(engine.rule_by_id(r).layer == "tdk" for r in per_rule))
-        self.assertTrue(all("[[" in r["baglam"] and not r["etiket"] for r in rows))
+        self.assertTrue(all("[[%s]]" % r["match"] in r["baglam"] and not r["etiket"] for r in rows))
         with io.open(self.out, encoding="utf-8") as fh:
             first = fh.read()
         _run("--derlem", self.dir, "--tdk-ornek", self.out)
@@ -188,6 +188,8 @@ class TdkOrnek(unittest.TestCase):
             self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", target), 2, target)
             self.assertFalse(os.path.exists(target) and not os.path.isdir(target), target)
         self.assertEqual(os.listdir(other), [])
+        self.assertEqual(_run("--derlem", self.dir, "--karsi", other, "--cikti",
+                              os.path.join(self.dir, "o.json")), 2)  # --karsi needs --kor-paket
         # a corpus inside the repository cannot carry its text into docs/ either
         self.assertEqual(_run("--derlem", os.path.join(ROOT, "docs"), "--tdk-ornek", docs), 2)
         self.assertFalse(os.path.exists(docs))
@@ -311,24 +313,25 @@ class KorDegerlendirme(unittest.TestCase):
             {"ornek": "a", "kural": "R1", "kaynak": "insan"},
             {"ornek": "b", "kural": "R1", "kaynak": "model"},
             {"ornek": "c", "kural": "R1", "kaynak": "insan"},
-            {"ornek": "d", "kural": "R2", "kaynak": "model"}])
-        votes = {"A": {"a": "1", "b": "1", "c": "0", "d": "1"},
-                 "B": {"a": "1", "b": "0", "c": "0", "d": ""}}
+            {"ornek": "d", "kural": "R2", "kaynak": "model"},
+            {"ornek": "e", "kural": "R2", "kaynak": "insan"}])
+        votes = {"A": {"a": "1", "b": "1", "c": "0", "d": "1", "e": "1"},
+                 "B": {"a": "1", "b": "0", "c": "0", "d": "", "e": "1"}}
         paths = []
         for who, v in sorted(votes.items()):
             paths.append(os.path.join(d, who + ".tsv"))
             cal.write_tsv(paths[-1], ("ornek", "metin", "etiket"),
                           [{"ornek": o, "etiket": e} for o, e in sorted(v.items())])
         res = cal.blind_result(key, paths)
-        # R1: a confirmed, b a tie (left open), c rejected; R2: d has one vote, confirmed
-        self.assertEqual(res["kurallar"]["R1"]["confirmed"], 1)
-        self.assertEqual(res["kurallar"]["R1"]["rejected"], 1)
-        self.assertEqual(res["kurallar"]["R1"]["open"], 1)
-        self.assertEqual(res["kurallar"]["R1"]["precision"], 0.5)
-        self.assertEqual(res["kurallar"]["R2"]["precision"], 1.0)
-        # pairable units a (1,1), b (1,0), c (0,0): o11 = 2, o00 = 2, o10 = o01 = 1, n = 6
-        # alpha = 1 - 5 * 2 / (3 * 3 * 2) = 0.4444
-        self.assertEqual(res["alpha"], 0.4444)
+        # R1: a confirmed, b a tie (left open), c rejected
+        # R2: d has one vote (left open, one reviewer never decides alone), e confirmed
+        r1, r2 = res["kurallar"]["R1"], res["kurallar"]["R2"]
+        self.assertEqual((r1["confirmed"], r1["rejected"], r1["open"]), (1, 1, 1))
+        self.assertEqual(r1["precision"], 0.5)
+        self.assertEqual((r2["confirmed"], r2["open"], r2["precision"]), (1, 1, 1.0))
+        # pairable units a (1,1), b (1,0), c (0,0), e (1,1): o11 = 4, o00 = 2, o10 = o01 = 1;
+        # n1 = 5, n0 = 3, n = 8; alpha = 1 - 7 * 2 / (5 * 3 * 2) = 1 - 14 / 30 = 0.5333
+        self.assertEqual(res["alpha"], 0.5333)
         self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0]), 2)
         cal.write_tsv(paths[1], ("ornek", "etiket"), [{"ornek": "z", "etiket": "1"}])
         self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0], "--etiket", paths[1]), 2)

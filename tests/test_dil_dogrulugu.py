@@ -106,7 +106,7 @@ class Etiket(unittest.TestCase):
         for path in sorted(glob.glob(os.path.join(FIX, "insan", "*.md"))):
             for sentence, lang in labelled(os.path.relpath(path, FIX)):
                 units += 1
-                self.assertNotEqual(lang, "en", (os.path.basename(path), sentence))
+                self.assertNotIn(lang, ("en", "unknown"), (os.path.basename(path), sentence))
         self.assertEqual(units, INSAN_UNITS)
 
 

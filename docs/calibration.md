@@ -86,7 +86,7 @@ The file is tab separated, with a header:
 | `ornek` | a stable id: the first 12 hex digits of SHA-256 over the text hash, the rule, the start and the end |
 | `kural` | the rule id |
 | `path` | the corpus file |
-| `start`, `end` | code point offsets after line endings are mapped to LF |
+| `start`, `end` | the finding's offsets, as `lint()` gives them: code points after NFC, in the original line endings |
 | `match` | the flagged text |
 | `baglam` | the flagged text in `[[ ]]` with up to 80 characters on each side, on one line |
 | `etiket` | empty; the person who labels fills it |
@@ -124,11 +124,11 @@ A `hipotez` rule is a candidate for `veri` when its raw human rate in the held-o
 `scripts/calibrate.py --derlem DIR --karsi DIR2 --kural ID,ID --adet 96 --kor-paket DIR/kor` runs the candidate rules directly (measure (a)) on both corpora and takes up to `--adet` spans per rule from each, the ones whose ids sort first. It writes two files into `DIR/kor`:
 
 - `paket.tsv` for the reviewers, with the columns `ornek` (an opaque 12 digit hash), `metin` (the span in `[[ ]]` with up to 80 characters on each side) and `etiket` (empty). Rows are sorted by `ornek`, which shuffles them. Nothing in the file names the rule, the source or the file.
-- `anahtar.tsv` for the maintainer, with the columns `ornek`, `kural`, `kaynak` (`insan` or `model`), `path`, `start` and `end`.
+- `anahtar.tsv` for the maintainer, with the columns `ornek`, `kural`, `kaynak` (`insan` or `model`), `path`, `start` and `end`. The offsets are code points after line endings are mapped to LF, because the rules run directly.
 
 Each reviewer gets a copy of `paket.tsv` and an instruction written by the maintainer that names no rule: does the marked part read as formulaic or unnatural Turkish? The reviewer writes `1` for yes, `0` for no, or leaves the label empty.
 
-`scripts/calibrate.py --kor-sonuc DIR/kor/anahtar.tsv --etiket A.tsv --etiket B.tsv` prints JSON with, per rule, the spans, the spans confirmed and rejected by a majority, the ties left open, the precision `confirmed / (confirmed + rejected)` and its 95% Wilson interval, and, over all spans, Krippendorff's alpha for nominal data. Spans with fewer than two labels do not count toward alpha. When every label is the same, alpha is undefined and printed as `null`. A tie is settled by adding the third person's file as one more `--etiket`.
+`scripts/calibrate.py --kor-sonuc DIR/kor/anahtar.tsv --etiket A.tsv --etiket B.tsv` prints JSON with, per rule, the spans, the spans confirmed and rejected by a majority of at least two labels, the spans left open (a tie, or fewer than two labels), the precision `confirmed / (confirmed + rejected)` and its 95% Wilson interval, and, over all spans, Krippendorff's alpha for nominal data. Spans with fewer than two labels do not count toward alpha. When every label is the same, alpha is undefined and printed as `null`. A tie is settled by adding the third person's file as one more `--etiket`.
 
 ## Language labels
 
