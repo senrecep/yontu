@@ -79,11 +79,12 @@ _MASK_PATTERNS = [
     re.compile(r"(?<![\w/])(?:~|\.{1,2})?/?(?:(?:[\w.*-]|\{[^}\s]*\})+/)+(?:[\w.*-]|\{[^}\s]*\})*"),  # paths a/b/{c,d}
     re.compile(r"(?<![\w.])[\w-]+\.(?:py|js|ts|tsx|jsx|json|ya?ml|toml|md|txt|sh|go|rs|rb|java|kt|swift|c|h|cpp|cs|php|html|css|ini|cfg|lock|xml|csv|sql|env|po)(?![\w])"),
     re.compile(r"\{\{[^}\n]*\}\}|\{[0-9a-zA-Z_]+\}"),                  # template placeholders
+    re.compile(r"(?<!\w)[" + LETTERS + r"0-9]+(?:_+[" + LETTERS + r"0-9]+)+(?:" + APOS + r"[" + LOWER + r"]+)?"),  # snake_case
 ]
 
 # kind of each _MASK_PATTERNS entry, in order, for the language report
 MASK_KINDS = ("frontmatter", "code", "comment", "code", "quote", "url", "url", "email",
-              "html", "path", "path", "placeholder")
+              "html", "path", "path", "placeholder", "code")
 
 
 def mask_regions(text):

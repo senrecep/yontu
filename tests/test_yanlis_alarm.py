@@ -124,5 +124,69 @@ class TestYanlisAlarm(unittest.TestCase):
         self.assertTrue(hits("Bu standard eski.", "YZ-02B"))
 
 
+    # G1 calibration false alarms (docs/calibration.md): sentences written for the project
+
+    def test_snake_case_identifier_masked(self):
+        text = "Önce rapor_dosyasi'na bak, sonra temizle_metod çağrısını sil."
+        self.assertEqual(hits(text, "KS-11"), [])
+        self.assertEqual(hits(text, "YZ-02B"), [])
+        self.assertEqual(hits("Önce _bu_ metod çağrılır.", "YZ-02B")[0]["match"], "metod")
+        self.assertTrue(hits("Raporun tablosu'na bak.", "KS-11"))
+
+    def test_dd07_ascii_typed_i(self):
+        for text in ("ayar dosyasi da guncellendi", "konunun yarisi da yazildi"):
+            self.assertEqual(hits(text, "DD-07"), [], text)
+        for text in ("Kitap de aldım.", "Bu kalemi da aldım.", "Bu kedi da geldi.",
+                     "Veli da geldi, çok sevindik.", "Bu tarih da önemli, çünkü savaş çıktı."):
+            self.assertTrue(hits(text, "DD-07"), text)
+
+    def test_ks07v_english_readings(self):
+        for text in ("Database'e tablo eklendi.", "Engine'in hatası giderildi.", "Solver'a kısıt eklendi.",
+                     "Feinstein'ın makalesi.", "Lastprivate'da da böyle."):
+            self.assertEqual(hits(text, "KS-07V"), [], text)
+        for text in ("Mehmet'a sordum.", "Berker'a sordum.", "Muzaffer'a sordum.", "Erkmen'a sordum."):
+            self.assertTrue(hits(text, "KS-07V"), text)
+
+    def test_cz03_mention_commit_title(self):
+        for text in ("Dosya adında * değil - işaretini kullanın.",
+                     "Adlarda - ve _ işaretleri geçer."):
+            self.assertEqual(hits(text, "CZ-03"), [], text)
+        for text in ("menü düzeltildi - butonlara gölge eklendi",
+                     "Hızlı Başlangıç - kurulum adımlarının anlatımı"):
+            self.assertEqual(hits(text, "CZ-03", register="commit"), [], text)
+        # outside commit, and an inserted clause between two dashes, it still fires
+        for text, reg in (("Ders bitti - herkes evine gitti", None),
+                          ("Selim - eski komşumuz - bugün uğradı", "commit"),
+                          ("Bu - bana göre - doğru", "commit")):
+            self.assertTrue(hits(text, "CZ-03", register=reg), text)
+        for text in ("Giriş için kullanıcı adı - parola gerekir.", "En az - en fazla üç kişi gelir.",
+                     "n - katmanlı yapı eklendi.", "Sunucu yeniden başladı - kuyruk boşaltıldı.",
+                     "Kullanıcı adı - parola alanları eklendi"):
+            self.assertTrue(hits(text, "CZ-03"), text)
+
+    def test_punctuation_as_symbol_or_code(self):
+        self.assertEqual(hits("Tek harfin yerine geçen ? karakteri de kullanılabilir.", "SP-01"), [])
+        self.assertEqual(hits("ayarda cache : false değeri kaldı", "SP-01"), [])
+        self.assertTrue(hits("Geldi , gitti.", "SP-01"))
+        self.assertTrue(hits("Not : yarın yok.", "SP-01"))
+        self.assertEqual(hits("Sınav kötü geçti : ( (#12)", "SP-04"), [])
+        self.assertTrue(hits("Bu ( örnek ) yanlış.", "SP-04"))
+        self.assertEqual(hits("Alanlar: Kayit-->No,Ad eklenecek.", "SP-02"), [])
+        self.assertTrue(hits("elma,armut", "SP-02"))
+
+    def test_slug_acronym_and_clause(self):
+        self.assertEqual(hits("görseller 10lu-kolon-yapisi klasörüne taşındı", "KS-09"), [])
+        self.assertTrue(hits("2023te başladı.", "KS-09"))
+        self.assertEqual(hits("ödeme api'nda hata giderildi", "KS-11B"), [])
+        self.assertTrue(hits("Projenin wiki'ni güncelledim.", "KS-11B"))
+        self.assertEqual(hits("Parolalar SCRYPT'ten geçirilir.", "KY-01"), [])
+        self.assertTrue(hits("ABD'ya göre durum değişti.", "KY-01"))
+        self.assertTrue(hits("ÖSYM'ya başvurdum.", "KY-01"))
+        self.assertTrue(hits("TSYD'ya üye oldum.", "KY-01"))
+        self.assertEqual(hits("Süre kısa ve, ne yazık ki, bütçe de az.", "VR-02"), [])
+        self.assertTrue(hits("Geldi ve, oturdu.", "VR-02"))
+        self.assertEqual(hits("Az çalıştı ve, ne kadar uğraşırsa uğraşsın, yetişemedi.", "VR-02"), [])
+        self.assertTrue(hits("Ona sordum ve, ne istediğini söyledi.", "VR-02"))
+
 if __name__ == "__main__":
     unittest.main()
