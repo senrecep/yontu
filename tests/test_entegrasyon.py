@@ -3,14 +3,21 @@ import glob
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
 from ortak import ROOT, yontu
 
 INSTALL = os.path.join(ROOT, "scripts", "install.sh")
+EN = os.path.join(ROOT, "english", "yontu-english")
+if os.path.join(EN, "scripts") not in sys.path:
+    sys.path.insert(0, os.path.join(EN, "scripts"))
+
+import yontu_english  # noqa: E402
 
 
 def load(path):
@@ -42,6 +49,16 @@ class Files(unittest.TestCase):
         server = load(os.path.join(ROOT, "server.json"))
         self.assertEqual(server["version"], v)
         self.assertEqual(server["packages"][0]["version"], v)
+
+    def test_versions_match_english(self):
+        v = yontu_english.__version__
+        server = load(os.path.join(EN, "server.json"))
+        self.assertEqual(server["version"], v)
+        self.assertEqual(server["packages"][0]["version"], v)
+        with io.open(os.path.join(EN, "SKILL.md"), encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r'(?m)^  version:\s*"%s"' % re.escape(v))
+        with io.open(os.path.join(EN, "pyproject.toml"), encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r'(?m)^version = "%s"$' % re.escape(v))
 
     def test_server_json(self):
         server = load(os.path.join(ROOT, "server.json"))
