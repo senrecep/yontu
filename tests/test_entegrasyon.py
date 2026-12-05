@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 from ortak import ROOT, yontu
 
@@ -31,6 +32,7 @@ def shipped_json():
         "gemini-extension.json", "server.json", ".mcp.json", os.path.join("hooks", "hooks.json"),
         os.path.join(".claude-plugin", "plugin.json"),
         os.path.join(".claude-plugin", "marketplace.json"))]
+    files.append(os.path.join(EN, "server.json"))
     return sorted(files)
 
 
@@ -69,6 +71,15 @@ class Files(unittest.TestCase):
         self.assertEqual(pkg["transport"], {"type": "stdio"})
         self.assertEqual([a["value"] for a in pkg["packageArguments"]], ["mcp"])
 
+    def test_server_json_english(self):
+        server = load(os.path.join(EN, "server.json"))
+        self.assertLessEqual(len(server["description"]), 100)
+        self.assertRegex(server["name"], r"^io\.github\.[^/]+/yontu-english$")
+        pkg = server["packages"][0]
+        self.assertEqual((pkg["registryType"], pkg["identifier"]), ("pypi", "yontu-english"))
+        self.assertEqual(pkg["transport"], {"type": "stdio"})
+        self.assertEqual([a["value"] for a in pkg["packageArguments"]], ["mcp"])
+
     def test_mcp_configs_start_the_server(self):
         found = 0
         for path in shipped_json():
@@ -86,6 +97,36 @@ class Files(unittest.TestCase):
         for path in shipped_json() + glob.glob(os.path.join(ROOT, "integrations", "*", "*.md")):
             with io.open(path, encoding="utf-8") as fh:
                 self.assertNotIn("\u2014", fh.read(), path)
+
+
+@unittest.skipIf(os.name == "nt" or not shutil.which("sh") or not shutil.which("zip"), "POSIX shell, zip")
+class EnglishSkillZip(unittest.TestCase):
+    def test_zip_runs_offline_with_this_commits_yontu(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        out = os.path.join(tmp, "ye.zip")
+        subprocess.run(["sh", os.path.join(ROOT, "scripts", "package-skill.sh"), "--skill", "yontu-english",
+                        out], check=True, stdout=subprocess.PIPE)
+        with zipfile.ZipFile(out) as z:
+            names = z.namelist()
+            z.extractall(tmp)
+        self.assertIn("yontu-english/SKILL.md", names)
+        self.assertIn("yontu-english/scripts/yontu/__init__.py", names)
+        for bad in ("pyproject.toml", "CHANGELOG.md", "server.json", "egg-info", "__pycache__", ".pyc"):
+            self.assertFalse([n for n in names if bad in n], bad)
+        env = dict(os.environ)
+        env.pop("PYTHONPATH", None)
+        run = lambda *a: subprocess.run([sys.executable, "-I"] + list(a), cwd=tmp, env=env, check=True,
+                                        stdout=subprocess.PIPE).stdout.decode("utf-8").strip()
+        self.assertEqual(run("yontu-english/scripts/yontu_english", "--version"),
+                         "yontu-english " + yontu_english.__version__)
+        got = run("-c", "import sys; sys.path.insert(0, 'yontu-english/scripts'); import yontu; "
+                        "print(yontu.__version__, yontu.__file__)")
+        with io.open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+            want = re.search(r'(?m)^version = "([^"]+)"$', fh.read()).group(1)
+        version, path = got.split(" ", 1)
+        self.assertEqual(version, want)
+        self.assertTrue(os.path.realpath(path).startswith(os.path.realpath(tmp)), path)
 
 
 @unittest.skipIf(os.name == "nt" or not shutil.which("sh"), "POSIX shell")
