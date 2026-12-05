@@ -60,6 +60,28 @@ turkish_share = tu.turkish_share
 is_turkish = tu.is_turkish
 
 
+def _turkish_findings(text, **kw):
+    """engine.lint findings outside the English and UNKNOWN sentences of text
+    (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence.
+    The gate reads the linter's own sentence decision, so a Turkish sentence next to
+    English ones is not skipped."""
+    def opens(units):
+        # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
+        return any(u["lang"] in ("tr", "mixed") and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])
+                   for u in units)
+    # the language report runs no rule, so an English file is turned away cheaply
+    if not opens(engine.lang_report(text)["spans"]):
+        return None
+    res = engine.lint(text, lang_report=True, **kw)
+    units = res["lang_report"]["spans"]
+    if not opens(units):
+        return None
+    # drop by the other languages, as engine._turkish_only does: a finding that starts between
+    # sentences (the newline before a list marker) belongs to no unit and stays
+    other = [u for u in units if u["lang"] in ("en", "unknown")]
+    return [f for f in res["findings"] if not any(u["start"] <= f["start"] < u["end"] for u in other)]
+
+
 # --- payload -------------------------------------------------------------------
 
 def _as_obj(value):
@@ -295,11 +317,8 @@ def lint_file(path, level):
     except (IOError, OSError, UnicodeDecodeError) as exc:
         log("okunamadı: %s (%s)" % (path, exc))
         return None
-    if not is_turkish(text):
-        return None
-    cfg = _config(os.path.dirname(path))
-    res = engine.lint(text, config=cfg, filename=path)
-    return select(res["findings"], level)
+    found = _turkish_findings(text, config=_config(os.path.dirname(path)), filename=path)
+    return None if found is None else select(found, level)
 
 
 _QUOTED = re.compile(r'"([^"\n]{1,80})"|“([^”\n]{1,80})”')
@@ -331,11 +350,13 @@ def _quoted_match(text, f):
 
 
 def lint_reply(text, start_dir, level):
-    if len(text.encode("utf-8")) > MAX_BYTES or not is_turkish(text):
+    if len(text.encode("utf-8")) > MAX_BYTES:
         return None
-    res = engine.lint(text, register="sohbet", config=_config(start_dir))
+    found = _turkish_findings(text, register="sohbet", config=_config(start_dir))
+    if found is None:
+        return None
     spans = _mentions(text)
-    found = [f for f in res["findings"]
+    found = [f for f in found
              if not any(f["start"] <= e and s <= f["end"] for s, e in spans)
              and not _quoted_match(text, f)]
     return select(found, level)

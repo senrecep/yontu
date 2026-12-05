@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from ortak_en import FIX, check, read
+from yontu import lang_report
 from yontu_english import engine
 
 EN_TEXT = "We delve into the details here. The guide explains every step of the setup.\n"
@@ -142,6 +143,12 @@ class Birimler(_Rules):
     def test_all_turkish_text_has_no_findings(self):
         text = TR_PARA + "\nBunu in order to ve in order to gibi kalıplarla anlatmıyoruz, açıkça yazıyoruz.\n"
         self.assertEqual(ids(engine.lint(text)), [])
+
+    def test_mixed_sentence_gets_no_english_findings(self):
+        # a MIXED sentence belongs to yontu, which keeps its Turkish findings (plan 07 step 3)
+        mixed = "We delve into the logs and it is fine; herşey yolunda.\n"
+        self.assertEqual([u["lang"] for u in lang_report(mixed)["spans"]], ["mixed"])
+        self.assertEqual(ids(engine.lint(EN_TEXT + "\n" + mixed)), ["ETEST-01"])
 
     def test_line_without_evidence_is_unknown_not_turkish(self):
         # yontu.lang_report labels "- Delve into: good" tr with confidence 0 and no Turkish evidence

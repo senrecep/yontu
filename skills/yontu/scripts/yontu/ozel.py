@@ -419,12 +419,12 @@ def _not_prose(body, ws):
 def _english_unit(ctx, start, ws):
     """English for the stil and yogunluk measures. Uses the linter's sentence language
     (engine.lang_units) when lint() computed it: English and UNKNOWN sentences are
-    skipped, a MIXED one is kept, a Turkish one still passes the word test."""
+    skipped, Turkish and MIXED ones are kept. The word test only runs without it."""
     lang = getattr(ctx, "_lang", None)
     got = lang["by_start"].get(start) if lang else None
-    if got in ("en", "unknown"):
-        return True
-    return got != "mixed" and _english_sentence(ws)
+    if got is not None:
+        return got in ("en", "unknown")
+    return _english_sentence(ws)
 
 
 def _english_sentence(ws):

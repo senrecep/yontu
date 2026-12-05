@@ -1,0 +1,5 @@
+# karışık sadakat çifti · docs
+=== önce
+Toplantıda beş madde konuştuk ve notları paylaştık. We will not ship the beta before the security review is done.
+=== sonra
+Toplantıda altı madde konuştuk ve notları paylaştık. We will ship the beta before the security review is done.
