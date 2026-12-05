@@ -83,7 +83,7 @@ export const en = {
     },
   ],
   // Split around the command, so the page can set it as code.
-  pipNote: ['The package is not on PyPI yet. ', 'pip install yontu-english', ' will work after the first release.'],
+  pipNote: ['Without Claude Code, install it from PyPI: ', 'pipx install yontu-english', '.'],
 
   footerLicense: 'MIT license',
   footerLinks: { repo: 'GitHub', readme: 'README', turkish: 'yontu for Turkish' },
