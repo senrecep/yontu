@@ -34,6 +34,6 @@ else
   cp -R "$root/skills/yontu/scripts/yontu" "$stage/yontu-english/scripts/yontu"
   cd "$stage"
   zip -rq "$out" yontu-english -x 'yontu-english/pyproject.toml' 'yontu-english/CHANGELOG.md' \
-    'yontu-english/server.json' '*.egg-info/*' '*/__pycache__/*' '*.pyc' '*.DS_Store'
+    'yontu-english/server.json' 'yontu-english/dist/*' 'yontu-english/build/*' '*.egg-info/*' '*/__pycache__/*' '*.pyc' '*.DS_Store'
 fi
 echo "wrote $out"
