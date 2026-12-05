@@ -44,3 +44,11 @@ A single reply can look clean while every reply in a session opens and closes th
 - The stop hook keeps a short per-session record of opening and closing patterns.
 - A finding when the same template repeats across replies.
 - The record stays local and is deleted with the session.
+
+## One call for both languages: `yontu-multilingual`
+
+Today a mixed document goes to two tools, yontu for its Turkish sentences and yontu English for its English ones. Both read the same sentence decision (`yontu.lang_report`), and `tests_en/test_birlestirme.py` checks that their findings never land in the same sentence. A single entry point that runs both is opened only when all three hold:
+
+1. The `contract` value in `docs/lang-report.md` stays the same across two consecutive yontu minor releases (`git show v<version>:docs/lang-report.md` at both tags).
+2. A measurement shows that agents rarely load both skills for a mixed document, or at least 3 open issues ask for one call (`gh issue list --search "multilingual in:title,body" --state open`).
+3. `tests_en/test_birlestirme.py` has not broken in two releases (CI history).
