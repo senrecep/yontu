@@ -36,6 +36,10 @@ Used inside an agent session, from a shell, or as an MCP tool. Delivered as an A
 - Not an AI detector. Heuristic rules, uncalibrated thresholds, no dictionary. These limits are part of the product's honesty and must stay visible.
 - Released on PyPI (`pipx install yontu`, `uvx yontu`), in the MCP Registry as `io.github.senrecep/yontu`, and on GitHub Releases with `yontu-skill.zip` for claude.ai upload, the wheel, the sdist and SHA256SUMS. claude.ai MCP support is planned for a later release.
 
+## Second Product: yontu English
+
+yontu English (`yontu-english`) is the English sibling package, shipped in this repository under `english/yontu-english/` and as the Claude Code plugin `yontu-english@yontu`. It is an offline, evidence-labelled AI-pattern and style linter for agent output in English, with a fidelity gate on rewrites (`yontu-english compare OLD NEW`). It has 23 rules in three layers (`ai`, `style`, `density`) and three registers (`docs`, `commit`, `blog`). `ai` rules are at most warning and none carries an autofix. It is not an AI detector and does not check grammar or spelling; Harper or LanguageTool cover that. It is not on PyPI yet; its first release is pending. The site gives it its own page at `/english/`. Turkish stays the main product: the Users, Product Purpose and Positioning sections above describe yontu only.
+
 ## Brand Commitments
 
 - Name is always lowercase: yontu. From *yontmak*, to carve or whittle: "Türkçe metni yontar: biçim verir, inceltir."
@@ -61,4 +65,4 @@ Used inside an agent session, from a shell, or as an MCP tool. Delivered as an A
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA. Turkish is the primary language (`/`), English at `/en/`; correct `lang` attributes and `hreflang` alternates. Fonts must render every Turkish glyph (ı İ ş Ş ğ Ğ ç Ç ö Ö ü Ü â î û). Respect `prefers-reduced-motion` and `prefers-color-scheme`.
+WCAG 2.2 AA. Turkish is the primary language (`/`), English at `/en/`; correct `lang` attributes and `hreflang` alternates. The yontu English page at `/english/` is in English with `lang="en"`, its own canonical URL and no `hreflang` alternates, since it is a separate product and not a translation. Fonts must render every Turkish glyph (ı İ ş Ş ğ Ğ ç Ç ö Ö ü Ü â î û). Respect `prefers-reduced-motion` and `prefers-color-scheme`.
