@@ -4,6 +4,9 @@ name: Release
 # and tags created with GITHUB_TOKEN do not start other workflows.
 # release-please opens a release PR on main; merging it creates the tag and the
 # GitHub release, and the jobs below (gated on release_created) publish it.
+# Two packages: yontu (tag vX.Y.Z, root path) and yontu-english (tag
+# yontu-english-vX.Y.Z, path english/yontu-english). The *-english jobs publish
+# the second one and run only when its release is created.
 
 on:
   push:
@@ -11,6 +14,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.7 # bump deliberately; an old binary fails with "invalid audience"
 
 concurrency:
   group: release
@@ -25,6 +31,8 @@ jobs:
     outputs:
       release_created: ${{ steps.rp.outputs.release_created }}
       tag_name: ${{ steps.rp.outputs.tag_name }}
+      en_release_created: ${{ steps.rp.outputs['english/yontu-english--release_created'] }}
+      en_tag_name: ${{ steps.rp.outputs['english/yontu-english--tag_name'] }}
     steps:
       - uses: googleapis/release-please-action@v5
         id: rp
@@ -145,7 +153,6 @@ jobs:
       id-token: write # GitHub OIDC login for the io.github.senrecep/* namespace
       contents: read
     env:
-      MCP_PUBLISHER_VERSION: v1.8.7 # bump deliberately; an old binary fails with "invalid audience"
       TAG: ${{ needs.release-please.outputs.tag_name }}
     steps:
       - uses: actions/checkout@v7
@@ -189,6 +196,208 @@ jobs:
           ./mcp-publisher login github-oidc
           for i in 1 2 3 4 5; do
             ./mcp-publisher publish && exit 0
+            echo "publish attempt ${i}/5 failed, retrying in 30s"
+            sleep 30
+          done
+          exit 1
+
+  build-english:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.en_release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Sigstore signing for the attestations only; nothing is published here
+      attestations: write
+    outputs:
+      yontu_min: ${{ steps.pin.outputs.yontu_min }}
+    env:
+      EN_TAG: ${{ needs.release-please.outputs.en_tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EN_TAG }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: |
+          python -m unittest discover -s tests
+          python -m unittest discover -s tests_en
+
+      - name: Version consistency
+        run: python scripts/check-versions.py --tag "$EN_TAG"
+
+      - name: Registry marker and yontu pin
+        id: pin
+        run: |
+          # the MCP Registry checks PyPI ownership with this comment in the PyPI README
+          grep -qx '<!-- mcp-name: io.github.senrecep/yontu-english -->' english/yontu-english/README.md
+          min=$(sed -n 's/.*"yontu>=\([0-9.]*\),.*/\1/p' english/yontu-english/pyproject.toml)
+          test -n "$min"
+          echo "yontu_min=$min" >> "$GITHUB_OUTPUT"
+
+      # Before the wheel builds: `python -m build` writes egg-info into the source folders.
+      - name: Build skill zip
+        run: |
+          sh scripts/package-skill.sh --skill yontu-english yontu-english-skill.zip
+          unzip -Z1 yontu-english-skill.zip | grep -qx 'yontu-english/SKILL.md'
+          unzip -Z1 yontu-english-skill.zip | grep -qx 'yontu-english/scripts/yontu/__init__.py'
+          if unzip -Z1 yontu-english-skill.zip | grep -qE 'egg-info|__pycache__|\.pyc$'; then echo "unexpected files in skill zip"; exit 1; fi
+          # the zip runs offline and carries the yontu of this commit
+          z="$RUNNER_TEMP/zip"
+          mkdir -p "$z"
+          unzip -q yontu-english-skill.zip -d "$z"
+          want=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)
+          got=$(cd "$z" && python -I -c 'import sys; sys.path.insert(0, "yontu-english/scripts"); import yontu; print(yontu.__version__)')
+          test "$got" = "$want"
+          (cd "$z" && python -I yontu-english/scripts/yontu_english --version) | grep -qx "yontu-english ${EN_TAG#yontu-english-v}"
+
+      # The yontu wheel is built here from the same commit; the build job runs only for a yontu release.
+      - name: Build wheels and sdist
+        run: |
+          python -m pip install "build==1.6.1" "twine==7.0.0"
+          python -m build --outdir dist-tr
+          python -m build english/yontu-english --outdir dist-en
+          python -m twine check dist-en/*
+
+      - name: Smoke-test the wheel in a clean venv
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --no-index --find-links dist-tr dist-en/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/venv/bin/yontu-english" --version | grep -qx "yontu-english ${EN_TAG#yontu-english-v}"
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | "$RUNNER_TEMP/venv/bin/yontu-english" mcp | grep -q '"name": *"yontu-english"'
+
+      - name: Checksums
+        run: |
+          (cd dist-en && sha256sum -- *) > SHA256SUMS
+          sha256sum yontu-english-skill.zip >> SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist-en/*
+            yontu-english-skill.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files-english
+          path: |
+            dist-en/*
+            yontu-english-skill.zip
+            SHA256SUMS
+          if-no-files-found: error
+
+  publish-pypi-english:
+    # No needs on publish-pypi: that job is skipped in an English-only release. The wait below orders the two.
+    needs: [release-please, build-english]
+    runs-on: ubuntu-latest
+    # Must match the environment on the yontu-english PyPI pending/trusted publisher.
+    environment:
+      name: pypi-english
+      url: https://pypi.org/project/yontu-english/
+    permissions:
+      id-token: write
+    steps:
+      - name: Wait for the required yontu on PyPI
+        env:
+          YONTU_MIN: ${{ needs.build-english.outputs.yontu_min }}
+        run: |
+          for i in $(seq 1 45); do
+            if curl --fail --silent --output /dev/null "https://pypi.org/pypi/yontu/${YONTU_MIN}/json"; then
+              echo "yontu ${YONTU_MIN} is on PyPI"
+              exit 0
+            fi
+            echo "attempt ${i}/45: yontu ${YONTU_MIN} not visible yet, retrying in 20s"
+            sleep 20
+          done
+          echo "yontu ${YONTU_MIN} did not appear on PyPI; yontu-english would not install" >&2
+          exit 1
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files-english
+          path: out
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: out/dist-en
+          skip-existing: true
+
+  upload-release-assets-english:
+    needs: [release-please, build-english]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-files-english
+          path: out
+
+      - name: Attach files to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EN_TAG: ${{ needs.release-please.outputs.en_tag_name }}
+        run: gh release upload "$EN_TAG" out/dist-en/* out/yontu-english-skill.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+
+  publish-mcp-registry-english:
+    needs: [release-please, publish-pypi-english]
+    runs-on: ubuntu-latest
+    environment: mcp-registry
+    permissions:
+      id-token: write # GitHub OIDC login for the io.github.senrecep/* namespace
+      contents: read
+    env:
+      EN_TAG: ${{ needs.release-please.outputs.en_tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.EN_TAG }}
+
+      - name: Wait for the PyPI release to be visible
+        run: |
+          version="${EN_TAG#yontu-english-v}"
+          for i in $(seq 1 30); do
+            if curl --fail --silent --output /dev/null "https://pypi.org/pypi/yontu-english/${version}/json"; then
+              echo "yontu-english ${version} is on PyPI"
+              exit 0
+            fi
+            echo "attempt ${i}/30: not visible yet, retrying in 20s"
+            sleep 20
+          done
+          echo "yontu-english ${version} did not appear on PyPI" >&2
+          exit 1
+
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Publish english/yontu-english/server.json
+        working-directory: english/yontu-english
+        run: |
+          # mcp-publisher sits at the workspace root; it reads server.json from this folder.
+          "$GITHUB_WORKSPACE/mcp-publisher" login github-oidc
+          for i in 1 2 3 4 5; do
+            "$GITHUB_WORKSPACE/mcp-publisher" publish && exit 0
             echo "publish attempt ${i}/5 failed, retrying in 30s"
             sleep 30
           done
