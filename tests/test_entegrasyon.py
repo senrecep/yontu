@@ -18,7 +18,11 @@ EN = os.path.join(ROOT, "english", "yontu-english")
 if os.path.join(EN, "scripts") not in sys.path:
     sys.path.insert(0, os.path.join(EN, "scripts"))
 
-import yontu_english  # noqa: E402
+try:
+    import yontu_english  # noqa: E402
+except ImportError:  # English package absent or SEAM mismatch; tests_en reports the mismatch
+    yontu_english = None
+HAS_EN = yontu_english is not None
 
 
 def load(path):
@@ -32,7 +36,8 @@ def shipped_json():
         "gemini-extension.json", "server.json", ".mcp.json", os.path.join("hooks", "hooks.json"),
         os.path.join(".claude-plugin", "plugin.json"),
         os.path.join(".claude-plugin", "marketplace.json"))]
-    files.append(os.path.join(EN, "server.json"))
+    if os.path.isdir(EN):
+        files.append(os.path.join(EN, "server.json"))
     return sorted(files)
 
 
@@ -52,6 +57,7 @@ class Files(unittest.TestCase):
         self.assertEqual(server["version"], v)
         self.assertEqual(server["packages"][0]["version"], v)
 
+    @unittest.skipUnless(HAS_EN, "English package not present")
     def test_versions_match_english(self):
         v = yontu_english.__version__
         server = load(os.path.join(EN, "server.json"))
@@ -71,6 +77,7 @@ class Files(unittest.TestCase):
         self.assertEqual(pkg["transport"], {"type": "stdio"})
         self.assertEqual([a["value"] for a in pkg["packageArguments"]], ["mcp"])
 
+    @unittest.skipUnless(HAS_EN, "English package not present")
     def test_server_json_english(self):
         server = load(os.path.join(EN, "server.json"))
         self.assertLessEqual(len(server["description"]), 100)
@@ -100,6 +107,7 @@ class Files(unittest.TestCase):
 
 
 @unittest.skipIf(os.name == "nt" or not shutil.which("sh") or not shutil.which("zip"), "POSIX shell, zip")
+@unittest.skipUnless(HAS_EN, "English package not present")
 class EnglishSkillZip(unittest.TestCase):
     def test_zip_runs_offline_with_this_commits_yontu(self):
         tmp = tempfile.mkdtemp()
@@ -112,7 +120,8 @@ class EnglishSkillZip(unittest.TestCase):
             z.extractall(tmp)
         self.assertIn("yontu-english/SKILL.md", names)
         self.assertIn("yontu-english/scripts/yontu/__init__.py", names)
-        for bad in ("pyproject.toml", "CHANGELOG.md", "server.json", "egg-info", "__pycache__", ".pyc"):
+        for bad in ("pyproject.toml", "CHANGELOG.md", "server.json", "egg-info", "__pycache__", ".pyc",
+                    "/dist/", "/build/"):
             self.assertFalse([n for n in names if bad in n], bad)
         env = dict(os.environ)
         env.pop("PYTHONPATH", None)
