@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 
-from ortak_en import PKG
+from ortak_en import EN, PKG
 from yontu_english import engine, profiles_en
 
 LAYERS = {"ai", "style", "density"}
@@ -181,6 +181,19 @@ class Ornekler(unittest.TestCase):
                         bad.append((d["id"], kind, t[:60]))
         self.assertGreaterEqual(n, 46)
         self.assertEqual(bad, [])
+
+
+class SourceRecord(unittest.TestCase):
+    """references/ai-patterns.md: one row per ai rule, plain prose, silent under its own lint."""
+
+    def test_one_row_per_ai_rule(self):
+        with io.open(os.path.join(EN, "references", "ai-patterns.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        rows = re.findall(r"^\| (EAI-\d\d) \|", text, re.M)
+        self.assertEqual(rows, sorted(r.id for r in engine.all_rules() if r.layer == "ai"))
+        self.assertNotIn("\u2014", text)
+        self.assertEqual([f for f in engine.lint(text, filename="ai-patterns.md")["findings"]
+                          if f["level"] != "info"], [])
 
 
 if __name__ == "__main__":
