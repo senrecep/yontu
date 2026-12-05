@@ -133,17 +133,18 @@ class TestSurum(unittest.TestCase):
             if group == "yontu-english":
                 self.assertEqual((pkg["component"], pkg["include-component-in-tag"], pkg["initial-version"]),
                                  ("yontu-english", True, "0.1.0"))
-            files = set()
+            files = []
             for ef in pkg["extra-files"]:
                 rel = ef["path"][1:] if ef["path"].startswith("/") else os.path.normpath(
                     os.path.join(paths[group], ef["path"]))
-                files.add(rel)
+                files.append((rel, ef.get("jsonpath")))
                 m = re.match(r"^\$\.plugins\[(\d+)\]\.version$", ef.get("jsonpath", ""))
                 if rel == ".claude-plugin/marketplace.json" and m:
                     plugin = names[int(m.group(1))]
                     self.assertEqual("yontu-english" if plugin == "yontu-english" else "yontu", group, plugin)
-            for loc, _ in found:
-                self.assertIn(loc.split(" ")[0], files, loc)
+            # one extra-file per location, so dropping one jsonpath of a file that keeps another fails
+            self.assertEqual(len(set(files)), len(files), files)
+            self.assertEqual(sorted(f for f, _ in files), sorted(loc.split(" ")[0] for loc, _ in found), group)
 
     def test_drift_is_reported(self):
         tmp = _copy()
