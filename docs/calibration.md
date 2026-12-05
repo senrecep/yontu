@@ -179,7 +179,7 @@ These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands
 
 2. Pick sources from [Turkish sources](#turkish-sources). Before you save any text, find its license or get written permission, and note the exact wording and where it is written. Skip a source that has neither. The targets per register are in [Parts](#parts). Since about 3 in 10 texts are held out, both word limits need roughly 22,000 words per register.
 
-3. Save one text per file, UTF-8, under `insan/teknik/` or `insan/commit/`. Do not correct the text: `tdk` counts real mistakes ([Measures](#measures), (d)).
+3. Save one text per file, UTF-8, under `insan/teknik/` or `insan/commit/`. Do not correct the text: `tdk` counts real mistakes ([Measures](#measures), (d)). Keep Turkish typed without Turkish letters ("yazim hatalari duzeltildi"), because the hook lints such text too, and end its `source` with `; ascii` so it can be counted apart.
 
 4. Add a row to `manifest.tsv` for each file ([Corpus](#corpus) lists the columns). Step 1 wrote the header. Add one row per file, from inside the corpus folder; `cd -` goes back to the repository. The arguments are the path, the register, the source, the license and the date:
 
