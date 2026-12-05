@@ -1,5 +1,5 @@
 """Label accuracy of lang-report on project-written fixtures, sentence by sentence
-(plan 05 step 12, decision 9 (a)). The gold labels below were written by hand from
+(plan 05 step 12, the default of decision 9, not yet confirmed). The gold labels below were written by hand from
 reading each sentence, not copied from the classifier. docs/calibration.md reports
 the numbers this test pins."""
 import glob
@@ -97,7 +97,7 @@ class Etiket(unittest.TestCase):
                 if gold[sentence] == "en":
                     en_units += 1
                     en_as_tr += lang in ("tr", "mixed")
-                else:  # decision 9 (a): a sentence that holds Turkish is never labelled en
+                else:  # default of decision 9: a sentence that holds Turkish is never labelled en
                     self.assertNotEqual(lang, "en", (rel, sentence))
         self.assertEqual((units, en_units, en_as_tr, unknown), (UNITS, EN_UNITS, EN_AS_TR, UNKNOWN))
 

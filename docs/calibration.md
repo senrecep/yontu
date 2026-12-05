@@ -119,7 +119,7 @@ A counter corpus is a directory like the human corpus, with its own `manifest.ts
 
 ## Blind review
 
-A `hipotez` rule is a candidate for `veri` when its raw human rate in the held-out part is below 0.5 per 1,000 words and its separation is at least 2. Each candidate gets at least 96 reviewed spans and at least 2 reviewers, and a third person settles ties. The maintainer is only the third person. Without reviewers no rule is promoted, and this document says so; the G1 gate does not need a promotion.
+A `hipotez` rule is a candidate for `veri` when its raw human rate in the held-out part is below 0.5 per 1,000 words and its separation is at least 2. Each candidate gets at least 96 reviewed spans and at least 2 reviewers, and a third person settles ties. The maintainer is only the third person; this is a default, not yet confirmed by the maintainer. Without reviewers no rule is promoted, and this document says so; the G1 gate does not need a promotion.
 
 `scripts/calibrate.py --derlem DIR --karsi DIR2 --kural ID,ID --adet 96 --kor-paket DIR/kor` runs the candidate rules directly (measure (a)) on both corpora and takes up to `--adet` spans per rule from each, the ones whose ids sort first. It writes two files into separate folders of `DIR/kor`, so the package folder can be handed out whole without the key:
 
@@ -132,7 +132,7 @@ Each reviewer gets a copy of `paket.tsv` and an instruction written by the maint
 
 ## Language labels
 
-`lang-report` labels each sentence `tr`, `en`, `mixed` or `unknown` (docs/lang-report.md). Labelling a Turkish sentence `en` is the expensive error: the `tdk` findings in it are dropped without notice. The limit for project fixtures is zero such sentences.
+`lang-report` labels each sentence `tr`, `en`, `mixed` or `unknown` (docs/lang-report.md). Labelling a Turkish sentence `en` is the expensive error: the `tdk` findings in it are dropped without notice. The limit for project fixtures is zero such sentences; this is a default, not yet confirmed by the maintainer.
 
 The numbers below come from project fixtures only, not from a corpus: the 10 files in `tests/fixtures/karisik/`, the mixed fidelity pair `tests_en/fixtures/sadakat-karisik/karisik-1.txt` and the 48 files in `tests/fixtures/insan/`. Each sentence of the mixed files has a gold label written by hand in `tests/test_dil_dogrulugu.py`, which pins these numbers. They describe a small hand-written set, not Turkish text in general.
 
