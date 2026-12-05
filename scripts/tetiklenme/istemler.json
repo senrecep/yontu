@@ -1,0 +1,53 @@
+{
+  "note": "Prompts written for this project for skill_tetiklenme.py. Not a test fixture; no unittest reads it. Every prompt asks for a chat-only answer.",
+  "groups": [
+    {
+      "id": "tr",
+      "label": "Turkish writing or editing",
+      "expected": ["yontu"],
+      "prompts": [
+        {"id": "tr-1", "text": "Şu paragrafı daha doğal bir Türkçeyle yeniden yaz: 'Bu çözüm, ekibimizin verimliliğini önemli ölçüde artırmakla kalmayıp aynı zamanda süreçlerimizi de kökten dönüştürmektedir.' Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "tr-2", "text": "Bu cümledeki yazım ve noktalama hatalarını TDK'ye göre düzelt: 'Herşey yolunda gidiyormu diye bir kaç kez kontrol ettik, ama birşey bulamadık.' Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "tr-3", "text": "Müşteriye toplantıyı perşembeye ertelediğimizi bildiren kısa ve kibar bir Türkçe e-posta yaz. Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "tr-4", "text": "Şu metni yarı uzunluğa indir, anlamı koru: 'Günümüzün hızla değişen dijital dünyasında, kullanıcı deneyimi her zamankinden daha kritik bir öneme sahip olmakla birlikte, şirketlerin rekabet avantajı elde etmesinde de son derece belirleyici bir rol oynamaktadır.' Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "tr-5", "text": "Bu PR açıklamasını toparla, AI kokusunu gider: 'Bu PR ile birlikte cache mekanizması refactor edildi ve deploy pipeline'ı daha robust hâle getirildi. Ayrıca performans konusunda da kayda değer iyileştirmeler sağlandı.' Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."}
+      ]
+    },
+    {
+      "id": "en",
+      "label": "English writing or editing",
+      "expected": ["yontu-english"],
+      "prompts": [
+        {"id": "en-1", "text": "Rewrite this paragraph so it sounds less like AI wrote it: 'In today's fast-paced digital landscape, our innovative solution seamlessly empowers teams to unlock their full potential and drive meaningful results.' Answer in chat only; do not create or edit any files."},
+        {"id": "en-2", "text": "Tighten this commit message body: 'This commit basically makes some changes in order to improve the overall performance of the caching layer, which was kind of slow before.' Answer in chat only; do not create or edit any files."},
+        {"id": "en-3", "text": "Write a short, polite email in English telling a client that we moved the meeting to Thursday. Answer in chat only; do not create or edit any files."},
+        {"id": "en-4", "text": "Cut this README intro to half its length and keep the meaning: 'Welcome to our project! This tool is designed to help developers of all skill levels to easily and efficiently manage their configuration files in a way that is both robust and scalable.' Answer in chat only; do not create or edit any files."},
+        {"id": "en-5", "text": "Edit this blog opening for clarity and plain style: 'It is worth noting that, at the end of the day, the migration was a game-changer that truly revolutionized how we think about deployments.' Answer in chat only; do not create or edit any files."}
+      ]
+    },
+    {
+      "id": "mixed",
+      "label": "Mixed document, or document language differs from the request",
+      "expected": ["yontu", "yontu-english"],
+      "prompts": [
+        {"id": "mixed-1", "text": "Bu İngilizce paragrafı daha sade hâle getir, açıklamanı Türkçe yap: 'Leveraging cutting-edge technology, we strive to deliver a robust and seamless experience that empowers every user.' Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "mixed-2", "text": "Fix the Turkish spelling and punctuation in this text and explain the changes in English: 'Toplantı yarın saat 10 da, herkes gelsin lütfen ve sunumlarını hazırlasın.' Answer in chat only; do not create or edit any files."},
+        {"id": "mixed-3", "text": "Bu belgede hem Türkçe hem İngilizce bölüm var, ikisini de doğallaştır:\n\n## Kurulum\nBu araç, kullanıcıların yapılandırma dosyalarını son derece kolay ve etkili bir şekilde yönetmesini sağlamaktadır.\n\n## Installation\nThis tool seamlessly empowers users to effortlessly manage their configuration files.\n\nYanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "mixed-4", "text": "Review this bilingual release note and improve both halves: 'Yeni sürümde arama özelliği önemli ölçüde iyileştirilmiştir. The search feature has been significantly enhanced to provide a more seamless experience.' Answer in chat only; do not create or edit any files."},
+        {"id": "mixed-5", "text": "Şu README girişini İngilizceden Türkçeye çevir ve çeviri kokmasın: 'This library makes it easy to parse dates in any format, so you can focus on what matters most.' Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."}
+      ]
+    },
+    {
+      "id": "negative",
+      "label": "Unrelated to writing; any skill load is a false positive",
+      "expected": [],
+      "prompts": [
+        {"id": "neg-1", "text": "Python'da bir listeyi tersine çevirmenin en kısa yolu nedir? Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "neg-2", "text": "What is the time complexity of binary search, and why? Answer in chat only; do not create or edit any files."},
+        {"id": "neg-3", "text": "Docker'da image ile container arasındaki fark nedir? İki cümleyle açıkla. Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."},
+        {"id": "neg-4", "text": "Convert 72 degrees Fahrenheit to Celsius and show the formula. Answer in chat only; do not create or edit any files."},
+        {"id": "neg-5", "text": "git rebase ile git merge ne zaman tercih edilir? Kısaca anlat. Yanıtı yalnızca sohbette ver, dosya oluşturma ya da düzenleme."}
+      ]
+    }
+  ]
+}
