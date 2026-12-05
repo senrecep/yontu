@@ -1,0 +1,119 @@
+// Text for /english/, the yontu English product page. English only.
+// Terminal output below is real: yontu-english 0.0.0 run from the repository
+// checkout on the sample shown on the page.
+
+export const en = {
+  htmlLang: 'en',
+  title: 'yontu English · AI-pattern and style linter for English text',
+  description:
+    'An offline, evidence-labelled AI-pattern and style linter for agent output, with a fidelity gate on rewrites. It is not an AI detector.',
+  ogImageAlt: 'yontu English: offline AI-pattern and style linter for English text written with AI agents',
+  skip: 'Skip to content',
+  brand: 'yontu English',
+  home: 'yontu English home',
+  turkishLink: 'Checking Turkish? Use yontu',
+  copy: 'Copy',
+  copied: 'Copied',
+
+  heroTitle: ['Lints your agent’s English.', 'Keeps the facts in place.'],
+  heroSub:
+    'An offline, evidence-labelled AI-pattern and style linter for agent output, with a fidelity gate on rewrites. It is not an AI detector.',
+  ctaLabel: 'Install in Claude Code',
+  proof: ['Offline', 'Python 3.9 and later', 'standard library only', 'MIT license'],
+  heroDemoLabel: 'A real run',
+
+  checksTitle: 'What it checks',
+  checksIntro:
+    'There are 23 rules in three layers. Each finding names its rule, its level and its evidence label. Every rule is info or warning; none is an error and none rewrites your text.',
+  layers: [
+    {
+      tag: 'EAI-01 … EAI-11',
+      title: 'ai',
+      body: 'Chatbot reply text left in a document, stock phrases such as “it’s important to note”, vague attribution, trailing “-ing” comments on significance. At most a warning, and never fixed automatically.',
+    },
+    {
+      tag: 'EST-01 … EST-07',
+      title: 'style',
+      body: 'Sentence length outside the register’s band, very even or very clipped rhythm, mixed quote styles, emoji at the start of headings.',
+    },
+    {
+      tag: 'EDN-01 … EDN-05',
+      title: 'density',
+      body: 'Wordy phrases with a shorter equal: “due to the fact that”, “is able to”, “with regard to”.',
+    },
+  ],
+  registersTitle: 'Registers',
+  registersBody:
+    'Thresholds follow the register: docs, commit or blog. Pass one with --register, or let the linter detect it; text it cannot place falls back to neutral.',
+
+  sampleTitle: 'One file, before and after',
+  sampleBefore: 'notes.md',
+  sampleAfter: 'notes-new.md',
+
+  gateTitle: 'The fidelity gate',
+  gateBody:
+    'A rewrite may remove words, not add facts. compare checks that the new text keeps the numbers, dates, names, negation and modality of the old one, and exits with code 1 when it adds a fact.',
+  gateExit: 'exit code 1: the agent takes the edit back',
+
+  limitsTitle: 'Limits',
+  limits: [
+    'It is not an AI detector. A finding says a pattern is there, not who wrote the text.',
+    'It does not check grammar or spelling. Use Harper or LanguageTool for those.',
+    'The rules are heuristics. Most stay at info, and they can fire on human text.',
+    'Only English sentences are checked. Turkish sentences in the same file are left to yontu.',
+  ],
+
+  installTitle: 'Install',
+  routes: [
+    {
+      name: 'Claude Code plugin',
+      note: 'Brings the skill, the MCP server and the post-edit hook. It does not need pip and can sit next to the yontu plugin.',
+      code: '/plugin marketplace add senrecep/yontu\n/plugin install yontu-english@yontu',
+    },
+    {
+      name: 'From a clone of the repository',
+      note: 'The CLI runs from the checkout without installing anything.',
+      code: 'git clone https://github.com/senrecep/yontu\ncd yontu\npython3 english/yontu-english/scripts/yontu_english lint README.md',
+    },
+  ],
+  pipNote: 'The package is not on PyPI yet. pip install yontu-english will work after the first release.',
+
+  footerLicense: 'MIT license',
+  footerLinks: { repo: 'GitHub', readme: 'README', turkish: 'yontu for Turkish' },
+};
+
+export const sample = {
+  before: [
+    '# Release notes',
+    'The new parser serves as the backbone of the build, highlighting its importance for the team. It\'s important to note that the cache is able to skip unchanged files due to the fact that it hashes each input.',
+    'I hope this helps! Let me know if you have any other questions.',
+  ],
+  after: ['# Release notes', 'The new parser is the core of the build. The cache skips unchanged files because it hashes each input.'],
+};
+
+export const lintBefore = {
+  cmd: 'yontu-english lint notes.md --register docs',
+  lines: [
+    'notes.md:3:53: info EAI-03 [ai] A trailing "-ing" clause adds a vague comment on significance "highlighting" -> cut the clause or state the concrete fact behind it',
+    'notes.md:3:95: info EAI-07 [ai] Didactic aside: "it\'s important to note" "It\'s important to note" -> drop the frame and state the point',
+    'notes.md:3:133: info EDN-05 [density] "is able to" and "has the ability to" can be "can" "is able to" -> can / could',
+    'notes.md:3:165: info EDN-02 [density] "due to the fact that" can be "because" "due to the fact that" -> because',
+    'notes.md:5:1: warning EAI-09 [ai] Chatbot reply text left in the document "I hope this helps" -> delete it; it was written to the person who asked, not to the reader',
+  ],
+  summary: 'notes.md: 0 errors, 1 warnings, 4 info · docs (argument)',
+};
+
+export const lintAfter = {
+  cmd: 'yontu-english lint notes-new.md --register docs',
+  summary: 'notes-new.md: 0 errors, 0 warnings, 0 info · docs (argument)',
+};
+
+export const gate = {
+  old: 'The new parser is the core of the build. The cache skips unchanged files because it hashes each input.',
+  // The new text split around the added fact, so the page can mark it.
+  new: ['The new parser is the core of the build. The cache skips ', '90% of', ' unchanged files because it hashes each input.'],
+  cmd: 'yontu-english compare notes-new.md notes-bad.md',
+  lines: ['error SD-01 New number: 90%'],
+  summary: 'fidelity: 1 errors, 0 warnings',
+  exit: 1,
+};

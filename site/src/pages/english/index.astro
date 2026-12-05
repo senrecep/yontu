@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnglishLanding from '../../components/EnglishLanding.astro';
+import { en } from '../../i18n/english';
+---
+<Base lang="en" title={en.title} description={en.description} canonicalPath="english/" alternates={false} ogImageAlt={en.ogImageAlt}>
+  <EnglishLanding />
+</Base>
