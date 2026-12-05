@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "yontu finding",
+ "description": "One lint finding. slim is the MCP lint_text default; detail is CLI JSON, yontu.lint() and lint_text with detail: true. Builtin rules add keys, so extra keys are allowed.",
+ "$defs": {
+  "level": {"type": "string", "enum": ["info", "warning", "error"]},
+  "slim": {
+   "type": "object",
+   "required": ["id", "layer", "level", "line", "col", "match", "message", "evidence"],
+   "properties": {
+    "id": {"type": "string"},
+    "layer": {"type": "string"},
+    "level": {"$ref": "#/$defs/level"},
+    "line": {"type": "integer"},
+    "col": {"type": "integer"},
+    "match": {"type": "string"},
+    "message": {"type": "string"},
+    "suggestion": {"type": "string"},
+    "fix": {"type": "string"},
+    "evidence": {"type": "string", "enum": ["hipotez", "hakem", "veri", "kaynak"]}
+   },
+   "additionalProperties": true
+  },
+  "detail": {
+   "type": "object",
+   "required": ["id", "layer", "level", "line", "col", "start", "end", "match", "message",
+                "suggestion", "fix", "evidence", "source", "family"],
+   "properties": {
+    "id": {"type": "string"},
+    "layer": {"type": "string"},
+    "level": {"$ref": "#/$defs/level"},
+    "line": {"type": "integer"},
+    "col": {"type": "integer"},
+    "start": {"type": "integer"},
+    "end": {"type": "integer"},
+    "match": {"type": "string"},
+    "message": {"type": "string"},
+    "suggestion": {"type": ["string", "null"]},
+    "fix": {"type": ["string", "null"]},
+    "evidence": {"type": "string", "enum": ["hipotez", "hakem", "veri", "kaynak"]},
+    "source": {"type": ["string", "null"]},
+    "family": {"type": ["string", "null"]}
+   },
+   "additionalProperties": true
+  }
+ }
+}
