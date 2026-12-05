@@ -1,6 +1,7 @@
 """English rule runner: masking, the language filter, rule execution, level resolution,
 disables. It follows the layout of yontu's engine.py but imports from yontu only the
 names on the allowlist (contracts/README.md)."""
+import bisect
 import io
 import json
 import math
@@ -177,11 +178,11 @@ def _quote_mask(text):
     return mask
 
 
-def _lang(unit):
+def _lang(unit, en_doc=True):
     """A unit's language for this runner. yontu labels a sentence with no evidence at all
     (a list item like "- **Speed:** good") tr by default; here it counts as unknown."""
     ev = unit.get("evidence") or {}
-    if unit["lang"] == "tr" and not unit.get("confidence") and not ev.get("tr") and not ev.get("hard_tr"):
+    if en_doc and unit["lang"] == "tr" and not unit.get("confidence") and not ev.get("tr") and not ev.get("hard_tr"):
         return "unknown"
     return unit["lang"]
 
@@ -191,19 +192,30 @@ class Context(object):
         self.raw = text
         self.mask = build_mask(text)
         self.units = lang_report(text)["spans"]
+        # an evidence-free sentence is only unknown in a mostly English text; in a Turkish one it stays tr
+        size = {"en": 0, "tr": 0}
+        for u in self.units:
+            if _lang(u) in size:
+                size[_lang(u)] += u["end"] - u["start"]
+        self.en_doc = size["en"] >= size["tr"]
         # rules see English and unknown sentences only: tr and mixed ones are blanked
         other = list(self.mask)
-        for u in self.units:
-            if _lang(u) in ("tr", "mixed"):
-                other[u["start"]:u["end"]] = [True] * (u["end"] - u["start"])
-        self.text = apply_mask(text, other)
+        blanked = [u for u in self.units if _lang(u, self.en_doc) in ("tr", "mixed")]
+        for u in blanked:
+            other[u["start"]:u["end"]] = [True] * (u["end"] - u["start"])
+        chars = list(apply_mask(text, other))
+        for u in blanked:
+            # a blanked line must not read as a paragraph break: leave a word-free sentence "."
+            if u["end"] > u["start"] and not self.mask[u["start"]] and (u["start"] == 0 or text[u["start"] - 1] == "\n"):
+                chars[u["start"]] = "."
+        self.text = "".join(chars)
         self.low = lang_en.en_lower(self.text)
         self.noquote = apply_mask(self.text, _quote_mask(self.text))
         self.noquote_low = lang_en.en_lower(self.noquote)
         self.register = register
         self.reg = profiles_en.register_data(register)
         self.config = config or {}
-        self.sentences = lang_en.split_sentences(self.text)
+        self.sentences = [x for x in lang_en.split_sentences(self.text) if self.text[x[0]:x[1]] != "."]
         self.paragraphs = split_paragraphs(self.text)
         self.nwords = len(lang_en.words(self.text))
 
@@ -326,9 +338,22 @@ def _disabled(f, blocks, nextline):
     return any(s <= f["line"] <= e and k in ("*", f["id"]) for s, e, k in blocks)
 
 
-def _orig_offset(pos, crs):
-    """Map an offset in CRLF-normalized text back to the original text."""
-    return pos + sum(1 for k, i in enumerate(crs) if i - k < pos)
+def _orig_offset(pos, crs_lf):
+    """Map an offset in CRLF-normalized text back to the original text.
+    crs_lf holds each removed CR's offset in the LF text (sorted)."""
+    return pos + bisect.bisect_left(crs_lf, pos)
+
+
+_SCISSORS = re.compile(r"^# -+ >8 -+$", re.M)
+
+
+def _strip_git_comments(text):
+    """Blank what git drops from a commit message, keeping offsets: '#' lines and
+    everything from the scissors line on (the diff of git commit -v)."""
+    m = _SCISSORS.search(text)
+    if m:
+        text = text[:m.start()] + re.sub(r"[^\n]", " ", text[m.start():])
+    return re.sub(r"(?m)^#.*$", lambda x: " " * len(x.group()), text)
 
 
 def lint(text, register=None, config=None, filename=None):
@@ -339,8 +364,10 @@ def lint(text, register=None, config=None, filename=None):
     register, detected_by = profiles_en.resolve(register or config.get("register"), text, filename)
     crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
     text = text.replace("\r\n", "\n")  # work on LF text, report offsets in the original
+    if register == "commit":
+        text = _strip_git_comments(text)
     ctx = Context(text, register, config)
-    unknown = [(u["start"], u["end"]) for u in ctx.units if _lang(u) == "unknown"]
+    unknown = [(u["start"], u["end"]) for u in ctx.units if _lang(u, ctx.en_doc) == "unknown"]
     blocks, nextline = _directives(text)
     idx = LineIndex(text)
     out = []
@@ -357,6 +384,7 @@ def lint(text, register=None, config=None, filename=None):
                 out.append(f)
     out.sort(key=lambda f: (f["start"], f["id"]))
     if crs:
+        crs = [i - k for k, i in enumerate(crs)]
         for f in out:
             f["start"], f["end"] = _orig_offset(f["start"], crs), _orig_offset(f["end"], crs)
     return {"register": register, "detected_by": detected_by,

@@ -213,18 +213,22 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "low",
-   "pattern": "%B(?:i hope this helps|as an ai%E(?: language model)?|as a (?:large )?language model|as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)|up to my last training update|you%Are absolutely right|would you like me to|is there anything else i can|let me know if you%Ad like me to)%E",
+   "pattern": "%B(?:i hope this helps|as an ai language model|as a (?:large )?language model|as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)|up to my last training update)%E",
    "message": "Chatbot reply text left in the document",
    "suggestion": "delete it; it was written to the person who asked, not to the reader",
-   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); knowledge-cutoff and refusal phrases from the same revision, \"Statements about knowledge cutoffs (2022-2023)\" and \"Prompt refusal\" under Historical indicators. model_era covers both",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (I hope this helps; the other phrases there, such as would you like and let me know, are left out because people write them too), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); knowledge-cutoff and refusal phrases from the same revision, \"Statements about knowledge cutoffs (2022-2023)\" and \"Prompt refusal\" under Historical indicators. model_era covers both",
    "examples": {
     "pos": [
      "I hope this helps! Here is the summary you asked for.",
-     "As of my last knowledge update, the bridge was still closed."
+     "As of my last knowledge update, the bridge was still closed.",
+     "As an AI language model, I cannot browse the web."
     ],
     "neg": [
      "This guide helps you set up the bridge.",
-     "As an aside, the bridge was closed in May."
+     "As an aside, the bridge was closed in May.",
+     "As an AI company, we take the privacy of our users seriously and never sell their data to anyone.",
+     "As an AI researcher, I spent the last ten years building tools for teams.",
+     "Let me know if you'd like me to send the logs. Would you like me to call first?"
     ]
    },
    "first_seen": "2026-12-04",
@@ -266,7 +270,7 @@
    "evidence": "hipotez",
    "model_era": "2023-2024",
    "fp_risk": "high",
-   "pattern": "(?:\\A|\\n[ \\t]*\\n)[ \\t]*(in conclusion|in summary|to sum up|overall),",
+   "pattern": "^(?![ \\t]*#)[ \\t]*\\S[^\\n]*\\n[ \\t]*\\n[ \\t]*(in conclusion|in summary|to sum up|overall),",
    "group": 1,
    "message": "Paragraph opens with a summary phrase that restates what came before",
    "suggestion": "end on the last real point, or cut the summary",
@@ -277,7 +281,9 @@
     ],
     "neg": [
      "The tests pass, and overall, the change is safe to merge.",
-     "The tests pass.\n\nOverall scores went up in May."
+     "The tests pass.\n\nOverall scores went up in May.",
+     "Overall, the change is fine.",
+     "# Results\n\nOverall, the change is fine."
     ]
    },
    "first_seen": "2026-12-04",

@@ -87,9 +87,18 @@ class Sema(unittest.TestCase):
         for d in self.raw:
             src = d["source"]
             self.assertTrue(src.strip(), d["id"])
-            if "wikipedia.org" in src:
-                for url in re.findall(r"https://\S*wikipedia\.org\S*", src):
+            if "wikipedia" in src.lower():
+                urls = re.findall(r"https?://\S*wikipedia\.org\S*", src)
+                self.assertTrue(urls, d["id"])
+                for url in urls:
                     self.assertIn("oldid=", url, d["id"])
+
+    def test_one_wikipedia_revision(self):
+        # decision 3(c): every rule cites the same pinned revision
+        revs = set()
+        for d in self.raw:
+            revs.update(re.findall(r"Signs_of_AI_writing&oldid=(\d+)", d["source"]))
+        self.assertEqual(len(revs), 1, revs)
 
     def test_model_era(self):
         for d in self.raw:
@@ -98,6 +107,9 @@ class Sema(unittest.TestCase):
                 self.assertIn(d["layer"], ("style", "density"), d["id"])
             else:
                 self.assertRegex(era, ERA, d["id"])
+                if "-" in era:
+                    a, b = map(int, era.split("-"))
+                    self.assertLessEqual(a, b, d["id"])
 
     def test_dates(self):
         for d in self.raw:
@@ -117,8 +129,9 @@ class Sema(unittest.TestCase):
             regs = d.get("registers")
             for reg in (regs or []) + d.get("registers_off", []):
                 self.assertIn(reg, known, d["id"])
-            if regs and d["id"] not in NO_NEUTRAL:
-                self.assertIn("neutral", regs, d["id"])
+            if d["id"] not in NO_NEUTRAL:
+                self.assertTrue(not regs or "neutral" in regs, d["id"])
+                self.assertNotIn("neutral", d.get("registers_off", []), d["id"])
         for rid in NO_NEUTRAL:
             self.assertNotIn("neutral", engine.explain(rid)["registers"], rid)
 
@@ -159,7 +172,7 @@ class Ornekler(unittest.TestCase):
             ex = d["examples"]
             self.assertTrue(ex.get("pos"), d["id"])
             self.assertTrue(ex.get("neg"), d["id"])
-            cfg = {"enable": [d["id"]], "rules": {d["id"]: "on"}}
+            cfg = {"enable": [d["id"]]}  # no forced level: the rule runs under its own gating
             for kind in ("pos", "neg"):
                 for t in ex[kind]:
                     n += 1

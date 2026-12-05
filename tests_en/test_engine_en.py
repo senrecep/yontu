@@ -153,5 +153,35 @@ class Birimler(_Rules):
         self.assertEqual(ids(engine.lint("Delve into it.\n", register="docs"), "info"), ["ETEST-01"])
 
 
+
+class GercekKurallar(unittest.TestCase):
+    """The shipped rules on Turkish, mixed and commit text."""
+
+    def test_short_turkish_sentences_have_no_findings(self):
+        # short sentences with no language evidence stay Turkish in a Turkish text
+        text = ("Eve geldim. Oturdum. Tamam. Peki. Evet. Gel. Kalemi yonttum. Doyurmuyor. Bkz. Evet…\n"
+                "Diyebilir miyim onu? Sonra kapıyı açtım ve uzun süre bahçeye baktım, çünkü yağmur yağıyordu.\n")
+        self.assertEqual(ids(engine.lint(text)), [])
+        checklist = "Kurulum adımları aşağıda sıralanmıştır ve hepsi tamamlandı.\n\n- ✅ Kurulum\n- ✅ Yapılandırma\n- ✅ Test\n"
+        self.assertEqual(ids(engine.lint(checklist, register="docs")), [])
+
+    def test_turkish_line_is_not_a_paragraph_break(self):
+        en, tr = "The tests pass and the build is green on every platform.\n", "Bu satır Türkçe ve paragrafın ortasında duruyor, açıkçası.\n"
+        tail = "Overall, the change is safe to merge.\n"
+        self.assertNotIn("EAI-11", ids(engine.lint(en + tr + tail, register="docs")))
+        self.assertIn("EAI-11", ids(engine.lint(en + "\n" + tr + "\n" + tail, register="docs")))
+
+    def test_commit_lints_only_what_git_keeps(self):
+        msg = ("Fix the parser\n\n# Please enter the commit message for your changes.\n"
+               "# ------------------------ >8 ------------------------\n"
+               "diff --git a/README.md b/README.md\n"
+               "+It is important to note that the tool is a testament to care.\n"
+               "+As of my last knowledge update, I hope this helps.\n")
+        res = engine.lint(msg, filename="/repo/.git/COMMIT_EDITMSG")
+        self.assertEqual(res["register"], "commit")
+        self.assertEqual(ids(res), [])
+        self.assertIn("EAI-09", ids(engine.lint(msg.replace("# -", "-"), register="commit")))
+
+
 if __name__ == "__main__":
     unittest.main()
