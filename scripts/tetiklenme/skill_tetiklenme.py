@@ -157,6 +157,16 @@ def check_isolation(init, plugin_dirs):
             raise StreamError("isolation: claude.ai MCP server %s is present" % m.get("name"))
 
 
+def repo_root(path):
+    """The git toplevel that holds path, or None when path is not in a git checkout."""
+    try:
+        p = subprocess.run(["git", "-C", path, "rev-parse", "--show-toplevel"],
+                           capture_output=True, text=True)
+    except OSError:  # shortcut: no git means no guard; the cwd check is a convenience, not isolation
+        return None
+    return os.path.realpath(p.stdout.strip()) if p.returncode == 0 and p.stdout.strip() else None
+
+
 def claude_version(claude):
     return subprocess.run([claude, "--version"], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -244,6 +254,11 @@ def self_check():
         raise AssertionError("isolation check passed a wrong plugin dir")
     except StreamError:
         pass
+    outside = tempfile.mkdtemp(prefix="tetiklenme-check-")
+    try:
+        assert repo_root(outside) is None, "temp dir %s is inside a git checkout" % outside
+    finally:
+        os.rmdir(outside)
     print("self-check ok")
 
 
@@ -274,8 +289,9 @@ def main(argv=None):
         ap.error("--prompts, --out and at least one --plugin-dir are required")
     a.plugin_dir = [os.path.abspath(d) for d in a.plugin_dir]
     a.cwd = os.path.abspath(a.cwd or tempfile.mkdtemp(prefix="tetiklenme-"))
-    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-    if os.path.realpath(a.cwd).startswith(here + os.sep) or os.path.realpath(a.cwd) == here:
+    # The repo is the checkout holding this script; a copy outside any checkout has no repo to avoid.
+    here, cwd = repo_root(os.path.dirname(os.path.realpath(__file__))), os.path.realpath(a.cwd)
+    if here and (cwd == here or cwd.startswith(here + os.sep)):
         ap.error("--cwd must be outside the repo")
     os.makedirs(a.cwd, exist_ok=True)
     with open(a.prompts, encoding="utf-8") as fh:
