@@ -1,0 +1,30 @@
+# Register: commit
+
+When to read: before writing or rewriting a commit message or pull request text. The linter uses this register for `COMMIT_EDITMSG` and for text that opens with a Conventional Commits type such as `fix:` or `feat(cli):`.
+
+## Reader and goal
+
+The reader is a maintainer reading the log months later. They want what changed and why, in that order. Lines starting with `#` (Git comments) are not checked.
+
+## Shape
+
+- Subject: one line, imperative, no full stop: "fix(cli): read config from the parent directory".
+- Body, if any: why the change was needed, what it does not cover, how it was tested.
+- No sales words ("powerful", "seamless"), no thanks, no sign-off.
+
+## Cut
+
+- Chatbot residue (EAI-09): `Here is the commit message you asked for`, `I hope this helps`.
+- Summary openers (EAI-11): "In conclusion," or "Overall," in a two-line body.
+- Wordy phrases (EDN-01 to EDN-05).
+- Emoji at the start of list items (EST-05). Bold-label lists (EAI-10) are not flagged in this register; short lists are normal here.
+
+## Keep
+
+Issue numbers, file names, function names, flags and version numbers exactly. Keep "does not", "only" and other limits: they tell the reader what the change leaves alone.
+
+## Example
+
+Before: `This commit is able to fix the issue due to the fact that the config path was wrong. Let me know if you need anything else.`
+
+After: `fix(config): look for the config file in parent directories`

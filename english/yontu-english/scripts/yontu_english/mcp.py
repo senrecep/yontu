@@ -1,0 +1,218 @@
+"""MCP stdio server for yontu-english: the English tools over yontu's JSON-RPC transport.
+
+    yontu-english mcp
+
+tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
+YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles and text_stats;
+tools/call accepts all six either way. No prompts. Each tool calls the package API;
+nothing here re-implements linting.
+"""
+import io
+import os
+
+from yontu.mcp import Server, serve
+
+from . import __version__
+from . import engine, fidelity_en, paths, profiles_en, stats_en
+
+DEFAULT_TOOLS = ("lint_text", "compare_texts", "get_style_guide")
+LEVEL_NAMES = ("info", "warning", "error")
+# Findings keep these keys unless lint_text gets detail: true (as in yontu).
+SLIM_KEYS = ("id", "layer", "level", "line", "col", "match", "message", "suggestion", "fix",
+             "evidence")
+MATCH_MAX = 120
+
+INSTRUCTIONS = (
+    "yontu-english checks English prose offline for AI-writing patterns and style. English only; "
+    "for Turkish spans use the yontu server. Call lint_text before a rewrite and "
+    "compare_texts(old, new) after it. No grammar or spelling checks.")
+
+_RO = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
+       "openWorldHint": False}
+
+
+def _s(desc, **kw):
+    d = {"type": "string", "description": desc}
+    d.update(kw)
+    return d
+
+
+def _tool(name, title, desc, props, required=()):
+    return {"name": name, "title": title, "description": desc,
+            "inputSchema": {"type": "object", "properties": props, "required": list(required),
+                            "additionalProperties": False},
+            "annotations": dict(_RO, title=title)}
+
+
+def topics():
+    """Sorted topic names: 'skill' and every reference path without .md."""
+    names = [f[:-3] for f in paths.reference_files()]
+    d = paths.skill_dir()
+    if d and os.path.isfile(os.path.join(d, "SKILL.md")):
+        names.append("skill")
+    return sorted(names)
+
+
+def tool_mode():
+    return "full" if os.environ.get("YONTU_ENGLISH_MCP_TOOLS", "").strip().lower() == "full" else "default"
+
+
+def tools(mode=None):
+    out = all_tools()
+    if (mode or tool_mode()) != "full":
+        out = [t for t in out if t["name"] in DEFAULT_TOOLS]
+    return out
+
+
+def all_tools():
+    text = _s("English text (Markdown allowed; code, URLs and quotes are skipped).")
+    reg = _s("Register. Detected from filename and text when omitted.",
+             enum=sorted(profiles_en.registers()))
+    out = [
+        _tool("lint_text", "Lint English text",
+              "Lint English text for AI-writing patterns, style and wordy phrasing. Findings carry "
+              "id, layer (ai, style, density), level, line, col, match, message and evidence. "
+              "Hints only: no rule is an error.",
+              {"text": text, "register": reg,
+               "layers": {"type": "array", "items": {"type": "string", "enum": list(engine.LAYERS)},
+                          "description": "Limit to these layers."},
+               "min_level": _s("Drop findings below this level.", enum=list(LEVEL_NAMES)),
+               "filename": _s("File name used only for register detection, e.g. README.md."),
+               "enable": {"type": "array", "items": {"type": "string"},
+                          "description": "Turn on default-off rules by id or tag."},
+               "detail": {"type": "boolean",
+                          "description": "Return every finding field (offsets, source)."}},
+              ["text"]),
+        _tool("compare_texts", "Fidelity gate",
+              "Compare an original and a rewrite. error: a number, date, URL, code or name "
+              "appears that the original lacks. warning: removed item, changed negation or "
+              "modality. Revert edits that cause errors.",
+              {"old": _s("Original text."), "new": _s("Rewritten text.")}, ["old", "new"]),
+        _tool("text_stats", "Text statistics",
+              "Sentence length and wordy-phrase density of the English sentences, with the band "
+              "for the register.", {"text": text, "register": reg}, ["text"]),
+        _tool("explain_rule", "Explain a rule",
+              "Full definition of one rule: message, level, evidence, source, model_era and examples.",
+              {"id": _s("Rule id, for example EAI-09.")}, ["id"]),
+        _tool("list_profiles", "List registers", "All registers with their bands and settings.", {}),
+    ]
+    tops = topics()
+    if tops:
+        regs = [t for t in tops if t in profiles_en.registers()]
+        desc = "Markdown guidance: a register guide (%s)" % ", ".join(regs)
+        if "ai-patterns" in tops:
+            desc += ", 'ai-patterns' for where each ai rule comes from"
+        out.append(_tool("get_style_guide", "Get a style guide",
+                         desc + ", or 'skill' for the workflow.",
+                         {"topic": _s("Topic name.", enum=tops)}, ["topic"]))
+    return out
+
+
+# --- tool implementations -----------------------------------------------------------
+# Errors are ValueError: yontu's Server turns them into a result with isError true.
+
+def _str(args, key, required=False):
+    value = args.get(key)
+    if value is None or (value == "" and not required):
+        if required:
+            raise ValueError("missing argument: %s" % key)
+        return None
+    if not isinstance(value, str):
+        raise ValueError("argument must be a string: %s" % key)
+    return value
+
+
+def _list(args, key):
+    value = args.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, list) or not all(isinstance(x, str) for x in value):
+        raise ValueError("argument must be a list of strings: %s" % key)
+    return value
+
+
+def _register(args):
+    reg = _str(args, "register")
+    if reg is not None and reg not in profiles_en.registers():
+        raise ValueError("unknown register: %s (%s)" % (reg, ", ".join(sorted(profiles_en.registers()))))
+    return reg
+
+
+def _slim(f):
+    out = {}
+    for k in SLIM_KEYS:
+        v = f.get(k)
+        if v is None:
+            continue
+        if k == "match" and len(v) > MATCH_MAX:
+            v = v[:MATCH_MAX] + "…"
+        out[k] = v
+    return out
+
+
+def t_lint(args):
+    text = _str(args, "text", True)
+    detail = args.get("detail", False)
+    if not isinstance(detail, bool):
+        raise ValueError("argument must be a boolean: detail")
+    layers = _list(args, "layers")
+    bad = [x for x in layers or () if x not in engine.LAYERS]
+    if bad:
+        raise ValueError("unknown layer: %s" % ", ".join(bad))
+    level = _str(args, "min_level") or "info"
+    if level not in LEVEL_NAMES:
+        raise ValueError("unknown min_level: %s" % level)
+    cfg = {"enable": _list(args, "enable") or []}
+    engine.check_config(cfg)
+    res = engine.lint(text, _register(args), cfg, filename=_str(args, "filename"))
+    if res["words"] == 0 and text.strip():  # otherwise this looks like a clean result
+        res["note"] = "no English span found (lang_report); text was not linted"
+    floor = engine.LEVELS[level]
+    res["findings"] = [f for f in res["findings"] if engine.LEVELS[f["level"]] >= floor
+                       and (not layers or f["layer"] in layers)]
+    res["counts"] = dict((k, sum(1 for f in res["findings"] if f["level"] == k))
+                         for k in ("error", "warning", "info"))
+    if not detail:
+        res["findings"] = [_slim(f) for f in res["findings"]]
+    return res
+
+
+def t_compare(args):
+    return fidelity_en.compare(_str(args, "old", True), _str(args, "new", True))
+
+
+def t_stats(args):
+    return stats_en.stats(_str(args, "text", True), _register(args))
+
+
+def t_explain(args):
+    d = engine.explain(_str(args, "id", True))
+    if d is None:
+        raise ValueError("unknown rule: %s" % args.get("id"))
+    return d
+
+
+def t_list(args):
+    return {"registers": profiles_en.profiles()}
+
+
+def t_guide(args):
+    topic = _str(args, "topic", True)
+    if topic not in topics():
+        raise ValueError("unknown topic: %s (%s)" % (topic, ", ".join(topics()) or "none installed"))
+    path = os.path.join(paths.skill_dir(), "SKILL.md") if topic == "skill" else paths.reference_path(topic)
+    with io.open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+HANDLERS = {"lint_text": t_lint, "compare_texts": t_compare, "text_stats": t_stats,
+            "explain_rule": t_explain, "list_profiles": t_list, "get_style_guide": t_guide}
+
+
+def server():
+    return Server(HANDLERS, tools, [], {"name": "yontu-english", "title": "yontu-english",
+                                        "version": __version__, "instructions": INSTRUCTIONS})
+
+
+def main():
+    return serve(server=server())

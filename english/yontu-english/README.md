@@ -1,0 +1,27 @@
+# yontu-english
+
+<!-- mcp-name: io.github.senrecep/yontu-english -->
+
+yontu-english checks English prose offline for chatbot residue, stock AI phrasing, style drift and wordy phrases. Each finding names its rule, its level and its evidence, and a fidelity gate checks that a rewrite keeps the numbers, dates, names, negation and modality of the original. It is the English sibling of [yontu](https://github.com/senrecep/yontu), which does the same for Turkish. Standard library only, Python 3.9+, no network.
+
+## Install
+
+```
+pipx install yontu-english
+yontu-english lint README.md
+yontu-english compare old.md new.md
+```
+
+Agents can use it three ways:
+
+- MCP server on stdio: `uvx yontu-english mcp`. Tools: `lint_text`, `compare_texts`, `get_style_guide`; set `YONTU_ENGLISH_MCP_TOOLS=full` for `explain_rule`, `list_profiles` and `text_stats`.
+- Post-edit hook: `yontu-english hook --format claude --event post-edit` reads the agent's hook payload on stdin. By default it reports only chatbot residue such as `I hope this helps`; `YONTU_ENGLISH_HOOK_LEVEL=info` adds the other `ai` findings; `warning` adds only `ai` rules that `.yontu-english.json` raises to warning. Turn it off with `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file; `YONTU_DISABLE=1` and `.yontu-ignore` turn off the yontu hooks too.
+- Skill: the `SKILL.md` and `references/` in the [repository](https://github.com/senrecep/yontu/tree/main/english/yontu-english).
+
+## Limits
+
+Not an AI detector: a finding says a pattern is there, not who wrote the text. No grammar or spelling checks; use Harper or LanguageTool for those. Only English sentences are checked: Turkish and mixed sentences in the same file are left to yontu, and both tools take the language of each sentence from the same report.
+
+## License
+
+MIT

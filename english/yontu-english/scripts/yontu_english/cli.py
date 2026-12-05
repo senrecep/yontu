@@ -1,7 +1,7 @@
 """Command line: yontu-english.
 
-Subcommands: lint, compare, stats, rules, explain, profiles. The mcp and hook
-subcommands come with plan 04.
+Subcommands: lint, compare, stats, rules, explain, profiles, mcp (stdio MCP server),
+hook (agent post-edit hook: JSON on stdin, one JSON object on stdout).
 
 Exit codes, as in yontu: 0 no error-level finding, 1 at least one error-level finding
 (lint never has one today: no English rule is an error), 2 usage, file or config error.
@@ -212,6 +212,19 @@ def cmd_profiles(args):
     return 0
 
 
+def cmd_mcp(args):
+    from . import mcp  # imports yontu.mcp only when the server runs
+    return mcp.main()
+
+
+def cmd_hook(args):
+    from . import hook
+    data = sys.stdin.buffer.read() if hasattr(sys.stdin, "buffer") else sys.stdin.read()
+    sys.stdout.write(hook.run(args.format, args.event, data) + "\n")
+    sys.stdout.flush()
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="yontu-english",
                                 description="English writing linter (AI tells, style, wordy phrasing).")
@@ -255,6 +268,14 @@ def build_parser():
     pp.add_argument("id", nargs="?")
     pp.add_argument("--format", **fmt)
     pp.set_defaults(func=cmd_profiles)
+
+    sub.add_parser("mcp", help="run the MCP server on stdio").set_defaults(func=cmd_mcp)
+
+    hp = sub.add_parser("hook", help="agent hook: reads the payload JSON from stdin")
+    hp.add_argument("--format", required=True, choices=("claude", "codex", "cursor", "gemini",
+                                                       "antigravity", "copilot", "hermes"))
+    hp.add_argument("--event", default="post-edit", choices=("post-edit", "stop"))
+    hp.set_defaults(func=cmd_hook)
     return p
 
 
