@@ -1,5 +1,6 @@
 """scripts/check-versions.py: every version location agrees, and a mismatch exits 1."""
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -33,6 +34,10 @@ class TestSurum(unittest.TestCase):
     def test_repository_is_consistent(self):
         r = run()
         self.assertEqual(r.returncode, 0, r.stderr)
+        if not os.path.isdir(os.path.join(ROOT, "skills", "yontu-english")):
+            # one group: the output stays the single line it was before groups existed
+            self.assertRegex(r.stdout, r"^all \d+ versions are \S+\n$")
+            self.assertEqual(run("--tag", "yontu-english-v0.1.0").returncode, 2)
 
     def test_tag_mismatch_fails(self):
         r = run("--tag", "v99.0.0")
@@ -48,9 +53,17 @@ class TestSurum(unittest.TestCase):
         """A yontu-english package forms its own group, checked apart from yontu."""
         tmp = _copy()
         try:
-            cur = run().stdout.split()[-1]
+            with open(os.path.join(ROOT, "pyproject.toml"), encoding="utf-8") as fh:
+                cur = re.search(r'^version\s*=\s*"([^"]+)"', fh.read(), re.M).group(1)
             en = os.path.join(tmp, "skills", "yontu-english")
+            shutil.rmtree(en, ignore_errors=True)
             os.makedirs(os.path.join(en, "scripts", "yontu_english"))
+            market = os.path.join(tmp, ".claude-plugin", "marketplace.json")
+            with open(market, encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["plugins"].append({"name": "yontu-english", "version": "0.1.0"})
+            with open(market, "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
             files = {
                 "pyproject.toml": '[project]\nname = "yontu-english"\nversion = "0.1.0"\n',
                 "scripts/yontu_english/__init__.py": '__version__ = "0.1.0"\n',
@@ -74,11 +87,28 @@ class TestSurum(unittest.TestCase):
             r = go("--tag", "yontu-english-v0.2.0")
             self.assertEqual(r.returncode, 1)
             self.assertIn("yontu-english/pyproject.toml", r.stderr)
-            with open(os.path.join(en, "server.json"), "w", encoding="utf-8") as fh:
-                fh.write(json.dumps({"version": "0.1.0", "packages": [{"version": "0.0.9"}]}))
-            r = go("--tag", "v" + cur)
+            self.assertIn("(yontu-english)", r.stderr)
+            # each English location is read: drifting any one of them fails
+            for rel, body in files.items():
+                with open(os.path.join(en, rel), "w", encoding="utf-8") as fh:
+                    fh.write(body.replace("0.1.0", "0.0.9", 1))
+                r = go("--tag", "v" + cur)
+                self.assertEqual(r.returncode, 1, rel)
+                drifted = [l for l in r.stderr.split("\n") if l.startswith("  ") and " 0.0.9" in l]
+                self.assertEqual(len(drifted), 1, rel)
+                self.assertIn(rel, drifted[0])
+                with open(os.path.join(en, rel), "w", encoding="utf-8") as fh:
+                    fh.write(body)
+            # a Turkish drift is not hidden by a consistent English group checked after it
+            gem = os.path.join(tmp, "gemini-extension.json")
+            with open(gem, encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["version"] = "9.9.9"
+            with open(gem, "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            r = go()
             self.assertEqual(r.returncode, 1)
-            self.assertIn("yontu-english/server.json packages[0].version", r.stderr)
+            self.assertIn("yontu version mismatch", r.stderr)
         finally:
             shutil.rmtree(tmp)
 

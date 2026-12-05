@@ -57,6 +57,10 @@ def collect():
     for i, p in enumerate(market.get("plugins", [])):
         entry = (".claude-plugin/marketplace.json plugins[%d] (%s)" % (i, p.get("name")), p.get("version"))
         (english if p.get("name") == "yontu-english" else found).append(entry)
+    has_en = os.path.exists(os.path.join(ROOT, EN, "pyproject.toml"))
+    if not has_en:  # an English entry without the package is checked with yontu, so it shows
+        found += english
+        english = []
     found.append(("server.json version", server.get("version")))
     for i, p in enumerate(server.get("packages", [])):
         found.append(("server.json packages[%d].version" % i, p.get("version")))
@@ -64,7 +68,7 @@ def collect():
     found.append(("skills/yontu/SKILL.md metadata.version",
                   _regex("skills/yontu/SKILL.md", r'^  version:\s*"([^"]+)"')))
     groups = {"yontu": found}
-    if os.path.exists(os.path.join(ROOT, EN, "pyproject.toml")):
+    if has_en:
         en_server = _json(EN + "/server.json")
         english = [
             (EN + "/pyproject.toml [project].version",
@@ -81,14 +85,14 @@ def collect():
     return groups
 
 
-def _report(found, expected):
+def _report(found, expected, group):
     """0 when every location equals expected, else 1 with a table on stderr."""
     bad = [(loc, v) for loc, v in found if v != expected]
     if not bad:
         print("all %d versions are %s" % (len(found), expected))
         return 0
     width = max(len(loc) for loc, _ in found)
-    print("version mismatch (expected %s):" % expected, file=sys.stderr)
+    print("%s version mismatch (expected %s):" % (group, expected), file=sys.stderr)
     for loc, v in found:
         print("  %-*s  %s%s" % (width, loc, v, "" if v == expected else "   <-- differs"), file=sys.stderr)
     return 1
@@ -115,8 +119,8 @@ def main(argv=None):
     for group, found in groups.items():
         expected = want if group == tagged else found[0][1]
         if len(groups) > 1:
-            print("%s:" % group)
-        rc = max(rc, _report(found, expected))
+            print("%s:" % group, flush=True)
+        rc = max(rc, _report(found, expected, group))
     return rc
 
 
