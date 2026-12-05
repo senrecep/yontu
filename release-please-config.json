@@ -21,6 +21,21 @@
         { "type": "generic", "path": "skills/yontu/scripts/yontu/__init__.py" },
         { "type": "generic", "path": "skills/yontu/SKILL.md" }
       ]
+    },
+    "english/yontu-english": {
+      "package-name": "yontu-english",
+      "component": "yontu-english",
+      "include-component-in-tag": true,
+      "initial-version": "0.1.0",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        { "type": "toml", "path": "pyproject.toml", "jsonpath": "$.project.version" },
+        { "type": "generic", "path": "scripts/yontu_english/__init__.py" },
+        { "type": "generic", "path": "SKILL.md" },
+        { "type": "json", "path": "server.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "server.json", "jsonpath": "$.packages[0].version" },
+        { "type": "json", "path": "/.claude-plugin/marketplace.json", "jsonpath": "$.plugins[2].version" }
+      ]
     }
   },
   "changelog-sections": [

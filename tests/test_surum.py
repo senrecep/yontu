@@ -113,6 +113,38 @@ class TestSurum(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_release_please_bumps_every_location(self):
+        """Each package's extra-files cover every place check-versions.py reads for its group."""
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("check_versions", SCRIPT)
+        cv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cv)
+        with open(os.path.join(ROOT, "release-please-config.json"), encoding="utf-8") as fh:
+            cfg = json.load(fh)
+        with open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as fh:
+            names = [p["name"] for p in json.load(fh)["plugins"]]
+        # the old vX.Y.Z tags stay findable, and a SEAM_API bump ships both packages in one PR
+        self.assertIs(cfg["include-component-in-tag"], False)
+        self.assertFalse(cfg.get("separate-pull-requests", False))
+        paths = {"yontu": ".", "yontu-english": "english/yontu-english"}
+        groups = cv.collect()
+        for group, found in groups.items():
+            pkg = cfg["packages"][paths[group]]
+            if group == "yontu-english":
+                self.assertEqual((pkg["component"], pkg["include-component-in-tag"], pkg["initial-version"]),
+                                 ("yontu-english", True, "0.1.0"))
+            files = set()
+            for ef in pkg["extra-files"]:
+                rel = ef["path"][1:] if ef["path"].startswith("/") else os.path.normpath(
+                    os.path.join(paths[group], ef["path"]))
+                files.add(rel)
+                m = re.match(r"^\$\.plugins\[(\d+)\]\.version$", ef.get("jsonpath", ""))
+                if rel == ".claude-plugin/marketplace.json" and m:
+                    plugin = names[int(m.group(1))]
+                    self.assertEqual("yontu-english" if plugin == "yontu-english" else "yontu", group, plugin)
+            for loc, _ in found:
+                self.assertIn(loc.split(" ")[0], files, loc)
+
     def test_drift_is_reported(self):
         tmp = _copy()
         try:
