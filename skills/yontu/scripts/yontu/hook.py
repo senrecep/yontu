@@ -12,6 +12,7 @@ Environment:
     YONTU_STOP_MODE          advisory (default) | context | block
     YONTU_HOOK_LEVEL         error (default) | warning | info
 """
+import bisect
 import io
 import json
 import os
@@ -80,22 +81,36 @@ def _no_caps(masked):
 def _turkish_findings(text, **kw):
     """engine.lint findings outside the English and UNKNOWN sentences of text
     (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence
-    and the text as a whole is not Turkish (is_turkish).
-    The gate reads the linter's own sentence decision, so a Turkish sentence next to
-    English ones is not skipped."""
+    (opens) and the text as a whole is not Turkish (is_turkish). The gate reads the
+    linter's own sentence decision, so a Turkish sentence next to English ones is not
+    skipped. In a text that is not Turkish as a whole only the sentences that open are
+    reported: an English bullet with no evidence either way is tr by default."""
     masked = tu.prose(tu.nfc(text))
     # Turkish typed without Turkish letters (kurduk, yaziyoruz) shows no sentence evidence;
     # is_turkish reads its verb endings over the whole text
     whole = tu.is_turkish(_no_caps(masked))
-    # the language report runs no rule, so an English file is turned away cheaply
-    if not whole and not any(opens(masked, u) for u in engine.lang_report(text)["spans"]):
-        return None
+    if not whole:
+        # the language report runs no rule, so an English file is turned away cheaply
+        units = engine.lang_report(text)["spans"]
+        keep = [(a, b) for a, b in tu.split_paragraphs(masked)
+                if any(a <= u["start"] < b and opens(masked, u) for u in units)]
+        if not keep:
+            return None
     res = engine.lint(text, lang_report=True, **kw)
     units = res["lang_report"]["spans"]
-    # drop by the other languages, as engine._turkish_only does: a finding that starts between
-    # sentences (the newline before a list marker) belongs to no unit and stays
-    other = [u for u in units if u["lang"] in ("en", "unknown")]
-    return [f for f in res["findings"] if not any(u["start"] <= f["start"] < u["end"] for u in other)]
+    starts = [u["start"] for u in units]
+
+    def kept(pos):
+        i = bisect.bisect_right(starts, pos) - 1
+        unit = units[i] if i >= 0 and pos < units[i]["end"] else None
+        if unit is None:
+            # a finding between sentences (the newline before a list marker) stays, as in
+            # engine._turkish_only, unless it lies outside the paragraphs that open
+            return whole or any(a <= pos < b for a, b in keep)
+        if unit["lang"] in ("en", "unknown"):
+            return False
+        return whole or opens(masked, unit)
+    return [f for f in res["findings"] if kept(f["start"])]
 
 
 # --- payload -------------------------------------------------------------------

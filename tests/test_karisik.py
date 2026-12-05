@@ -228,6 +228,16 @@ class Gate(Base):
         t = "- CLI\n- API\n- CI\n- MIT\n- UI\n- IDE\n- SDK\n- JSON\n- HTTP ,\n"
         self.assertIsNone(hook.lint_file(self.write("en.md", t), "info"))
 
+    def test_english_line_without_evidence_stays_out(self):
+        # a Turkish sentence opens the hook; the bullet below has no evidence either way, so
+        # lang_units calls it tr, but in an English text it is not reported (YZ-02B on standard)
+        t = ("# Profiles\n\nOur reviewer wrote: Bu bölümde herşey yolunda.\n\n"
+             "- Install profiles: lite (skill only), standard (plus hooks), full (plus MCP server).\n")
+        bullet = t.index("- Install")
+        self.assertTrue(any(f["start"] >= bullet for f in engine.lint(t)["findings"]))
+        found = hook.lint_file(self.write("en.md", t), "info")
+        self.assertEqual([f["id"] for f in found], ["BK-01"])
+
     def test_turkish_sentence_still_opens(self):
         t = "## CLI\n\nKurulum için pip yeterli , başka adım yok.\n"
         self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
