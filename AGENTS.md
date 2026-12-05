@@ -14,7 +14,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `english/yontu-english/` | The English package `yontu-english`, also the `yontu-english` Claude Code plugin: `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
 | `english/yontu-english/scripts/yontu_english/` | `engine.py`, `cli.py`, `mcp.py` (on `yontu.mcp.Server`), `hook.py` (post-edit only, on `yontu.hook` helpers), `fidelity_en.py`, `stats_en.py`, `profiles_en.py`, `ozel_en.py`, `lang_en.py`, `paths.py`; `data/` holds `rules_en.json`, `lexicon_en.json`, `profiles_en.json` |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
-| `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
+| `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), `karisik/` (mixed Turkish and English texts, also read by the English suite), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
 | `tests_en/` | English suite; `tests_en/ortak_en.py` holds shared paths and loaders; `tests_en/fixtures/README.md` lists the English fixtures |
 | `integrations/<agent>/` | Config and hook files per agent; status table in `integrations/README.md` |
 | `.claude-plugin/`, `hooks/`, `commands/` | Claude Code plugin, hooks and slash commands |
