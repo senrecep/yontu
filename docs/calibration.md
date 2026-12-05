@@ -91,7 +91,7 @@ The file is tab separated, with a header:
 | `baglam` | the flagged text in `[[ ]]` with up to 80 characters on each side, on one line |
 | `etiket` | empty; the person who labels fills it |
 
-The label is `gercek` for a real spelling or punctuation mistake and `yanlis` for a false alarm. An empty label is not counted. Any other value stops the run with exit 2.
+The label is `gercek` for a real spelling or punctuation mistake and `yanlis` for a false alarm. An empty label is not counted. Any other value, or an `ornek` listed twice, stops the run with exit 2.
 
 `--cikti OUT.json --tdk-etiket DIR/tdk-ornek.tsv` reads the labelled file back and adds the precision of each rule to the measurement file: `real / labelled`. Only the counts enter the JSON. The labelled file stays in the corpus directory with the texts.
 
@@ -128,7 +128,7 @@ A `hipotez` rule is a candidate for `veri` when its raw human rate in the held-o
 
 Each reviewer gets a copy of `paket.tsv` and an instruction written by the maintainer that names no rule: does the marked part read as formulaic or unnatural Turkish? The reviewer writes `1` for yes, `0` for no, or leaves the label empty.
 
-`scripts/calibrate.py --kor-sonuc DIR/kor/anahtar/anahtar.tsv --etiket A.tsv --etiket B.tsv` prints JSON with, per rule, the spans, the spans confirmed and rejected by a majority of at least two labels, the spans left open (a tie, or fewer than two labels), the precision `confirmed / (confirmed + rejected)` and its 95% Wilson interval, and, over all spans, Krippendorff's alpha for nominal data. Spans with fewer than two labels do not count toward alpha. When every label is the same, alpha is undefined and printed as `null`. A tie is settled by adding the third person's file as one more `--etiket`.
+`scripts/calibrate.py --kor-sonuc DIR/kor/anahtar/anahtar.tsv --etiket A.tsv --etiket B.tsv` prints JSON with, per rule, the spans, the spans confirmed and rejected by a majority of at least two labels, the spans left open (a tie, or fewer than two labels), the precision `confirmed / (confirmed + rejected)` and its 95% Wilson interval, and, over all spans, Krippendorff's alpha for nominal data. A label file that lists an `ornek` twice, or one that is not in the key, stops the run with exit 2. Spans with fewer than two labels do not count toward alpha. When every label is the same, alpha is undefined and printed as `null`. A tie is settled by adding the third person's file as one more `--etiket`.
 
 ## Language labels
 

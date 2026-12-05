@@ -223,6 +223,8 @@ class TdkOrnek(unittest.TestCase):
         labelled = _sha(self.out)
         self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", self.out), 2)
         self.assertEqual(_sha(self.out), labelled)  # a rerun never wipes the labels
+        cal.write_tsv(self.out, names, rows + rows[-1:])  # a duplicated row
+        self.assertEqual(_run("--derlem", self.dir, "--cikti", out, "--tdk-etiket", self.out), 2)
         rows[0]["etiket"] = "belki"
         cal.write_tsv(self.out, names, rows)
         self.assertEqual(_run("--derlem", self.dir, "--cikti", out, "--tdk-etiket", self.out), 2)
@@ -356,6 +358,9 @@ class KorDegerlendirme(unittest.TestCase):
         # n1 = 5, n0 = 3, n = 8; alpha = 1 - 7 * 2 / (5 * 3 * 2) = 1 - 14 / 30 = 0.5333
         self.assertEqual(res["alpha"], 0.5333)
         self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0]), 2)
+        cal.write_tsv(paths[1], ("ornek", "etiket"), [{"ornek": "a", "etiket": "1"},
+                                                      {"ornek": "a", "etiket": "0"}])
+        self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0], "--etiket", paths[1]), 2)
         cal.write_tsv(paths[1], ("ornek", "etiket"), [{"ornek": "z", "etiket": "1"}])
         self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0], "--etiket", paths[1]), 2)
 

@@ -272,12 +272,16 @@ def tdk_samples(rows):
 def tdk_precision(path):
     """Per rule {labelled, real, precision} from a labelled --tdk-ornek file; empty labels skipped."""
     names, rows = _tsv(path)
-    if "kural" not in names or "etiket" not in names:
-        raise ValueError("%s: needs the kural and etiket columns" % path)
+    if not {"ornek", "kural", "etiket"} <= set(names):
+        raise ValueError("%s: needs the ornek, kural and etiket columns" % path)
     known = set(r.id for r in engine.all_rules())
-    counts = collections.defaultdict(lambda: [0, 0])
+    counts, seen = collections.defaultdict(lambda: [0, 0]), set()
     for n, row in enumerate(rows, 2):
         rid, label = (row["kural"] or "").strip(), (row["etiket"] or "").strip()
+        oid = (row["ornek"] or "").strip()
+        if oid in seen:  # a merged or appended file would count a span twice
+            raise ValueError("%s:%d: sample %s is listed twice" % (path, n, oid))
+        seen.add(oid)
         if not label:
             continue
         if label not in TDK_LABELS:
@@ -359,10 +363,14 @@ def blind_result(key_path, label_paths):
     votes = collections.defaultdict(lambda: [None] * len(label_paths))
     for i, path in enumerate(label_paths):
         _, rows = _tsv(path)
+        seen = set()
         for n, row in enumerate(rows, 2):
             oid, label = (row.get("ornek") or "").strip(), (row.get("etiket") or "").strip()
             if oid not in rule_of:
                 raise ValueError("%s:%d: item %s is not in the key" % (path, n, oid))
+            if oid in seen:  # a second row would silently replace this reviewer's vote
+                raise ValueError("%s:%d: item %s is listed twice" % (path, n, oid))
+            seen.add(oid)
             if label not in ("", "0", "1"):
                 raise ValueError("%s:%d: label %s is not 1, 0 or empty" % (path, n, label))
             if label:
