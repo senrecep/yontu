@@ -143,6 +143,11 @@ class Birimler(_Rules):
         text = TR_PARA + "\nBunu in order to ve in order to gibi kalıplarla anlatmıyoruz, açıkça yazıyoruz.\n"
         self.assertEqual(ids(engine.lint(text)), [])
 
+    def test_line_without_evidence_is_unknown_not_turkish(self):
+        # yontu.lang_report labels "- Delve into: good" tr with confidence 0 and no Turkish evidence
+        res = engine.lint("- Delve into: good\n- Trust: fair\n", register="docs")
+        self.assertEqual(ids(res, "info"), ["ETEST-01"])
+
     def test_short_unclear_line_is_info(self):
         self.assertEqual(ids(engine.lint(EN_TEXT, register="docs"), "warning"), ["ETEST-01"])
         self.assertEqual(ids(engine.lint("Delve into it.\n", register="docs"), "info"), ["ETEST-01"])

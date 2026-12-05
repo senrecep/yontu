@@ -179,6 +179,15 @@ def _quote_mask(text):
     return mask
 
 
+def _lang(unit):
+    """A unit's language for this runner. yontu labels a sentence with no evidence at all
+    (a list item like "- **Speed:** good") tr by default; here it counts as unknown."""
+    ev = unit.get("evidence") or {}
+    if unit["lang"] == "tr" and not unit.get("confidence") and not ev.get("tr") and not ev.get("hard_tr"):
+        return "unknown"
+    return unit["lang"]
+
+
 class Context(object):
     def __init__(self, text, register, config):
         self.raw = text
@@ -187,7 +196,7 @@ class Context(object):
         # rules see English and unknown sentences only: tr and mixed ones are blanked
         other = list(self.mask)
         for u in self.units:
-            if u["lang"] in ("tr", "mixed"):
+            if _lang(u) in ("tr", "mixed"):
                 other[u["start"]:u["end"]] = [True] * (u["end"] - u["start"])
         self.text = apply_mask(text, other)
         self.low = lang_en.en_lower(self.text)
@@ -333,7 +342,7 @@ def lint(text, register=None, config=None, filename=None):
     crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
     text = text.replace("\r\n", "\n")  # work on LF text, report offsets in the original
     ctx = Context(text, register, config)
-    unknown = [(u["start"], u["end"]) for u in ctx.units if u["lang"] == "unknown"]
+    unknown = [(u["start"], u["end"]) for u in ctx.units if _lang(u) == "unknown"]
     blocks, nextline = _directives(text)
     idx = LineIndex(text)
     out = []
