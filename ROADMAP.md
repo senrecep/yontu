@@ -2,6 +2,8 @@
 
 Planned work. Order is rough priority. Nothing here has a date.
 
+The English product, yontu English, has its own summary: [docs/ENGLISH.md](docs/ENGLISH.md) ([Türkçe](docs/ENGLISH.tr.md)).
+
 ## Calibration corpus
 
 Every style threshold today comes from the literature or from review. None is measured against human Turkish text, so `hipotez` rules stay at `info` and no rule has the `veri` label.
