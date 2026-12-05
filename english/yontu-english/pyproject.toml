@@ -20,9 +20,10 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Text Processing :: Linguistic",
 ]
-# The lower bound is the first yontu release with the SEAM_API value in REQUIRED_SEAM
+# The lower bound is the newest of: the first yontu release with the SEAM_API value in
+# REQUIRED_SEAM, and the "Since" of each allowlisted name the package imports
 # (contracts/README.md); tests_en/test_paket.py checks it.
-dependencies = ["yontu>=0.4.0,<1"]
+dependencies = ["yontu>=0.5.0,<1"]
 
 [project.urls]
 Homepage = "https://github.com/senrecep/yontu"

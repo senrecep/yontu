@@ -82,9 +82,13 @@ class Paket(unittest.TestCase):
             yontu.SEAM_API = old
             importlib.reload(yontu_english)
 
-    def test_pin_lower_bound_is_the_seam_release(self):
+    def test_pin_lower_bound_is_the_newest_release_it_needs(self):
+        # the SEAM_API release or the largest "Since" of an imported name, whichever is newer
+        since = dict((r[0], r[2]) for r in contract_table("Allowlist"))
+        used = set(n for _, tree in _sources() for n in yontu_imports(tree))
+        need = max([version(_seam_first_release())] + [version(since[n]) for n in used if n in since])
         lower, upper = _pin()
-        self.assertEqual(lower, _seam_first_release())
+        self.assertEqual(version(lower), need)
         self.assertEqual(upper, "1")
 
     def test_imports_from_yontu_are_allowlisted(self):
