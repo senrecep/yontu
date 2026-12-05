@@ -165,6 +165,84 @@ Every source starts as unverified. A source enters the corpus only after its lic
 
 The last two rows are the fallback when third-party licenses cannot be confirmed.
 
+## Collecting the corpus
+
+These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands from the repository root unless a step says otherwise. They work in bash, zsh and fish.
+
+1. Make the corpus folders outside the repository, so no text can be committed by mistake, and write the header of both manifests. Run this step once: `>` empties a manifest that already has rows.
+
+   ```sh
+   mkdir -p ~/yontu-derlem/insan/teknik ~/yontu-derlem/insan/commit ~/yontu-derlem/karsi/teknik ~/yontu-derlem/karsi/commit
+   printf 'path\tregister\tlang\tsource\tlicense\tdate\tsha256\tnative\n' > ~/yontu-derlem/insan/manifest.tsv
+   printf 'path\tregister\tlang\tmodel\tdate\tprompt\tsha256\n' > ~/yontu-derlem/karsi/manifest.tsv
+   ```
+
+2. Pick sources from [Turkish sources](#turkish-sources). Before you save any text, find its license or get written permission, and note the exact wording and where it is written. Skip a source that has neither. The targets per register are in [Parts](#parts). Since about 3 in 10 texts are held out, both word limits need roughly 22,000 words per register.
+
+3. Save one text per file, UTF-8, under `insan/teknik/` or `insan/commit/`. Do not correct the text: `tdk` counts real mistakes ([Measures](#measures), (d)). Keep Turkish typed without Turkish letters ("yazim hatalari duzeltildi"), because the hook lints such text too, and end its `source` with `; ascii` so it can be counted apart.
+
+4. Add a row to `manifest.tsv` for each file ([Corpus](#corpus) lists the columns). Step 1 wrote the header. Add one row per file, from inside the corpus folder; `cd -` goes back to the repository. The arguments are the path, the register, the source, the license and the date:
+
+   ```sh
+   cd ~/yontu-derlem/insan
+   python3 -c 'import hashlib,sys; p,r,s,l,d=sys.argv[1:]; print("\t".join([p,r,"tr",s,l,d,hashlib.sha256(open(p,"rb").read()).hexdigest(),""]))' teknik/001.txt teknik "project, docs/kurulum.md, commit 1a2b3c4" "CC BY 4.0, LICENSE at 1a2b3c4" 2021-03-14 >> manifest.tsv
+   cd -
+   ```
+
+   `date` is when the text was written, not when you saved it. For a commit message it is the author date: `git log -1 --format=%as HASH`. Hash the file after its last edit, because any later change makes the manifest fail.
+
+5. Count what you have:
+
+   ```sh
+   python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --sayim
+   ```
+
+   On a three-text test corpus it prints:
+
+   ```
+   commit	gelistirme	1 texts	18 words
+   teknik	gelistirme	2 texts	92 words
+   ```
+
+   A bad row stops the run with exit 2 and names the row, for example `calibrate: manifest.tsv:4: date 2023-01-10 is not before 2022-11-30`. Repeat steps 2 to 5 until each register meets the targets in both parts.
+
+6. Take the baseline ([Output](#output)) and commit the JSON only:
+
+   ```sh
+   python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --cikti docs/calibration/tr-YYYYMMDD-SHA.json
+   ```
+
+7. Label the `tdk` sample ([`tdk` samples and labels](#tdk-samples-and-labels)):
+
+   ```sh
+   python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --tdk-ornek ~/yontu-derlem/insan/tdk-ornek.tsv
+   ```
+
+   Fill the `etiket` column, then run step 6 again with `--tdk-etiket ~/yontu-derlem/insan/tdk-ornek.tsv`.
+
+8. Check the 0.5 limit on the development part, then report the held-out part. Each prints the pairs above the limit and exits 1 when there is any. Lower those rules as the [G1 gate](#g1-gate) says:
+
+   ```sh
+   python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --sinir 0.5
+   python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --sinir 0.5 --bolum ayrilmis
+   ```
+
+9. Build the counter corpus ([Counter corpus](#counter-corpus)). Save one answer per file under `karsi/teknik/` or `karsi/commit/`, then write its manifest the same way. The arguments are the path, the register, the model, the date and the prompt id:
+
+   ```sh
+   cd ~/yontu-derlem/karsi
+   python3 -c 'import hashlib,sys; p,r,m,d,q=sys.argv[1:]; print("\t".join([p,r,"tr",m,d,q,hashlib.sha256(open(p,"rb").read()).hexdigest()]))' teknik/teknik-01-a.txt teknik MODEL-ID 2026-12-05 teknik-01 >> manifest.tsv
+   cd -
+   ```
+
+   `--sayim` reads only a human corpus. Check the counter manifest:
+
+   ```sh
+   python3 -c 'import sys; sys.path.insert(0, "scripts"); import calibrate; print(len(calibrate.read_manifest(sys.argv[1], karsi=True)), "answers OK")' ~/yontu-derlem/karsi
+   ```
+
+10. Go through the [G1 gate](#g1-gate) table. Separation has no command yet, so that row waits.
+
 ## G1 gate
 
 The "Turkish done" gate reads these measures for `teknik` and `commit`:
