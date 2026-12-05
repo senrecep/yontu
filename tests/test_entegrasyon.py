@@ -270,6 +270,14 @@ class Install(unittest.TestCase):
         self.assertIn("cp -RL " + EN + " ", out)
         self.assertIn("YONTU_ENGLISH_MCP_TOOLS=full", out)
         self.assertIn("all 6", out)
+        # --copy: the MCP hint runs the copy, and the plugin is offered instead of the folder
+        dest = os.path.join(self.home, ".claude", "skills", "yontu-english")
+        self.assertIn('python3 "' + os.path.join(dest, "scripts", "yontu_english") + '" mcp', out)
+        self.assertNotIn('python3 "' + EN, out)
+        self.assertIn("instead of this skill folder, not with it", out)
+        self.assertIn("or the skill is listed twice", out)
+        out = self.sh("--claude", "--copy", "--profile", "full")[1]
+        self.assertIn('python3 "' + os.path.join(self.home, ".claude", "skills", "yontu", "scripts", "yontu") + '" mcp', out)
         code, out, _ = self.sh("--skill=yontu-english", "--all", "--profile=full")
         self.assertEqual(code, 0, out)
         for name in ("codex/config.english.toml", "gemini-cli/settings.english.json"):

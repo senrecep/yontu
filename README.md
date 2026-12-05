@@ -139,6 +139,8 @@ pipx install yontu-english               # CLI and MCP server, once it is on PyP
 scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
 ```
 
+Use the plugin or the skill folder in Claude Code, not both, or the skill is listed twice.
+
 ## Tools
 
 | MCP tool | What it does |

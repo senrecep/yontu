@@ -129,6 +129,8 @@ pipx install yontu-english               # CLI ve MCP sunucusu, PyPI'a çıkınc
 scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
 ```
 
+Claude Code'da eklentiyi ya da skill klasörünü kurun, ikisini birden kurmayın. İkisi birden kurulursa skill iki kez listelenir.
+
 ## Araçlar
 
 | MCP aracı | Ne yapar |

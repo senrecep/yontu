@@ -130,7 +130,7 @@ target() {
 hook_config() {
 	if [ "$skill" = yontu-english ]; then
 		case "$1" in
-		claude) echo "the plugin: /plugin install yontu-english@yontu (post-edit only)" ;;
+		claude) echo "none outside the plugin. /plugin install yontu-english@yontu brings the skill, hook and MCP server: use it instead of this skill folder, not with it" ;;
 		*) echo "none (yontu-english has a hook only in the Claude Code plugin)" ;;
 		esac
 		return
@@ -146,9 +146,11 @@ hook_config() {
 }
 
 mcp_config() {
+	run_src=$src
+	[ "$copy" -eq 1 ] && run_src=$2
 	if [ "$skill" = yontu-english ]; then
 		case "$1" in
-		claude) echo "run: claude mcp add yontu-english -- python3 \"$src/scripts/yontu_english\" mcp" ;;
+		claude) echo "run: claude mcp add yontu-english -- python3 \"$run_src/scripts/yontu_english\" mcp" ;;
 		codex) echo "codex/config.english.toml -> ~/.codex/config.toml" ;;
 		gemini) echo "gemini-cli/settings.english.json -> ~/.gemini/settings.json" ;;
 		*) echo "README.md, yontu-english section: the yontu entry with yontu-english mcp" ;;
@@ -156,7 +158,7 @@ mcp_config() {
 		return
 	fi
 	case "$1" in
-	claude) echo "run: claude mcp add yontu -- python3 \"$src/scripts/yontu\" mcp" ;;
+	claude) echo "run: claude mcp add yontu -- python3 \"$run_src/scripts/yontu\" mcp" ;;
 	codex) echo "codex/config.toml -> ~/.codex/config.toml" ;;
 	cursor) echo "cursor/mcp.json -> ~/.cursor/mcp.json" ;;
 	gemini) echo "gemini-cli/settings.json -> ~/.gemini/settings.json" ;;
@@ -218,15 +220,19 @@ for agent in $agents; do
 	echo "$agent:"
 	echo "  hook: $(hook_config "$agent")"
 	if [ "$profile" = full ]; then
-		echo "  mcp:  $(mcp_config "$agent")"
+		echo "  mcp:  $(mcp_config "$agent" "$(target "$agent")")"
 	fi
 done
 echo
-echo "The configs call '$cli'. Without a pip install, use 'python3 \"$src/scripts/$script\"'"
+if [ "$copy" -eq 1 ]; then
+	echo "The configs call '$cli'. Without a pip install, use 'python3 \"<skill folder above>/scripts/$script\"'"
+else
+	echo "The configs call '$cli'. Without a pip install, use 'python3 \"$src/scripts/$script\"'"
+fi
 echo "in its place, followed by 'hook ...' or 'mcp'."
 if [ "$profile" = full ]; then
 	echo "The MCP server lists 3 tools. Set $tools=full in its env for all $nfull."
 	echo "In Claude Code the plugin gives all of this: /plugin marketplace add senrecep/yontu"
-	[ "$skill" = yontu ] || echo "then /plugin install yontu-english@yontu"
+	[ "$skill" = yontu ] || echo "then /plugin install yontu-english@yontu, in place of the skill folder and the claude mcp add line, or the skill is listed twice"
 fi
 exit "$status"
