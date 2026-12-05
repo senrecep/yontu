@@ -338,10 +338,6 @@ def t_guide(args):
     return note + _outline(text, topic)
 
 
-def _SCHEMA_KEYS():
-    return {t["name"]: set(t["inputSchema"]["properties"]) for t in all_tools()}
-
-
 HANDLERS = {"lint_text": t_lint, "fix_text": t_fix, "compare_texts": t_compare,
             "text_stats": t_stats, "explain_rule": t_explain, "list_profiles": t_list,
             "get_profile": t_profile, "get_style_guide": t_guide, "lang_report": t_lang}
@@ -433,31 +429,51 @@ def _error(mid, code, message):
 
 
 class Server(object):
-    def __init__(self):
+    """JSON-RPC session. The arguments let another package serve its own tool set over the
+    same transport (contracts/README.md); None means this module's own value:
+    handlers HANDLERS, tools tools() (called with None for tools/list and "full" for argument
+    checks), prompts PROMPTS (only yontu's own prompts have text, so another package passes []),
+    info {"name", "title", "version", "instructions"}."""
+
+    def __init__(self, handlers=None, tools=None, prompts=None, info=None):
         self.protocol = PROTOCOLS[0]
+        self._handlers, self._tools, self._prompts, self._info = handlers, tools, prompts, info
+
+    def _get(self):
+        """(handlers, tools, prompts, info), each resolved when used, so module defaults stay live."""
+        info = self._info or {"name": "yontu", "title": "yontu", "version": __version__,
+                              "instructions": INSTRUCTIONS}
+        return (HANDLERS if self._handlers is None else self._handlers,
+                self._tools or tools, PROMPTS if self._prompts is None else self._prompts, info)
 
     def initialize(self, params):
+        info = self._get()[3]
         asked = params.get("protocolVersion")
         self.protocol = asked if asked in PROTOCOLS else PROTOCOLS[0]
+        caps = {"tools": {"listChanged": False}}
+        if self._get()[2]:  # a server with no prompts does not advertise them
+            caps["prompts"] = {"listChanged": False}
         return {"protocolVersion": self.protocol,
-                "capabilities": {"tools": {"listChanged": False},
-                                 "prompts": {"listChanged": False}},
-                "serverInfo": {"name": "yontu", "title": "yontu", "version": __version__},
-                "instructions": INSTRUCTIONS}
+                "capabilities": caps,
+                "serverInfo": {"name": info["name"], "title": info["title"],
+                               "version": info["version"]},
+                "instructions": info["instructions"]}
 
     def call_tool(self, params):
+        handlers, list_tools = self._get()[:2]
         name = params.get("name")
-        if not isinstance(name, str) or name not in HANDLERS:
+        if not isinstance(name, str) or name not in handlers:
             raise RpcError(-32602, "unknown tool: %s" % (name,))
         args = params.get("arguments") or {}
         if not isinstance(args, dict):
             raise RpcError(-32602, "arguments must be an object")
         try:
-            known = _SCHEMA_KEYS().get(name)
+            known = dict((t["name"], set(t["inputSchema"]["properties"]))
+                         for t in list_tools("full")).get(name)
             extra = sorted(k for k in args if known is not None and k not in known)
             if extra:  # inputSchema says additionalProperties: false
                 raise ToolError("unknown argument: %s" % ", ".join(extra))
-            data = HANDLERS[name](args)
+            data = handlers[name](args)
         except (ToolError, ValueError) as exc:
             return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
         if isinstance(data, str):
@@ -470,8 +486,8 @@ class Server(object):
 
     def get_prompt(self, params):
         name = params.get("name")
-        spec = [p for p in PROMPTS if p["name"] == name]
-        if not spec:
+        spec = [p for p in self._get()[2] if p["name"] == name]
+        if not spec or self._prompts is not None:  # prompt_text builds only yontu's prompts
             raise RpcError(-32602, "unknown prompt: %s" % name)
         args = params.get("arguments") or {}
         try:
@@ -487,11 +503,11 @@ class Server(object):
         if method == "ping":
             return {}
         if method == "tools/list":
-            return {"tools": tools()}
+            return {"tools": self._get()[1](None)}
         if method == "tools/call":
             return self.call_tool(params)
         if method == "prompts/list":
-            return {"prompts": PROMPTS}
+            return {"prompts": self._get()[2]}
         if method == "prompts/get":
             return self.get_prompt(params)
         raise RpcError(-32601, "method not found: %s" % method)
@@ -527,15 +543,15 @@ class Server(object):
         except RpcError as exc:
             return _error(mid, exc.code, exc.message)
         except Exception as exc:
-            sys.stderr.write("yontu mcp: %s failed: %r\n" % (method, exc))
+            sys.stderr.write("%s mcp: %s failed: %r\n" % (self._get()[3]["name"], method, exc))
             return _error(mid, -32603, "internal error")
 
 
-def serve(inp=None, out=None):
+def serve(inp=None, out=None, server=None):
     """Read newline-delimited JSON-RPC from inp (bytes), write responses to out (bytes)."""
     inp = inp or sys.stdin.buffer
     out = out or sys.stdout.buffer
-    server = Server()
+    server = server or Server()
     while True:
         raw = inp.readline()
         if not raw:

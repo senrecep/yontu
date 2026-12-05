@@ -30,6 +30,15 @@ def load(path):
         return json.load(fh)
 
 
+def description(path):
+    """The folded `description: >-` value of a SKILL.md front matter, joined into one line."""
+    with io.open(path, encoding="utf-8") as fh:
+        rows = fh.read().split("\n---\n", 1)[0].split("\n")
+    start = rows.index("description: >-") + 1
+    end = next(i for i in range(start, len(rows)) if not rows[i].startswith("  "))
+    return " ".join(r.strip() for r in rows[start:end])
+
+
 def shipped_json():
     files = glob.glob(os.path.join(ROOT, "integrations", "*", "*.json"))
     files += [os.path.join(ROOT, p) for p in (
@@ -99,6 +108,15 @@ class Files(unittest.TestCase):
                     self.assertIn('"mcp"', flat, path)
                     self.assertIn("yontu", flat, path)
         self.assertGreaterEqual(found, 10)
+
+    def test_skill_descriptions(self):
+        skills = glob.glob(os.path.join(ROOT, "skills", "*", "SKILL.md"))
+        self.assertTrue(skills)
+        for path in skills + [os.path.join(EN, "SKILL.md")]:
+            with self.subTest(path=os.path.relpath(path, ROOT)):
+                self.assertLess(len(description(path)), 1024)  # the agent skill spec limit
+        first = description(os.path.join(ROOT, "skills", "yontu", "SKILL.md")).split(". ", 1)[0]
+        self.assertIn("Türkçe", first)
 
     def test_no_em_dash(self):
         for path in shipped_json() + glob.glob(os.path.join(ROOT, "integrations", "*", "*.md")):

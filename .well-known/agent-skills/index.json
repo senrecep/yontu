@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "yontu",
-      "description": "Use when writing, editing, translating or reviewing Turkish text: flags and simplifies AI and translation patterns (humanizer), checks TDK spelling and punctuation, fits the text to its genre (academic, news, blog, e-mail, legal, UI, social), and tightens wordy phrasing without changing the meaning. Türkçe metni yontar: yapay zekâ izlerini gider, TDK yazım ve noktalamasını denetler, metni türüne uydurur.",
+      "description": "Turkish text only (Turkish with English technical terms included). Use when writing, editing, translating or reviewing Turkish text: flags and simplifies AI and translation patterns (humanizer), checks TDK spelling and punctuation, fits the text to its genre (academic, news, blog, e-mail, legal, UI, social), and tightens wordy phrasing without changing the meaning. Türkçe metni yontar: yapay zekâ izlerini gider, TDK yazım ve noktalamasını denetler, metni türüne uydurur.",
       "files": [
         "SKILL.md",
         "references/ai-oruntuleri.md",

@@ -255,6 +255,19 @@ class InProcess(unittest.TestCase):
         self.assertIn("ai-oruntuleri", str(cm.exception))
         self.assertNotIn("turler/", str(cm.exception))
 
+    def test_foreign_server_seam(self):
+        def ask(s, method, params=None):
+            return s.handle({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or {}})
+        s = mcp.Server({}, lambda mode: [], [{"name": "tighten", "description": "x"}],
+                       {"name": "x", "title": "x", "version": "0", "instructions": ""})
+        self.assertEqual(ask(s, "tools/list")["result"], {"tools": []})
+        self.assertEqual(ask(s, "prompts/get", {"name": "tighten"})["error"]["code"], -32602)
+        self.assertEqual(ask(s, "prompts/get", {"name": "yogunlastir"})["error"]["code"], -32602)
+        self.assertIn("prompts", ask(s, "initialize")["result"]["capabilities"])
+        s = mcp.Server({}, lambda mode: [], [], s._info)
+        self.assertNotIn("prompts", ask(s, "initialize")["result"]["capabilities"])
+        self.assertIn("prompts", ask(mcp.Server(), "initialize")["result"]["capabilities"])
+
     def test_internal_error(self):
         s = mcp.Server()
         with mock.patch.object(s, "dispatch", side_effect=RuntimeError("x")), \

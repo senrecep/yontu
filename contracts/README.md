@@ -16,8 +16,17 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.textutil.LineIndex` | `(text)` | 0.1.0 |
 | `yontu.textutil.nfc` | `(text)` | 0.1.0 |
 | `yontu.fidelity.number_keys` | `(raw)` | 0.1.0 |
+| `yontu.mcp.Server` | `(handlers=None, tools=None, prompts=None, info=None)` | 0.4.0 |
+| `yontu.mcp.serve` | `(inp=None, out=None, server=None)` | 0.4.0 |
+| `yontu.hook.base_dir` | `(payload)` | 0.2.0 |
+| `yontu.hook.read_only_tool` | `(payload)` | 0.2.0 |
+| `yontu.hook.edited_paths` | `(payload)` | 0.2.0 |
+| `yontu.hook.disabled` | `(dirs)` | 0.2.0 |
+| `yontu.hook.post_edit_output` | `(fmt, payload, msg)` | 0.2.0 |
 
 "Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
+
+`yontu.mcp.Server` and `serve` carry the JSON-RPC transport: a package passes its own `handlers` (tool name to a function of the arguments dict; a `ValueError` becomes a tool result with `isError`), `tools` (a function of `mode`: `None` returns the default set, `"full"` returns every schema), `prompts` (`[]`: only yontu's own prompts have text, and a server with no prompts does not advertise the capability) and `info` (`name`, `title`, `version`, `instructions`). The `yontu.hook` names read an agent's hook payload, check the shared kill switches (`YONTU_DISABLE`, `.yontu-ignore`) and shape the post-edit reply per agent; none of them holds Turkish text.
 
 `yontu.lang_report` returns the report described in [docs/lang-report.md](../docs/lang-report.md); `tests/test_lang_report.py` checks it. Other packages read the language of a sentence only through that report.
 
@@ -40,6 +49,26 @@ A language package does not define its own `share`, `english` or `_english_spans
 | 1 | 0.4.0 |
 
 When it changes, the commit is `feat!:`, and the same pull request updates this table, the allowlist, the dependent package's required value and its `yontu` lower bound; both packages ship in the same release PR. Adding a name does not change `SEAM_API`, but its "Since" raises the lower bound of any package that imports it.
+
+## Identifiers
+
+Every name a user or an agent sees, per package. The two packages never share one, except the kill switches noted in the table.
+
+| Surface | yontu | yontu-english |
+|---|---|---|
+| PyPI package, CLI | `yontu` | `yontu-english` |
+| Import name | `yontu` | `yontu_english` |
+| MCP Registry | `io.github.senrecep/yontu` | `io.github.senrecep/yontu-english` |
+| MCP server key and `serverInfo.name` | `yontu` | `yontu-english` |
+| Full tool list variable | `YONTU_MCP_TOOLS` | `YONTU_ENGLISH_MCP_TOOLS` |
+| Config file | `.yontu.json` | `.yontu-english.json` |
+| Disable comment | `yontu-disable` family | `yontu-english-disable` family |
+| Hook kill switch | `YONTU_DISABLE`, `.yontu-ignore` | `YONTU_DISABLE` and `.yontu-ignore` turn off both packages; `YONTU_ENGLISH_DISABLE` and `.yontu-english-ignore` turn off only yontu-english |
+| Hook level | `YONTU_HOOK_LEVEL` | `YONTU_ENGLISH_HOOK_LEVEL` |
+| Stop mode | `YONTU_STOP_MODE` | none: yontu-english has no Stop hook |
+| Release tag | `vX.Y.Z` | `yontu-english-vX.Y.Z` |
+| Skill zip | `yontu-skill.zip` | `yontu-english-skill.zip` |
+| Claude Code plugin | `yontu`, `yontu-lite` | `yontu-english` |
 
 ## Schemas and policy
 

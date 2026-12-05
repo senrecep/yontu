@@ -45,7 +45,9 @@ class IzinListesi(unittest.TestCase):
             self.assertNotIn("._", name, "private names are never allowed: " + name)
             obj = _resolve(name)
             self.assertEqual(str(inspect.signature(obj)), sig, name)
-            self.assertLessEqual(_version(since), _version(yontu.__version__), name)
+            # "Since" is a shipped release or the next one, which the SEAM_API table names
+            nxt = _version(_table("SEAM_API")[-1][1])
+            self.assertLessEqual(_version(since), max(_version(yontu.__version__), nxt), name)
 
     def test_forbidden_names_are_not_allowed(self):
         allowed = set(r[0] for r in _table("Allowlist"))
