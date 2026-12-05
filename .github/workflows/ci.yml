@@ -42,6 +42,11 @@ jobs:
           python skills/yontu/scripts/yontu lint README.tr.md
           python skills/yontu/scripts/yontu lint skills/yontu/SKILL.md
 
+      - name: Lint own English docs
+        run: |
+          python english/yontu-english/scripts/yontu_english lint english/yontu-english/SKILL.md
+          python english/yontu-english/scripts/yontu_english lint english/yontu-english/README.md
+
   test-py39:
     # Ubuntu runner images no longer ship 3.9; use the official image.
     name: Test (Python 3.9, container)
