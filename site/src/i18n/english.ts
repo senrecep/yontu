@@ -1,6 +1,7 @@
 // Text for /english/, the yontu English product page. English only.
 // Terminal output below is real: yontu-english 0.0.0 run from the repository
 // checkout on the sample shown on the page, with the command as shown.
+import type { Segment } from './samples';
 
 export const en = {
   htmlLang: 'en',
@@ -12,6 +13,7 @@ export const en = {
   brand: 'yontu English',
   home: 'yontu English home',
   turkishLink: 'Checking Turkish? Use yontu',
+  turkishLinkShort: 'Turkish',
   copy: 'Copy',
   copied: 'Copied',
 
@@ -46,8 +48,13 @@ export const en = {
     'Thresholds follow the register: docs, commit or blog. Pass one with --register, or let the linter detect it; text it cannot place falls back to neutral.',
 
   sampleTitle: 'One file, before and after',
-  sampleBefore: 'notes.md',
-  sampleAfter: 'notes-new.md',
+  sampleBefore: 'Before: notes.md',
+  sampleAfter: 'After: notes-new.md',
+  legendDrop: 'dropped in the rewrite',
+  legendRule: 'rule the linter reported',
+  sampleKept:
+    'Kept: the parser, the cache and the reason it skips files. Dropped: the comment on significance, the aside, two wordy phrases and the chatbot sign-off. The rewrite adds no fact.',
+  sampleSource: 'Output from yontu-english 0.0.0, run from the repository checkout.',
 
   gateTitle: 'The fidelity gate',
   gateBody:
@@ -75,18 +82,35 @@ export const en = {
       code: 'git clone https://github.com/senrecep/yontu\ncd yontu\npython3 english/yontu-english/scripts/yontu_english lint README.md',
     },
   ],
-  pipNote: 'The package is not on PyPI yet. pip install yontu-english will work after the first release.',
+  // Split around the command, so the page can set it as code.
+  pipNote: ['The package is not on PyPI yet. ', 'pip install yontu-english', ' will work after the first release.'],
 
   footerLicense: 'MIT license',
   footerLinks: { repo: 'GitHub', readme: 'README', turkish: 'yontu for Turkish' },
 };
 
-export const sample = {
-  before: [
-    '# Release notes',
-    'The new parser serves as the backbone of the build, highlighting its importance for the team. It\'s important to note that the cache is able to skip unchanged files due to the fact that it hashes each input.',
-    'I hope this helps! Let me know if you have any other questions.',
+// The text of notes.md, split so the page can strike the dropped phrases.
+// Joined, each paragraph is the file's line that lintBefore reports on.
+const before: Segment[][] = [
+  [{ t: '# Release notes' }],
+  [
+    { t: 'The new parser ' },
+    { t: 'serves as the backbone', drop: true },
+    { t: ' of the build' },
+    { t: ', highlighting its importance for the team', drop: true, rule: 'EAI-03' },
+    { t: '. ' },
+    { t: 'It\'s important to note that ', drop: true, rule: 'EAI-07' },
+    { t: 'the cache ' },
+    { t: 'is able to', drop: true, rule: 'EDN-05' },
+    { t: ' skip unchanged files ' },
+    { t: 'due to the fact that', drop: true, rule: 'EDN-02' },
+    { t: ' it hashes each input.' },
   ],
+  [{ t: 'I hope this helps! Let me know if you have any other questions.', drop: true, rule: 'EAI-09' }],
+];
+
+export const sample = {
+  before,
   after: ['# Release notes', 'The new parser is the core of the build. The cache skips unchanged files because it hashes each input.'],
 };
 
