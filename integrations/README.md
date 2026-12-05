@@ -39,7 +39,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 - Server name `yontu-english`. It lists `lint_text`, `compare_texts` and `get_style_guide`, the same names as yontu, so the agent must keep tools apart by server; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
 - Files: `codex/config.english.toml`, `gemini-cli/settings.english.json`, `opencode/opencode.english.json`. For any other agent, copy its yontu MCP entry, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp`.
 - Hook: Claude Code post-edit only, through the `yontu-english` plugin. No Stop hook and no hook files for other agents.
-- Skill: `scripts/install.sh --skill yontu-english` or `npx skills add https://github.com/senrecep/yontu/tree/main/english/yontu-english` (a local clone path to that folder was tested; the GitHub URL form was not). `npx skills add senrecep/yontu` offers only the yontu skill, since it does not look under `english/`.
+- Skill: `scripts/install.sh --skill yontu-english` or `npx skills add https://github.com/senrecep/yontu/tree/main/english/yontu-english` (a local clone path to that folder was tested; the GitHub URL form was not). Before the `.well-known/agent-skills/yontu-english` link existed, `npx skills add senrecep/yontu` offered only the yontu skill; what it offers now is not tested.
 
 ## Status per agent
 

@@ -32,7 +32,7 @@ Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokeni
 
 ## yontu-english
 
-The English package, measured the same way on 2026-12-05. Tool names carry the `mcp__plugin_yontu-english_yontu-english__` prefix of the `yontu-english` plugin.
+The English package, measured the same way on 2026-12-05. Tool names are counted with the plugin's server prefix, `mcp__plugin_yontu-english_yontu-english__`; the count is the same if Claude Code rewrites the hyphens.
 
 | Layer | Loads | Tokens |
 |---|---|---|
