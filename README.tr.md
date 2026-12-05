@@ -125,7 +125,7 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lit
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası kancası
-pipx install yontu-english               # CLI ve MCP sunucusu, PyPI'a çıkınca
+pipx install yontu-english               # CLI ve MCP sunucusu
 scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
 ```
 

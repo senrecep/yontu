@@ -41,6 +41,6 @@ Merge `hooks.settings.json` into the same settings file.
 ## Status
 
 - `settings.json`: `gemini mcp list` shows `yontu ... Connected` in a trusted folder.
-- `settings.english.json` shape: `gemini mcp list` shows `yontu-english ... Connected` next to `yontu` (Gemini CLI 0.68.0, 2026-12-05, isolated `HOME`, with `python3 <checkout>/english/yontu-english/scripts/yontu_english` in place of `yontu-english`, since the package is not on PyPI yet).
+- `settings.english.json` shape: `gemini mcp list` shows `yontu-english ... Connected` next to `yontu` (Gemini CLI 0.68.0, 2026-12-05, isolated `HOME`, with `python3 <checkout>/english/yontu-english/scripts/yontu_english` in place of `yontu-english`, since the package was not on PyPI then).
 - Extension: `gemini extensions validate` passes, and `gemini mcp list` shows `yontu ... Connected` with the extension linked (Gemini CLI 0.58.0, 2026-11-06).
 - Hook field names (`tool_input`, `prompt_response`, `stop_hook_active`, `hookSpecificOutput.additionalContext`, `decision: deny`) and tool names `write_file`, `replace`: read from the Gemini CLI 0.58.0 source. Not run in a live session.

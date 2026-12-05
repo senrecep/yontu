@@ -135,7 +135,7 @@ Context cost: about 210 tokens always on for the full plugin before its MCP tool
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit hook
-pipx install yontu-english               # CLI and MCP server, once it is on PyPI
+pipx install yontu-english               # CLI and MCP server
 scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
 ```
 
