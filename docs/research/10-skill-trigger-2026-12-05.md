@@ -17,6 +17,7 @@ Date of both runs: 2026-12-05. This note records how often Claude Code loads the
 - 3 runs per prompt, 60 runs per arm, run one after another within each arm. The two arms ran in parallel, both starting at about 15:17 local time.
 - Each run is `claude -p` with `--output-format stream-json`, `--model claude-opus-5-5` and one `--plugin-dir` per plugin.
 - A skill counts as loaded only when the stream has a `Skill` tool call and its matching result ("Launching skill: X").
+- Both plugins also bring MCP servers (`plugin:yontu:yontu` and `plugin:yontu-english:yontu-english`, with `lint_text`, `get_style_guide` and `compare_texts`), listed in every init event. The script does not count calls to them. A run where the model called those tools and never called `Skill` scores as none in the main table. "MCP-only runs" under Results gives those runs and the counts with them included.
 - Isolation: `--setting-sources ""` (no user plugins, skills, hooks or CLAUDE.md), `ENABLE_CLAUDEAI_MCP_SERVERS=false`, `YONTU_DISABLE=1`, `--disallowedTools Bash Edit Write NotebookEdit`, and a working directory outside the repo. Every run checks the init event and stops if any plugin, skill or MCP server is present that should not be there.
 - Categories per run: only the right skill, both skills, only the wrong skill, or none. For `mixed`, "both" is the full hit and "only right" means one of the two. In `negative`, any load is a false positive.
 
@@ -46,7 +47,7 @@ Counts are out of 15 runs per group (5 prompts x 3 runs).
 | negative | BASELINE | 0 | 0 | 0 | 15 | 0 false positives |
 | negative | AFTER | 0 | 0 | 0 | 15 | 0 false positives |
 
-Per prompt, runs with the expected load out of 3 (for `mixed`, runs with both skills):
+Per prompt, runs with the expected Skill load out of 3, MCP-only runs not counted (for `mixed`, runs with both skills):
 
 | Prompt | BASELINE | AFTER |
 |---|---|---|
@@ -65,17 +66,33 @@ Per prompt, runs with the expected load out of 3 (for `mixed`, runs with both sk
 
 No run loaded only the wrong skill, in any group or arm.
 
+### MCP-only runs
+
+In 6 runs the model called the plugin MCP tools directly and never called `Skill`, so the script scored them as none. All 6 are in the mixed group:
+
+- BASELINE: mixed-1 run 3 (`yontu-english` tools only), mixed-3 runs 1 and 2, mixed-4 run 1 (tools of both plugins).
+- AFTER: mixed-4 run 1 (tools of both plugins), mixed-5 run 1 (`yontu` tools only).
+
+If a run counts as using a plugin when it loaded the skill or called that plugin's MCP tools, the mixed group reads:
+
+| Group | Arm | Only right | Both | Only wrong | None | Rate |
+|---|---|---|---|---|---|---|
+| mixed | BASELINE | 3 | 6 | 0 | 6 | both 6/15, any 9/15 |
+| mixed | AFTER | 4 | 6 | 0 | 5 | both 6/15, any 10/15 |
+
+The tr, en and negative groups do not change: every MCP call there came in a run that also loaded the same plugin's skill.
+
 ## Findings
 
 1. The Turkish trigger rate did not drop after the description change: 8/15 before, 9/15 after. The per prompt changes (tr-3 up by 2, tr-4 down by 1) are within what 3 runs per prompt can show, so the honest reading is "no change", not "better".
 2. The English skill rarely loads: 2/15 in both arms, all from en-1, the prompt that asks to make text sound less like AI. Requests to tighten, shorten, edit or write English text did not load it. Its description did not change between the arms, so this is the `yontu-english` description, not a side effect of the `yontu` change.
-3. In the mixed group "both" rose from 3/15 to 5/15. With 3 runs per prompt this is a weak signal. The rate stays low: two thirds of mixed runs did not load both skills.
+3. In the mixed group, Skill loads of both rose from 3/15 to 5/15, but use of both plugins did not: counting MCP calls, "both" is 6/15 in each arm. The rise comes from the model reaching the same tools by another route (a Skill load instead of a direct MCP call), not from using both more often. Read it as no change. The rate stays low: 9 of 15 mixed runs in each arm did not use both plugins.
 4. No false positives on the 30 negative runs.
-5. In the AFTER mixed group the Turkish skill never loaded alone. The three single loads were all `yontu-english`, all on mixed-1 (an English paragraph to simplify, with the explanation asked in Turkish).
+5. In the AFTER mixed group the Turkish skill never loaded alone. The three single loads were all `yontu-english`, all on mixed-1 (an English paragraph to simplify, with the explanation asked in Turkish). One AFTER run (mixed-5 run 1) called only `yontu`'s MCP tools, without a Skill load.
 
 ## Recommendation
 
-The mixed group's "both" rate is low (5/15 after the change). The recommendation is to add one step to both SKILL.md files: in a mixed document, first run `yontu lint --lang-report`. The report lists which sentences are Turkish and which are English, so whichever skill loaded first can see that the other language is present and point to the other skill. This note does not change either SKILL.md.
+Use of both plugins in the mixed group is low and did not change with the description (6/15 in each arm, counting MCP calls). The recommendation is to add one step to both SKILL.md files: in a mixed document, first run `yontu lint --lang-report`. The report lists which sentences are Turkish and which are English, so whichever skill loaded first can see that the other language is present and point to the other skill. This note does not change either SKILL.md.
 
 The low English rate (finding 2) is a separate issue for the `yontu-english` description and is not part of this measurement's question.
 
