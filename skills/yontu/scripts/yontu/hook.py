@@ -65,11 +65,16 @@ def _turkish_findings(text, **kw):
     (engine.lang_units), or None when no Turkish or MIXED sentence shows Turkish evidence.
     The gate reads the linter's own sentence decision, so a Turkish sentence next to
     English ones is not skipped."""
+    def opens(units):
+        # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
+        return any(u["lang"] in ("tr", "mixed") and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])
+                   for u in units)
+    # the language report runs no rule, so an English file is turned away cheaply
+    if not opens(engine.lang_report(text)["spans"]):
+        return None
     res = engine.lint(text, lang_report=True, **kw)
     units = res["lang_report"]["spans"]
-    # a sentence with no evidence at all ("- Fixed bug") is tr by default: not enough to open
-    if not any(u["lang"] in ("tr", "mixed") and (u["evidence"]["tr"] or u["evidence"]["hard_tr"])
-               for u in units):
+    if not opens(units):
         return None
     # drop by the other languages, as engine._turkish_only does: a finding that starts between
     # sentences (the newline before a list marker) belongs to no unit and stays
