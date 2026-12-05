@@ -88,9 +88,11 @@ class KarisikSadakat(unittest.TestCase):
         for path in paths:
             once, sonra = pair(path)
             res = fidelity_en.compare(once, sonra)
-            self.assertIn(("SD-07", "error"), [(f["id"], f["level"]) for f in res["findings"]], path)
-            # "beş" -> "altı" is a Turkish number word: yontu.compare does not report a
-            # changed number word today (plan 03 facts), so no finding is expected for it
+            # the whole list: the changed Turkish sentence ("beş" -> "altı") adds no English
+            # finding, and the negation count is the English sentence's alone. yontu.compare
+            # does not report a changed number word today (plan 03 facts) either
+            self.assertEqual([(f["id"], f["level"], f["message"]) for f in res["findings"]],
+                             [("SD-07", "error", "Number of negations changed: 1 -> 0.")], path)
 
 
 if __name__ == "__main__":
