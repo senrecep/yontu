@@ -210,13 +210,16 @@ def _inside(path, folder):
 
 
 def guard(target, corpus):
-    """Corpus text may be written only inside the corpus directory, never into the repository."""
+    """Corpus text may be written only inside the corpus directory, never into the repository,
+    and never over an existing file: the manifest, a corpus text or labels already given."""
     t, c = os.path.realpath(target), os.path.realpath(corpus)
     if _inside(t, os.path.realpath(ROOT)):
         raise ValueError("refusing to write corpus text inside the repository: %s" % target)
     if t == c or not _inside(t, c):
         raise ValueError("corpus text goes only under the corpus directory %s, not %s"
                          % (corpus, target))
+    if os.path.lexists(target):
+        raise ValueError("refusing to overwrite %s; move it away or pick a new name" % target)
     return t
 
 

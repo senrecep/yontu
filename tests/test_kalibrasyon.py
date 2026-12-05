@@ -174,9 +174,17 @@ class TdkOrnek(unittest.TestCase):
         self.assertTrue(all("[[%s]]" % r["match"] in r["baglam"] and not r["etiket"] for r in rows))
         with io.open(self.out, encoding="utf-8") as fh:
             first = fh.read()
-        _run("--derlem", self.dir, "--tdk-ornek", self.out)
-        with io.open(self.out, encoding="utf-8") as fh:
+        again = os.path.join(self.dir, "etiket", "tdk-ornek-2.tsv")
+        self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", again), 0)
+        with io.open(again, encoding="utf-8") as fh:
             self.assertEqual(fh.read(), first)  # a rerun keeps the sample and its ids
+
+    def test_never_overwrites(self):
+        manifest = os.path.join(self.dir, "manifest.tsv")
+        for target in (manifest, os.path.join(self.dir, "yanlis.md")):
+            before = _sha(target)
+            self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", target), 2, target)
+            self.assertEqual(_sha(target), before, target)
 
     def test_refuses_targets_outside_the_corpus(self):
         other = tempfile.mkdtemp()
