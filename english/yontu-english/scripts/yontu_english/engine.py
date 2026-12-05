@@ -10,7 +10,7 @@ import re
 from yontu import lang_report
 from yontu.textutil import LineIndex, apply_mask, build_mask, code_spans, nfc, split_paragraphs
 
-from . import lang_en, profiles_en
+from . import lang_en, ozel_en, profiles_en
 
 LEVELS = {"info": 1, "warning": 2, "error": 3}
 LEVEL_NAMES = {1: "info", 2: "warning", 3: "error"}
@@ -274,6 +274,12 @@ def _run_rule(rule, ctx):
         return _run_regex(rule, ctx)
     if rule.kind in ("count", "density"):
         return _run_count(rule, ctx)
+    if rule.kind == "builtin":
+        out = []
+        for item in getattr(ozel_en, rule.get("builtin"))(rule, ctx):
+            start, end = item.pop("start"), item.pop("end")
+            out.append(_make(rule, ctx, start, end, **item))
+        return out
     raise ValueError("unknown rule kind: %s" % rule.kind)
 
 
