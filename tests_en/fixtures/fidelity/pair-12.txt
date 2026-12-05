@@ -1,0 +1,9 @@
+# in conclusion · blog
+=== before
+We moved the docs to the main repo.
+
+In conclusion, the move made reviews easier.
+=== after
+We moved the docs to the main repo.
+
+The move made reviews easier.

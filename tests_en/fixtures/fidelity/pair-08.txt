@@ -1,0 +1,5 @@
+# trailing participle · blog
+=== before
+The team rewrote the importer, highlighting their focus on speed.
+=== after
+The team rewrote the importer to make it faster.

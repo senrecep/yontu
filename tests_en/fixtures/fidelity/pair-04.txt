@@ -1,0 +1,5 @@
+# in terms of · docs
+=== before
+In terms of speed, the new reader is 3 times faster than the old one.
+=== after
+The new reader is 3 times faster than the old one.

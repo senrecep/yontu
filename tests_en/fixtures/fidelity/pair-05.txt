@@ -1,0 +1,5 @@
+# is able to · docs
+=== before
+The service is able to restart itself after a crash.
+=== after
+The service can restart itself after a crash.

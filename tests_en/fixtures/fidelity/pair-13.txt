@@ -1,0 +1,5 @@
+# negative parallelism · blog
+=== before
+It's not a framework, it's a small library with 2 functions.
+=== after
+It is a small library with 2 functions, not a framework.

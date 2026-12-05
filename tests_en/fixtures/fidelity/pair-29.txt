@@ -1,0 +1,9 @@
+# title case heading · docs
+=== before
+# Getting Started With The CLI
+
+On Monday I added a new install script.
+=== after
+# Getting started with the CLI
+
+On Monday I added a new install script.

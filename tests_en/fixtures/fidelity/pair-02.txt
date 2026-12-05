@@ -1,0 +1,5 @@
+# due to the fact that · docs
+=== before
+The build failed due to the fact that the cache was full.
+=== after
+The build failed because the cache was full.

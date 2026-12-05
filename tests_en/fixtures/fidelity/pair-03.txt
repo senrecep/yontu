@@ -1,0 +1,5 @@
+# wide range · docs
+=== before
+The parser supports a wide range of formats, including CSV and JSON.
+=== after
+The parser supports many formats, including CSV and JSON.

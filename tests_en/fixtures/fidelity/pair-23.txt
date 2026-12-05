@@ -1,0 +1,5 @@
+# name kept · blog
+=== before
+Last week Maria and I spent a lot of time talking about the new roadmap.
+=== after
+Last week Maria and I talked about the new roadmap.

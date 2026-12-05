@@ -1,0 +1,6 @@
+# bold labels · docs
+=== before
+- **Speed:** Builds run in parallel.
+- **Safety:** Each job runs in a sandbox.
+=== after
+Builds run in parallel, and each job runs in a sandbox.

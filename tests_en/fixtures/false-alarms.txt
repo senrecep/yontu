@@ -1,0 +1,13 @@
+# One case per line: rule id | text the rule must leave alone | text it must still catch.
+# Lines starting with # are comments. Every text here is written for the project.
+EAI-01 | The divers delve into the cave each summer to map it. | We delve into the intricate tapestry of ideas that showcase the meticulous craft behind every intricate detail.
+EAI-02 | The old mill stands at the edge of the village. | The bridge serves as a symbol of the town. The square stands as a reminder of its past.
+EAI-03 | We added the flag, reflecting on it later in the review. | We added the flag, highlighting our focus on safety.
+EAI-04 | The experts on the panel said the plan would fail. | Experts say the plan would fail.
+EAI-05 | The challenges of the first release are listed in the issue tracker. | Despite these challenges, the team kept going.
+EAI-07 | It is important to save your work before you close the editor. | It's important to note that the editor does not save your work.
+EAI-09 | This guide helps you set up the server. | I hope this helps you set up the server.
+EAI-11 | The release went well overall, with only one bug report. | We shipped the release last week.\n\nOverall, the release went well.
+EDN-01 | The steps are listed in order. | Run the steps in order to rebuild the cache.
+EDN-03 | The jacket comes in a wide range. | The jacket comes in a wide range of colors.
+EDN-05 | The parser is fast and able. | The parser is able to read large files.

@@ -1,0 +1,5 @@
+# code kept · docs
+=== before
+If you want to see all of the options, you can run `tool --help` in a terminal.
+=== after
+Run `tool --help` to see all options.

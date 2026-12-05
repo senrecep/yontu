@@ -1,0 +1,5 @@
+# modality kept · docs
+=== before
+The migration may take a few minutes on large databases.
+=== after
+On large databases the migration may take a few minutes.

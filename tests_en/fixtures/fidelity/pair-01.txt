@@ -1,0 +1,5 @@
+# wordy phrasing · docs
+=== before
+In order to install the tool, run the script at this point in time.
+=== after
+To install the tool, run the script now.

@@ -1,0 +1,9 @@
+# commit wordy · commit
+=== before
+feat(cache): add a size limit
+
+In order to keep disks from filling up, the cache now has a limit of 500 MB.
+=== after
+feat(cache): add a size limit
+
+The cache now stops at 500 MB to keep disks from filling up.

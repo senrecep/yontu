@@ -1,0 +1,5 @@
+# negation kept · docs
+=== before
+The tool will not delete files without asking.
+=== after
+The tool won't delete files without asking.
