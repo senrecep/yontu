@@ -1,6 +1,6 @@
 # Claude Code
 
-The repository root is a Claude Code plugin and a marketplace with two plugins: `yontu` (full) and `yontu-lite` (skill only).
+The repository root is a Claude Code plugin and a marketplace with three plugins: `yontu` (full), `yontu-lite` (skill only) and `yontu-english` (the English package, see below).
 
 ```
 /plugin marketplace add senrecep/yontu
@@ -24,13 +24,23 @@ The marketplace also lists `yontu-lite`: the skill alone, no MCP server, no hook
 /plugin install yontu-lite@yontu
 ```
 
-Install one of the two plugins, not both, or the skill is listed twice.
+Install `yontu` or `yontu-lite`, not both, or the skill is listed twice. `yontu-english` can sit next to either.
 
 Without the plugin system, `scripts/install.sh --claude --apply` links `skills/yontu` to `~/.claude/skills/yontu`. No MCP, no hooks.
 
 The two slash commands set `disable-model-invocation`, so their descriptions stay out of the model's skill listing. Run them by name.
 
 The MCP server lists 3 tools by default. Claude Code shows the model only listed tools, so for the other 6, add `"env": {"YONTU_MCP_TOOLS": "full"}` to the server entry in a hand-written MCP config to list all 9. The plugin's own `.mcp.json` uses the default.
+
+## yontu-english
+
+The `yontu-english` plugin is the English package from `english/yontu-english/`: the `yontu-english` skill, the `yontu-english` MCP server (`plugin:yontu-english:yontu-english` in `claude mcp list`) and one `PostToolUse` hook on `Write|Edit|MultiEdit`. It has no Stop hook and no slash commands. The server and the hook are declared in the marketplace entry itself, since the plugin has no `plugin.json`.
+
+```
+/plugin install yontu-english@yontu
+```
+
+It does not need `pip install yontu`: `english/yontu-english/scripts/yontu` links to `skills/yontu/scripts/yontu`, and Claude Code copies the link's target into its plugin cache. The hook reports only chatbot residue (`EAI-09`) by default; `YONTU_ENGLISH_HOOK_LEVEL=info` widens it. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns off this hook alone, and `YONTU_DISABLE=1` or `.yontu-ignore` turns off both packages. The server lists 3 tools; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
 
 ## Hooks without the plugin
 
@@ -70,5 +80,6 @@ Add to `~/.claude/settings.json` or `.claude/settings.json`, with your own path:
 - `yontu-lite` installed from a local marketplace in a clean config. `claude plugin details` shows one skill, about 129 tokens always on and 1.6k on invoke.
 - `claude --plugin-dir <copy> mcp list` shows `plugin:yontu:yontu ... Connected`.
 - `tests/test_hook.py` runs the exact argv from `hooks/hooks.json` with sample payloads.
+- `yontu-english` installed from a local marketplace (`claude plugin marketplace add ./`) in a clean config (2026-12-05, Claude Code 2.1.336). `claude plugin details` lists one skill (`yontu-english`), one hook and one MCP server; the `yontu` and `yontu-lite` details in the same config do not list `yontu-english`. The cached copy holds `scripts/yontu` as plain files, and with no `yontu` installed, `python3 -I <cache>/scripts/yontu_english mcp` answers `initialize` and `lint_text`, and the hook argv reports `EAI-09` on an edited `.md` file. `claude mcp list` shows `plugin:yontu-english:yontu-english ... Connected`, though for a local marketplace it runs the server from the checkout. An install from GitHub (`/plugin marketplace add senrecep/yontu`) is still to be run after merge.
 
 Note: `.mcp.json` sits at the root because plugins read it from there. When you open this repository itself as a project, Claude Code also offers that file as a project MCP server, where `${CLAUDE_PLUGIN_ROOT}` is not set. Decline it, or use `--plugin-dir .`.

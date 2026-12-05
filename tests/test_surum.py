@@ -61,6 +61,7 @@ class TestSurum(unittest.TestCase):
             market = os.path.join(tmp, ".claude-plugin", "marketplace.json")
             with open(market, encoding="utf-8") as fh:
                 data = json.load(fh)
+            data["plugins"] = [p for p in data["plugins"] if p.get("name") != "yontu-english"]
             data["plugins"].append({"name": "yontu-english", "version": "0.1.0"})
             with open(market, "w", encoding="utf-8") as fh:
                 json.dump(data, fh)

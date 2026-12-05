@@ -96,6 +96,23 @@ class Files(unittest.TestCase):
         self.assertEqual(pkg["transport"], {"type": "stdio"})
         self.assertEqual([a["value"] for a in pkg["packageArguments"]], ["mcp"])
 
+    @unittest.skipUnless(HAS_EN, "English package not present")
+    def test_english_plugin_entry(self):
+        plugins = load(os.path.join(ROOT, ".claude-plugin", "marketplace.json"))["plugins"]
+        entry = next(p for p in plugins if p["name"] == "yontu-english")
+        self.assertEqual(entry["source"], "./english/yontu-english")
+        self.assertEqual(entry["version"], yontu_english.__version__)
+        self.assertNotIn("skills", entry)
+        script = "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english"
+        self.assertEqual(entry["mcpServers"]["yontu-english"]["args"], [script, "mcp"])
+        # an entry without plugin.json is the manifest: a hooks file path validates but never runs
+        self.assertIsInstance(entry["hooks"], dict)
+        self.assertEqual(list(entry["hooks"]), ["PostToolUse"])
+        hook = entry["hooks"]["PostToolUse"][0]["hooks"][0]
+        self.assertEqual(hook["args"], [script, "hook", "--format", "claude", "--event", "post-edit"])
+        # the cached copy of the plugin finds yontu through this link
+        self.assertTrue(os.path.isfile(os.path.join(EN, "scripts", "yontu", "__init__.py")))
+
     def test_mcp_configs_start_the_server(self):
         found = 0
         for path in shipped_json():
