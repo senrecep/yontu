@@ -107,6 +107,19 @@ class OneDecision(Base):
                 self.assertIsNone(found, name)
         self.assertGreaterEqual(opened, 3)
 
+    def test_hook_drops_findings_in_unknown_units(self):
+        # the Turkish sentence opens the hook; "Fix the orjinal one." alone in its paragraph
+        # is UNKNOWN, so the YZ-01 engine.lint keeps there stays out of the hook
+        t = text("tr-en-belirsiz.md")
+        res = engine.lint(t, lang_report=True)
+        units = res["lang_report"]["spans"]
+        self.assertEqual([u["lang"] for u in units], ["tr", "en", "unknown"])
+        yz = [f for f in res["findings"] if f["id"] == "YZ-01"]
+        self.assertEqual(len(yz), 1)
+        self.assertTrue(covered(units, ("unknown",), yz[0]["start"]))
+        found = hook.lint_file(self.copy("tr-en-belirsiz.md"), "info")
+        self.assertEqual([f["id"] for f in found], ["BK-01"])
+
     def test_short_line_without_evidence_does_not_open_the_hook(self):
         # documented design: a sentence with no evidence either way is tr in lang_units
         # ("Kodu test ettik."), but the hook needs Turkish evidence to open
