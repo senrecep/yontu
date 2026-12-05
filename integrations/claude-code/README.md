@@ -18,7 +18,7 @@ The plugin gives you:
 
 ## Skill only
 
-The marketplace also lists `yontu-lite`: the skill alone, no MCP server, no hooks, no commands. It costs about 185 tokens of always-on context, against about 210 for the full plugin before its MCP server is counted (`claude plugin details`, Claude Code 2.1.336).
+The marketplace also lists `yontu-lite`: the skill alone, no MCP server, no hooks, no commands. It costs about 130 tokens of always-on context, against about 150 for the full plugin before its MCP server is counted (`claude plugin details`).
 
 ```
 /plugin install yontu-lite@yontu

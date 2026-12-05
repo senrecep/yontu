@@ -127,7 +127,7 @@ Config files, exact paths and what was tested on which version: [integrations/](
 
 `install.sh` is a dry run without `--apply` and writes only the skill folder. In Claude Code, install `yontu` or `yontu-lite`, not both; `yontu-english` can sit next to either.
 
-Context cost: about 210 tokens always on for the full plugin before its MCP tools, about 185 for lite, and about 4,000 tokens for a whole blog rewrite. Numbers, method and what loads when: [docs/CONTEXT.md](docs/CONTEXT.md).
+Context cost: about 150 tokens always on for the full plugin before its MCP tools, about 130 for lite, and about 3,900 tokens for a whole blog rewrite. Numbers, method and what loads when: [docs/CONTEXT.md](docs/CONTEXT.md).
 
 ## yontu English
 

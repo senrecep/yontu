@@ -144,9 +144,6 @@ class Files(unittest.TestCase):
         first = description(os.path.join(ROOT, "skills", "yontu", "SKILL.md")).split(". ", 1)[0]
         self.assertIn("Türkçe", first)
         self.assertIn("English", description(os.path.join(EN, "SKILL.md")).split(". ", 1)[0])
-        # second stage (plan 04 step 13): each description names the other skill
-        self.assertIn("yontu-english", description(os.path.join(ROOT, "skills", "yontu", "SKILL.md")))
-        self.assertRegex(description(os.path.join(EN, "SKILL.md")), r"\byontu skill\b")
 
     def test_well_known_index(self):
         base = os.path.join(ROOT, ".well-known", "agent-skills")

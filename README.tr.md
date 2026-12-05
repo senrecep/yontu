@@ -117,7 +117,7 @@ yontu-english için Claude Code'da düzenleme sonrası kancası olan `yontu-engl
 
 `install.sh`, `--apply` verilmezse yalnız ne yapacağını gösterir. Diske yalnız skill klasörünü yazar, ayarları elle eklemeniz gerekir. Claude Code'da `yontu` ve `yontu-lite` eklentilerinden yalnız birini kurun. `yontu-english` eklentisi ikisinin yanına da kurulabilir.
 
-Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lite yaklaşık 185 token tutar. Bir blog yazısını baştan sona yeniden yazmak toplam yaklaşık 4.000 token harcar. Sayılar, yöntem ve neyin ne zaman yüklendiği: [docs/CONTEXT.md](docs/CONTEXT.md).
+Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 150, lite yaklaşık 130 token tutar. Bir blog yazısını baştan sona yeniden yazmak toplam yaklaşık 3.900 token harcar. Sayılar, yöntem ve neyin ne zaman yüklendiği: [docs/CONTEXT.md](docs/CONTEXT.md).
 
 ## yontu English
 
