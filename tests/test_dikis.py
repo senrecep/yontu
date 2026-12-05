@@ -1,4 +1,5 @@
 """contracts/: the allowlist other packages may import, the schemas and the level policy."""
+import collections
 import importlib
 import importlib.util
 import inspect
@@ -50,8 +51,14 @@ class IzinListesi(unittest.TestCase):
         allowed = set(r[0] for r in _table("Allowlist"))
         for mod in ("yontu.engine", "yontu.ozel"):
             self.assertFalse([n for n in allowed if n.startswith(mod + ".")], mod)
-        for name in ("tr_lower", "split_sentences", "words", "ABBREVIATIONS", "syllables",
-                     "atesman"):
+        with io.open(os.path.join(CONTRACTS, "README.md"), encoding="utf-8") as fh:
+            body = fh.read().split("\n## Forbidden\n", 1)[1].split("\n## ", 1)[0]
+        line = next(l for l in body.split("\n") if l.startswith("- `yontu.textutil."))
+        names = re.findall(r"`(?:yontu\.textutil\.)?(\w+)`", line.split(":", 1)[0])
+        self.assertIn("tr_lower", names)
+        textutil = importlib.import_module("yontu.textutil")
+        for name in names:
+            self.assertTrue(hasattr(textutil, name), name)
             self.assertNotIn("yontu.textutil." + name, allowed)
 
     def test_seam_api_table(self):
@@ -101,8 +108,11 @@ class Semalar(unittest.TestCase):
         self.assertTrue(check.validate(dict(good, level="fatal"), self.form("detail")))
         self.assertTrue(check.validate(dict(good, line="3"), self.form("detail")))
         self.assertTrue(check.validate(dict(good, line=True), self.form("detail")))
-        with self.assertRaises(ValueError):
-            check.validate({}, {"oneOf": []})
+        for bad in ({"oneOf": []}, {"properties": {"a": {"minimum": 1}}},
+                    {"$ref": "#/$defs/a", "required": ["x"], "$defs": {"a": {}}},
+                    {"type": "int"}, {"$ref": "#/$defs/nope"}):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                check.validate({}, bad)
 
     def test_english_directive_is_not_read(self):
         def ids(text):
@@ -120,6 +130,13 @@ class Politika(unittest.TestCase):
         self.assertEqual(set(pol["layers"]), set(engine.LAYERS))
         self.assertEqual(set(pol["evidence"]), set(engine.EVIDENCE_CAP))
         lv = engine.LEVELS
+        for ev, cap in engine.EVIDENCE_CAP.items():
+            self.assertEqual(lv[pol["evidence"][ev]], cap, ev)
+        stub = collections.namedtuple("Stub", "layer evidence")
+        for layer in engine.LAYERS:  # every pair, also ones no rule uses yet (veri)
+            for ev in engine.EVIDENCE_CAP:
+                want = min(lv[pol["evidence"][ev]], lv[pol["layers"][layer]])
+                self.assertEqual(engine._cap(stub(layer, ev)), want, (layer, ev))
         for rule in engine.all_rules():
             want = min(lv[pol["evidence"][rule.evidence]], lv[pol["layers"][rule.layer]])
             # forcing error through config shows the ceiling and nothing else

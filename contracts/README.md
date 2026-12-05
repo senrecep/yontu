@@ -2,7 +2,7 @@
 
 The seams between yontu and packages built on it, such as `yontu-english`. A package outside `skills/yontu` may import from `yontu` only the names in the allowlist below. Everything else in `yontu` can change in any release.
 
-`tests/test_dikis.py` reads the tables in this file. It checks that every allowed name exists and that its signature matches the one written here, so a signature cannot change without this file and `SEAM_API` changing in the same pull request.
+`tests/test_dikis.py` reads the tables in this file. It checks that every allowed name exists and that its signature matches the one written here, so a signature cannot change without this file changing in the same pull request. Whether the change also needs a new `SEAM_API` value and a new "Since" is a review decision (see below); the test does not decide it.
 
 ## Allowlist
 
@@ -45,7 +45,7 @@ When it changes, the commit is `feat!:`, and the same pull request updates this 
 
 - [finding.schema.json](finding.schema.json): one lint finding, in the slim form (MCP `lint_text` default) and the detail form (CLI JSON, `yontu.lint()`, `lint_text` with `detail: true`). Extra keys are allowed, because builtin rules add their own.
 - [compare.schema.json](compare.schema.json): the result of `yontu.compare` and the `compare_texts` MCP tool.
-- [policy.json](policy.json): the level ceilings by evidence and by layer, for both languages. A finding's level is the lowest of the rule's level, its evidence ceiling and its layer ceiling. With two rule runners, this table is what keeps them from drifting apart.
+- [policy.json](policy.json): the level ceilings by evidence and by layer, for both languages. A finding's level starts at the rule's level, register, genre and config overrides may raise or lower it, and it is then capped at the lower of its evidence ceiling and its layer ceiling. With two rule runners, this table is what keeps them from drifting apart.
 - [check.py](check.py): a standard-library checker for the JSON Schema subset these files use.
 
 ## When to extract a shared core

@@ -28,16 +28,34 @@ def load(name):
         return json.load(fh)
 
 
-def validate(value, schema, root=None, path="$"):
-    """Errors as 'path: reason' strings; an empty list means the value conforms."""
-    root = root if root is not None else schema
+def check_keywords(schema, path="$"):
+    """Raise ValueError for a keyword, type name or $ref this checker does not handle,
+    anywhere in the schema, not only where a value happens to reach."""
     unknown = set(schema) - KNOWN
     if unknown:
         raise ValueError("%s: unsupported schema keywords: %s" % (path, ", ".join(sorted(unknown))))
+    if "$ref" in schema and set(schema) - {"$ref", "$schema", "$id", "$defs", "title", "description"}:
+        raise ValueError("%s: keywords beside $ref are not supported" % path)
+    names = schema.get("type", [])
+    bad = [n for n in (names if isinstance(names, list) else [names]) if n not in TYPES]
+    if bad:
+        raise ValueError("%s: unknown type %s" % (path, ", ".join(bad)))
+    subs = [("properties." + k, v) for k, v in schema.get("properties", {}).items()]
+    subs += [("$defs." + k, v) for k, v in schema.get("$defs", {}).items()]
+    subs += [(k, schema[k]) for k in ("items", "additionalProperties") if isinstance(schema.get(k), dict)]
+    for where, sub in subs:
+        check_keywords(sub, path + "." + where)
+
+
+def validate(value, schema, root=None, path="$"):
+    """Errors as 'path: reason' strings; an empty list means the value conforms."""
+    if root is None:
+        check_keywords(schema)
+        root = schema
     if "$ref" in schema:
         ref = schema["$ref"]
-        if not ref.startswith("#/$defs/"):
-            raise ValueError("%s: only local #/$defs/ references are supported" % path)
+        if not ref.startswith("#/$defs/") or ref[len("#/$defs/"):] not in root.get("$defs", {}):
+            raise ValueError("%s: unresolved $ref %s" % (path, ref))
         return validate(value, root["$defs"][ref[len("#/$defs/"):]], root, path)
     errors = []
     if "type" in schema:

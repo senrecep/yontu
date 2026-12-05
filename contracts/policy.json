@@ -1,5 +1,5 @@
 {
- "description": "Level ceilings for both rule runners. A finding's level is the lowest of the rule's level, its evidence ceiling and its layer ceiling. tests/test_dikis.py checks the tr rows against engine.resolve_level; the English test checks the en rows.",
+ "description": "Level ceilings for both rule runners. A finding's level starts at the rule's level, register, genre and config overrides may raise or lower it, and it is then capped at the lower of its evidence ceiling and its layer ceiling. tests/test_dikis.py checks the tr rows against engine.resolve_level; the English test checks the en rows.",
  "tr": {
   "evidence": {"hipotez": "info", "hakem": "warning", "veri": "warning", "kaynak": "error"},
   "layers": {"tdk": "error", "ai-iz": "warning", "stil": "warning", "yogunluk": "info"}
