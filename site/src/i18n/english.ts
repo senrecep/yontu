@@ -20,7 +20,6 @@ export const en = {
     'An offline, evidence-labelled AI-pattern and style linter for agent output, with a fidelity gate on rewrites. It is not an AI detector.',
   ctaLabel: 'Install in Claude Code',
   proof: ['Offline', 'Python 3.9 and later', 'standard library only', 'MIT license'],
-  heroDemoLabel: 'A real run',
 
   checksTitle: 'What it checks',
   checksIntro:

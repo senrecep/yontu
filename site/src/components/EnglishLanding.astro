@@ -46,8 +46,8 @@ const pluginCmd = t.routes[0].code;
           {t.proof.map((p) => <li>{p}</li>)}
         </ul>
       </div>
-      <figure class="tablet hero-run" aria-labelledby="hero-run-cap">
-        <figcaption id="hero-run-cap" class="vh">{t.heroDemoLabel}</figcaption>
+      {/* The sample section repeats this run next to its text, so screen readers hear it there once. */}
+      <figure class="tablet hero-run" aria-hidden="true">
         <Terminal cmd={lintBefore.cmd} lines={lintBefore.lines} summary={lintBefore.summary} />
       </figure>
     </div>
