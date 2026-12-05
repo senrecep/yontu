@@ -166,6 +166,21 @@ class PostEdit(Base):
         payload["tool_input"]["file_path"] = nested
         self.assertEqual(self.run_hook("claude", "post-edit", payload), {})
 
+    def test_bytes_are_bounded_per_call(self):
+        # every hook times out at 15 s, so one call lints at most MAX_TOTAL_BYTES across files
+        first, second = self.write("a.md", TDK_ERR), self.write("b.md", TDK_ERR)
+        patch = "*** Begin Patch\n*** Update File: a.md\n*** Update File: b.md\n*** End Patch\n"
+        payload = {"hook_event_name": "PostToolUse", "cwd": self.tmp, "tool_name": "apply_patch",
+                   "tool_input": {"command": patch}}
+        msg = self.run_hook("codex", "post-edit", payload)["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("yontu, b.md:", msg)
+        with mock.patch.object(hook, "MAX_TOTAL_BYTES", os.path.getsize(first) + 10):
+            msg = self.run_hook("codex", "post-edit", payload)["hookSpecificOutput"][
+                "additionalContext"]
+        self.assertIn("yontu, a.md:", msg)
+        self.assertNotIn("yontu, b.md:", msg)
+        self.assertTrue(os.path.getsize(second) > 10)
+
     def test_message_is_bounded(self):
         path = self.write("uzun.md", "\n\n".join([TDK_ERR] * 60))
         out = self.run_hook("claude", "post-edit", {

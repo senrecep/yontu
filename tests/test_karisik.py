@@ -238,6 +238,35 @@ class Gate(Base):
         found = hook.lint_file(self.write("en.md", t), "info")
         self.assertEqual([f["id"] for f in found], ["BK-01"])
 
+    def test_english_text_lints_only_the_turkish_paragraph(self):
+        # a long English file with one Turkish sentence used to cost a full lint plus a second
+        # language pass, past the 15 s hook timeout; only the opening paragraphs are linted now
+        en = ("The release script stops when the working tree has local changes.\n\n"
+              "```sh\nmake release   # tag it\n```\n\n") * 30
+        t = ("---\ntitle: Notes\n---\n" + en
+             + "<!-- yontu-disable SP-01 -->\n\nBu kısım tamam , ama burası değil .\n\n"
+             + "<!-- yontu-enable SP-01 -->\n\n" + en
+             + "<!-- yontu-disable-next-line BK-01 -->\nBurada birşey eksik , bakalım.\n\n"
+             + "Bu bölümde herşey yolunda , yalnızca tarih eksik.\n\n" + en)
+        calls = []
+        real = engine.lint
+
+        def spy(arg, **kw):
+            calls.append((arg, kw.get("lang_report")))
+            return real(arg, **kw)
+        with mock.patch.object(engine, "lint", spy):
+            found = hook.lint_file(self.write("en.md", t), "error")
+        self.assertEqual(len(calls), 1)
+        linted, report = calls[0]
+        self.assertFalse(report)
+        self.assertNotIn("release", linted)
+        self.assertLess(len(linted), len(t) // 10)
+        full = [(f["id"], f["start"], f["end"], f["line"], f["col"]) for f in real(t)["findings"]
+                if f["level"] == "error"]
+        self.assertEqual([(f["id"], f["start"], f["end"], f["line"], f["col"]) for f in found], full)
+        # the disable block hides the first paragraph, the next-line directive BK-01 only
+        self.assertEqual([f["id"] for f in found], ["SP-01", "BK-01", "SP-01"])
+
     def test_turkish_sentence_still_opens(self):
         t = "## CLI\n\nKurulum için pip yeterli , başka adım yok.\n"
         self.assertEqual([f["id"] for f in hook.lint_file(self.write("tr.md", t), "error")],
