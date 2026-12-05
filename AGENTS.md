@@ -20,7 +20,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `.claude-plugin/`, `hooks/`, `commands/` | Claude Code plugin, hooks and slash commands |
 | `docs/research/` | Dated background notes, not rule sources. Fix spelling only; keep the findings as dated |
 
-There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` and ships `SKILL.md` and `references/` inside the wheel. `english/yontu-english/scripts/yontu` is a link to that folder, so copies of the English package (plugin cache, skill zip, `install.sh --copy`) carry yontu; the English wheel lists its packages and leaves it out.
+There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` and ships `SKILL.md` and `references/` inside the wheel. `english/yontu-english/scripts/yontu` is a link to that folder, so copies of the English package (plugin cache, skill zip, `install.sh --copy`) carry yontu; the English wheel lists its packages and leaves it out. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`.
 
 ## Commands
 

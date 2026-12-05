@@ -40,7 +40,7 @@ The `yontu-english` plugin is the English package from `english/yontu-english/`:
 /plugin install yontu-english@yontu
 ```
 
-It does not need `pip install yontu`: `english/yontu-english/scripts/yontu` links to `skills/yontu/scripts/yontu`, and Claude Code copies the link's target into its plugin cache. The hook reports only chatbot residue (`EAI-09`) by default; `YONTU_ENGLISH_HOOK_LEVEL=info` widens it. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns off this hook alone, and `YONTU_DISABLE=1` or `.yontu-ignore` turns off both packages. The server lists 3 tools; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
+It does not need `pip install yontu`: `english/yontu-english/scripts/yontu` links to `skills/yontu/scripts/yontu`, and Claude Code copies the link's target into its plugin cache. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`. The hook reports only chatbot residue (`EAI-09`) by default; `YONTU_ENGLISH_HOOK_LEVEL=info` widens it. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns off this hook alone, and `YONTU_DISABLE=1` or `.yontu-ignore` turns off both packages. The server lists 3 tools; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
 
 ## Hooks without the plugin
 

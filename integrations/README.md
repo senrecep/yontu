@@ -35,7 +35,7 @@ GUI apps (Claude Desktop, some IDEs) often do not see your shell PATH. Use absol
 
 The English package `yontu-english` installs the same way, with its own names. It can sit next to yontu: each package lints only its own language.
 
-- Command: `yontu-english mcp` (`pipx install yontu-english`), or without an install `python3 /path/to/yontu/english/yontu-english/scripts/yontu_english mcp`. That folder holds a `scripts/yontu` link to `skills/yontu/scripts/yontu`, so no `yontu` install is needed either.
+- Command: `yontu-english mcp` (`pipx install yontu-english`), or without an install `python3 /path/to/yontu/english/yontu-english/scripts/yontu_english mcp`. That folder holds a `scripts/yontu` link to `skills/yontu/scripts/yontu`, so no `yontu` install is needed either. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`.
 - Server name `yontu-english`. It lists `lint_text`, `compare_texts` and `get_style_guide`, the same names as yontu, so the agent must keep tools apart by server; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
 - Files: `codex/config.english.toml`, `gemini-cli/settings.english.json`, `opencode/opencode.english.json`. For any other agent, copy its yontu MCP entry, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp`.
 - Hook: Claude Code post-edit only, through the `yontu-english` plugin. No Stop hook and no hook files for other agents.

@@ -73,6 +73,28 @@ class Paket(unittest.TestCase):
         self.assertIn('packages = ["yontu_english", "yontu_english.skill"]',
                       read("english", "yontu-english", "pyproject.toml"))
 
+    def test_clone_without_symlinks_falls_back_to_the_sibling(self):
+        # core.symlinks=false turns scripts/yontu into a text file; a checkout still runs
+        import shutil
+        import tempfile
+        tmp = tempfile.mkdtemp()
+        try:
+            scripts = os.path.join(tmp, "english", "yontu-english", "scripts")
+            shutil.copytree(os.path.join(EN, "scripts", "yontu_english"), os.path.join(scripts, "yontu_english"),
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            with open(os.path.join(scripts, "yontu"), "w") as f:
+                f.write("../../../skills/yontu/scripts/yontu")
+            os.makedirs(os.path.join(tmp, "skills", "yontu"))
+            os.symlink(os.path.join(ROOT, "skills", "yontu", "scripts"), os.path.join(tmp, "skills", "yontu", "scripts"))
+            env = dict(os.environ)
+            env.pop("PYTHONPATH", None)
+            r = subprocess.run([sys.executable, "-I", "-B", os.path.join(scripts, "yontu_english"), "--version"],
+                               cwd=tmp, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.decode("utf-8").strip(), "yontu-english " + yontu_english.__version__)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_license_is_a_copy_of_the_root_license(self):
         # setuptools>=77 rejects license-files outside the project, so the package keeps a copy
         self.assertEqual(read("english", "yontu-english", "LICENSE"), read("LICENSE"))
