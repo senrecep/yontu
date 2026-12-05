@@ -17,9 +17,12 @@ Isolation from the user's own setup:
                                   report cannot push the model toward a skill.
   --disallowedTools Bash Edit Write NotebookEdit, and a cwd outside the repo: the model cannot
                                   change files. The prompts also ask for a chat-only answer.
-Every run checks the init event: plugins are exactly the --plugin-dir paths plus builtins, every
-skill name with "yontu" in it comes from one of those plugins, and no claude.ai MCP server is
-present. A failed check stops the run.
+Every run checks three things in the init event, and a failed check stops the run: the
+non-builtin plugins are exactly the --plugin-dir paths, every skill name with "yontu" in it comes
+from one of those plugins, and no MCP server has source "claudeai". Nothing else is checked:
+other skills, and MCP servers from plugins or stdio, pass. The --plugin-dir plugins bring their
+own MCP servers (lint_text, get_style_guide, compare_texts); the model can call those without a
+Skill load, and they are not counted here.
 
 yontu-english has no .claude-plugin/plugin.json of its own (its plugin entry lives in the
 marketplace). --make-english-plugin OUT --repo REPO writes a loadable copy to OUT.
@@ -145,7 +148,10 @@ def classify(loaded, expected):
 
 def check_isolation(init, plugin_dirs):
     want = sorted(os.path.realpath(p) for p in plugin_dirs)
-    got = sorted(os.path.realpath(p["path"]) for p in init.get("plugins", []) if p.get("path") != "builtin")
+    extra = [p for p in init.get("plugins", []) if p.get("path") != "builtin"]
+    if any(not isinstance(p.get("path"), str) for p in extra):
+        raise StreamError("isolation: plugin entry without a path: %s" % extra)
+    got = sorted(os.path.realpath(p["path"]) for p in extra)
     if got != want:
         raise StreamError("isolation: plugins %s, expected %s" % (got, want))
     names = set(p.get("name") for p in init.get("plugins", []) if p.get("path") != "builtin")
@@ -252,6 +258,11 @@ def self_check():
     try:
         check_isolation(json.loads(init), ["/q"])
         raise AssertionError("isolation check passed a wrong plugin dir")
+    except StreamError:
+        pass
+    try:
+        check_isolation({"plugins": [{"name": "x"}]}, ["/p"])
+        raise AssertionError("isolation check passed a plugin without a path")
     except StreamError:
         pass
     outside = tempfile.mkdtemp(prefix="tetiklenme-check-")
