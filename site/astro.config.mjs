@@ -11,6 +11,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),
+      // /english/ is a separate product, not a translation of the tr and en pages.
+      serialize: (item) => {
+        if (item.url.includes('/english/')) delete item.links;
+        return item;
+      },
       i18n: {
         defaultLocale: 'tr',
         locales: { tr: 'tr-TR', en: 'en-US' },
