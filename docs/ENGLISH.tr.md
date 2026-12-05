@@ -8,11 +8,11 @@ Bu sayfa, bu depodaki ikinci ürün olan yontu English için alınan kararları 
 
 yontu English, ajanların yazdığı İngilizce metin için çevrim dışı çalışan bir denetleyicidir. Yapay zekâ kalıplarını ve üslup sorunlarını işaretler, her bulgunun kanıt etiketi vardır. Yeniden yazılan metni bir sadakat kapısından geçirir. Yapay zekâ dedektörü değildir: bir bulgu metinde bir kalıp olduğunu söyler, metni kimin yazdığını söylemez.
 
-Paket [english/yontu-english/](../english/yontu-english/README.md) klasöründedir. Üç katmanda (`ai`, `style`, `density`) 23 kuralı ve üç register'ı (`docs`, `commit`, `blog`) vardır. `yontu-english compare ESKİ YENİ` komutu, yeni metin bir sayı, tarih ya da ad eklediğinde veya bir olumsuzluğu düşürdüğünde hata verir. Komut satırı aracı, stdio üzerinden MCP sunucusu, düzenleme sonrası kancası ve Claude Code eklentisi olarak gelir. Eklenti bugün kurulabilir: önce `/plugin marketplace add senrecep/yontu`, sonra `/plugin install yontu-english@yontu`. PyPI paketi henüz yayımlanmadı; `pip install yontu-english` ilk sürümden sonra çalışacak.
+Paket [english/yontu-english/](../english/yontu-english/README.md) klasöründedir. Üç katmanda (`ai`, `style`, `density`) 23 kuralı ve üç register'ı (`docs`, `commit`, `blog`) vardır. `yontu-english compare ESKİ YENİ` komutu, yeni metin bir sayı, tarih ya da ad eklediğinde veya bir olumsuzluğu düşürdüğünde hata verir. Komut satırı aracı, stdio üzerinden MCP sunucusu, düzenleme sonrası kancası ve Claude Code eklentisi olarak gelir. Eklenti bugün kurulabilir: önce `/plugin marketplace add senrecep/yontu`, sonra `/plugin install yontu-english@yontu`. PyPI'da da var: `pipx install yontu-english`.
 
 ## Ad
 
-Görünen ad "yontu English", marka küçük harfle yazılır. Bütün kimlikler `yontu-english` adını taşır: PyPI dağıtımı, komut, skill, Claude Code eklentisi ve MCP sunucusunun adı. MCP Registry kaydı paket yayımlanınca `io.github.senrecep/yontu-english` olacak. Python içe aktarma paketinin adı `yontu_english`.
+Görünen ad "yontu English", marka küçük harfle yazılır. Bütün kimlikler `yontu-english` adını taşır: PyPI dağıtımı, komut, skill, Claude Code eklentisi ve MCP sunucusunun adı. MCP Registry kaydı `io.github.senrecep/yontu-english` adındadır. Python içe aktarma paketinin adı `yontu_english`.
 
 Ayar dosyası (`.yontu-english.json`) ve kural kapatma yorumları (`<!-- yontu-english-disable -->` ve benzerleri) ayrı adlar taşır. Türkçe ile İngilizcenin karıştığı bir dosyada bir denetleyici için yazılan yorum öbürünü susturmamalı.
 
