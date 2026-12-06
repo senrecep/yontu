@@ -774,6 +774,63 @@ def synonym_rotation(rule, ctx):
                    "message": "%s (%s)" % (rule.get("message", ""), ", ".join(x.group() for x in found))}
 
 
+def _without_english(ctx, text):
+    """text with the English spans blanked, so a variant's first use is a Turkish one
+    (lint drops findings in English spans afterwards)."""
+    for s, e in (getattr(ctx, "_lang", None) or {}).get("en_spans") or []:
+        text = text[:s] + " " * (e - s) + text[e:]
+    return text
+
+
+def _glossary_text(ctx):
+    # a table row, the right side of "→" and a gloss in parentheses, dağıtım (deployment),
+    # name the other terms on purpose
+    return re.sub(r"(?m)^\s*\|.*$|→.*$|\([^()\n]{0,80}\)", lambda m: " " * len(m.group()),
+                  _without_english(ctx, ctx.noquote_low))
+
+
+def glossary(rule, ctx):
+    """One concept under several terms of the project glossary (.yontu.json "terimler")."""
+    low = _glossary_text(ctx)
+    for entry in ctx.config.get("terimler") or []:
+        terms = [" ".join(tu.tr_lower(tu.nfc(t)).split())
+                 for t in [entry["terim"]] + list(entry["esdeger"])]
+        alt = "|".join(r"\s+".join(re.escape(w) for w in t.split())
+                       for t in sorted(set(terms), key=len, reverse=True))
+        first = {}
+        for m in re.finditer("(?<![" + tu.LETTERS + "0-9])(" + alt + ")(?:" + tu.APOS + "?["
+                             + tu.LOWER + "]+)?", low):
+            first.setdefault(" ".join(m.group(1).split()), m)
+        if len(first) < 2:
+            continue
+        for term, m in sorted(first.items(), key=lambda x: x[1].start()):
+            if term != terms[0]:
+                yield {"start": m.start(), "end": m.end(),
+                       "message": "%s Sözlükteki terim: \"%s\"." % (rule.get("message", ""),
+                                                                   entry["terim"])}
+
+
+_MIXED_APOS = re.compile(r"(?<![" + tu.LETTERS + r"0-9])([a-z]{3,})['’]([" + tu.LOWER + r"]+)(?!["
+                         + tu.LETTERS + r"0-9])")
+
+
+def mixed_inflection(rule, ctx):
+    """The same lowercase Latin stem inflected once after an apostrophe (deploy'u) and once
+    joined (deployu). Only tails in tu._TR_TAILS count, so deployment or deployed never do."""
+    low = _without_english(ctx, ctx.noquote_low)
+    apos = {}
+    for m in _MIXED_APOS.finditer(_without_english(ctx, ctx.noquote)):
+        if m.group(2) in tu._TR_TAILS:
+            apos.setdefault(m.group(1), []).append(m)
+    for stem in sorted(apos, key=lambda s: apos[s][0].start()):
+        joined = [m for m in re.finditer("(?<![" + tu.LETTERS + "0-9'’])" + stem + "([" + tu.LOWER
+                                         + "]+)(?![" + tu.LETTERS + "0-9'’])", low)
+                  if m.group(1) in tu._TR_TAILS]
+        if joined:
+            m = joined[0] if len(joined) <= len(apos[stem]) else apos[stem][0]
+            yield {"start": m.start(), "end": m.end()}
+
+
 def first_sentence(rule, ctx):
     """Pattern that matters only in the first prose sentence of the text."""
     sents = _prose_sentences(ctx)

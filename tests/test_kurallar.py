@@ -86,7 +86,7 @@ class TestOrnekler(unittest.TestCase):
         for name in rule_files():
             for d in load(name):
                 ex = d.get("examples") or {}
-                cfg = {"enable": [d["id"]], "rules": {d["id"]: "on"}}
+                cfg = dict(d.get("test_config") or {}, enable=[d["id"]], rules={d["id"]: "on"})
                 reg = d.get("test_register") or (d.get("registers") or ["notr"])[0]
                 for kind in ("pos", "neg"):
                     for t in ex.get(kind, []):
