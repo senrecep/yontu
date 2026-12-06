@@ -29,7 +29,7 @@ Some metrics need real morphological analysis: passive voice, `-(y)An` participl
 
 - Started: `yontu lint --deep` (and `deep: true` on the MCP tool `lint_text`) reports these six figures through the optional analyzer zeyrek (`pip install "yontu[deep]"`, Python 3.10+). The code is in `derin.py`; the default mode stays standard library only and never imports zeyrek.
 - The figures produce no finding yet. On the clean texts in `tests/fixtures/insan/`, the passive share reaches 0.83 in `akademik`, 0.67 in `haber`, 1.0 in `hukuk` and 0.58 in `teknik`, so a passive threshold would flag normal formal Turkish.
-- Pending: measure the false positive rate of the analyzer (zeyrek does not disambiguate, so `derin.py` counts a feature when any reading has it) before any metric becomes a finding, and before any finding leaves `info`.
+- Pending: measure the false positive rate of the analyzer (zeyrek does not disambiguate; `derin.py` documents how it picks among readings) before any metric becomes a finding, and before any finding leaves `info`.
 
 ## Glossary consistency
 

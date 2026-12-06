@@ -37,20 +37,31 @@ def available():
 def _features(an, word):
     """(lemma, passive, participle, verb) for one word.
 
-    shortcut: zeyrek does not disambiguate, so a feature counts when any reading has it.
-    Two kinds of reading are dropped because they make that rule noisy: the -lA(n)
-    "Acquire" derivation zeyrek offers for almost any noun (gelen as ge+lAn, imperative)
-    and passive imperatives (alın, yolun). Upgrade to a disambiguator if the false
-    positive measurement in ROADMAP.md shows the readings still mislead.
+    shortcut: zeyrek does not disambiguate or rank its readings. Two kinds of reading
+    are dropped first: the -lA(n) "Acquire" derivation zeyrek offers for almost any noun
+    (gelen as ge+lAn, imperative) and, for passive, imperatives (alın, yolun). Then:
+    - passive and participle count when any reading has them;
+    - verb holds only when every reading is verbal (a verb, or built on a verb root, as
+      gerekir and gidilecek are), so a noun with a verb homograph (güller, barış, kaya)
+      is not a verb; this errs low on words like olur and açın;
+    - the lemma is the one most readings share, then the shortest, then the first in
+      alphabetical order; verb lemmas end in -mAk, so a tie goes to the noun (sonuçlar
+      gives sonuç, not sonuçlamak).
+    Upgrade to a disambiguator if the false positive measurement in ROADMAP.md shows
+    the readings still mislead.
     """
     ps = [p for p in an.analyze_word(word) if p.pos != "Unk" and "Acquire" not in p.morphemes]
     if word[:1].islower():  # a lowercase word is not a proper noun
         ps = [p for p in ps if not p.lemma[:1].isupper()] or ps
-    lemma = tu.tr_lower(ps[0].lemma if ps else word)
+    if ps:
+        counts = Counter(p.lemma for p in ps)
+        lemma = min(counts, key=lambda k: (-counts[k], len(k), k))
+    else:
+        lemma = word
     passive = any("Pass" in p.morphemes and "Imp" not in p.morphemes for p in ps)
     participle = any("PresPart" in p.morphemes for p in ps)
-    verb = any(p.pos == "Verb" for p in ps)
-    return lemma, passive, participle, verb
+    verb = bool(ps) and all(p.pos == "Verb" or p.morphemes[:1] == ["Verb"] for p in ps)
+    return tu.tr_lower(lemma), passive, participle, verb
 
 
 def analyze(text, sentences):

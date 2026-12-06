@@ -1,5 +1,6 @@
 """--deep: lexical richness math, the missing-zeyrek path, and the zeyrek figures when it is installed."""
-import importlib.util
+import ast
+import glob
 import io
 import json
 import os
@@ -9,11 +10,12 @@ import tempfile
 import unittest
 from unittest import mock
 
-from ortak import SCRIPTS
+from ortak import PKG, SCRIPTS
 
 from yontu import cli, derin, mcp
 
-HAS_ZEYREK = importlib.util.find_spec("zeyrek") is not None
+# available() also refuses zeyrek before 0.2.0, which pip picks on Python 3.9
+HAS_ZEYREK = derin.available()
 METIN = ("Rapor geçen hafta incelenmiştir. Sonuçlar kurula sunuldu. Toplantıya gelen üyeler "
          "kararı onayladı. Hava bugün güzeldir.\n")
 
@@ -98,7 +100,33 @@ class ZeyrekYok(unittest.TestCase):
             mcp.t_lint({"text": METIN, "deep": "evet"})
 
 
+def _eager_imports(tree):
+    """Import nodes outside any function body: what runs when the module is imported."""
+    stack, out = list(tree.body), []
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            out.append(node)
+        stack.extend(ast.iter_child_nodes(node))
+    return out
+
+
 class TembelYukleme(unittest.TestCase):
+    def test_zeyrek_imported_only_inside_a_function(self):
+        # holds without zeyrek installed, where a failed eager import leaves no trace in sys.modules
+        for path in glob.glob(os.path.join(PKG, "*.py")):
+            with io.open(path, encoding="utf-8") as fh:
+                tree = ast.parse(fh.read())
+            for node in _eager_imports(tree):
+                names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+                for name in names:
+                    self.assertNotIn(name.split(".")[0], ("zeyrek", "nltk"),
+                                     "%s imports %s at module level" % (os.path.basename(path), name))
+        with io.open(os.path.join(PKG, "derin.py"), encoding="utf-8") as fh:
+            self.assertIn("import zeyrek", fh.read())  # the scan above would miss a rename
+
     def test_core_does_not_import_zeyrek(self):
         code = ("import sys; import yontu, yontu.cli, yontu.mcp, yontu.engine, yontu.derin; "
                 "yontu.lint('Bu bir deneme.'); print('zeyrek' in sys.modules, 'nltk' in sys.modules)")
@@ -119,6 +147,20 @@ class Derin(unittest.TestCase):
         self.assertFalse(verb)  # ge+lAn readings dropped
         self.assertTrue(derin._features(an, "güzeldir")[3])
         self.assertEqual(derin._features(an, "kitabı")[0], "kitap")
+        self.assertEqual(derin._features(an, "gerekir")[3], True)  # verb and aorist participle
+
+    def test_nominal_sentences_are_not_verb_final(self):
+        # güller, kaya and barış also have verb readings
+        res = cli.engine.lint("Masada iki kitap. Bahçede güller. Elimde bir kaya. Yolda barış.", deep=True)
+        self.assertEqual(res["deep"]["verb_final_ratio"], 0.0)
+
+    def test_lemma_choice(self):
+        an = derin._get()
+        self.assertEqual(derin._features(an, "sonuçlar")[0], "sonuç")  # not sonuçlamak
+        self.assertEqual(derin._features(an, "kaydı")[0], "kayıt")  # not kaymak
+        self.assertEqual(derin._features(an, "kaya")[0], "kaya")
+        d = cli.engine.lint("Sonuç iyi. Sonuçlar iyi.", deep=True)["deep"]
+        self.assertEqual((d["mattr"], d["yules_k"]), (0.5, 2500.0))
 
     def test_figures(self):
         res = cli.engine.lint(METIN, deep=True)
