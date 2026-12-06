@@ -82,6 +82,7 @@ This copies the skill only: no MCP server, no hooks.
 ```
 pipx install yontu          # puts yontu on PATH
 uvx yontu lint metin.md     # no install
+pipx install "yontu[deep]"  # optional: lint --deep, needs Python 3.10+
 ```
 
 From a checkout, without installing: `python3 skills/yontu/scripts/yontu lint metin.md`.
@@ -165,6 +166,7 @@ Prompts: `turkcelestir` (translate or adapt into Turkish), `yogunlastir` (tighte
 yontu lint FILE [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the file
 yontu lint FILE --format json --lang-report  # adds the language of each sentence
+yontu lint FILE --deep              # adds morphological figures (needs yontu[deep])
 yontu compare OLD NEW               # fidelity gate
 yontu stats FILE                    # sentence length, Ateşman readability, density
 yontu rules [--layer tdk]           # list rules
@@ -172,7 +174,7 @@ yontu explain AI-E6                 # one rule with source and examples
 yontu profiles [ID]                 # genres and registers
 ```
 
-`--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
+`--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences that end in a verb, and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 
@@ -222,7 +224,7 @@ Run `yontu rules` for the full list and `yontu explain ID` for any rule.
 ## Limitations
 
 - Not an AI detector. yontu reports patterns. A finding does not mean a text was machine-written, and a clean report does not mean it was not. Passing a detector is not a goal.
-- Heuristics. The `ai-iz`, `stil` and `yogunluk` rules are regular expressions and counts over surface forms, with no morphological analysis. Expect false positives, mostly at `info`.
+- Heuristics. The `ai-iz`, `stil` and `yogunluk` rules are regular expressions and counts over surface forms, with no morphological analysis (`--deep` only adds figures). Expect false positives, mostly at `info`.
 - Partly calibrated. Sentence bands and density thresholds come from the literature and from review. Two calibration rounds measured every rule on human text in the `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui` registers ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06), [second round](docs/calibration.md#second-round-2026-12-06)); other registers are not measured, and their rules stay at `info` or `warning`.
 - No dictionary. The linter catches known misspellings, not every misspelling.
 

@@ -4,7 +4,7 @@ Issues and pull requests are welcome in English or Turkish.
 
 ## Setup
 
-No dependencies. Python 3.9 or newer is enough.
+No dependencies. Python 3.9 or newer is enough. The optional `--deep` mode needs zeyrek (`pip install "zeyrek>=0.2.0"`, Python 3.10+); without it the zeyrek tests in `tests/test_derin.py` are skipped and the rest run.
 
 ```
 git clone https://github.com/senrecep/yontu

@@ -8,7 +8,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 |---|---|
 | `skills/yontu/SKILL.md` | The skill: checklist, hard rules, output format |
 | `skills/yontu/references/` | Reference files read on demand; `turler/` holds one guide per genre (tür) |
-| `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
+| `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `derin.py` (`--deep`, optional zeyrek), `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
 | `english/yontu-english/` | The English package `yontu-english`, also the `yontu-english` Claude Code plugin: `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
@@ -32,7 +32,7 @@ python3 -m unittest discover -s tests_en
 docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-All must stay green (Turkish suite 367 tests, English suite 157 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 379 tests, English suite 157 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
@@ -70,7 +70,7 @@ Every rule needs `examples.pos` (text it must catch, at least one) and `examples
 
 ## Rules for changes
 
-- No new dependencies in the core package. No network calls at runtime. A build-time script may use the network only if it is kept out of the runtime path.
+- No new dependencies in the core package. The only optional one is zeyrek, behind the `deep` extra, imported lazily in `derin.py` when `--deep` runs. No network calls at runtime. A build-time script may use the network only if it is kept out of the runtime path.
 - Keep the diff small. Do not refactor next to the change.
 - A new genre needs a profile in `profiles.json`, a guide `references/turler/<id>.md` and a row in `references/turler.md`.
 - Before and after pairs (`references/ornekler.md`, `tests/fixtures/sadakat/`) must pass `yontu compare` with no errors. The "after" text may not add a fact, number, name, date, example or claim.
