@@ -115,9 +115,10 @@ class Kalibrasyon(unittest.TestCase):
             self.assertEqual(set(entry["ayrisma"]), {"teknik"})  # commit has no counter text
             cell = entry["ayrisma"]["teknik"]
             self.assertEqual(cell["raw"], raw[rid])
-            self.assertEqual(set(cell) - {"raw", "raw_1k"}, set(d["corpus"]["teknik"]))
+            self.assertEqual(set(cell) - {"raw", "raw_1k", "models"}, set(d["corpus"]["teknik"]))
+            self.assertEqual(cell["models"], {"model-x": cell["raw_1k"]})  # one model holds it all
             for prt, sep in cell.items():
-                if prt in ("raw", "raw_1k"):
+                if prt in ("raw", "raw_1k", "models"):
                     continue
                 human = entry["registers"]["teknik"][prt]["raw_1k"]
                 if human:
@@ -319,6 +320,18 @@ class KarsiDerlem(unittest.TestCase):
             manifest(*bad)
             with self.assertRaises(ValueError, msg=bad):
                 cal.read_manifest(d, karsi=True)
+        # the same answer from two models is two observations; twice from one model is an error
+        shutil.copy(src, os.path.join(d, "b.md"))
+        for model, ok in (("model-y", True), ("model-x-2026", False)):
+            with io.open(os.path.join(d, "manifest.tsv"), "w", encoding="utf-8") as fh:
+                fh.write(head + "".join("\t".join([f, "teknik", "tr", m, "2026-11-02", "teknik-07",
+                                                    _sha(src)]) + "\n"
+                                        for f, m in (("a.md", "model-x-2026"), ("b.md", model))))
+            if ok:
+                self.assertEqual(len(cal.read_manifest(d, karsi=True)), 2)
+            else:
+                with self.assertRaises(ValueError):
+                    cal.read_manifest(d, karsi=True)
 
 
 class KorDegerlendirme(unittest.TestCase):
@@ -344,6 +357,20 @@ class KorDegerlendirme(unittest.TestCase):
         self.assertEqual(cal.auc([0, 0], [0, 0, 0]), 0.5)
         self.assertEqual(cal.auc([0], [5]), 0.0)
         self.assertIsNone(cal.auc([], [1]))
+
+    def test_package_same_text_two_models_once(self):
+        src = os.path.join(FIX, "ai-metin-blog.md")
+        with io.open(src, encoding="utf-8") as fh:
+            text = fh.read()
+        row = {"text": text, "register": "teknik", "sha256": _sha(src)}
+        rows = [dict(row, path="a.md", model="m1"), dict(row, path="b.md", model="m2")]
+        rules = sorted(r for r, n in cal.raw_counts(text, "teknik").items()
+                       if n and engine.rule_by_id(r).layer == "ai-iz")
+        package, key = cal.blind_package([("model", rows)], rules, 50)
+        ids = [r["ornek"] for r in package]
+        self.assertTrue(ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(set(r["path"] for r in key), {"a.md"})
 
     def test_package_hides_rule_and_source(self):
         hum, karsi = tempfile.mkdtemp(), tempfile.mkdtemp()

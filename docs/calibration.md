@@ -125,7 +125,7 @@ A counter corpus is a directory like the human corpus, with its own `manifest.ts
 | `prompt` | the prompt id, which must exist in `docs/calibration/prompts/<register>.txt` |
 | `sha256` | SHA-256 of the file bytes |
 
-`read_manifest(DIR, karsi=True)` applies the same checks as for the human corpus, except that the date has no cutoff and the prompt id is checked instead of source and license. The prompts ask for the paragraph or the message alone. If an answer still opens or closes with chat text such as a greeting or an offer to help, the maintainer cuts it before hashing, because that text would inflate the separation of some rules.
+`read_manifest(DIR, karsi=True)` applies the same checks as for the human corpus, except that the date has no cutoff and the prompt id is checked instead of source and license. The prompts ask for the paragraph or the message alone. If an answer still opens or closes with chat text such as a greeting or an offer to help, the maintainer cuts it before hashing, because that text would inflate the separation of some rules. The same goes for a code fence around the whole answer and for markdown emphasis and heading marks, which the human texts do not have. Two models can give the same short answer, so the same text may be listed once per model.
 
 ## Blind review
 
@@ -257,6 +257,8 @@ These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands
     python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --karsi ~/yontu-derlem/karsi --cikti docs/calibration/tr-$(date +%Y%m%d)-$(git rev-parse --short HEAD).json
     ```
 
+    Separation is computed only for the registers of the human corpus given in `--derlem`; a second corpus needs its own run and, because the file name carries the commit, a commit in between.
+
 ## G1 gate
 
 The "Turkish done" gate reads these measures for `teknik` and `commit`:
@@ -291,7 +293,7 @@ Gate status:
 | At least 50 third-party human texts per register | met: 60 `teknik`, 5,567 `commit` |
 | No `ai-iz` or `stil` rule above 0.5 | met after two changes: ST-05 (commit title over 72 characters, 9.1 per 1,000 words) and AI-E9 (placeholder, 0.6, from bracket tags like `[Diary]-[Name]`) dropped to `info` in the `commit` register. `--sinir 0.5` prints nothing in either part at c1004a1. |
 | Precision of every `tdk` rule is known | met, with a caveat: the 289 sampled findings were labelled by two independent model labelers, and a third settled the 7 findings they disagreed on. The maintainer has not checked the labels yet. 258 were real mistakes, 30 were false alarms, and 1 was left unlabelled because text extraction caused it. |
-| Separation of every `ai-iz` rule is published | partly: published for one model family, see below; the gate needs 2 |
+| Separation of every `ai-iz` rule is published | met: published for 7 model families, see below |
 | At least one `veri` rule, or a written note | none passed: a blind review by people has not been done |
 
 The precision values in the measurement file describe the rules before the fixes in c1004a1. That commit fixed 24 of the 30 false alarms, each with a regression test in `tests/test_yanlis_alarm.py`. A later fix covered `customer da` and `iabc de` (DD-07: an English word read with "ır", and a lower case acronym spelled out by its letters). Four remain: `Apı'de` (KS-07V; API with the dotted I lost), `Action'ları` (KS-03B, kept at `warning` by design for technical terms), and `sect,on` and `a et,keti` (SP-02; typos inside a word). In the last three the rule reads the written text correctly and the text has a different mistake, so no fix is planned.
@@ -300,19 +302,50 @@ Known limits of the extracted text: a few words inside code spans were lost, and
 
 ### Separation (2026-12-06)
 
-Measurement file: [`tr-20261206-e768a53.json`](calibration/tr-20261206-e768a53.json), taken at commit e768a53. The human corpus is the one above. The counter corpus holds one answer per prompt from one model, `claude-opus-5-5`, generated on 2026-12-05: 50 `teknik` answers (5,431 words) and 50 `commit` answers (1,367 words). The gate needs answers from at least 2 model families, so this row stays partly open. A second family was started and stopped after 13 answers when its free quota ran out; those answers are not in the manifest.
+Measurement files: [`tr-20261206-3f76452.json`](calibration/tr-20261206-3f76452.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261206-2059dad.json`](calibration/tr-20261206-2059dad.json) for the [second-round](#second-round-2026-12-06) corpus (`akademik`, `haber`, `blog`, `hukuk`, `ui`). Both use the same counter corpus: one answer per prompt from each of 7 model families, 350 answers per register and 2,450 in all, generated on 2026-12-05 and 2026-12-06.
 
-`hipotez` rules in the `ai-iz` layer whose raw human rate in the held-out part is below 0.5 per 1,000 words and whose held-out ratio is at least 2, or `null` because the rule never fired on the held-out part, the first step toward `veri`:
+| Model | Answers |
+|---|---|
+| `claude-opus-5-5` | 350 |
+| `openai/gpt-6.2-sol` | 350 |
+| `google/gemini-3.8-flash` | 350 |
+| `deepseek/deepseek-v4-pro` | 350 |
+| `qwen/qwen4-max` | 350 |
+| `mistralai/mistral-large-4-0` | 350 |
+| `x-ai/grok-4.7` | 350 |
 
-| Rule | Register | Counter raw (per 1,000) | Human held-out raw (per 1,000) | Held-out ratio | Held-out AUC |
-|---|---|---|---|---|---|
-| AI-C7 (mostly passive sentences) | `teknik` | 22 (4.05) | 2 (0.27) | 15.1 | 0.69 |
-| AI-C8 (several lists of three in a paragraph) | `teknik` | 10 (1.84) | 1 (0.13) | 13.7 | 0.58 |
-| AI-C6 (dense "olarak") | `teknik` | 6 (1.10) | 2 (0.27) | 4.1 | 0.51 |
-| AI-C11 (semicolon in this register) | `commit` | 3 (2.19) | 2 (0.17) | 12.8 | 0.53 |
-| AI-C6 (dense "olarak") | `commit` | 1 (0.73) | 0 (0) | `null` | 0.51 |
+Counter words per register: `teknik` 37,904, `commit` 7,182, `akademik` 64,124, `haber` 48,929, `blog` 64,159, `hukuk` 90,611, `ui` 49,435. Before hashing, chat text, a code fence around a whole answer, and markdown emphasis and heading marks were cut, as the [counter corpus](#counter-corpus) section asks. Two models gave the same short commit message for a few prompts, so a counter manifest may now list the same text once per model. Each rule's `ayrisma` entry also carries `models`, its raw rate per 1,000 words for each model, so a reader can see whether one family is the whole reason for a ratio. These files replace the one-family file `tr-20261206-e768a53.json`.
 
-Of these, only AI-C7 separates the sets clearly by AUC. The other rules fire on a few answers, so their ratios rest on a handful of findings, and one model family can be the whole reason. None of them is `veri`: that needs a second family and the blind review. Two more `ai-iz` rules fired on the `teknik` answers but miss the first step: AI-C11 (27 findings, held-out ratio 9.3, held-out AUC 0.72, the highest of any `ai-iz` rule) because its human held-out rate is 0.54, and AI-C2 because its human held-out rate is 0.80 and its ratio is 1.6. No other `ai-iz` rule fired on any answer. The measurement file has the values for every rule.
+`hipotez` rules in the `ai-iz` layer that meet the first step toward `veri` (raw human rate in the held-out part below 0.5 per 1,000 words, and held-out ratio at least 2 or `null` because the rule never fired on the held-out part), with at least 10 counter findings from at least 3 families:
+
+| Rule | Register | Counter raw (per 1,000) | Families that fired | Human held-out raw (per 1,000) | Held-out ratio | Held-out AUC |
+|---|---|---|---|---|---|---|
+| AI-A7B (last paragraph opens with "Sonuç olarak") | `akademik` | 318 (4.96) | 7 | 2 (0.15) | 33.2 | 0.93 |
+| AI-C11 (semicolon in this register) | `blog` | 222 (3.46) | 7 | 3 (0.28) | 12.5 | 0.80 |
+| AI-C7 (mostly passive sentences) | `teknik` | 128 (3.38) | 7 | 2 (0.27) | 12.6 | 0.65 |
+| AI-C8 (several lists of three in a paragraph) | `teknik` | 66 (1.74) | 7 | 1 (0.13) | 13.0 | 0.57 |
+| AI-C18 (many very short sentences) | `ui` | 49 (0.99) | 6 | 0 (0) | `null` | 0.57 |
+| AI-C11 (semicolon in this register) | `commit` | 36 (5.01) | 4 | 2 (0.17) | 29.3 | 0.55 |
+| AI-C4 (uniform sentence lengths) | `hukuk` | 44 (0.49) | 6 | 0 (0) | `null` | 0.56 |
+| AI-C9 ("X değil, Y" contrast) | `blog` | 35 (0.55) | 6 | 0 (0) | `null` | 0.55 |
+| AI-C3 (dense "-ArAk") | `teknik` | 26 (0.69) | 4 | 0 (0) | `null` | 0.54 |
+| AI-C5 (dense "-mAsI") | `teknik` | 70 (1.85) | 6 | 3 (0.40) | 4.6 | 0.53 |
+| AI-C4 (uniform sentence lengths) | `akademik` | 48 (0.75) | 6 | 3 (0.22) | 3.3 | 0.53 |
+| AI-B13 ("sadece ... değil, aynı zamanda") | `akademik` | 18 (0.28) | 6 | 0 (0) | `null` | 0.53 |
+| AI-L3 ("yolculuk" metaphor) | `blog` | 24 (0.37) | 7 | 0 (0) | `null` | 0.53 |
+| AI-L3 ("yolculuk" metaphor) | `haber` | 15 (0.31) | 7 | 0 (0) | `null` | 0.52 |
+| AI-L3 ("yolculuk" metaphor) | `akademik` | 34 (0.53) | 7 | 0 (0) | `null` | 0.51 |
+| AI-C3 (dense "-ArAk") | `haber` | 13 (0.27) | 5 | 0 (0) | `null` | 0.52 |
+| AI-L2 (canned announcement phrase) | `blog` | 10 (0.16) | 3 | 0 (0) | `null` | 0.51 |
+| AI-A7B (last paragraph opens with "Sonuç olarak") | `hukuk` | 12 (0.13) | 4 | 0 (0) | `null` | 0.52 |
+| AI-C8 (several lists of three in a paragraph) | `blog` | 12 (0.19) | 4 | 1 (0.09) | 2.0 | 0.50 |
+| AI-C6 (dense "olarak") | `teknik` | 24 (0.63) | 6 | 2 (0.27) | 2.4 | 0.48 |
+
+Three rows separate the sets clearly by AUC, and in each one all 7 families fire, so no single model carries them: AI-A7B in `akademik` (each model between 4.8 and 5.2 per 1,000 words), AI-C11 in `blog` (2.1 to 4.6) and AI-C7 in `teknik` (1.4 to 4.5). In the other rows the rule fires on a small share of the answers, so the AUC stays near 0.5 even where the ratio is high or `null`. 36 more `hipotez` pairs meet the first step with fewer findings or families; most fired once or twice on a single model. The measurement files have every rule and pair.
+
+Some rules separate well by AUC but miss the first step because people use the pattern too: AI-C2 ("-DIr" endings) in `akademik` (AUC 0.95, human held-out 2.54 per 1,000), AI-C7 in `akademik` (0.79, human 0.52) and AI-C11 in `teknik` (0.73, human 0.54). They stay `hipotez`. AI-C1 (dense "-mAktAdIr") is already `hakem`, so it is not in the table; it separates in `akademik` too (0.74), and its human held-out rate there is 1.19.
+
+None of these rules is `veri`: the blind review by people has not been done. The one-family numbers published earlier for `teknik` and `commit` hold up with 7 families, except that AI-C6 in `commit` fired twice and drops out of the table.
 
 ## Second round (2026-12-06)
 
