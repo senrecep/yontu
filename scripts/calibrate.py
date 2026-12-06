@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure how often each rule fires on a local corpus of human Turkish text.
+"""Measure how often each rule fires on a local corpus of human Turkish or English text.
 
 Usage:
   scripts/calibrate.py --derlem DIR --sayim
@@ -21,6 +21,8 @@ Usage:
 
 DIR holds the texts and a manifest.tsv with the columns
 path, register, lang, source, license, date, sha256, native.
+lang picks the engine: tr is yontu, en is yontu English. One manifest holds one language;
+en rows need native yes or no. --tdk-ornek and --tdk-etiket are tr only.
 A counter corpus (--karsi) has the columns path, register, lang, model, date, prompt, sha256.
 The measurement JSON holds counts only: no finding text, no match, no file content.
 Only --tdk-ornek and --kor-paket write corpus text, and only inside the corpus directory.
@@ -61,10 +63,22 @@ def part(sha):
     return "ayrilmis" if int(sha, 16) % 10 < 3 else "gelistirme"
 
 
-def prompt_ids(register):
-    """Prompt ids of docs/calibration/prompts/REGISTER.txt; empty when there is no file."""
+def _en():
+    """yontu_english, imported only for an en manifest, so a tr run never depends on it."""
+    path = os.path.join(ROOT, "english", "yontu-english", "scripts")
+    if path not in sys.path:
+        sys.path.insert(1, path)  # after skills/yontu/scripts, so yontu is the one already loaded
+    import yontu_english
+    from yontu_english import engine as en_engine, profiles_en
+    return yontu_english, en_engine, profiles_en
+
+
+def prompt_ids(register, lang="tr"):
+    """Prompt ids of docs/calibration/prompts/REGISTER.txt (en: prompts/en/REGISTER.txt);
+    empty when there is no file."""
+    folder = os.path.join(PROMPTS, "en") if lang == "en" else PROMPTS
     try:
-        with io.open(os.path.join(PROMPTS, register + ".txt"), encoding="utf-8") as fh:
+        with io.open(os.path.join(folder, register + ".txt"), encoding="utf-8") as fh:
             return set(line.split("\t", 1)[0] for line in fh if line.strip())
     except IOError:
         return set()
@@ -88,7 +102,13 @@ def read_manifest(corpus, karsi=False):
     missing = [c for c in cols if c not in names]
     if missing:
         raise ValueError("manifest.tsv: missing columns: %s" % ", ".join(missing))
-    regs = profiller.registers()
+    langs = set((row.get("lang") or "").strip() for row in rows)
+    if len(langs) > 1:
+        raise ValueError("manifest.tsv: one language per manifest, found %s" % ", ".join(sorted(langs)))
+    lang = langs.pop() if langs else "tr"
+    if lang not in ("tr", "en"):
+        raise ValueError("manifest.tsv: lang %s, calibrate measures tr or en" % lang)
+    regs = _en()[2].registers() if lang == "en" else profiller.registers()
     seen, prompts = set(), {}
     for n, row in enumerate(rows, 2):
         where = "manifest.tsv:%d" % n
@@ -99,8 +119,8 @@ def read_manifest(corpus, karsi=False):
                 raise ValueError("%s: empty %s" % (where, c))
         if row["register"] not in regs:
             raise ValueError("%s: unknown register %s" % (where, row["register"]))
-        if row["lang"] != "tr":
-            raise ValueError("%s: lang %s, this engine measures tr only" % (where, row["lang"]))
+        if lang == "en" and not karsi and row["native"] not in ("yes", "no"):
+            raise ValueError("%s: native %s, en needs yes or no" % (where, row["native"] or "(empty)"))
         try:  # the regex keeps 3.11+ from accepting 20210101 or 2021-W01-1, which 3.9 refuses
             day = re.match(r"\d{4}-\d{2}-\d{2}\Z", row["date"]) and \
                 datetime.date.fromisoformat(row["date"]).isoformat()
@@ -109,7 +129,7 @@ def read_manifest(corpus, karsi=False):
         if not day:
             raise ValueError("%s: date %s is not YYYY-MM-DD" % (where, row["date"]))
         if karsi:
-            ids = prompts.setdefault(row["register"], prompt_ids(row["register"]))
+            ids = prompts.setdefault(row["register"], prompt_ids(row["register"], lang))
             if row["prompt"] not in ids:
                 raise ValueError("%s: no prompt %s for %s" % (where, row["prompt"], row["register"]))
         elif day >= CUTOFF:
@@ -129,15 +149,27 @@ def read_manifest(corpus, karsi=False):
     return rows
 
 
-def raw_counts(text, register, words=False):
-    """Measure (a): every rule run directly, without level resolution or lint() filters.
-
-    words also returns the word count lint() reports for the text."""
+def _context(text, register, lang="tr"):
+    """(engine, context, text) for running rules directly, with lint()'s own preprocessing."""
+    if lang == "en":
+        eng = _en()[1]
+        text = eng.nfc(text).replace("\r\n", "\n")  # as en lint(): NFC, LF, git comments blanked
+        if register == "commit":
+            text = eng._strip_git_comments(text)
+        return eng, eng.Context(text, register, {}), text  # Context labels the languages itself
     text, _ = engine._lf(text)
     reg, tur, _ = profiller.resolve(register, None, text, None)
     ctx = engine.Context(text, reg, tur, {})
     engine.lang_units(ctx)
-    raw = collections.Counter({r.id: len(engine._run_rule(r, ctx)) for r in engine.all_rules()})
+    return engine, ctx, text
+
+
+def raw_counts(text, register, words=False, lang="tr"):
+    """Measure (a): every rule run directly, without level resolution or lint() filters.
+
+    words also returns the word count lint() reports for the text."""
+    eng, ctx, _ = _context(text, register, lang)
+    raw = collections.Counter({r.id: len(eng._run_rule(r, ctx)) for r in eng.all_rules()})
     return (raw, ctx.nwords) if words else raw
 
 
@@ -179,50 +211,80 @@ def _commit():
         return None
 
 
+def _sum(docs, rules):
+    """Totals over per-text results [(row, raw, linted, published, words)]."""
+    words = 0
+    raw, linted, published = (collections.Counter() for _ in range(3))
+    rates = collections.defaultdict(list)
+    for _, raw_doc, lint_doc, pub_doc, n in docs:
+        words += n
+        raw.update(raw_doc)
+        linted.update(lint_doc)
+        published.update(pub_doc)
+        for rid in rules:
+            rates[rid].append(per1k(raw_doc[rid], n))
+    cells = dict((rid, {
+        "raw": raw[rid], "raw_1k": per1k(raw[rid], words),
+        "p50": percentile(rates[rid], 50), "p95": percentile(rates[rid], 95),
+        "p99": percentile(rates[rid], 99),
+        "lint": linted[rid], "published": published[rid],
+        "published_1k": per1k(published[rid], words)}) for rid in rules)
+    return (raw, words, rates), cells
+
+
 def measure(rows, karsi=None):
     """Aggregate counts for every rule, register and part. Holds no text.
 
     karsi, the rows of a counter corpus, adds measure (c) for each register both corpora have:
-    the whole counter corpus against each part of the human corpus."""
+    the whole counter corpus against each part of the human corpus. An en corpus also gets
+    each count split by native yes and no; a group with no text is left out, not zero."""
+    lang = rows[0]["lang"] if rows else "tr"
+    eng = _en()[1] if lang == "en" else engine
     groups = collections.defaultdict(list)
     for row in rows:
         groups[(row["register"], row["part"])].append(row)
     corpus, rules, human_rates = {}, {}, {}
-    for r in engine.all_rules():
+    for r in eng.all_rules():
         rules[r.id] = {"layer": r.layer, "evidence": r.evidence, "level": r.level,
                        "registers": {}}
     for (reg, prt), docs in sorted(groups.items()):
-        words = 0
-        raw, linted, published = (collections.Counter() for _ in range(3))
-        rates = collections.defaultdict(list)
+        done = []
         for row in docs:
-            res = engine.lint(row["text"], register=reg)
-            words += res["words"]
-            raw_doc = raw_counts(row["text"], reg)
-            raw.update(raw_doc)
+            res = eng.lint(row["text"], register=reg)
+            linted, published = collections.Counter(), collections.Counter()
             for f in res["findings"]:
                 linted[f["id"]] += 1
                 if f["level"] in ("warning", "error"):
                     published[f["id"]] += 1
-            for rid in rules:
-                rates[rid].append(per1k(raw_doc[rid], res["words"]))
-        corpus.setdefault(reg, {})[prt] = {"texts": len(docs), "words": words}
-        human_rates[(reg, prt)] = (raw, words, rates)
+            done.append((row, raw_counts(row["text"], reg, lang=lang), linted, published,
+                         res["words"]))
+        human_rates[(reg, prt)], cells = _sum(done, rules)
+        corpus.setdefault(reg, {})[prt] = {"texts": len(docs), "words": human_rates[(reg, prt)][1]}
         for rid, entry in rules.items():
-            entry["registers"].setdefault(reg, {})[prt] = {
-                "raw": raw[rid], "raw_1k": per1k(raw[rid], words),
-                "p50": percentile(rates[rid], 50), "p95": percentile(rates[rid], 95),
-                "p99": percentile(rates[rid], 99),
-                "lint": linted[rid], "published": published[rid],
-                "published_1k": per1k(published[rid], words)}
+            entry["registers"].setdefault(reg, {})[prt] = cells[rid]
+        if lang != "en":
+            continue
+        corpus[reg][prt]["native"] = {}
+        for nat in ("yes", "no"):
+            sub = [d for d in done if d[0]["native"] == nat]
+            if not sub:
+                continue
+            human_rates[(reg, prt, nat)], cells = _sum(sub, rules)
+            corpus[reg][prt]["native"][nat] = {"texts": len(sub),
+                                               "words": human_rates[(reg, prt, nat)][1]}
+            for rid, entry in rules.items():
+                entry["registers"][reg][prt].setdefault("native", {})[nat] = cells[rid]
     result = {"schema": SCHEMA, "yontu": yontu.__version__, "commit": _commit(),
               "corpus": corpus, "kurallar": rules}
+    if lang == "en":
+        result["lang"] = "en"
+        result["yontu_english"] = _en()[0].__version__
     if karsi is not None:
-        result["karsi"] = separation(karsi, corpus, rules, human_rates)
+        result["karsi"] = separation(karsi, corpus, rules, human_rates, lang)
     return result
 
 
-def separation(karsi, corpus, rules, human_rates):
+def separation(karsi, corpus, rules, human_rates, lang="tr"):
     """Measure (c) into rules[id]["ayrisma"][register]; returns the counter corpus counts.
 
     ratio is the counter raw rate over the human raw rate, None when the rule never fired
@@ -236,7 +298,7 @@ def separation(karsi, corpus, rules, human_rates):
         words, raw, rates = 0, collections.Counter(), collections.defaultdict(list)
         by_model = collections.defaultdict(lambda: [collections.Counter(), 0])
         for row in docs:
-            raw_doc, n = raw_counts(row["text"], reg, words=True)
+            raw_doc, n = raw_counts(row["text"], reg, words=True, lang=lang)
             words += n
             raw.update(raw_doc)
             by_model[row["model"]][0].update(raw_doc)
@@ -255,12 +317,22 @@ def separation(karsi, corpus, rules, human_rates):
                 h_1k = per1k(h_raw[rid], h_words)
                 cell[prt] = {"ratio": round(cell["raw_1k"] / h_1k, 4) if h_1k else None,
                              "auc": auc(rates[rid], h_rates[rid])}
+                for nat in ("yes", "no"):
+                    if (reg, prt, nat) not in human_rates:
+                        continue
+                    n_raw, n_words, n_rates = human_rates[(reg, prt, nat)]
+                    n_1k = per1k(n_raw[rid], n_words)
+                    cell[prt].setdefault("native", {})[nat] = {
+                        "ratio": round(cell["raw_1k"] / n_1k, 4) if n_1k else None,
+                        "auc": auc(rates[rid], n_rates[rid])}
             entry.setdefault("ayrisma", {})[reg] = cell
     return out
 
 
 def over_limit(result, prt, limit):
-    """(rule, register, rate) outside tdk whose published level rate in part prt is above limit."""
+    """(rule, register, rate) outside tdk whose published level rate in part prt is above limit.
+
+    For en each native group is checked too, as (rule, "REGISTER native=yes", rate)."""
     out = []
     for rid, entry in sorted(result["kurallar"].items()):
         if entry.get("layer") == "tdk":  # real mistakes in human text; tdk rules are fixed, not lowered
@@ -269,6 +341,9 @@ def over_limit(result, prt, limit):
             cell = parts.get(prt)
             if cell and cell["published_1k"] > limit:
                 out.append((rid, reg, cell["published_1k"]))
+            for nat, sub in sorted(((cell or {}).get("native") or {}).items()):
+                if sub["published_1k"] > limit:
+                    out.append((rid, "%s native=%s" % (reg, nat), sub["published_1k"]))
     return out
 
 
@@ -375,12 +450,9 @@ def blind_package(sources, rule_ids, per_rule):
             if row["sha256"] in seen:
                 continue
             seen.add(row["sha256"])
-            text, _ = engine._lf(row["text"])
-            reg, tur, _ = profiller.resolve(row["register"], None, text, None)
-            ctx = engine.Context(text, reg, tur, {})
-            engine.lang_units(ctx)
+            eng, ctx, text = _context(row["text"], row["register"], row.get("lang", "tr"))
             for rid in rule_ids:
-                for f in engine._run_rule(engine.rule_by_id(rid), ctx):
+                for f in eng._run_rule(eng.rule_by_id(rid), ctx):
                     oid = _key(name, row["sha256"], rid, f["start"], f["end"])[:12]
                     found[rid].append((oid, {
                         "ornek": oid, "kural": rid, "kaynak": name, "path": row["path"],
@@ -509,13 +581,19 @@ def main(argv=None):
             targets = [guard(os.path.join(args.kor_paket, n, n + ".tsv"), args.derlem)
                        for n in ("paket", "anahtar")]  # apart, so paket/ can be handed out whole
             rule_ids = [r for r in (args.kural or "").split(",") if r]
-            for rid in rule_ids:
-                if engine.rule_by_id(rid) is None:
-                    raise ValueError("unknown rule %s" % rid)
             if not rule_ids:
                 raise ValueError("--kor-paket needs --kural")
         rows = read_manifest(args.derlem)
+        lang = rows[0]["lang"] if rows else "tr"
+        if lang == "en" and (args.tdk_ornek or args.tdk_etiket):
+            raise ValueError("--tdk-ornek and --tdk-etiket are tr only; the English engine has no tdk layer")
         karsi = read_manifest(args.karsi, karsi=True) if args.karsi else None
+        if karsi and karsi[0]["lang"] != lang:
+            raise ValueError("the counter corpus is %s, the human corpus %s" % (karsi[0]["lang"], lang))
+        if args.kor_paket:  # checked once the language, and so the engine, is known
+            for rid in rule_ids:
+                if (_en()[1] if lang == "en" else engine).rule_by_id(rid) is None:
+                    raise ValueError("unknown rule %s" % rid)
         if args.kor_paket:
             sources = [("insan", rows)]
             if karsi:
@@ -527,9 +605,15 @@ def main(argv=None):
     if args.sayim:
         counts = collections.defaultdict(lambda: [0, 0])
         for row in rows:
-            c = counts[(row["register"], row["part"])]
-            c[0] += 1
-            c[1] += len(engine.Context(engine._lf(row["text"])[0], None, None, {}).words)
+            if lang == "en":  # split by native too, since the limit holds for both groups
+                n = _context(row["text"], row["register"], "en")[1].nwords
+                keys = [(row["register"], row["part"]), (row["register"], row["part"] + "\tnative=" + row["native"])]
+            else:
+                n = len(engine.Context(engine._lf(row["text"])[0], None, None, {}).words)
+                keys = [(row["register"], row["part"])]
+            for k in keys:
+                counts[k][0] += 1
+                counts[k][1] += n
         for (reg, prt), (n, w) in sorted(counts.items()):
             print("%s\t%s\t%d texts\t%d words" % (reg, prt, n, w))
         return 0
@@ -558,6 +642,12 @@ def main(argv=None):
             fh.write("\n")
         print("wrote %d texts to %s" % (len(rows), args.cikti))
         return 0
+    if lang == "en":
+        for reg, parts in sorted(result["corpus"].items()):
+            missing = [n for n in ("yes", "no") if n not in parts.get(args.bolum, {}).get("native", {})]
+            if args.bolum in parts and missing:
+                print("calibrate: %s %s has no native=%s text; the limit is unverified there"
+                      % (reg, args.bolum, " or ".join(missing)), file=sys.stderr)
     lines = over_limit(result, args.bolum, args.sinir)
     for rid, reg, rate in lines:
         print("%s\t%s\t%.3f" % (rid, reg, rate))

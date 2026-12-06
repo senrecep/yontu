@@ -458,6 +458,131 @@ class KorDegerlendirme(unittest.TestCase):
         self.assertEqual(_run("--kor-sonuc", key, "--etiket", paths[0], "--etiket", paths[1]), 2)
 
 
+# written for this test: a docs paragraph that keeps a chatbot reply line (EAI-09, a warning)
+CHAT = ("Run the installer and pick a folder for the data files. I hope this helps! "
+        "The service starts on port 8080 after that.\n")
+
+
+class Ingilizce(unittest.TestCase):
+    """lang en: the English engine measures the corpus, split by native yes and no."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+        rows = HEAD
+        for i, name in enumerate(("docs-1", "docs-2", "docs-3", "commit-1")):
+            src = os.path.join(ROOT, "tests_en", "fixtures", "human", name + ".md")
+            shutil.copy(src, os.path.join(self.dir, name + ".md"))
+            rows += self.row(name + ".md", name.split("-")[0], _sha(src), "yes" if i % 2 else "no")
+        with io.open(os.path.join(self.dir, "c.md"), "w", encoding="utf-8") as fh:
+            fh.write(CHAT)
+        rows += self.row("c.md", "docs", _sha(os.path.join(self.dir, "c.md")), "no")
+        self.good = rows
+        self.write(rows)
+
+    @staticmethod
+    def row(path, reg, sha, native, lang="en"):
+        return "\t".join([path, reg, lang, "test", "CC0", "2021-05-01", sha, native]) + "\n"
+
+    def write(self, manifest):
+        with io.open(os.path.join(self.dir, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write(manifest)
+
+    def test_english_engine_and_native_split(self):
+        _, en, _ = cal._en()
+        out = os.path.join(self.dir, "out.json")
+        self.assertEqual(_run("--derlem", self.dir, "--cikti", out), 0)
+        with io.open(out, encoding="utf-8") as fh:
+            body = fh.read()
+        d = json.loads(body)
+        self.assertEqual(d["lang"], "en")
+        self.assertEqual(d["yontu_english"], cal._en()[0].__version__)
+        self.assertEqual(set(d["kurallar"]), set(r.id for r in en.all_rules()))
+        prt = cal.part(_sha(os.path.join(self.dir, "c.md")))
+        cell = d["kurallar"]["EAI-09"]["registers"]["docs"][prt]
+        ctx = cal._context(CHAT, "docs", "en")[1]
+        self.assertEqual(len(en._run_rule(en.rule_by_id("EAI-09"), ctx)), 1)
+        self.assertGreaterEqual(cell["raw"], 1)
+        self.assertGreaterEqual(cell["published"], 1)  # EAI-09 is a warning in lint()
+        self.assertGreaterEqual(cell["native"]["no"]["published"], 1)
+        for reg, parts in d["corpus"].items():
+            for p, c in parts.items():
+                self.assertEqual(sum(g["texts"] for g in c["native"].values()), c["texts"])
+                self.assertEqual(sum(g["words"] for g in c["native"].values()), c["words"])
+        self.assertNotIn("I hope this helps", body)
+
+    def test_separation_and_limit(self):
+        karsi = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, karsi)
+        with io.open(os.path.join(karsi, "a.md"), "w", encoding="utf-8") as fh:
+            fh.write(CHAT)
+        with io.open(os.path.join(karsi, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write("\t".join(cal.COUNTER_COLUMNS) + "\n" + "\t".join(
+                ["a.md", "docs", "en", "model-x", "2026-11-02", "docs-01",
+                 _sha(os.path.join(karsi, "a.md"))]) + "\n")
+        out = os.path.join(self.dir, "out.json")
+        self.assertEqual(_run("--derlem", self.dir, "--karsi", karsi, "--cikti", out), 0)
+        with io.open(out, encoding="utf-8") as fh:
+            d = json.load(fh)
+        prt = cal.part(_sha(os.path.join(self.dir, "c.md")))
+        sep = d["kurallar"]["EAI-09"]["ayrisma"]["docs"][prt]
+        self.assertTrue(set(sep["native"]) <= {"yes", "no"} and "no" in sep["native"])
+        res = cal.measure(cal.read_manifest(self.dir))
+        self.assertIn(("EAI-09", "docs native=no"), [(r, g) for r, g, _ in cal.over_limit(res, prt, 0.5)])
+        # a tr counter corpus does not go with an en human corpus
+        tr = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tr)
+        shutil.copy(os.path.join(karsi, "a.md"), os.path.join(tr, "a.md"))
+        with io.open(os.path.join(tr, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write("\t".join(cal.COUNTER_COLUMNS) + "\n" + "\t".join(
+                ["a.md", "teknik", "tr", "model-x", "2026-11-02", "teknik-01",
+                 _sha(os.path.join(tr, "a.md"))]) + "\n")
+        self.assertEqual(_run("--derlem", self.dir, "--karsi", tr, "--cikti", out), 2)
+
+    def test_refusals(self):
+        first = self.good.split("\n")[1].split("\t")
+        for why, native in (("empty native", ""), ("bad native", "maybe")):
+            self.write(HEAD + self.row(first[0], first[1], first[6], native))
+            with self.assertRaises(ValueError, msg=why):
+                cal.read_manifest(self.dir)
+        self.write(self.good + _row("x.md", "teknik", "0" * 64))
+        with self.assertRaises(ValueError, msg="mixed"):
+            cal.read_manifest(self.dir)
+        self.write(HEAD + self.row(first[0], "teknik", first[6], "yes"))
+        with self.assertRaises(ValueError, msg="tr register in en"):
+            cal.read_manifest(self.dir)
+        self.write(HEAD + self.row(first[0], first[1], first[6], "yes", lang="de"))
+        with self.assertRaises(ValueError, msg="unknown lang"):
+            cal.read_manifest(self.dir)
+        self.write(self.good)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(cal.main(["--derlem", self.dir, "--tdk-ornek",
+                                       os.path.join(self.dir, "t.tsv")]), 2)
+        self.assertIn("tr only", err.getvalue())
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "t.tsv")))
+
+    def test_sayim_and_blind_package(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(cal.main(["--derlem", self.dir, "--sayim"]), 0)
+        self.assertIn("native=no", out.getvalue())
+        self.assertEqual(_run("--derlem", self.dir, "--kural", "EAI-09", "--adet", "2",
+                              "--kor-paket", os.path.join(self.dir, "kor")), 0)
+        _, key = _tsv(os.path.join(self.dir, "kor", "anahtar", "anahtar.tsv"))
+        self.assertEqual([(r["kural"], r["path"]) for r in key], [("EAI-09", "c.md")])
+
+    def test_prompt_files(self):
+        for reg in ("docs", "commit", "blog"):
+            with io.open(os.path.join(cal.PROMPTS, "en", reg + ".txt"), encoding="utf-8") as fh:
+                rows = [line.rstrip("\n").split("\t") for line in fh]
+            self.assertEqual([r[0] for r in rows], ["%s-%02d" % (reg, i) for i in range(1, 51)])
+            self.assertTrue(all(len(r) == 2 and len(r[1]) > 40 for r in rows), reg)
+            self.assertEqual(len(set(r[1] for r in rows)), 50, reg)
+            self.assertEqual(cal.prompt_ids(reg, "en"), set(r[0] for r in rows))
+        self.assertEqual(cal.prompt_ids("docs"), set())  # docs is an English register only
+
+
 class AgYok(unittest.TestCase):
     """The runtime package stays offline; only scripts/ may ever use the network."""
 

@@ -12,14 +12,22 @@ A corpus is a local directory with the texts and a `manifest.tsv`, tab separated
 |---|---|
 | `path` | file path relative to the corpus directory, UTF-8 |
 | `register` | a register from `data/profiles.json`, given explicitly so nothing is guessed |
-| `lang` | `tr` |
+| `lang` | `tr`, or `en` for yontu English (see [English](#english)) |
 | `source` | where the text came from, enough to find it again |
 | `license` | the license or the written permission that allows local use |
 | `date` | when the text was written, `YYYY-MM-DD`, before 2022-11-30 |
 | `sha256` | SHA-256 of the file bytes |
-| `native` | whether the author writes the language natively; used for English only |
+| `native` | whether the author writes the language natively: `yes` or `no`, required for `en`, optional for `tr` |
 
 `scripts/calibrate.py` refuses the whole manifest when a row has an empty field other than `native`, an unknown register, a date that is missing, malformed or not before 2022-11-30 (the release of ChatGPT), a hash that does not match the file, or a text listed twice. A text without a date never enters the corpus.
+
+### English
+
+A manifest whose `lang` is `en` is measured with yontu English (`english/yontu-english/`): its `lint()`, its rules and its registers (`docs`, `commit`, `blog`) instead of yontu's. The raw rate runs each rule through the English `Context`, after the same NFC, line ending and commit comment steps `lint()` takes. A manifest holds one language; `scripts/calibrate.py` refuses a manifest that mixes `tr` and `en`, any other `lang`, an `en` row whose `native` is not `yes` or `no`, and a counter corpus in a different language from the human one. `--tdk-ornek` and `--tdk-etiket` are `tr` only.
+
+ENGLISH.md asks for the warning limit both for native writers and for writers whose first language is not English, so an `en` measurement file adds a `native` split. It also carries `"lang": "en"` and `"yontu_english"`, the engine version; the `schema` stays 1, because a `tr` file is unchanged. `corpus[register][part]`, each rule cell and each separation part cell get `"native": {"yes": {...}, "no": {...}}` with the same keys as the whole. A group with no text is left out, not written as zero; `--sinir` then says on stderr that the limit is unverified for it. `--sinir` checks each native group as well as the whole and prints a group as `docs native=no`. `--sayim` prints one line per native group under each part.
+
+The English counter corpus prompts are in `docs/calibration/prompts/en/` (`docs.txt`, `commit.txt`, `blog.txt`, 50 each), so the English `commit` ids do not collide with the Turkish ones. The blog prompts ask for first-person posts on a team engineering blog, a government digital team's blog or a personal developer blog, the genre of the human `blog` texts; the first set asked for personal lifestyle posts and was replaced before any rule was judged on it. The first English measurement is in [English round](#english-round-2026-12-06).
 
 Third-party text, including text that contributors send, stays in the local corpus. It is never committed: `tests/fixtures/insan/` holds only text written for the project.
 
@@ -119,10 +127,10 @@ A counter corpus is a directory like the human corpus, with its own `manifest.ts
 |---|---|
 | `path` | file path relative to the directory, UTF-8, one answer per file |
 | `register` | the register of the prompt |
-| `lang` | `tr` |
+| `lang` | `tr` or `en`, the same as the human corpus |
 | `model` | the model id exactly as the provider names it, with its version or date suffix |
 | `date` | when the answer was generated, `YYYY-MM-DD` |
-| `prompt` | the prompt id, which must exist in `docs/calibration/prompts/<register>.txt` |
+| `prompt` | the prompt id, which must exist in `docs/calibration/prompts/<register>.txt` (`en`: `prompts/en/<register>.txt`) |
 | `sha256` | SHA-256 of the file bytes |
 
 `read_manifest(DIR, karsi=True)` applies the same checks as for the human corpus, except that the date has no cutoff and the prompt id is checked instead of source and license. The prompts ask for the paragraph or the message alone. If an answer still opens or closes with chat text such as a greeting or an offer to help, the maintainer cuts it before hashing, because that text would inflate the separation of some rules. The same goes for a code fence around the whole answer and for markdown emphasis and heading marks, which the human texts do not have. Two models can give the same short answer, so the same text may be listed once per model.
@@ -159,7 +167,7 @@ The three English sentences labelled `tr` are a two word heading, a short senten
 
 Until yontu English is calibrated (v0.2), its human texts are held to a fixed budget: no warning or error, and at most one info finding per rule, in each of the 9 human texts in `tests_en/fixtures/human/` (three each for `docs`, `commit` and `blog`). The Turkish budget of `max(1, words // 300)` findings is not carried over, because it was never measured.
 
-`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The 9 texts are public-domain or CC0 excerpts from before 2022-11-30, listed with their sources in `tests_en/fixtures/human/SOURCES.md`. A measured budget replaces this one after the English corpus (v0.2).
+`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The 9 texts are public-domain or CC0 excerpts from before 2022-11-30, listed with their sources in `tests_en/fixtures/human/SOURCES.md`. The 0.5 warning limit is now measured on the English corpus (see [English round](#english-round-2026-12-06)). EAI-09, the only rule above `info`, stays under it in both parts and both `native` groups; on the raw rate, every rule but EDN-01 does too. The fixture budget stays as a regression test.
 
 ## Turkish sources
 
@@ -385,6 +393,32 @@ Results:
   - KY-01 reads IBM, SSL, FBI, XNA, TFS and CLR with English letter names, like the acronyms already listed, and skips RAM, ROM and size units such as MB, so a suffix wrong under every reading (`GB'ya`) is no longer caught either. The labelers marked 3 of these forms as real mistakes by the Turkish reading; under the project's rule for technical acronyms they are accepted.
   - BK-02 (`büyük bir çoğunluğu`, `herhangi bir çoklu`), SY-05 (a time before `saatleri`), KI-03 (`elbette ki`) and VR-02 (`ve, bu yüzden,`) got narrower patterns.
 - 19 false alarms remain. Some are not worth a rule change: code inside the text, such as a regular expression in a blog post, a configuration value or a formula parameter name in interface strings (SP-01, SP-02, YZ-02B, MI-02, BH-04), an em dash a site put in place of `--` (CZ-01), screen ratios like `16:10` (NK-03), and a typo (`ye da`, DD-07). The others are foreign names whose reading the spelling does not show: `Tools'da` (KS-07), `Esc'ye`, `Sublime'da`, `Firebug'ın`, `Sanders'ın`, `Image'ı` and `Stylus'ın` (KS-07V). `Okyanusu'un` was labelled a false alarm because of the rule's wording, but the suggested `Okyanusu'nun` is right.
+
+## English round (2026-12-06)
+
+Measurement file: [`en-20261206-463b3a2.json`](calibration/en-20261206-463b3a2.json), taken at commit 463b3a2 with yontu English 0.1.0. The source list is [`en-kaynaklar.tsv`](calibration/en-kaynaklar.tsv): 738 texts, each a file or commit message at a fixed commit, with its sha256. `scripts/derlem_en.py --cikti DIR` downloads them again outside the repository and checks every hash.
+
+| Register | Part | Texts | Words | `native=no` texts |
+|---|---|---|---|---|
+| `docs` | development | 64 | 39,225 | 23 |
+| `docs` | held-out | 23 | 13,661 | 8 |
+| `commit` | development | 413 | 17,219 | 137 |
+| `commit` | held-out | 170 | 7,259 | 59 |
+| `blog` | development | 53 | 53,947 | 21 |
+| `blog` | held-out | 15 | 16,566 | 3 |
+
+Sources, all written before 2022-11-30 in public repositories with a license: `docs` from 26 repositories (government design systems and developer documentation such as GOV.UK, cloud.gov and the CFPB, and company style guides), `commit` from 44 repositories (UK government services and others, at most 40 messages per repository), `blog` from 20 repositories (18F, digital.gov, the USGS water data blog, Let's Encrypt, the Go blog, company engineering blogs and personal developer blogs). The selection rules were fixed before any text was linted, and four audit rounds by independent reviewers removed texts that broke them (interviews, announcements, mostly code, reposts, cuts that end mid-block). `native` is decided from project-level evidence, never from a person's name. `blog` held-out has only 3 `native=no` texts, so that cell is thin.
+
+Counter corpus: one answer per prompt from each of the same 7 model families as the Turkish one, generated on 2026-12-05 and 2026-12-06: 349 `docs` answers (40,061 words; Claude's `docs-10` is missing because the model tried to look for a file instead of answering), 350 `commit` (15,326) and 350 `blog` (126,131). A code fence around a whole answer was cut. Markdown emphasis was kept, because the English human texts are verbatim markdown too.
+
+Results:
+
+- `--sinir 0.5` prints nothing in either part of any register, for the whole set and for each `native` group. It counts only `warning` and `error` findings, and EAI-09 is the only English rule above `info`, so the raw rate is what tells whether a rule could rise. Every rule stays under 0.5 per 1,000 words on the raw rate except EDN-01 (wordy phrases such as "in order to"): 0.52 in `commit` development, 0.69 in `commit` held-out (1.19 for `native=no`) and 0.51 in `docs` held-out for `native=no`. EDN-01 cannot leave `info`.
+- The current English rules barely fire on 2026 model text. Of the 11 `ai` rules, only EAI-03, EAI-06 and EAI-08 fired at all on the 1,049 answers. The rules do fire on the positive examples in their tests, so this is a finding about the patterns, not a broken engine: the tells the rules were written from (the Wikipedia list, 2023 to 2024 models) are rare in these models' English.
+- One pair meets the first step toward `veri` with at least 10 counter findings from at least 3 families: EAI-06 (several lists of three in a paragraph) in `docs`, counter 27 findings (0.67 per 1,000 words) from all 7 families, human held-out 2 (0.15), held-out ratio 4.6. Its AUC is 0.52: the rule fires on a small share of the answers, and Grok alone fires at 2.37 per 1,000 words against 0.18 to 0.54 for the others. EAI-06 in `blog` does not separate (ratio 1.4, AUC 0.48).
+- Some rules fire more on human text than on model text, by the development part: EST-06 (mixed straight and curly quotes) in `blog` (AUC 0.35) and `docs` (0.38), EDN-01 in all three registers (0.35 to 0.49), EDN-03 in `blog` (0.43) and `docs` (0.47), EDN-04 in `blog` (0.47) and EDN-05 in `blog` (0.45). None is an `ai` rule: they are plain-language advice, so firing on human text is expected. They stay `hipotez` at `info`.
+
+No English rule is `veri`: the blind review by people has not been done, the same as for Turkish. New English rules mined from this corpus are separate work; the held-out part is scored only once at the end of it.
 
 ## The `veri` label
 
