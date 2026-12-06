@@ -42,9 +42,8 @@ Long technical texts often switch between a Turkish term and its English origina
 
 A single reply can look clean while every reply in a session opens and closes the same way.
 
-- The stop hook keeps a short per-session record of opening and closing patterns.
-- A finding when the same template repeats across replies.
-- The record stays local and is deleted with the session.
+- Started: with `YONTU_HOOK_LEVEL=info` the stop hook keeps the opening and closing shape of the last 10 Turkish replies per session, in the system temp folder, and rule AI-E15 (`info`, `hipotez`) reports a shape found in at least 3 of the last 5. The record holds no reply text. Claude Code's `SessionEnd` hook deletes it, and each write deletes records older than 24 hours.
+- Next: a shape is the first words of a sentence, so a template that changes its second word (`İstersen bunu`, `İstersen testleri`) is missed. Measure how often human chat sessions repeat a shape before the rule leaves `info`.
 
 ## One call for both languages: `yontu-multilingual`
 

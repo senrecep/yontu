@@ -14,7 +14,7 @@ The plugin gives you:
 - the `yontu` skill
 - the `yontu` MCP server (`.mcp.json`), tools appear as `mcp__plugin_yontu_yontu__<tool>`
 - `/yontu:turkcelestir` and `/yontu:yontu-lint`
-- two hooks (`hooks/hooks.json`): `PostToolUse` on `Write|Edit|MultiEdit` and `Stop`
+- three hooks (`hooks/hooks.json`): `PostToolUse` on `Write|Edit|MultiEdit`, `Stop`, and `SessionEnd`, which deletes the session's AI-E15 record
 
 ## Skill only
 
@@ -60,6 +60,11 @@ Add to `~/.claude/settings.json` or `.claude/settings.json`, with your own path:
     "Stop": [
       { "hooks": [{ "type": "command", "command": "python3",
                     "args": ["/path/to/yontu/skills/yontu/scripts/yontu", "hook", "--format", "claude", "--event", "stop"],
+                    "timeout": 15 }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "python3",
+                    "args": ["/path/to/yontu/skills/yontu/scripts/yontu", "hook", "--format", "claude", "--event", "session-end"],
                     "timeout": 15 }] }
     ]
   }

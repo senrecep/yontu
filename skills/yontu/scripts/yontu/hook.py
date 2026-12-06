@@ -1,7 +1,7 @@
 """Agent hooks: one implementation, one JSON contract per agent.
 
     yontu hook --format claude|codex|cursor|gemini|antigravity|copilot|hermes
-               --event stop|post-edit
+               --event stop|post-edit|session-end
 
 Reads the agent's hook payload from stdin and prints exactly one JSON object
 (`{}` when there is nothing to report). It never fails the agent: any internal
@@ -13,18 +13,21 @@ Environment:
     YONTU_HOOK_LEVEL         error (default) | warning | info
 """
 import bisect
+import hashlib
 import io
 import json
 import os
 import re
 import sys
+import tempfile
+import time
 
 from . import engine
 from . import profiller
 from . import textutil as tu
 
 FORMATS = ("claude", "codex", "cursor", "gemini", "antigravity", "copilot", "hermes")
-EVENTS = ("stop", "post-edit")
+EVENTS = ("stop", "post-edit", "session-end")
 STOP_MODES = ("advisory", "context", "block")
 TEXT_EXT = (".md", ".mdx", ".markdown", ".txt")
 IGNORE_FILE = ".yontu-ignore"
@@ -442,6 +445,126 @@ def lint_reply(text, start_dir, level):
     return select(found, level)
 
 
+# --- session template (AI-E15) ------------------------------------------------------
+
+SESSION_RULE = "AI-E15"
+# Shapes only, never reply text; one file per session, deleted at session end or after a day.
+SESSION_DIR = os.path.join(tempfile.gettempdir(), "yontu-oturum-%s" % (
+    os.getuid() if hasattr(os, "getuid") else "u"))
+SESSION_KEEP = 10
+SESSION_WINDOW = 5
+SESSION_MIN = 3
+SESSION_MAX_AGE = 24 * 3600
+_LEAD = re.compile(r"^([^,:;]{1,40})[,:;]")
+
+
+def session_id(payload):
+    sid = _first(payload, "session_id", "sessionId", "conversation_id", "conversationId")
+    return sid if isinstance(sid, str) else None
+
+
+def _record_path(sid):
+    # the id comes from the payload: hash it so it can never name a path
+    return os.path.join(SESSION_DIR, hashlib.sha1(sid.encode("utf-8")).hexdigest() + ".json")
+
+
+def _shape(sentence):
+    """A sentence's template: the words before a first comma or colon when they are at most
+    3, else the first 2 words. Numbers become #, capitalized words after the first become
+    "ad". None for a sentence under 2 words."""
+    ws = tu.words(sentence)
+    if len(ws) < 2:
+        return None
+    lead = _LEAD.match(sentence.strip())
+    n = len(tu.words(lead.group(1))) if lead else 0
+    out = []
+    for i, w in enumerate(ws[:n if 1 <= n <= 3 else 2]):
+        out.append("#" if w[0].isdigit() else "ad" if i and w[0].isupper() else tu.tr_lower(w))
+    return " ".join(out)
+
+
+def reply_shapes(text):
+    """[(shape, start, end)] for the opening sentence and, with 2 or more sentences, the
+    closing one, as offsets into tu.nfc(text). Code is masked first, so a code block gives no
+    shape."""
+    ctx = engine.Context(text, None, None, {})
+    masked = ctx.text
+    sents = [(s, e) for s, e in ctx.sentences if len(tu.words(masked[s:e])) >= 2]
+    picks = sents[:1] + (sents[-1:] if len(sents) > 1 else [])
+    return [(_shape(masked[s:e]), s, e) for s, e in picks]
+
+
+def _load_record(path):
+    try:
+        with io.open(path, encoding="utf-8") as fh:
+            rec = json.load(fh)
+        return [r for r in rec if isinstance(r, dict)] if isinstance(rec, list) else []
+    except (IOError, OSError, ValueError):
+        return []
+
+
+def _save_record(path, rec):
+    os.makedirs(SESSION_DIR, mode=0o700, exist_ok=True)
+    if hasattr(os, "getuid") and os.stat(SESSION_DIR).st_uid != os.getuid():
+        raise OSError("başka bir kullanıcının klasörü: %s" % SESSION_DIR)
+    now = time.time()
+    for name in os.listdir(SESSION_DIR):
+        old = os.path.join(SESSION_DIR, name)
+        try:
+            if name.endswith(".json") and now - os.path.getmtime(old) > SESSION_MAX_AGE:
+                os.remove(old)
+        except OSError:
+            pass
+    tmp = path + ".tmp"
+    with io.open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, ensure_ascii=False)
+    os.replace(tmp, path)
+
+
+def end_session(payload):
+    sid = session_id(payload)
+    if sid:
+        try:
+            os.remove(_record_path(sid))
+        except OSError:
+            pass
+
+
+def session_findings(payload, text, start_dir, level):
+    """AI-E15 for this reply: its opening or closing shape is in at least SESSION_MIN of the
+    last SESSION_WINDOW replies of the session. Records only when the finding can show."""
+    sid = session_id(payload)
+    rule = engine.rule_by_id(SESSION_RULE)
+    if not sid or level != "info" or not engine.resolve_level(rule, "sohbet", None,
+                                                               _config(start_dir)):
+        return []
+    text = tu.nfc(text)
+    shapes = reply_shapes(text)
+    entry = {"h": hashlib.sha1(text.encode("utf-8")).hexdigest()[:12],
+             "o": shapes[0][0] if shapes else None,
+             "c": shapes[1][0] if len(shapes) > 1 else None}
+    path = _record_path(sid)
+    rec = _load_record(path)
+    if not rec or rec[-1].get("h") != entry["h"]:  # the same reply seen twice counts once
+        rec = (rec + [entry])[-SESSION_KEEP:]
+        try:
+            _save_record(path, rec)
+        except OSError as exc:  # a broken record costs only AI-E15, never the other findings
+            log("oturum kaydı yazılamadı, AI-E15 atlandı (%s)" % exc)
+            return []
+    window = rec[-SESSION_WINDOW:]
+    for (shape, s, e), key, name in zip(shapes, ("o", "c"), ("Açılış", "Kapanış")):
+        n = sum(1 for r in window if r.get(key) == shape)
+        if shape and n >= SESSION_MIN:
+            return [{"id": rule.id, "layer": rule.layer, "level": rule.level,
+                     "evidence": rule.evidence, "family": rule.get("family"), "scope": "doc",
+                     "start": s, "end": e, "line": text.count("\n", 0, s) + 1,
+                     "match": text[s:e].strip(), "fix": None,
+                     "suggestion": rule.get("suggestion"), "source": rule.get("source"),
+                     "message": "%s kalıbı son %d yanıtta %d kez geçti." % (name, len(window), n)}]
+    return []
+
+
 # --- output contracts ---------------------------------------------------------------
 
 def post_edit_output(fmt, payload, msg):
@@ -525,6 +648,9 @@ def handle(fmt, event, payload):
 def _handle(fmt, event, payload):
     if not isinstance(payload, dict):
         return {}
+    if event == "session-end":
+        end_session(payload)
+        return {}
     base = base_dir(payload)
     level = hook_level()
     if event == "post-edit":
@@ -554,7 +680,10 @@ def _handle(fmt, event, payload):
         return post_edit_output(fmt, payload, msg)
     if disabled([base, os.environ.get("CLAUDE_PROJECT_DIR")]):
         return {}
-    found = lint_reply(stop_text(payload), base, level)
+    text = stop_text(payload).replace("\r\n", "\n")
+    found = lint_reply(text, base, level)
+    if found is not None:  # a Turkish reply
+        found += session_findings(payload, text, base, level)
     if not found:
         return {}
     msg = report("son yanıt", found)
