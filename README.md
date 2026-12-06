@@ -223,7 +223,7 @@ Run `yontu rules` for the full list and `yontu explain ID` for any rule.
 
 - Not an AI detector. yontu reports patterns. A finding does not mean a text was machine-written, and a clean report does not mean it was not. Passing a detector is not a goal.
 - Heuristics. The `ai-iz`, `stil` and `yogunluk` rules are regular expressions and counts over surface forms, with no morphological analysis. Expect false positives, mostly at `info`.
-- Partly calibrated. Sentence bands and density thresholds come from the literature and from review. Two calibration rounds measured every rule on human text in the `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui` registers ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06)); other registers are not measured, and their rules stay at `info` or `warning`.
+- Partly calibrated. Sentence bands and density thresholds come from the literature and from review. Two calibration rounds measured every rule on human text in the `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui` registers ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06), [second round](docs/calibration.md#second-round-2026-12-06)); other registers are not measured, and their rules stay at `info` or `warning`.
 - No dictionary. The linter catches known misspellings, not every misspelling.
 
 ## Contributing

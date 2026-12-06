@@ -1,5 +1,5 @@
 {
- "commit": "b7e6faf",
+ "commit": "df40430",
  "corpus": {
   "akademik": {
    "ayrilmis": {
@@ -16159,14 +16159,14 @@
       "raw_1k": 1.0173
      },
      "gelistirme": {
-      "lint": 14,
+      "lint": 24,
       "p50": 0.0,
-      "p95": 2.6385,
+      "p95": 5.0378,
       "p99": 12.1951,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 14,
-      "raw_1k": 0.5105
+      "raw": 24,
+      "raw_1k": 0.8752
      }
     },
     "haber": {
@@ -16181,14 +16181,14 @@
       "raw_1k": 0.0
      },
      "gelistirme": {
-      "lint": 12,
+      "lint": 14,
       "p50": 0.0,
       "p95": 4.6296,
       "p99": 21.5054,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 12,
-      "raw_1k": 0.5101
+      "raw": 14,
+      "raw_1k": 0.5951
      }
     },
     "hukuk": {
