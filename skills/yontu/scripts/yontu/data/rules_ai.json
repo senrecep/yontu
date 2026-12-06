@@ -911,7 +911,7 @@
    "kind": "count",
    "per": "paragraph",
    "min": 3,
-   "pattern": "\\b(?![Dd]olayısıyla\\b|[Bb]irbir|[Hh][aâ]liyle\\b|[Dd]eyimiyle\\b)\\w{2,}(?:ı|i|u|ü)yl[ae]\\b",
+   "pattern": "\\b(?![Dd]olayısıyla\\b|[Bb]irbir|[Hh][aâ]liyle\\b|[Dd]eyimiyle\\b|[Ss]ırasıyla\\b|[Tt]amamıyla\\b|[Tt]ümüyle\\b|[Bb]ütünüyle\\b)\\w{2,}(?:ı|i|u|ü)yl[ae]\\b",
    "case": "exact",
    "registers": [
     "teknik"
@@ -936,7 +936,7 @@
    "evidence": "hipotez",
    "message": "Türkçe terimin ardına parantez içinde İngilizcesi eklenmiş (\"gecikme (debounce)\"). Commit mesajında tek terim seçin.",
    "family": "ai-C",
-   "pattern": "[a-zçğıöşü]{3,}(?<![dt][iıuü])\\s\\([a-zA-Z][a-zA-Z-]+(?:\\s[a-zA-Z-]+){0,2}\\)(?=[\\s,.;])",
+   "pattern": "\\b[A-Za-zÇĞİÖŞÜçğıöşü][a-zçğıöşü]{2,}(?<![dt][iıuü])\\s\\([a-zA-Z][a-zA-Z-]{2,}(?:\\s[a-zA-Z-]+){0,2}\\)(?=[\\s,.;])",
    "case": "exact",
    "registers": [
     "commit"
@@ -959,7 +959,7 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "Yöntem cümlesinde \"aracılığıyla\" ya da \"yoluyla\". Çoğu zaman \"ile\" ya da \"kullanılarak\" daha doğal.",
+   "message": "Yöntem cümlesinde \"aracılığıyla\" ya da \"yoluyla\". Araç bir yöntemse çoğu zaman \"ile\" ya da \"kullanılarak\" daha doğal; kaynak bir kurumsa \"aracılığıyla\" yerinde.",
    "family": "ai-C",
    "pattern": "\\b(?:aracılığıyla|yoluyla)\\s+(?:[^\\s.;:]+\\s+){0,3}?(?:toplan|elde\\s+edil|belirlen|seçil|derlen|çözümlen|analiz\\s+edil|ulaşıl|ulaştırıl|örneklem|dahil\\s+edil|uygulan|incelen)",
    "registers": [
@@ -979,37 +979,13 @@
    "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
   },
   {
-   "id": "AI-C22",
-   "layer": "ai-iz",
-   "level": "info",
-   "evidence": "hipotez",
-   "message": "\"... olduğunu ortaya koymuştur\" kalıbı. Bulguyu \"belirlenmiştir\" ile ya da yalın bir yüklemle verin.",
-   "family": "ai-C",
-   "pattern": "[a-zçğıöşüâîû]+[dt][ıiuü][ğk][ıiuü]n[ıiuü]\\s+ortaya\\s+koy(?:muş|makta|du|uyor)[a-zçğıöşüâîû]*",
-   "registers": [
-    "akademik"
-   ],
-   "test_register": "akademik",
-   "examples": {
-    "pos": [
-     "Araştırma, kadın karakterlerin edilgen kaldığını ortaya koymuştur.",
-     "Bulgular katılımın düşük olduğunu ortaya koymaktadır."
-    ],
-    "neg": [
-     "Bu durum ilk kez bu çalışmada ortaya konmuştur.",
-     "Yazar romanda yeni bir kadın tipi ortaya koyar."
-    ]
-   },
-   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
-  },
-  {
    "id": "AI-C23",
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "\"anlamlı biçimde\", \"sistematik biçimde\" gibi \"X biçimde\" zarfları. Sıklaşınca model dili gibi duruyor.",
+   "message": "\"anlamlı biçimde\", \"sistematik biçimde\" gibi \"X biçimde\" zarfı. Model metinlerinde insan metinlerinden sık; yerinde değilse sıfatı fiile taşıyın ya da cümleyi sadeleştirin.",
    "family": "ai-C",
-   "pattern": "\\b(?!(?:bir|bu|şu|o|ne|her|hangi|aynı|başka|benzer|böyle|şöyle|öyle|aşağıdaki|yukarıdaki)\\b)[a-zçğıöşüâîû]+(?<!acak)(?<!ecek)(?<![dt][ıiuü]ğ[ıiuü])(?<![dt][ıiuü]k[ıiuü])\\s+biçimde\\b",
+   "pattern": "\\b(?!(?:bir|bu|şu|o|ne|her|hangi|aynı|başka|benzer|böyle|şöyle|öyle|aşağıdaki|yukarıdaki)\\b)[a-zçğıöşüâîû]+(?<!acak)(?<!ecek)(?<!acağı)(?<!eceği)(?<![dt][ıiuü]ğ[ıiuü])(?<![dt][ıiuü]k[ıiuü])\\s+biçimde\\b",
    "registers": [
     "akademik"
    ],
@@ -1033,7 +1009,7 @@
    "evidence": "hipotez",
    "message": "Cümle sahipsiz bir topluluk öznesiyle açılıyor (\"Yetkililer, ...\"). Kaynağı adlandırın ya da cümleyi yeniden kurun.",
    "family": "ai-C",
-   "pattern": "(?:^|(?<=\\s))(?:Yetkililer|Ekipler),",
+   "pattern": "(?:^|(?<=[.!?]\\s)|(?<=\\n))(?:Yetkililer|Ekipler),",
    "case": "exact",
    "registers": [
     "haber"
@@ -1056,7 +1032,7 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "Süslü aktarma fiili (vurguladı, ifade etti, dile getirdi). Haberde çoğu zaman \"dedi\", \"söyledi\" ya da \"açıkladı\" yeter.",
+   "message": "Söz aktarırken süslü fiil (vurguladı, ifade etti, dile getirdi). Haberde aktarılan söz için çoğu zaman \"dedi\", \"söyledi\" ya da \"açıkladı\" yeter.",
    "family": "ai-C",
    "pattern": "\\b(?:vurguladı|ifade\\s+etti|dile\\s+getirdi|ifadelerini\\s+kullandı|sözlerine\\s+ekledi|sözlerini\\s+kullandı)(?:l[ae]r)?\\b",
    "registers": [
