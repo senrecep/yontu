@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.8.0](https://github.com/senrecep/yontu/compare/v0.7.0...v0.8.0) (2026-12-06)
+
+
+### Added
+
+* **calibration:** English calibration corpus and first measurement ([#56](https://github.com/senrecep/yontu/issues/56)) ([8e1b293](https://github.com/senrecep/yontu/commit/8e1b29347ba12495845e873ff849babe9d3d1fca))
+
 ## [0.7.0](https://github.com/senrecep/yontu/compare/v0.6.0...v0.7.0) (2026-12-06)
 
 
