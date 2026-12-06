@@ -47,6 +47,19 @@ class TdkSozluk(unittest.TestCase):
         self.assertEqual(dropped["prefix"], ["önizleme"])  # önizlemeci starts with it
         self.assertEqual(dropped["taken"], ["hergün", "yadataşı"])  # DD-02 would rewrite yada
 
+    def test_attested(self):
+        pairs = {"veritabanı": "veri tabanı", "önizleme": "ön izleme", "abuksabuk": "abuk sabuk"}
+        texts = [["bu", "veritabanında"], ["ön", "izlemeyi", "aç"]]
+        self.assertEqual(ts.attested(pairs, texts),
+                         {"veritabanı": "veri tabanı", "önizleme": "ön izleme"})
+
+    def test_harmony(self):
+        self.assertTrue(ts._fits("kod", "a"))
+        self.assertFalse(ts._fits("ilk", "a"))      # ilk-e
+        self.assertFalse(ts._fits("ada", "a"))      # ada-ya
+        self.assertTrue(ts._fits("ada", "ya"))
+        self.assertFalse(ts._fits("kitap", "da"))   # kitap-ta
+
     def test_lookup_matches_regex(self):
         # one-word map rules are looked up word by word; the result must equal the regex
         words = {"imkan": "imkân", "imkansız": "imkânsız", "kağıt": "kâğıt", "ab": "a b"}
@@ -95,7 +108,7 @@ class TdkSozluk(unittest.TestCase):
     def test_explain_cuts_long_map(self):
         d = engine.rule_data("BK-23")
         self.assertEqual(len(d["map"]), 10)
-        self.assertGreater(d["map_size"], 10000)
+        self.assertGreater(d["map_size"], 1000)
         self.assertNotIn("map_size", engine.rule_data("DZ-06"))
 
     def test_script_outside_runtime(self):

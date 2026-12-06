@@ -65,7 +65,9 @@ python3 scripts/tdk_sozluk.py           # reports pairs added and removed, and p
 python3 scripts/tdk_sozluk.py --yaz     # writes both rules and the snapshot date
 ```
 
-`.cache/` is ignored by git; never commit the index. A pair is left out when the form without the circumflex is a word of its own (`kar`), looks like a word plus a common ending (`askeri`), starts another word (`mekan`, `mekanik`) or is already in another rule. For compounds, a joined form is also left out when it reads as a stem plus the start of an ending (`aramal` in `aramalar`, `boşalan` from `boşalmak`). Read the added pairs before you commit them, and run the clean fixtures as in step 5.
+BK-23 keeps only the pairs seen in real text: pass `--derlem DIR` (repeatable) with the local calibration corpora to choose them again. The corpus text is only read; the rule gets the pairs, never the text. Without `--derlem` the script keeps the pairs already in BK-23. Of about 15,800 compounds in the dictionary, most are terms nobody writes joined, and the rare ones gave most of the false alarms.
+
+`.cache/` is ignored by git; never commit the index. A pair is left out when the form without the circumflex is a word of its own (`kar`), looks like a word plus a common ending (`askeri`), starts another word (`mekan`, `mekanik`) or is already in another rule. For compounds, a joined form is also left out when it reads as a stem plus endings (`aramal` in `aramalar`, `boşalan` from `boşalmak`, `kodadır`, `biranda`, `elişi`), with a rough vowel harmony check. Read the added pairs before you commit them, and run the clean fixtures as in step 5.
 
 ## Profiles and examples
 

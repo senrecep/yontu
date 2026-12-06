@@ -41,14 +41,14 @@ SUFFIXES = sorted(set(
 # Verb endings, for compounds whose joined form is a verb stem plus an ending (boşal-an).
 VERB_SUFFIXES = ("r an en ar er ır ir ur ür dı di du dü tı ti tu tü mış miş muş müş ma me mak "
                  "mek acak ecek ınca ince ıp ip up üp arak erek ken ıl il ul ül ın in "
-                 "ıcı ici ucu ücü yıcı yici yucu yücü").split()
+                 "ıcı ici ucu ücü yıcı yici yucu yücü ış iş uş üş yış yiş yuş yüş").split()
 # A possessive on a noun, then a case ending: tamtam-ı-na, gözer-im-i.
 POSSESSIVE = "ı i u ü sı si su sü ım im um üm ın in un ün".split()
 AFTER_POSSESSIVE = ("na ne nı ni nın nin nda nde ndan nden nla nle yla yle "
                     "ı i u ü a e da de dan den la le z").split()
 # A locative or past copula on a noun, or a tense on a verb, then a person or copula ending:
 # ön-de-yim, özel-di-ler, kabak-ta-dır, işe-r-im.
-FIRST_NOUN = "da de ta te dan den tan ten dı di du dü tı ti".split()
+FIRST_NOUN = "a e ya ye da de ta te dan den tan ten dı di du dü tı ti".split()
 PAST = "dı di du dü tı ti".split()  # dil-den-di-ler: a past copula between the two
 FIRST_VERB = ("r ar er ır ir ur ür dı di du dü tı ti mış miş muş müş acak ecek").split()
 PERSON = ("yım yim yum yüm yız yiz yuz yüz ım im um üm ız iz uz üz sın sin sun sün "
@@ -153,6 +153,60 @@ def derive(items, taken=()):
     return pairs, dropped
 
 
+def attested(pairs, texts):
+    """Pairs whose joined form starts a word in texts, or whose two words appear in a row
+    (the second may carry an ending). texts are iterables of lower-case words."""
+    words, follow = set(), {}
+    for toks in texts:
+        words.update(toks)
+        for a, b in zip(toks, toks[1:]):
+            follow.setdefault(a, set()).add(b)
+    ordered = sorted(words)
+    keep = {}
+    for k, v in pairs.items():
+        i = bisect.bisect_left(ordered, k)
+        a, b = v.split(" ")
+        if (i < len(ordered) and ordered[i].startswith(k)) or any(
+                x.startswith(b) for x in follow.get(a, ())):
+            keep[k] = v
+    return keep
+
+
+def corpus_words(dirs):
+    """Lower-case word lists of every text in the given corpus directories (their
+    manifest.tsv as in docs/calibration.md). Read locally, never written anywhere."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import calibrate
+    low = str.maketrans("Iİ", "ıi")
+    for d in dirs:
+        karsi = "model" in io.open(os.path.join(d, "manifest.tsv"), encoding="utf-8").readline()
+        for row in calibrate.read_manifest(d, karsi=karsi):
+            yield re.findall(r"[^\W\d_]+", row["text"].translate(low).lower())
+
+
+BACK = set("aıouâû")
+FRONT = set("eiöüî")
+HARD = set("çfhkpsşt")
+
+
+def _fits(stem, e):
+    """Rough harmony for a noun ending: back or front vowel like the stem's last vowel,
+    y and n buffers only after a vowel, a bare vowel only after a consonant, t- after a
+    voiceless consonant (ilk-e not ilk-a, ada-ya, kitap-ta)."""
+    vowels = [c for c in stem if c in BACK or c in FRONT]
+    ev = [c for c in e if c in BACK or c in FRONT]
+    if vowels and ev and (vowels[-1] in BACK) != (ev[0] in BACK):
+        return False
+    after_vowel = stem[-1] in VOWELS
+    if e[0] in "yn" and e[0] != e[-1] and not after_vowel:
+        return False
+    if e[0] in VOWELS and after_vowel:
+        return False
+    if e[0] in "dt" and (e[0] == "t") != (stem[-1] in HARD):
+        return False
+    return True
+
+
 def _partial_split(k, nouns, verbs):
     """k is a stem plus the start of an ending (arama-l: aramalar; boşal-an: boşalan), or
     plus one ending and the start of a person ending (ön-de-yi: öndeyim; işe-r-i: işerim)."""
@@ -167,11 +221,21 @@ def _partial_split(k, nouns, verbs):
             poss = POSSESSIVE + (["m", "n", "mız", "miz", "muz", "müz", "nız", "niz", "nuz", "nüz"]
                                  if stem[-1] in VOWELS else [])  # bira-n-da
             for e in poss:
+                if not _fits(stem, e):
+                    continue
                 tail = rest[len(e):]
                 if rest.startswith(e) and tail and any(x.startswith(tail) for x in AFTER_POSSESSIVE):
                     return True
+        if stem in verbs:  # el-iş-i: a verbal noun or participle with its own ending
+            for e in VERB_SUFFIXES:
+                tail = rest[len(e):]
+                if (rest.startswith(e) and tail and not (tail[0] == "y" and e[-1] not in VOWELS)
+                        and any(x.startswith(tail) for x in POSSESSIVE + ["a", "e", "ya", "ye"])):
+                    return True
         firsts = (FIRST_NOUN if stem in nouns else []) + (FIRST_VERB if stem in verbs else [])
         for e in firsts:
+            if e in FIRST_NOUN and stem in nouns and stem not in verbs and not _fits(stem, e):
+                continue
             tail = rest[len(e):]
             if not (rest.startswith(e) and tail) or (tail[0] == "y" and e[-1] not in VOWELS):
                 continue  # ön-de-yim but gül-er-iz: y joins only after a vowel
@@ -254,6 +318,8 @@ def main(argv=None):
     ap.add_argument("--indir", action="store_true", help="fetch the index into .cache/tdk/")
     ap.add_argument("--dizin", help="index file (default: newest .cache/tdk/gts-*.json)")
     ap.add_argument("--yaz", action="store_true", help="write both rules and the snapshot date")
+    ap.add_argument("--derlem", action="append", default=[],
+                    help="corpus directory; BK-23 keeps only pairs seen in these texts")
     args = ap.parse_args(argv)
     if args.indir:
         print("wrote", fetch())
@@ -278,6 +344,13 @@ def main(argv=None):
             pairs, dropped = derive(items, taken)
         else:
             pairs, dropped = derive_compounds(items, taken, map_keys(data["rules"], rid, False))
+            if args.derlem:
+                seen = attested(pairs, corpus_words(args.derlem))
+                dropped["unseen"] = sorted(k for k in pairs if k not in seen)
+                pairs = seen
+            else:  # without corpora keep the committed selection
+                dropped["unseen"] = sorted(k for k in pairs if k not in old)
+                pairs = dict((k, v) for k, v in pairs.items() if k in old)
         new[rid] = pairs
         review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
                         and re.search("[aeıioöuü]$", k[:-1]))
