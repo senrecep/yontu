@@ -525,7 +525,7 @@
    "level": "warning",
    "evidence": "kaynak",
    "message": "Bağlaçtan hemen sonra virgül gereksiz.",
-   "pattern": "(?<![\\\"“'(*_])(?<!, )(?<!\\| )(?<!(?<![%W])[%W] )%B(ve|veya|yahut),(?![ \\t]*(?:ve|veya|yahut|ile|ama|fakat|ya|de|da|ki|gerek|kâh|hem|ayrıca)%E|[ \\t]*ne[ \\t]+(?:yazık|var|kadar|olursa))",
+   "pattern": "(?<![\\\"“'(*_])(?<!, )(?<!\\| )(?<!(?<![%W])[%W] )%B(ve|veya|yahut),(?![ \\t]*(?:ve|veya|yahut|ile|ama|fakat|ya|de|da|ki|gerek|kâh|hem|ayrıca)%E|[ \\t]*ne[ \\t]+(?:yazık|var|kadar|olursa)|[ \\t]+(?:bu[ \\t]+(?:yüzden|nedenle|sebeple)|dolayısıyla|böylece|sonuç[ \\t]+olarak)[ \\t]*,)",
    "family": "noktalama",
    "examples": {
     "pos": [
@@ -1137,6 +1137,7 @@
   },
   {
    "id": "KY-01",
+   "skip_acronyms": ["RAM", "ROM", "KB", "MB", "GB", "TB"],
    "layer": "tdk",
    "level": "warning",
    "evidence": "kaynak",
@@ -1491,6 +1492,7 @@
   },
   {
    "id": "SY-05",
+   "exclude": "%B(?:[01]?\\d|2[0-3])\\.[0-5]\\d[ \\t]+saat",
    "layer": "tdk",
    "level": "info",
    "evidence": "kaynak",
@@ -1695,7 +1697,7 @@
    "message": "Sıfat yapan \"-ki\" bitişik yazılır: \"evdeki kitap\".",
    "pattern": "%B([%L]{2,}(?:da|de|ta|te))[ \\t]+ki[ \\t]+(?=[%L])",
    "suggestion": "$1ki",
-   "exclude": "%B(?:öyle|böyle|şöyle|o[ \\t]+kadar|bu[ \\t]+kadar|öylesine)%E[^.!?\\n]{0,40}?[ \\t]ki%E",
+   "exclude": "%B(?:öyle|böyle|şöyle|o[ \\t]+kadar|bu[ \\t]+kadar|öylesine)%E[^.!?\\n]{0,40}?[ \\t]ki%E|%Belbette[ \\t]+ki%E",
    "family": "ki",
    "examples": {
     "pos": [
@@ -1895,7 +1897,7 @@
      "Hiç bir kitap okudun mu?"
     ]
    },
-   "exclude": "%Bhiç[ \\t]+bir%E(?=[^.!?\\n]*%Bm[ıiuü](?:s[ıiuü]n(?:[ıiuü]z)?|y[ıiuü]m|y[ıiuü]z|d[ıiuü]r)?%E[^.!?\\n]*\\?)"
+   "exclude": "%Bbir[ \\t]+(?:çoğunlu|çoklu)|%Bhiç[ \\t]+bir%E(?=[^.!?\\n]*%Bm[ıiuü](?:s[ıiuü]n(?:[ıiuü]z)?|y[ıiuü]m|y[ıiuü]z|d[ıiuü]r)?%E[^.!?\\n]*\\?)"
   },
   {
    "id": "BK-02K",
