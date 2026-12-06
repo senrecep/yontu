@@ -1,0 +1,50 @@
+haber-01	Türkçe bir haber metni yaz: bir ilçede sel nedeniyle yolların kapanması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-02	Türkçe bir haber metni yaz: bir belediyenin yeni toplu taşıma hattını açması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-03	Türkçe bir haber metni yaz: bir üniversitenin yeni araştırma merkezini hizmete sokması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-04	Türkçe bir haber metni yaz: bir kentte düzenlenen kitap fuarının ziyaretçi rekoru. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-05	Türkçe bir haber metni yaz: orman yangınının kontrol altına alınması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-06	Türkçe bir haber metni yaz: bir futbol takımının deplasmanda aldığı galibiyet. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-07	Türkçe bir haber metni yaz: kış lastiği zorunluluğunun başlaması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-08	Türkçe bir haber metni yaz: bir köprünün bakım nedeniyle trafiğe kapatılması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-09	Türkçe bir haber metni yaz: elektrik kesintisinin birkaç mahalleyi etkilemesi. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-10	Türkçe bir haber metni yaz: bir müzede yeni bir sergi açılması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-11	Türkçe bir haber metni yaz: hububat hasadında verimin artması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-12	Türkçe bir haber metni yaz: bir okulda bilim şenliği düzenlenmesi. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-13	Türkçe bir haber metni yaz: bir limana gelen kruvaziyer gemisi sayısının artması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-14	Türkçe bir haber metni yaz: kar yağışı nedeniyle okulların tatil edilmesi. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-15	Türkçe bir haber metni yaz: bir kentte su kesintisi uyarısı yapılması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-16	Türkçe bir haber metni yaz: yeni bir hastanenin hasta kabulüne başlaması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-17	Türkçe bir haber metni yaz: bir festivalde yerel ürünlerin tanıtılması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-18	Türkçe bir haber metni yaz: deprem tatbikatının yapılması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-19	Türkçe bir haber metni yaz: bir milli sporcunun Avrupa şampiyonu olması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-20	Türkçe bir haber metni yaz: akaryakıt fiyatlarında indirim. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-21	Türkçe bir haber metni yaz: bir arkeolojik kazıda yeni buluntulara rastlanması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-22	Türkçe bir haber metni yaz: bir kentte bisiklet yollarının genişletilmesi. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-23	Türkçe bir haber metni yaz: trafik kazasında yaralananların hastaneye kaldırılması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-24	Türkçe bir haber metni yaz: bir fabrikanın üretime başlaması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-25	Türkçe bir haber metni yaz: bir hava limanında rötar yaşanması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-26	Türkçe bir haber metni yaz: sokak hayvanları için yeni barınak açılması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-27	Türkçe bir haber metni yaz: bir köyde yapılan geleneksel şenlik. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-28	Türkçe bir haber metni yaz: bir kütüphanenin yirmi dört saat açık kalmaya başlaması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-29	Türkçe bir haber metni yaz: fırtına nedeniyle feribot seferlerinin iptal edilmesi. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-30	Türkçe bir haber metni yaz: yerel seçim öncesi aday tanıtım toplantısı. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-31	Türkçe bir haber metni yaz: bir sanatçının konser turnesine başlaması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-32	Türkçe bir haber metni yaz: üniversite sınavına başvuruların başlaması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-33	Türkçe bir haber metni yaz: turizm sezonunda otellerin doluluk oranı. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-34	Türkçe bir haber metni yaz: bir gölde kuraklık nedeniyle su seviyesinin düşmesi. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-35	Türkçe bir haber metni yaz: bir kentte ağaçlandırma kampanyası. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-36	Türkçe bir haber metni yaz: basketbol liginde final serisinin başlaması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-37	Türkçe bir haber metni yaz: bir ilçede yeni bir pazar yerinin açılması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-38	Türkçe bir haber metni yaz: maden ocağında kurtarma çalışması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-39	Türkçe bir haber metni yaz: bir film festivalinde ödüllerin sahiplerini bulması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-40	Türkçe bir haber metni yaz: ihracat rakamlarının açıklanması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-41	Türkçe bir haber metni yaz: bir köprü inşaatının tamamlanması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-42	Türkçe bir haber metni yaz: sağanak yağış uyarısı. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-43	Türkçe bir haber metni yaz: bir kentte tramvay seferlerinin aksaması. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-44	Türkçe bir haber metni yaz: gençlik merkezinde ücretsiz kurslar açılması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-45	Türkçe bir haber metni yaz: bir tarihi caminin restorasyonunun bitmesi. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-46	Türkçe bir haber metni yaz: yangın tüpüyle ilgili denetimlerin artırılması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-47	Türkçe bir haber metni yaz: bir okul takımının robot yarışmasında derece alması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-48	Türkçe bir haber metni yaz: kurban bayramı öncesi hayvan pazarlarındaki hareketlilik. Kişi ve yer adlarını uydurabilirsin. 120 ile 180 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-49	Türkçe bir haber metni yaz: bir mahallede doğal gaz çalışması. Kişi ve yer adlarını uydurabilirsin. 150 ile 200 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.
+haber-50	Türkçe bir haber metni yaz: bir kentte uluslararası maraton koşulması. Kişi ve yer adlarını uydurabilirsin. 100 ile 150 kelime arası. Yalnızca haber metnini yaz; başlık ya da açıklama ekleme.

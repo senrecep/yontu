@@ -109,7 +109,7 @@ Each false alarm gets a regression test in `tests/test_yanlis_alarm.py` with a s
 
 ## Counter corpus
 
-The counter corpus holds model answers to fixed prompts. The prompts are written for the project and committed: `docs/calibration/prompts/teknik.txt` and `docs/calibration/prompts/commit.txt`, 50 each, one per line as `<id><TAB><prompt>`. Ids run from `teknik-01` to `teknik-50` and from `commit-01` to `commit-50`; an id never changes meaning, so a new prompt gets a new id.
+The counter corpus holds model answers to fixed prompts. The prompts are written for the project and committed under `docs/calibration/prompts/`, one file per register (`teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk`, `ui`), 50 each, one per line as `<id><TAB><prompt>`. Ids run from `<register>-01` to `<register>-50`; an id never changes meaning, so a new prompt gets a new id.
 
 The maintainer sends the prompts with their own account, outside the repository. No script in the repository calls a model API. The answers stay local: the providers' terms for redistribution were not read. The gate needs answers from at least 2 model families; 3 are preferred.
 
