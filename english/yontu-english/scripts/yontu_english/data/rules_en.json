@@ -291,6 +291,62 @@
    "last_verified": "2026-12-05"
   },
   {
+   "id": "EAI-12",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "medium",
+   "pattern": ",\\s+not (?!a single%E|a lot%E|to mention%E|to be%E|in the (?:least|slightest)%E|the least%E)(?:a|an|the|by|our|to|in|as|on|for)%E",
+   "registers": [
+    "blog"
+   ],
+   "message": "A clause ends with a correction (\"a lesson, not a failure\")",
+   "suggestion": "say what the thing is; keep the contrast only where a reader would expect the other reading",
+   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) (the \"X, not Y\" form); mined from the development parts of the English calibration corpus on 2026-12-06, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "Treat the outage as a lesson, not a failure.",
+     "We fixed it in the config, not in the code."
+    ],
+    "neg": [
+     "We did not ship the patch on Friday.",
+     "The new cache was fast, not to mention cheap."
+    ]
+   },
+   "first_seen": "2026-12-06",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-13",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "medium",
+   "pattern": ",\\s+(?:preventing|improving|ensuring|reducing|allowing|enabling|providing(?! that)|avoiding|giving(?! up)|keeping|leaving|causing|resulting in|letting|freeing|forcing|breaking|producing|triggering|leading to|creating|exposing|wasting|adding|making(?! sure)|discarding|posing|slowing|doubling|facilitating|ignoring)%E",
+   "registers": [
+    "commit"
+   ],
+   "message": "A comma and an \"-ing\" clause tack the effect onto the end of the sentence",
+   "suggestion": "state the effect in its own sentence, or drop it if the subject line already says it",
+   "source": "Reinhart et al., \"Do LLMs write like humans? Variation in grammatical and rhetorical styles\", PNAS 2025, arXiv:2410.16107 (instruction-tuned models use present participial clauses 2 to 5 times as often as people); verb list mined from the development parts of the English calibration corpus on 2026-12-06, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "The cache key ignored the locale, causing stale pages for some users.",
+     "Requests now time out after 30 seconds, reducing failed uploads on slow links."
+    ],
+    "neg": [
+     "Causing a crash was never the intent of this flag.",
+     "Refactor the parser, making sure the old API still works."
+    ]
+   },
+   "first_seen": "2026-12-06",
+   "last_verified": "2026-12-07"
+  },
+  {
    "id": "EST-01",
    "layer": "style",
    "kind": "builtin",
