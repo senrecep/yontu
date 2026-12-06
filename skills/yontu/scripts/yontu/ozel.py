@@ -196,7 +196,7 @@ _BACK_TO_FRONT = {"a": "e", "ı": "i", "o": "ö", "u": "ü"}
 
 # English words often written with a Turkish suffix in tech prose
 ENGLISH_WORDS = set("""
-adapter browser builder case code commit compiler container controller database docker
+adapter browser builder case code commit compiler container controller customer database docker
 engine formatter handler helper humanizer linter node parser player provider release
 router server solver template type unicode update wrapper
 """.split())
@@ -388,6 +388,13 @@ def particle_harmony(rule, ctx):
         good = ("d" + _v2(info)) if kind == "de" else ("m" + _v4(info))
         if good != part and not said and _ascii_i(word, ctx.low):
             continue  # dosyasi da: typed without Turkish letters, the final i may be ı
+        if good != part and kind == "de" and not said and _english_evidence(orig, ctx.text) \
+                and _english_name_reading(word, part):
+            continue  # customer da: the English -er is said "ır"
+        if good != part and kind == "de" and re.search(r"[bcçdgkpt]{2}$", word) \
+                and word[-2:] not in ("kt", "pt") \
+                and part == "d" + _v2(base_info(LETTER_READING[word[-1].upper()])):
+            continue  # iabc de: no Turkish word ends in two stops, so it is spelled out ("ce")
         if good != part:
             yield {"start": m.start(2), "end": m.end(2), "suggestion": good}
 
