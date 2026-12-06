@@ -14,6 +14,8 @@ The reader chose to read a person, not a manual. The writer's own voice, opinion
 - Formula closes (EAI-05): praise followed by "despite these challenges".
 - Repeated "not just X, but Y" (EAI-08) and repeated lists of three (EAI-06).
 - Corrective tails (EAI-12): "a lesson, not a failure". Say what the thing is.
+- Sweeping openers (EAI-15, EAI-17): "Every engineer ...", "None of this was hard." Say how many, or what did happen.
+- Numbered prose (EAI-16): "Second, ...", "Third, ...". Let each point follow from the last, or use a list.
 - Question then short answer, again and again (EST-04).
 
 ## Keep
