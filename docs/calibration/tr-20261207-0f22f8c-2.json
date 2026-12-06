@@ -1,5 +1,5 @@
 {
- "commit": "79e9b06",
+ "commit": "0f22f8c",
  "corpus": {
   "akademik": {
    "ayrilmis": {
@@ -1390,7 +1390,7 @@
       "raw_1k": 0.0
      },
      "gelistirme": {
-      "lint": 0,
+      "lint": 1,
       "p50": 0.0,
       "p95": 0.0,
       "p99": 2.451,
@@ -10069,24 +10069,24 @@
     },
     "hukuk": {
      "ayrilmis": {
-      "auc": 0.4594,
-      "ratio": 0.5082
+      "auc": 0.4548,
+      "ratio": 0.4591
      },
      "gelistirme": {
-      "auc": 0.4629,
-      "ratio": 0.5583
+      "auc": 0.4583,
+      "ratio": 0.5042
      },
      "models": {
       "claude-opus-5-5": 0.0783,
       "deepseek/deepseek-v4-pro": 0.4412,
-      "google/gemini-3.8-flash": 0.3967,
-      "mistralai/mistral-large-4-0": 0.9155,
+      "google/gemini-3.8-flash": 0.238,
+      "mistralai/mistral-large-4-0": 0.8392,
       "openai/gpt-6.2-sol": 0.3079,
       "qwen/qwen4-max": 0.1603,
       "x-ai/grok-4.7": 0.0765
      },
-     "raw": 31,
-     "raw_1k": 0.3421
+     "raw": 28,
+     "raw_1k": 0.309
     },
     "ui": {
      "ayrilmis": {
@@ -10678,12 +10678,12 @@
    "ayrisma": {
     "akademik": {
      "ayrilmis": {
-      "auc": 0.4578,
-      "ratio": 0.5464
+      "auc": 0.4697,
+      "ratio": 0.5919
      },
      "gelistirme": {
-      "auc": 0.447,
-      "ratio": 0.5809
+      "auc": 0.4548,
+      "ratio": 0.642
      },
      "models": {
       "claude-opus-5-5": 0.3227,
@@ -10703,8 +10703,8 @@
       "ratio": 1.1028
      },
      "gelistirme": {
-      "auc": 0.4234,
-      "ratio": 0.6688
+      "auc": 0.4245,
+      "ratio": 0.6992
      },
      "models": {
       "claude-opus-5-5": 0.3804,
@@ -10720,12 +10720,12 @@
     },
     "haber": {
      "ayrilmis": {
-      "auc": 0.4811,
-      "ratio": 0.253
+      "auc": 0.4908,
+      "ratio": 0.759
      },
      "gelistirme": {
       "auc": 0.4455,
-      "ratio": 0.2163
+      "ratio": 0.206
      },
      "models": {
       "claude-opus-5-5": 0.0,
@@ -10741,45 +10741,45 @@
     },
     "hukuk": {
      "ayrilmis": {
-      "auc": 0.5186,
+      "auc": 0.5143,
       "ratio": null
      },
      "gelistirme": {
-      "auc": 0.4699,
-      "ratio": 0.3783
+      "auc": 0.4655,
+      "ratio": 0.3151
      },
      "models": {
       "claude-opus-5-5": 0.0,
       "deepseek/deepseek-v4-pro": 0.2206,
       "google/gemini-3.8-flash": 0.1587,
-      "mistralai/mistral-large-4-0": 0.9918,
+      "mistralai/mistral-large-4-0": 0.763,
       "openai/gpt-6.2-sol": 0.0,
       "qwen/qwen4-max": 0.0,
       "x-ai/grok-4.7": 0.0
      },
-     "raw": 18,
-     "raw_1k": 0.1987
+     "raw": 15,
+     "raw_1k": 0.1655
     },
     "ui": {
      "ayrilmis": {
-      "auc": 0.4365,
-      "ratio": 0.6766
+      "auc": 0.4446,
+      "ratio": 0.681
      },
      "gelistirme": {
-      "auc": 0.4468,
-      "ratio": 0.5636
+      "auc": 0.463,
+      "ratio": 0.5337
      },
      "models": {
       "claude-opus-5-5": 0.5832,
-      "deepseek/deepseek-v4-pro": 1.0279,
-      "google/gemini-3.8-flash": 2.617,
+      "deepseek/deepseek-v4-pro": 0.514,
+      "google/gemini-3.8-flash": 2.3263,
       "mistralai/mistral-large-4-0": 0.3295,
       "openai/gpt-6.2-sol": 0.335,
-      "qwen/qwen4-max": 0.2508,
+      "qwen/qwen4-max": 0.1254,
       "x-ai/grok-4.7": 0.0
      },
-     "raw": 34,
-     "raw_1k": 0.6878
+     "raw": 28,
+     "raw_1k": 0.5664
     }
    },
    "evidence": "hipotez",
@@ -10794,8 +10794,8 @@
       "p99": 12.0846,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 13,
-      "raw_1k": 0.9704
+      "raw": 12,
+      "raw_1k": 0.8957
      },
      "gelistirme": {
       "lint": 0,
@@ -10804,8 +10804,8 @@
       "p99": 16.2602,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 21,
-      "raw_1k": 0.9128
+      "raw": 19,
+      "raw_1k": 0.8259
      }
     },
     "blog": {
@@ -10822,34 +10822,34 @@
      "gelistirme": {
       "lint": 0,
       "p50": 0.0,
-      "p95": 10.582,
+      "p95": 10.0503,
       "p99": 18.1818,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 46,
-      "raw_1k": 1.6774
+      "raw": 44,
+      "raw_1k": 1.6045
      }
     },
     "haber": {
      "ayrilmis": {
       "lint": 0,
       "p50": 0.0,
-      "p95": 6.7114,
-      "p99": 12.012,
+      "p95": 0.0,
+      "p99": 8.2645,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 6,
-      "raw_1k": 0.7269
+      "raw": 2,
+      "raw_1k": 0.2423
      },
      "gelistirme": {
       "lint": 0,
       "p50": 0.0,
       "p95": 8.0972,
-      "p99": 11.1111,
+      "p99": 11.5607,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 20,
-      "raw_1k": 0.8501
+      "raw": 21,
+      "raw_1k": 0.8926
      }
     },
     "hukuk": {
@@ -10878,12 +10878,12 @@
      "ayrilmis": {
       "lint": 0,
       "p50": 0.0,
-      "p95": 4.9751,
-      "p99": 5.4496,
+      "p95": 4.4444,
+      "p99": 5.2493,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 11,
-      "raw_1k": 1.0165
+      "raw": 9,
+      "raw_1k": 0.8317
      },
      "gelistirme": {
       "lint": 0,
@@ -10892,8 +10892,8 @@
       "p99": 25.7511,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 23,
-      "raw_1k": 1.2204
+      "raw": 20,
+      "raw_1k": 1.0612
      }
     }
    }
@@ -11122,230 +11122,6 @@
     }
    }
   },
-  "AI-C22": {
-   "ayrisma": {
-    "akademik": {
-     "ayrilmis": {
-      "auc": 0.6598,
-      "ratio": 25.0858
-     },
-     "gelistirme": {
-      "auc": 0.6416,
-      "ratio": 7.1756
-     },
-     "models": {
-      "claude-opus-5-5": 0.968,
-      "deepseek/deepseek-v4-pro": 2.7787,
-      "google/gemini-3.8-flash": 2.1598,
-      "mistralai/mistral-large-4-0": 3.1059,
-      "openai/gpt-6.2-sol": 0.6971,
-      "qwen/qwen4-max": 0.8479,
-      "x-ai/grok-4.7": 2.5027
-     },
-     "raw": 120,
-     "raw_1k": 1.8714
-    },
-    "blog": {
-     "ayrilmis": {
-      "auc": 0.5,
-      "ratio": null
-     },
-     "gelistirme": {
-      "auc": 0.5,
-      "ratio": null
-     },
-     "models": {
-      "claude-opus-5-5": 0.0,
-      "deepseek/deepseek-v4-pro": 0.0,
-      "google/gemini-3.8-flash": 0.0,
-      "mistralai/mistral-large-4-0": 0.0,
-      "openai/gpt-6.2-sol": 0.0,
-      "qwen/qwen4-max": 0.0,
-      "x-ai/grok-4.7": 0.0
-     },
-     "raw": 0,
-     "raw_1k": 0.0
-    },
-    "haber": {
-     "ayrilmis": {
-      "auc": 0.4904,
-      "ratio": 0.0
-     },
-     "gelistirme": {
-      "auc": 0.4924,
-      "ratio": 0.0
-     },
-     "models": {
-      "claude-opus-5-5": 0.0,
-      "deepseek/deepseek-v4-pro": 0.0,
-      "google/gemini-3.8-flash": 0.0,
-      "mistralai/mistral-large-4-0": 0.0,
-      "openai/gpt-6.2-sol": 0.0,
-      "qwen/qwen4-max": 0.0,
-      "x-ai/grok-4.7": 0.0
-     },
-     "raw": 0,
-     "raw_1k": 0.0
-    },
-    "hukuk": {
-     "ayrilmis": {
-      "auc": 0.5057,
-      "ratio": null
-     },
-     "gelistirme": {
-      "auc": 0.5057,
-      "ratio": null
-     },
-     "models": {
-      "claude-opus-5-5": 0.0,
-      "deepseek/deepseek-v4-pro": 0.0735,
-      "google/gemini-3.8-flash": 0.0,
-      "mistralai/mistral-large-4-0": 0.0,
-      "openai/gpt-6.2-sol": 0.077,
-      "qwen/qwen4-max": 0.0802,
-      "x-ai/grok-4.7": 0.0765
-     },
-     "raw": 4,
-     "raw_1k": 0.0441
-    },
-    "ui": {
-     "ayrilmis": {
-      "auc": 0.5,
-      "ratio": null
-     },
-     "gelistirme": {
-      "auc": 0.5,
-      "ratio": null
-     },
-     "models": {
-      "claude-opus-5-5": 0.0,
-      "deepseek/deepseek-v4-pro": 0.0,
-      "google/gemini-3.8-flash": 0.0,
-      "mistralai/mistral-large-4-0": 0.0,
-      "openai/gpt-6.2-sol": 0.0,
-      "qwen/qwen4-max": 0.0,
-      "x-ai/grok-4.7": 0.0
-     },
-     "raw": 0,
-     "raw_1k": 0.0
-    }
-   },
-   "evidence": "hipotez",
-   "layer": "ai-iz",
-   "level": "info",
-   "registers": {
-    "akademik": {
-     "ayrilmis": {
-      "lint": 1,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 3.2468,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 1,
-      "raw_1k": 0.0746
-     },
-     "gelistirme": {
-      "lint": 6,
-      "p50": 0.0,
-      "p95": 3.0211,
-      "p99": 4.902,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 6,
-      "raw_1k": 0.2608
-     }
-    },
-    "blog": {
-     "ayrilmis": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 0.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 0,
-      "raw_1k": 0.0
-     },
-     "gelistirme": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 0.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 0,
-      "raw_1k": 0.0
-     }
-    },
-    "haber": {
-     "ayrilmis": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 6.6225,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 1,
-      "raw_1k": 0.1212
-     },
-     "gelistirme": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 2.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 2,
-      "raw_1k": 0.085
-     }
-    },
-    "hukuk": {
-     "ayrilmis": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 0.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 0,
-      "raw_1k": 0.0
-     },
-     "gelistirme": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 0.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 0,
-      "raw_1k": 0.0
-     }
-    },
-    "ui": {
-     "ayrilmis": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 0.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 0,
-      "raw_1k": 0.0
-     },
-     "gelistirme": {
-      "lint": 0,
-      "p50": 0.0,
-      "p95": 0.0,
-      "p99": 0.0,
-      "published": 0,
-      "published_1k": 0.0,
-      "raw": 0,
-      "raw_1k": 0.0
-     }
-    }
-   }
-  },
   "AI-C23": {
    "ayrisma": {
     "akademik": {
@@ -11414,11 +11190,11 @@
     "hukuk": {
      "ayrilmis": {
       "auc": 0.5879,
-      "ratio": 10.7838
+      "ratio": 10.6694
      },
      "gelistirme": {
       "auc": 0.5943,
-      "ratio": 23.6849
+      "ratio": 23.4338
      },
      "models": {
       "claude-opus-5-5": 0.6266,
@@ -11427,10 +11203,10 @@
       "mistralai/mistral-large-4-0": 0.0763,
       "openai/gpt-6.2-sol": 1.1546,
       "qwen/qwen4-max": 1.6832,
-      "x-ai/grok-4.7": 1.99
+      "x-ai/grok-4.7": 1.9135
      },
-     "raw": 94,
-     "raw_1k": 1.0374
+     "raw": 93,
+     "raw_1k": 1.0264
     },
     "ui": {
      "ayrilmis": {
@@ -11439,7 +11215,7 @@
      },
      "gelistirme": {
       "auc": 0.4832,
-      "ratio": 0.1906
+      "ratio": 0.2288
      },
      "models": {
       "claude-opus-5-5": 0.1458,
@@ -11561,11 +11337,11 @@
       "lint": 0,
       "p50": 0.0,
       "p95": 0.0,
-      "p99": 8.1081,
+      "p99": 7.0175,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 6,
-      "raw_1k": 0.3184
+      "raw": 5,
+      "raw_1k": 0.2653
      }
     }
    }
