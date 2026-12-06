@@ -42,7 +42,7 @@ class TdkSozluk(unittest.TestCase):
         self.assertEqual(dropped["headword"], ["karyağı", "vızvız"])  # joined in vızvız böceği
         # arama-lar, azal-ıcı, bira-n-da, boşal-an, işe-r-im, tamtam-ı-na, ön-de-yim
         self.assertEqual(dropped["inflected"],
-                         ["aramal", "azalıcı", "biranda", "boşalan", "işeri", "tamtamına",
+                         ["aramal", "azalıcı", "biran", "biranda", "boşalan", "işeri", "tamtamına",
                           "öndeyi"])
         self.assertEqual(dropped["prefix"], ["önizleme"])  # önizlemeci starts with it
         self.assertEqual(dropped["taken"], ["hergün", "yadataşı"])  # DD-02 would rewrite yada
