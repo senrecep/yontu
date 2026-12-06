@@ -2892,6 +2892,60 @@
     ]
    },
    "source": "references/turler; dogfood 2026-11-06"
+  },
+  {
+   "id": "ST-39",
+   "layer": "stil",
+   "level": "info",
+   "evidence": "hakem",
+   "message": "Aynı kavram bu metinde birden çok terimle geçiyor.",
+   "suggestion": "Metin boyunca sözlükteki terimi kullanın.",
+   "family": "stil",
+   "kind": "builtin",
+   "builtin": "glossary",
+   "test_config": {
+    "terimler": [
+     {
+      "terim": "dağıtım",
+      "esdeger": [
+       "deployment",
+       "deploy",
+       "konuşlandırma"
+      ]
+     }
+    ]
+   },
+   "examples": {
+    "pos": [
+     "Dağıtım her gece çalışır. Deployment bitince test başlar."
+    ],
+    "neg": [
+     "Dağıtım her gece çalışır. Dağıtım bitince test başlar.",
+     "Dağıtım (deployment) her gece çalışır. Dağıtımdan sonra test başlar."
+    ]
+   },
+   "source": ".yontu.json terimler; ROADMAP terim tutarlılığı"
+  },
+  {
+   "id": "ST-40",
+   "layer": "stil",
+   "level": "info",
+   "evidence": "hakem",
+   "message": "Aynı sözcüğe ek bir yerde kesmeyle, bir yerde bitişik getirilmiş.",
+   "suggestion": "Metin boyunca tek yazım seçin.",
+   "family": "stil",
+   "kind": "builtin",
+   "builtin": "mixed_inflection",
+   "examples": {
+    "pos": [
+     "Önce deploy'u başlatın. Deployu bitince testleri çalıştırın."
+    ],
+    "neg": [
+     "Önce deploy'u başlatın. Deploy'u bitince testleri çalıştırın.",
+     "Önce deploy'u başlatın. Deployment bitince testleri çalıştırın."
+    ]
+   },
+   "source": "ROADMAP terim tutarlılığı"
   }
  ]
 }

@@ -88,7 +88,7 @@ class TestOrnekler(unittest.TestCase):
                 if d.get("kind") == "session":
                     continue  # its examples are sessions of replies, checked in test_hook.py
                 ex = d.get("examples") or {}
-                cfg = {"enable": [d["id"]], "rules": {d["id"]: "on"}}
+                cfg = dict(d.get("test_config") or {}, enable=[d["id"]], rules={d["id"]: "on"})
                 reg = d.get("test_register") or (d.get("registers") or ["notr"])[0]
                 for kind in ("pos", "neg"):
                     for t in ex.get(kind, []):
