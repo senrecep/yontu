@@ -789,8 +789,21 @@ def _glossary_text(ctx):
                   _without_english(ctx, ctx.noquote_low))
 
 
+def _harmonic(stem, tail):
+    """The tail's first vowel follows the stem's last spelled vowel: front or back, and
+    rounding for a high vowel (logu, not login). Words read against their spelling
+    (saate, serverı) fail and are simply not counted."""
+    vs = [c for c in stem if c in tu.VOWELS]
+    vt = next((c for c in tail if c in tu.VOWELS), None)
+    if not vs or not vt or (vs[-1] in tu.BACK_VOWELS) != (vt in tu.BACK_VOWELS):
+        return False
+    return vt not in "ıiuü" or (vs[-1] in tu.ROUND_VOWELS) == (vt in tu.ROUND_VOWELS)
+
+
 def glossary(rule, ctx):
-    """One concept under several terms of the project glossary (.yontu.json "terimler")."""
+    """One concept under several terms of the project glossary (.yontu.json "terimler").
+    A term counts bare, with an apostrophe and a suffix, or with a joined ending from
+    tu._TR_TAILS in vowel harmony, so log never matches Login, Logo or logaritma."""
     low = _glossary_text(ctx)
     for entry in ctx.config.get("terimler") or []:
         terms = [" ".join(tu.tr_lower(tu.nfc(t)).split())
@@ -798,9 +811,12 @@ def glossary(rule, ctx):
         alt = "|".join(r"\s+".join(re.escape(w) for w in t.split())
                        for t in sorted(set(terms), key=len, reverse=True))
         first = {}
-        for m in re.finditer("(?<![" + tu.LETTERS + "0-9])(" + alt + ")(?:" + tu.APOS + "?["
-                             + tu.LOWER + "]+)?", low):
-            first.setdefault(" ".join(m.group(1).split()), m)
+        for m in re.finditer("(?<![" + tu.LETTERS + "0-9])(" + alt + ")(" + tu.APOS + "[" + tu.LOWER
+                             + "]+|[" + tu.LOWER + "]*)(?![" + tu.LETTERS + "0-9])", low):
+            term, tail = " ".join(m.group(1).split()), m.group(2)
+            if tail and tail[0] not in "'’" and not (tail in tu._TR_TAILS and _harmonic(term, tail)):
+                continue
+            first.setdefault(term, m)
         if len(first) < 2:
             continue
         for term, m in sorted(first.items(), key=lambda x: x[1].start()):
@@ -812,23 +828,34 @@ def glossary(rule, ctx):
 
 _MIXED_APOS = re.compile(r"(?<![" + tu.LETTERS + r"0-9])([a-z]{3,})['’]([" + tu.LOWER + r"]+)(?!["
                          + tu.LETTERS + r"0-9])")
+_LOWER_WORD = re.compile(r"(?<![" + tu.LETTERS + r"0-9'’])[" + tu.LOWER + r"]+(?![" + tu.LETTERS
+                         + r"0-9'’])")
+_TAIL_MAX = max(len(t) for t in tu._TR_TAILS)
 
 
 def mixed_inflection(rule, ctx):
     """The same lowercase Latin stem inflected once after an apostrophe (deploy'u) and once
-    joined (deployu). Only tails in tu._TR_TAILS count, so deployment or deployed never do."""
-    low = _without_english(ctx, ctx.noquote_low)
-    apos = {}
+    joined with the very same ending (deployu). The ending the writer put after the
+    apostrophe is the evidence that the joined word is inflection: Apple, login or plugin
+    would need app'le, log'in or plug'in in the same text. One pass over the words."""
+    apos, tails = {}, {}
     for m in _MIXED_APOS.finditer(_without_english(ctx, ctx.noquote)):
         if m.group(2) in tu._TR_TAILS:
             apos.setdefault(m.group(1), []).append(m)
-    for stem in sorted(apos, key=lambda s: apos[s][0].start()):
-        joined = [m for m in re.finditer("(?<![" + tu.LETTERS + "0-9'’])" + stem + "([" + tu.LOWER
-                                         + "]+)(?![" + tu.LETTERS + "0-9'’])", low)
-                  if m.group(1) in tu._TR_TAILS]
-        if joined:
-            m = joined[0] if len(joined) <= len(apos[stem]) else apos[stem][0]
-            yield {"start": m.start(), "end": m.end()}
+            tails.setdefault(m.group(1), set()).add(m.group(2))
+    if not apos:
+        return
+    joined = {}
+    for m in _LOWER_WORD.finditer(_without_english(ctx, ctx.noquote_low)):
+        w = m.group()
+        for n in range(1, min(_TAIL_MAX, len(w) - 3) + 1):
+            if w[-n:] in tails.get(w[:-n], ()):
+                joined.setdefault(w[:-n], []).append(m)
+                break
+    for stem in sorted(joined, key=lambda s: apos[s][0].start()):
+        js = joined[stem]
+        m = js[0] if len(js) <= len(apos[stem]) else apos[stem][0]
+        yield {"start": m.start(), "end": m.end()}
 
 
 def first_sentence(rule, ctx):

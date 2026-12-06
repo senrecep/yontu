@@ -53,6 +53,23 @@ class TestSozluk(unittest.TestCase):
         fs = found("İZLEME her gün yapılır. Log takibini de açın.", "ST-39", cfg)
         self.assertEqual([f["match"] for f in fs], ["Log takibini"])
 
+    def test_only_turkish_endings_count(self):
+        def cfg(terim, esdeger):
+            return {"terimler": [{"terim": terim, "esdeger": esdeger}]}
+        for text, c in (("Günlük kayıtları tutun. Logo değişti.", cfg("günlük", ["log"])),
+                        ("Günlük kaydı tutulur. Login sayfası açılır.", cfg("günlük", ["log"])),
+                        ("Dağıtım gece çalışır. Deployer servisi hazır.", GLOSSARY),
+                        ("Testereyle odunu kestik. Sınamalar yarın başlar.", cfg("sınama", ["test"])),
+                        ("Ağır bir gün oldu. Ağabeyim aradı. Network koptu.", cfg("ağ", ["network"])),
+                        ("Bilgi verildi. Cihaz çalışır.", cfg("bilgi", ["ci"]))):
+            self.assertEqual(found(text, "ST-39", c), [], text)
+        fs = found("Günlük tutulur. Logu silin.", "ST-39", cfg("günlük", ["log"]))
+        self.assertEqual([f["match"] for f in fs], ["Logu"])
+
+    def test_lint_rejects_malformed_glossary(self):
+        with self.assertRaises(ValueError):
+            engine.lint("Dağıtım gece çalışır.", config={"terimler": [{"terim": "dağıtım"}]})
+
     def test_check_config(self):
         engine.check_config(GLOSSARY)
         for bad in ({"terimler": {}}, {"terimler": [{"terim": "dağıtım"}]},
@@ -88,7 +105,11 @@ class TestKarisikEk(unittest.TestCase):
         for text in ("Önce deploy'u başlatın. Deployment bitince bakın.",
                      "Önce build'i alın. Builder hazır olunca bakın.",
                      "Bu dosya Can'ın. Canın sağ olsun.",
-                     "It's fine. Its owner left."):
+                     "Önce app'i kurun. Apple hesabıyla giriş yapın.",
+                     "Hatayı log'da gördük. Login sayfası açılmadı.",
+                     "Önce plug'ı takın. Sonra plugin yükleyin.",
+                     "Veriyi met'e yazdık. Meta etiketleri eksik.",
+                     "Önce deploy'u başlatın. Deployda hata çıktı."):
             self.assertEqual(found(text, "ST-40"), [], text)
 
 

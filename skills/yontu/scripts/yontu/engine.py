@@ -184,6 +184,11 @@ def check_config(cfg):
     bad += ["%s=%s" % (k, v) for k, v in table.items() if k in keys and v not in values]
     if bad:
         raise ValueError("bilinmeyen kural, etiket ya da düzey: %s" % ", ".join(bad))
+    _check_terms(cfg)
+
+
+def _check_terms(cfg):
+    """Raise ValueError for a malformed glossary ("terimler"); lint() runs it too."""
     terms = cfg.get("terimler", [])
     if not isinstance(terms, list):
         raise ValueError("ayar dosyasında \"terimler\" bir liste olmalı")
@@ -761,6 +766,7 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
     """Lint text. Returns a dict with register, tur, words and findings; with
     lang_report=True also the language report under "lang_report"."""
     config = config or {}
+    _check_terms(config)
     register = register or config.get("register")
     tur = tur or config.get("tur")
     text, crs = _lf(text)  # work on LF text, report offsets in the original
