@@ -358,6 +358,20 @@ class KorDegerlendirme(unittest.TestCase):
         self.assertEqual(cal.auc([0], [5]), 0.0)
         self.assertIsNone(cal.auc([], [1]))
 
+    def test_package_same_text_two_models_once(self):
+        src = os.path.join(FIX, "ai-metin-blog.md")
+        with io.open(src, encoding="utf-8") as fh:
+            text = fh.read()
+        row = {"text": text, "register": "teknik", "sha256": _sha(src)}
+        rows = [dict(row, path="a.md", model="m1"), dict(row, path="b.md", model="m2")]
+        rules = sorted(r for r, n in cal.raw_counts(text, "teknik").items()
+                       if n and engine.rule_by_id(r).layer == "ai-iz")
+        package, key = cal.blind_package([("model", rows)], rules, 50)
+        ids = [r["ornek"] for r in package]
+        self.assertTrue(ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(set(r["path"] for r in key), {"a.md"})
+
     def test_package_hides_rule_and_source(self):
         hum, karsi = tempfile.mkdtemp(), tempfile.mkdtemp()
         for d in (hum, karsi):

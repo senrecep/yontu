@@ -365,11 +365,16 @@ def blind_package(sources, rule_ids, per_rule):
     """Step 10: up to per_rule raw spans of each rule from each source, shuffled.
 
     sources is a list of (name, rows). Returns (package rows, key rows). The package shows
-    only an opaque id and the marked text; the key says which rule and source each id is."""
+    only an opaque id and the marked text; the key says which rule and source each id is.
+    A text that two models both gave is reviewed once."""
     package, key = [], []
     for name, rows in sources:
         found = collections.defaultdict(list)
+        seen = set()
         for row in rows:
+            if row["sha256"] in seen:
+                continue
+            seen.add(row["sha256"])
             text, _ = engine._lf(row["text"])
             reg, tur, _ = profiller.resolve(row["register"], None, text, None)
             ctx = engine.Context(text, reg, tur, {})

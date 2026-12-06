@@ -328,7 +328,6 @@ Counter words per register: `teknik` 37,904, `commit` 7,182, `akademik` 64,124, 
 | AI-C11 (semicolon in this register) | `commit` | 36 (5.01) | 4 | 2 (0.17) | 29.3 | 0.55 |
 | AI-C4 (uniform sentence lengths) | `hukuk` | 44 (0.49) | 6 | 0 (0) | `null` | 0.56 |
 | AI-C9 ("X değil, Y" contrast) | `blog` | 35 (0.55) | 6 | 0 (0) | `null` | 0.55 |
-| AI-C1 (dense "-mAktAdIr") | `hukuk` | 30 (0.33) | 4 | 0 (0) | `null` | 0.54 |
 | AI-C3 (dense "-ArAk") | `teknik` | 26 (0.69) | 4 | 0 (0) | `null` | 0.54 |
 | AI-C5 (dense "-mAsI") | `teknik` | 70 (1.85) | 6 | 3 (0.40) | 4.6 | 0.53 |
 | AI-C4 (uniform sentence lengths) | `akademik` | 48 (0.75) | 6 | 3 (0.22) | 3.3 | 0.53 |
@@ -337,13 +336,14 @@ Counter words per register: `teknik` 37,904, `commit` 7,182, `akademik` 64,124, 
 | AI-L3 ("yolculuk" metaphor) | `haber` | 15 (0.31) | 7 | 0 (0) | `null` | 0.52 |
 | AI-L3 ("yolculuk" metaphor) | `akademik` | 34 (0.53) | 7 | 0 (0) | `null` | 0.51 |
 | AI-C3 (dense "-ArAk") | `haber` | 13 (0.27) | 5 | 0 (0) | `null` | 0.52 |
+| AI-L2 (canned announcement phrase) | `blog` | 10 (0.16) | 3 | 0 (0) | `null` | 0.51 |
 | AI-A7B (last paragraph opens with "Sonuç olarak") | `hukuk` | 12 (0.13) | 4 | 0 (0) | `null` | 0.52 |
 | AI-C8 (several lists of three in a paragraph) | `blog` | 12 (0.19) | 4 | 1 (0.09) | 2.0 | 0.50 |
 | AI-C6 (dense "olarak") | `teknik` | 24 (0.63) | 6 | 2 (0.27) | 2.4 | 0.48 |
 
-Three rows separate the sets clearly by AUC, and in each one all 7 families fire, so no single model carries them: AI-A7B in `akademik` (each model between 4.8 and 5.2 per 1,000 words), AI-C11 in `blog` (2.1 to 4.6) and AI-C7 in `teknik` (1.4 to 4.5). In the other rows the rule fires on a small share of the answers, so the AUC stays near 0.5 even where the ratio is high or `null`. 42 more pairs meet the first step with fewer findings or families; most fired once or twice on a single model. The measurement files have every rule and pair.
+Three rows separate the sets clearly by AUC, and in each one all 7 families fire, so no single model carries them: AI-A7B in `akademik` (each model between 4.8 and 5.2 per 1,000 words), AI-C11 in `blog` (2.1 to 4.6) and AI-C7 in `teknik` (1.4 to 4.5). In the other rows the rule fires on a small share of the answers, so the AUC stays near 0.5 even where the ratio is high or `null`. 36 more `hipotez` pairs meet the first step with fewer findings or families; most fired once or twice on a single model. The measurement files have every rule and pair.
 
-Some rules separate well by AUC but miss the first step because people use the pattern too: AI-C2 ("-DIr" endings) in `akademik` (AUC 0.95, human held-out 2.54 per 1,000), AI-C7 in `akademik` (0.79, human 0.52), AI-C1 in `akademik` (0.74, human 1.19) and AI-C11 in `teknik` (0.73, human 0.54). They stay `hipotez`.
+Some rules separate well by AUC but miss the first step because people use the pattern too: AI-C2 ("-DIr" endings) in `akademik` (AUC 0.95, human held-out 2.54 per 1,000), AI-C7 in `akademik` (0.79, human 0.52) and AI-C11 in `teknik` (0.73, human 0.54). They stay `hipotez`. AI-C1 (dense "-mAktAdIr") is already `hakem`, so it is not in the table; it separates in `akademik` too (0.74), and its human held-out rate there is 1.19.
 
 None of these rules is `veri`: the blind review by people has not been done. The one-family numbers published earlier for `teknik` and `commit` hold up with 7 families, except that AI-C6 in `commit` fired twice and drops out of the table.
 
