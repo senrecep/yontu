@@ -1952,6 +1952,33 @@
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
   },
   {
+   "id": "AI-E15",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Oturumdaki yanıtlar aynı kalıpla açılıyor ya da kapanıyor.",
+   "suggestion": "Yanıtı doğrudan içerikle açın ve her yanıtı aynı teklifle kapatmayın.",
+   "family": "ai-E",
+   "kind": "session",
+   "registers": [
+    "sohbet"
+   ],
+   "note": "Tek metinde çalışmaz: stop kancası yanıtların açılış ve kapanış kalıbını oturum başına saklar (yontu/hook.py). examples.pos ve examples.neg birer oturumdur, tests/test_hook.py sınar.",
+   "examples": {
+    "pos": [
+     "Kısaca, hata yapılandırma dosyasında. Ayar adı yanlış yazılmış. İstersen düzeltilmiş hâlini de yazabilirim.",
+     "Kısaca, testler artık geçiyor. Eksik içe aktarmayı ekledim. İstersen düzeltilmiş hâlini de yazabilirim.",
+     "Kısaca, sorun önbellekte. Eski kayıtlar silinmemiş. İstersen düzeltilmiş hâlini de yazabilirim."
+    ],
+    "neg": [
+     "Hata yapılandırma dosyasında. Ayar adı yanlış yazılmış, düzelttim.",
+     "Testler artık geçiyor. Eksik içe aktarmayı ekledim.",
+     "Önbellekteki eski kayıtlar silinmemiş. Temizleme adımını ekledim, sorun kalmadı."
+    ]
+   },
+   "source": "proje içi deneme; Wikipedia: Signs of AI writing"
+  },
+  {
    "id": "ST-01",
    "layer": "stil",
    "level": "info",

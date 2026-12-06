@@ -527,6 +527,8 @@ def _run_rule(rule, ctx):
             start, end = item.pop("start"), item.pop("end")
             res.append(_make(rule, ctx, start, end, **item))
         return res
+    if rule.kind == "session":
+        return []  # needs several replies: the stop hook computes it (hook.session_findings)
     raise ValueError("bilinmeyen kural türü: %s" % rule.kind)
 
 
