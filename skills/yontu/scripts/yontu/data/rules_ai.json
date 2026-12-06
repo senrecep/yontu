@@ -1952,6 +1952,33 @@
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
   },
   {
+   "id": "AI-E15",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Oturumdaki yanıtlar aynı kalıpla açılıyor ya da kapanıyor.",
+   "suggestion": "Yanıtı doğrudan içerikle açın ve her yanıtı aynı teklifle kapatmayın.",
+   "family": "ai-E",
+   "kind": "session",
+   "registers": [
+    "sohbet"
+   ],
+   "note": "Tek metinde çalışmaz: stop kancası yanıtların açılış ve kapanış kalıbını oturum başına saklar (yontu/hook.py). examples.pos ve examples.neg birer oturumdur, tests/test_hook.py sınar.",
+   "examples": {
+    "pos": [
+     "Kısaca, hata yapılandırma dosyasında. Ayar adı yanlış yazılmış. İstersen düzeltilmiş hâlini de yazabilirim.",
+     "Kısaca, testler artık geçiyor. Eksik içe aktarmayı ekledim. İstersen düzeltilmiş hâlini de yazabilirim.",
+     "Kısaca, sorun önbellekte. Eski kayıtlar silinmemiş. İstersen düzeltilmiş hâlini de yazabilirim."
+    ],
+    "neg": [
+     "Hata yapılandırma dosyasında. Ayar adı yanlış yazılmış, düzelttim.",
+     "Testler artık geçiyor. Eksik içe aktarmayı ekledim.",
+     "Önbellekteki eski kayıtlar silinmemiş. Temizleme adımını ekledim, sorun kalmadı."
+    ]
+   },
+   "source": "proje içi deneme; Wikipedia: Signs of AI writing"
+  },
+  {
    "id": "ST-01",
    "layer": "stil",
    "level": "info",
@@ -2865,6 +2892,60 @@
     ]
    },
    "source": "references/turler; dogfood 2026-11-06"
+  },
+  {
+   "id": "ST-39",
+   "layer": "stil",
+   "level": "info",
+   "evidence": "hakem",
+   "message": "Aynı kavram bu metinde birden çok terimle geçiyor.",
+   "suggestion": "Metin boyunca sözlükteki terimi kullanın.",
+   "family": "stil",
+   "kind": "builtin",
+   "builtin": "glossary",
+   "test_config": {
+    "terimler": [
+     {
+      "terim": "dağıtım",
+      "esdeger": [
+       "deployment",
+       "deploy",
+       "konuşlandırma"
+      ]
+     }
+    ]
+   },
+   "examples": {
+    "pos": [
+     "Dağıtım her gece çalışır. Deployment bitince test başlar."
+    ],
+    "neg": [
+     "Dağıtım her gece çalışır. Dağıtım bitince test başlar.",
+     "Dağıtım (deployment) her gece çalışır. Dağıtımdan sonra test başlar."
+    ]
+   },
+   "source": ".yontu.json terimler; ROADMAP terim tutarlılığı"
+  },
+  {
+   "id": "ST-40",
+   "layer": "stil",
+   "level": "info",
+   "evidence": "hakem",
+   "message": "Aynı sözcüğe ek bir yerde kesmeyle, bir yerde bitişik getirilmiş.",
+   "suggestion": "Metin boyunca tek yazım seçin.",
+   "family": "stil",
+   "kind": "builtin",
+   "builtin": "mixed_inflection",
+   "examples": {
+    "pos": [
+     "Önce deploy'u başlatın. Deployu bitince testleri çalıştırın."
+    ],
+    "neg": [
+     "Önce deploy'u başlatın. Deploy'u bitince testleri çalıştırın.",
+     "Önce deploy'u başlatın. Deployment bitince testleri çalıştırın."
+    ]
+   },
+   "source": "ROADMAP terim tutarlılığı"
   }
  ]
 }

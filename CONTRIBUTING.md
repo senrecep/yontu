@@ -4,7 +4,7 @@ Issues and pull requests are welcome in English or Turkish.
 
 ## Setup
 
-No dependencies. Python 3.9 or newer is enough.
+No dependencies. Python 3.9 or newer is enough. The optional `--deep` mode needs zeyrek (`pip install "zeyrek>=0.2.0"`, Python 3.10+); without it the zeyrek tests in `tests/test_derin.py` are skipped and the rest run.
 
 ```
 git clone https://github.com/senrecep/yontu
@@ -49,7 +49,7 @@ Each rule is a JSON object in `data/`. Before you open a pull request:
    - Autofix only where the rule is deterministic and false positives are near zero. Never autofix a dictionary redirect.
    - `hipotez` rules and every `yogunluk` rule stay at `info`. `hakem` rules go up to `warning` at most.
    - A rule moves above that ceiling only after calibration on human text (see [ROADMAP.md](ROADMAP.md)).
-4. Add `examples.pos` (text the rule must catch) and `examples.neg` (text it must leave alone). Every rule needs at least one `pos` example. The suite checks both lists.
+4. Add `examples.pos` (text the rule must catch) and `examples.neg` (text it must leave alone). Every rule needs at least one `pos` example. The suite checks both lists. A rule that reads the project config, such as ST-39 with the `terimler` glossary, puts the config its examples need in `test_config`.
 5. Run the clean human-register fixtures in `tests/fixtures/insan/` and make sure the new rule does not fire there. A rule that flags clean text needs a narrower pattern or a lower level.
 6. Write the `message` and `suggestion` in Turkish that passes `yontu lint --layer tdk` with no errors.
 

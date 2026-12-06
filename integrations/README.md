@@ -6,7 +6,7 @@ yontu ships three things. Each agent can use any subset.
 |---|---|---|
 | Skill | `skills/yontu/` (SKILL.md, references, offline linter); the English skill is `english/yontu-english/` | `scripts/install.sh` (`--skill yontu-english` for the English one), `npx skills add`, or a copy; for claude.ai, the zip from `scripts/package-skill.sh` (`--skill yontu-english` for the English one) |
 | MCP server | `yontu mcp`, stdio, no dependencies | one config entry per agent, see below |
-| Hooks | `yontu hook --format <agent> --event post-edit\|stop` | Claude Code plugin, or a manual hook file |
+| Hooks | `yontu hook --format <agent> --event post-edit\|stop\|session-end` | Claude Code plugin, or a manual hook file |
 
 Hooks come only with the Claude Code plugin or with a hook file you add yourself. `npx skills add` copies the skill, nothing else. `install.sh` writes only the skill folder; with `--profile standard` or `full` it also prints the hook and MCP config to merge by hand.
 
@@ -18,9 +18,9 @@ Pick the smallest setup that does the job. Token figures are estimates: the skil
 |---|---|---|---|
 | lite | skill only; the skill runs the linter through the shell | about 185 tokens (skill description) | `/plugin install yontu-lite@yontu`, or `install.sh --profile lite` |
 | standard | lite plus the hooks | same; hooks add nothing until they report | `install.sh --profile standard` |
-| full | standard plus the MCP server (3 tools) | about 210 plus 100 for the MCP instructions, and up to 785 for tool schemas if the agent loads them upfront | `/plugin install yontu@yontu` |
+| full | standard plus the MCP server (3 tools) | about 210 plus 100 for the MCP instructions, and up to 823 for tool schemas if the agent loads them upfront | `/plugin install yontu@yontu` |
 
-The MCP server lists `lint_text`, `compare_texts` and `get_style_guide`. Set `YONTU_MCP_TOOLS=full` in its env to list all 9 tools (about 1,790 tokens of schemas). The server still answers the other 6 when called, but most clients show the model only listed tools, so set the variable if you need `fix_text`, `text_stats`, `explain_rule`, `list_profiles`, `get_profile` or `lang_report`.
+The MCP server lists `lint_text`, `compare_texts` and `get_style_guide`. Set `YONTU_MCP_TOOLS=full` in its env to list all 9 tools (about 1,840 tokens of schemas). The server still answers the other 6 when called, but most clients show the model only listed tools, so set the variable if you need `fix_text`, `text_stats`, `explain_rule`, `list_profiles`, `get_profile` or `lang_report`.
 
 ## The `yontu` command
 
@@ -68,6 +68,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 - `stop` lints the last assistant reply with the `sohbet` register.
 - Both report findings only in the Turkish and mixed sentences of the text (the linter's own sentence languages; code is masked first). English and unknown sentences are left out. Text that is Turkish as a whole, also when typed without Turkish letters, is linted in full. In other text only the sentences with Turkish evidence are reported: a word with ğ, ı or ş, a Turkish suffix after an apostrophe, or more Turkish words than English ones, where all-caps words such as API or MIT do not count. Text with no such sentence is skipped. One `post-edit` call reads at most 512 KB across all the files it names.
 - By default only TDK `error` findings and clear chatbot artifacts (`AI-E6`, `AI-E7`, `AI-E8`) are reported. `YONTU_HOOK_LEVEL=warning` or `info` widens this.
+- With `YONTU_HOOK_LEVEL=info`, `stop` also keeps a per-session record of each Turkish reply's opening and closing shape (the first words of the first and last sentence, numbers and names masked) and reports `AI-E15` when one shape is in at least 3 of the last 5 replies. The record holds shapes and a short hash, never reply text, and only the last 10 replies. It is a file named by a hash of the session id in `yontu-oturum-<uid>` under the system temp folder, never in the project. The Claude Code `SessionEnd` hook (`--event session-end`) deletes it; on other agents, and after a crash, each write deletes records older than 24 hours. A payload without a session id is not recorded. `{"rules": {"AI-E15": "off"}}` in `.yontu.json` turns it off.
 - Stop is advisory by default. `YONTU_STOP_MODE=context` (Claude Code) feeds the findings back to the model, `YONTU_STOP_MODE=block` asks the agent to continue. Neither acts when the agent is already continuing from a stop hook.
 - Off switch: `YONTU_DISABLE=1`, or a `.yontu-ignore` file in the project or any parent directory.
 - Any internal error prints `{}` and exits 0, so a hook never breaks the agent.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yontu"
-version = "0.6.0"
+version = "0.7.0"
 description = "Türkçe metin denetleyicisi: TDK yazım ve noktalama, yapay zekâ izleri, tür üslubu, yoğunlaştırma."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -30,6 +30,10 @@ classifiers = [
     "Topic :: Text Processing :: Linguistic",
 ]
 dependencies = []
+
+[project.optional-dependencies]
+# lint --deep only; analyze_word arrived in 0.2.0, which needs Python 3.10+
+deep = ["zeyrek>=0.2.0"]
 
 [project.urls]
 Homepage = "https://github.com/senrecep/yontu"

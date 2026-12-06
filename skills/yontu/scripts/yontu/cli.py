@@ -13,6 +13,7 @@ import re
 import sys
 
 from . import __version__
+from . import derin
 from . import engine
 from . import fidelity
 from . import metrics
@@ -131,6 +132,10 @@ def cmd_lint(args):
         raise UsageError("--lang-report --fix ile kullanılamaz")
     if args.lang_report and args.format != "json":
         raise UsageError("--lang-report yalnız --format json ile kullanılır")
+    if args.deep and args.fix:
+        raise UsageError("--deep --fix ile kullanılamaz")
+    if args.deep and not derin.available():
+        raise UsageError(derin.MISSING)
     if args.fix:
         if args.write and args.file == "-":
             raise UsageError("--write standart girdiyle kullanılamaz")
@@ -146,7 +151,7 @@ def cmd_lint(args):
         sys.stdout.write(fixed)
         return 0
     res = engine.lint(text, args.register, args.tur, cfg, filename=name, layers=layers,
-                      min_level=args.min_level, lang_report=args.lang_report)
+                      min_level=args.min_level, lang_report=args.lang_report, deep=args.deep)
     counts = _summary(res["findings"])
     if args.format == "json":
         out = dict(res)
@@ -159,6 +164,12 @@ def cmd_lint(args):
         sys.stdout.write("%s: %d hata, %d uyarı, %d bilgi · %s/%s (%s)\n" % (
             name, counts["error"], counts["warning"], counts["info"],
             res["register"], res["tur"] or "-", _ondalik(res["detected_by"])))
+        d = res.get("deep")
+        if d:
+            keys = ("passive_ratio", "participle_ratio", "verb_final_ratio", "mattr", "mtld", "yules_k")
+            sys.stdout.write("%s: derin · edilgen cümle %s, -(y)An ortacı %s, fiille biten cümle %s, "
+                             "MATTR %s, MTLD %s, Yule K %s\n"
+                             % ((name,) + tuple(_ondalik(d[k]) for k in keys)))
     return 1 if counts["error"] else 0
 
 
@@ -312,6 +323,8 @@ def build_parser():
     lp.add_argument("--config", help=".yontu.json yolu")
     lp.add_argument("--lang-report", action="store_true",
                     help="JSON çıktıya cümle dili raporunu ekle (docs/lang-report.md)")
+    lp.add_argument("--deep", action="store_true",
+                    help="biçimbilimsel ölçüler (zeyrek gerekir: pip install \"yontu[deep]\")")
     lp.set_defaults(func=cmd_lint)
 
     cp = sub.add_parser("compare", help="sadakat kapısı: OLD ile NEW")
@@ -348,7 +361,7 @@ def build_parser():
     hp = sub.add_parser("hook", help="ajan kancası: standart girdiden JSON okur")
     hp.add_argument("--format", required=True,
                     choices=("claude", "codex", "cursor", "gemini", "antigravity", "copilot", "hermes"))
-    hp.add_argument("--event", required=True, choices=("stop", "post-edit"))
+    hp.add_argument("--event", required=True, choices=("stop", "post-edit", "session-end"))
     hp.set_defaults(func=cmd_hook)
     return p
 
