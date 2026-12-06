@@ -291,7 +291,7 @@ class KarsiDerlem(unittest.TestCase):
     """Step 9: the prompts and the counter corpus manifest."""
 
     def test_prompt_files(self):
-        for reg in ("teknik", "commit"):
+        for reg in ("teknik", "commit", "akademik", "haber", "blog", "hukuk", "ui"):
             path = os.path.join(cal.PROMPTS, reg + ".txt")
             with io.open(path, encoding="utf-8") as fh:
                 rows = [line.rstrip("\n").split("\t") for line in fh]
