@@ -418,7 +418,30 @@ Results:
 - One pair meets the first step toward `veri` with at least 10 counter findings from at least 3 families: EAI-06 (several lists of three in a paragraph) in `docs`, counter 27 findings (0.67 per 1,000 words) from all 7 families, human held-out 2 (0.15), held-out ratio 4.6. Its AUC is 0.52: the rule fires on a small share of the answers, and Grok alone fires at 2.37 per 1,000 words against 0.18 to 0.54 for the others. EAI-06 in `blog` does not separate (ratio 1.4, AUC 0.48).
 - Some rules fire more on human text than on model text, by the development part: EST-06 (mixed straight and curly quotes) in `blog` (AUC 0.35) and `docs` (0.38), EDN-01 in all three registers (0.35 to 0.49), EDN-03 in `blog` (0.43) and `docs` (0.47), EDN-04 in `blog` (0.47) and EDN-05 in `blog` (0.45). None is an `ai` rule: they are plain-language advice, so firing on human text is expected. They stay `hipotez` at `info`.
 
-No English rule is `veri`: the blind review by people has not been done, the same as for Turkish. New English rules mined from this corpus are separate work; the held-out part is scored only once at the end of it.
+No English rule is `veri`: the blind review by people has not been done, the same as for Turkish. New rules mined from this corpus are in [English rules mined](#english-rules-mined-2026-12-07).
+
+## English rules mined (2026-12-07)
+
+Measurement file: [`en-20261207-cb446bf.json`](calibration/en-20261207-cb446bf.json), taken at commit cb446bf on the same corpus as the [English round](#english-round-2026-12-06).
+
+Candidates were searched on the development parts only: the human texts in the `gelistirme` part, and the model answers whose prompt id falls in the development part by the same hash split (`sha256(prompt id) % 10 >= 3`). The bar was fixed before the search: at least 10 counter findings, at least 4 of the 7 families firing at twice the human rate or more, a human rate under 0.5 per 1,000 words for the whole set and for each `native` group, a ratio of at least 3 (or no human finding), and an AUC of at least 0.55. Patterns had to be punctuation, function words or sentence shape, never topic words, because the human `docs` are about other subjects than the prompts. Each candidate then went to a second reviewer who tried to reject it: re-scoring it, reading the prompts and the matching texts, and testing ordinary correct English against the pattern. The held-out part was scored once, after the two rules were written.
+
+8 candidates cleared the bar on paper and 2 survived review:
+
+| Rule | Register | Counter raw (per 1,000) | Families that fired | Human development raw (per 1,000) | Human held-out raw (per 1,000) | Held-out ratio | Held-out AUC |
+|---|---|---|---|---|---|---|---|
+| EAI-12 (clause ends with a correction, "a lesson, not a failure") | `blog` | 101 (0.80) | 6 | 3 (0.06) | 1 (0.06) | 13.3 | 0.59 |
+| EAI-13 (comma and an "-ing" clause that tacks on the effect, ", causing ...") | `commit` | 65 (4.24) | 7 | 7 (0.41) | 0 (0) | `null` | 0.58 |
+
+Both meet the first step toward `veri`, in both `native` groups. Neither is carried by one family: Grok and Qwen fire most for EAI-12 and Gemini never does; DeepSeek and Gemini fire most for EAI-13 and Claude and Grok least, still above the human rate. The AUC stays near 0.6 because each rule fires on a minority of the answers. Both are `hipotez` at `info`, limited to the register they were measured in, with `model_era` `2026+`.
+
+Rejected after review:
+
+- The em dash in `blog` (ratio 9, AUC 0.64): the human posts are raw markdown and make the same move in ASCII (` - `, ` -- `, `&mdash;`). Counted in any spelling the ratio falls under 3, so the gap is mostly the character, not the style. Editors also turn `--` into an em dash as people type.
+- Spelled-out numbers in `blog`: most hits are one to nine, which style guides tell people to spell out.
+- Story-arc frames in `blog` ("it turned out", "the fix was"): ordinary idioms, and the narrative prompts invite them.
+- A semicolon joining two clauses and stacked fronted clauses in `docs`: tied to how the prompts were written, and common in edited English.
+- A "so the" result clause in `commit`: people use it the same way.
 
 ## The `veri` label
 
