@@ -149,18 +149,40 @@ class Derin(unittest.TestCase):
         self.assertEqual(derin._features(an, "kitabı")[0], "kitap")
         self.assertEqual(derin._features(an, "gerekir")[3], True)  # verb and aorist participle
 
-    def test_nominal_sentences_are_not_verb_final(self):
-        # güller, kaya and barış also have verb readings
-        res = cli.engine.lint("Masada iki kitap. Bahçede güller. Elimde bir kaya. Yolda barış.", deep=True)
-        self.assertEqual(res["deep"]["verb_final_ratio"], 0.0)
+    # hand-made: half end in a finite verb (several with a noun homograph), half in a noun
+    # that has a verb reading (güller, kaya, barış) or none
+    FIILLI = ["Ders bitti.", "Annem ekmek aldı.", "Böyle şeyler olur.", "Kapıyı açın.",
+              "Kardeşim börekleri yedi.", "Su yokuş aşağı akar.", "Akşam herkes gelir.",
+              "Bu kapıdan kimse çıkmaz.", "Yarın erkenden yola çıkacağız.",
+              "Rapor geçen hafta incelenmiştir.", "Toplantı uzun sürdü."]
+    ADLI = ["Masada iki kitap.", "Bahçede güller.", "Elimde bir kaya.", "Yolda barış.",
+            "Sokakta kimse yok.", "Bu bir kalem.", "Odada üç sandalye.", "Kapıda bir kedi.",
+            "Hepsi bu kadar.", "Dışarıda soğuk bir rüzgâr.", "Masanın üstünde eski bir defter."]
+
+    def test_verb_final_set(self):
+        an = derin._get()
+        tp = fp = fn = 0
+        for s in self.FIILLI + self.ADLI:
+            got = derin._features(an, s.rstrip(".").split()[-1])[3]
+            want = s in self.FIILLI
+            tp += got and want
+            fp += got and not want
+            fn += want and not got
+        self.assertEqual((tp, fp, fn), (11, 0, 0))  # precision 1.0, recall 1.0
+        res = cli.engine.lint(" ".join(self.FIILLI + self.ADLI), deep=True)
+        self.assertEqual(res["deep"]["verb_final_ratio"], 0.5)
 
     def test_lemma_choice(self):
         an = derin._get()
-        self.assertEqual(derin._features(an, "sonuçlar")[0], "sonuç")  # not sonuçlamak
-        self.assertEqual(derin._features(an, "kaydı")[0], "kayıt")  # not kaymak
-        self.assertEqual(derin._features(an, "kaya")[0], "kaya")
-        d = cli.engine.lint("Sonuç iyi. Sonuçlar iyi.", deep=True)["deep"]
+        lemmas = dict((w, derin._features(an, w)[0]) for w in (
+            "Kitabı", "kitabı", "bitti", "aldı", "açın", "gelince", "erkenden", "kaya", "barış"))
+        self.assertEqual(lemmas, {"Kitabı": "kitap", "kitabı": "kitap", "bitti": "bitmek",
+                                  "aldı": "almak", "açın": "açmak", "gelince": "gelmek",
+                                  "erkenden": "erkenden", "kaya": "kaya", "barış": "barış"})
+        d = cli.engine.lint("Ders bitti. Ders bitiyor.", deep=True)["deep"]
         self.assertEqual((d["mattr"], d["yules_k"]), (0.5, 2500.0))
+        d = cli.engine.lint("Kitabı masaya koydum. Onun kitabı yırtıldı.", deep=True)["deep"]
+        self.assertLess(d["mattr"], 1.0)  # kitap twice
 
     def test_figures(self):
         res = cli.engine.lint(METIN, deep=True)

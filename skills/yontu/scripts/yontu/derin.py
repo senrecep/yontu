@@ -34,34 +34,64 @@ def available():
     return True
 
 
+# Tense, mood and the -DIr copula: a reading with one of these is a finite form.
+_FINITE = frozenset(("Past", "Narr", "Aor", "Prog1", "Prog2", "Fut", "Imp", "Opt", "Cond",
+                     "Neces", "Desr", "Cop"))
+
+
+def _weak(m):
+    """2sg imperative (barış) or 3sg optative (kaya): a bare stem or stem+a, easily a noun."""
+    return ("Imp" in m and "A2sg" in m) or ("Opt" in m and "A3sg" in m)
+
+
 def _features(an, word):
     """(lemma, passive, participle, verb) for one word.
 
-    shortcut: zeyrek does not disambiguate or rank its readings. Two kinds of reading
-    are dropped first: the -lA(n) "Acquire" derivation zeyrek offers for almost any noun
-    (gelen as ge+lAn, imperative) and, for passive, imperatives (alın, yolun). Then:
-    - passive and participle count when any reading has them;
-    - verb holds only when every reading is verbal (a verb, or built on a verb root, as
-      gerekir and gidilecek are), so a noun with a verb homograph (güller, barış, kaya)
-      is not a verb; this errs low on words like olur and açın;
-    - the lemma is the one most readings share, then the shortest, then the first in
-      alphabetical order; verb lemmas end in -mAk, so a tie goes to the noun (sonuçlar
-      gives sonuç, not sonuçlamak).
+    shortcut: zeyrek does not disambiguate or rank its readings. Readings with the -lA(n)
+    "Acquire" derivation, which zeyrek offers for almost any noun (gelen as ge+lAn), are
+    dropped, and so are proper-noun readings of a lowercase word. Then:
+    - passive counts when a reading has Pass outside an imperative (alın, yolun are nouns);
+      participle when a reading has PresPart.
+    - verb holds when a reading is finite (a tense, a mood or the -DIr copula), so bitti,
+      gelir, olur and açın are verbs and güller (zero copula, present) is not. A 2sg
+      imperative or 3sg optative counts only when no reading is nominal, so barış and
+      kaya stay nouns. Copular nominal forms (güzeldi, güzeldir) count as verbs.
+    - lemma: readings are compared with lowercase lemmas, once per lemma and morpheme
+      list; noun-plus-copula readings (bit+Zero+Past for bitti, al for aldı) are dropped
+      when another reading exists. A finite verb reading wins (bitti gives bitmek, açın
+      açmak); then the lemma most readings share; then a verb-root reading (gelince gives
+      gelmek), a lemma that is not only a proper noun (Kitabı gives kitap, not Kitab),
+      the reading with fewest morphemes (erkenden), the shortest lemma, alphabetical
+      order. So a noun that is also a finite verb form goes to the verb: sonuçlar gives
+      sonuçlamak, kaydı kaymak.
     Upgrade to a disambiguator if the false positive measurement in ROADMAP.md shows
     the readings still mislead.
     """
     ps = [p for p in an.analyze_word(word) if p.pos != "Unk" and "Acquire" not in p.morphemes]
     if word[:1].islower():  # a lowercase word is not a proper noun
         ps = [p for p in ps if not p.lemma[:1].isupper()] or ps
-    if ps:
-        counts = Counter(p.lemma for p in ps)
-        lemma = min(counts, key=lambda k: (-counts[k], len(k), k))
+    nominal = any(p.morphemes[0] != "Verb" and not _FINITE.intersection(p.morphemes) for p in ps)
+
+    def finite(m):
+        return bool(_FINITE.intersection(m)) and not (nominal and _weak(m))
+
+    low = set(tu.tr_lower(p.lemma) for p in ps if not p.lemma[:1].isupper())
+    reads = sorted(set((tu.tr_lower(p.lemma), tuple(p.morphemes)) for p in ps))
+    direct = [r for r in reads if r[1][0] == "Verb" or "Zero" not in r[1] or not finite(r[1])]
+    by = {}
+    for lemma, m in direct or reads:
+        verbal = m[0] == "Verb" and not (nominal and _weak(m))
+        n, fin, vroot, short = by.get(lemma, (0, False, False, 99))
+        by[lemma] = (n + 1, fin or (verbal and finite(m)), vroot or verbal, min(short, len(m)))
+    if by:
+        lemma = min(by, key=lambda k: (not by[k][1], -by[k][0], not by[k][2], k not in low,
+                                       by[k][3], len(k), k))
     else:
-        lemma = word
+        lemma = tu.tr_lower(word)
     passive = any("Pass" in p.morphemes and "Imp" not in p.morphemes for p in ps)
     participle = any("PresPart" in p.morphemes for p in ps)
-    verb = bool(ps) and all(p.pos == "Verb" or p.morphemes[:1] == ["Verb"] for p in ps)
-    return tu.tr_lower(lemma), passive, participle, verb
+    verb = any(finite(p.morphemes) for p in ps)
+    return lemma, passive, participle, verb
 
 
 def analyze(text, sentences):
