@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.2.0...yontu-english-v0.3.0) (2026-12-06)
+
+
+### Added
+
+* **english:** four more mined rules (EAI-14 to EAI-17) ([#60](https://github.com/senrecep/yontu/issues/60)) ([9021df5](https://github.com/senrecep/yontu/commit/9021df52c92d60e1ac11ea01d0dc3106586c41db))
+
 ## [0.2.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.1.0...yontu-english-v0.2.0) (2026-12-06)
 
 

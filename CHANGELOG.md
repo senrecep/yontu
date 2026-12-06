@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.10.0](https://github.com/senrecep/yontu/compare/v0.9.0...v0.10.0) (2026-12-06)
+
+
+### Added
+
+* **english:** four more mined rules (EAI-14 to EAI-17) ([#60](https://github.com/senrecep/yontu/issues/60)) ([9021df5](https://github.com/senrecep/yontu/commit/9021df52c92d60e1ac11ea01d0dc3106586c41db))
+
 ## [0.9.0](https://github.com/senrecep/yontu/compare/v0.8.0...v0.9.0) (2026-12-06)
 
 
