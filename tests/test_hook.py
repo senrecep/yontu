@@ -6,10 +6,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
-from ortak import PKG, ROOT
+from ortak import PKG, ROOT, engine, ids
 from yontu import hook
 
 # BK-01 (tdk error: "birşey").
@@ -322,6 +323,86 @@ class FailOpen(Base):
         self.assertIn("BK-01", out["hookSpecificOutput"]["additionalContext"])
 
 
+class SessionTemplate(Base):
+    """AI-E15: the stop hook's per-session record of opening and closing shapes."""
+
+    def setUp(self):
+        Base.setUp(self)
+        self.dir = os.path.join(self.tmp, "oturum")
+        patcher = mock.patch.object(hook, "SESSION_DIR", self.dir)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.ex = engine.rule_by_id("AI-E15").d["examples"]
+
+    def stop(self, text, sid="s1", fmt="claude", **env):
+        env.setdefault("YONTU_HOOK_LEVEL", "info")
+        return self.run_hook(fmt, "stop", {"cwd": self.tmp, "session_id": sid,
+                                           "last_assistant_message": text}, **env)
+
+    def session(self, replies, **kw):
+        return [json.dumps(self.stop(t, **kw), ensure_ascii=False) for t in replies]
+
+    def test_rule_examples(self):
+        pos = self.session(self.ex["pos"])
+        self.assertNotIn("AI-E15", pos[1])
+        self.assertIn("AI-E15", pos[2])
+        self.assertIn("kalıbı son 3 yanıtta 3 kez geçti", pos[2])
+        self.assertFalse(any("AI-E15" in o for o in self.session(self.ex["neg"], sid="s2")))
+
+    def test_shapes(self):
+        self.assertEqual(hook._shape("Kısaca, hata yapılandırma dosyasında."), "kısaca")
+        self.assertEqual(hook._shape("Başka bir şey ister misin?"), "başka bir")
+        self.assertEqual(hook._shape("3 dosyada Ankara geçiyor."), "# dosyada")
+        self.assertEqual(hook._shape("Bugün Ankara'da toplantı var."), "bugün ad")
+        self.assertIsNone(hook._shape("Tamam."))
+        text = "Giriş cümlesi burada.\n\n```\nkod satırı burada\n```\n\nSon cümle de burada."
+        self.assertEqual([s for s, _, _ in hook.reply_shapes(text)], ["giriş cümlesi", "son cümle"])
+
+    def test_record_holds_shapes_only_and_is_capped(self):
+        for i in range(hook.SESSION_KEEP + 3):
+            self.stop("Bugün %d dosyayı inceledim ve hepsini düzelttim. Gizli ayrıntı burada." % i)
+        files = os.listdir(self.dir)
+        self.assertEqual(len(files), 1)
+        with io.open(os.path.join(self.dir, files[0]), encoding="utf-8") as fh:
+            raw = fh.read()
+        self.assertEqual(len(json.loads(raw)), hook.SESSION_KEEP)
+        self.assertNotIn("Gizli", raw)
+        self.assertNotIn("s1", files[0])
+
+    def test_same_reply_twice_counts_once(self):
+        t = self.ex["pos"][0]
+        self.assertFalse(any("AI-E15" in o for o in self.session([t, t, t])))
+
+    def test_session_end_deletes_record(self):
+        self.stop(self.ex["pos"][0])
+        self.assertEqual(len(os.listdir(self.dir)), 1)
+        self.assertEqual(self.run_hook("claude", "session-end", {"session_id": "s1"}), {})
+        self.assertEqual(os.listdir(self.dir), [])
+
+    def test_old_records_deleted_on_write(self):
+        os.makedirs(self.dir)
+        old = os.path.join(self.dir, "eski.json")
+        self.write(os.path.join("oturum", "eski.json"), "[]")
+        t = time.time() - hook.SESSION_MAX_AGE - 60
+        os.utime(old, (t, t))
+        self.stop(self.ex["pos"][0])
+        self.assertFalse(os.path.exists(old))
+
+    def test_off_unless_shown(self):
+        # default level, no session id, English reply, or switched off in .yontu.json: no record
+        self.session(self.ex["pos"], YONTU_HOOK_LEVEL="error")
+        self.stop(self.ex["pos"][0], sid="")
+        self.stop(ENGLISH)
+        self.write(".yontu.json", json.dumps({"rules": {"AI-E15": "off"}}))
+        self.session(self.ex["pos"], sid="s3")
+        self.assertFalse(os.path.exists(self.dir))
+
+    def test_clean_engine_lint(self):
+        res = engine.lint(" ".join(self.ex["pos"]), register="sohbet",
+                          config={"enable": ["AI-E15"]})
+        self.assertNotIn("AI-E15", ids(res))
+
+
 class Shipped(Base):
     """The exact commands in the shipped hook files, run as the agent would."""
 
@@ -341,15 +422,19 @@ class Shipped(Base):
         payloads = {"PostToolUse": {"cwd": self.tmp, "tool_name": "Write",
                                     "tool_input": {"file_path": doc}},
                     "Stop": {"cwd": self.tmp, "stop_hook_active": False,
-                             "transcript_path": self.transcript(CHATBOT)}}
-        keys = {"PostToolUse": "hookSpecificOutput", "Stop": "systemMessage"}
+                             "transcript_path": self.transcript(CHATBOT)},
+                    "SessionEnd": {"cwd": self.tmp, "session_id": "s1", "reason": "exit"}}
+        keys = {"PostToolUse": "hookSpecificOutput", "Stop": "systemMessage", "SessionEnd": None}
         for event, groups in spec["hooks"].items():
             for h in groups[0]["hooks"]:
                 self.assertEqual(h["command"], "python3")
                 argv = [sys.executable] + [a.replace("${CLAUDE_PLUGIN_ROOT}", ROOT)
                                            for a in h["args"]]
                 out = self.proc(argv, payloads[event])
-                self.assertIn(keys[event], out)
+                if keys[event]:
+                    self.assertIn(keys[event], out)
+                else:
+                    self.assertEqual(out, {})
 
     @unittest.skipIf(os.name == "nt", "POSIX shell commands")
     def test_integration_hook_commands(self):

@@ -85,6 +85,8 @@ class TestOrnekler(unittest.TestCase):
         n = 0
         for name in rule_files():
             for d in load(name):
+                if d.get("kind") == "session":
+                    continue  # its examples are sessions of replies, checked in test_hook.py
                 ex = d.get("examples") or {}
                 cfg = {"enable": [d["id"]], "rules": {d["id"]: "on"}}
                 reg = d.get("test_register") or (d.get("registers") or ["notr"])[0]
