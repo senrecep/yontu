@@ -17,7 +17,7 @@ ERA = re.compile(r"^\d{4}(-\d{4}|\+)$")
 REQUIRED = ("id", "layer", "kind", "level", "evidence", "message", "source",
             "model_era", "first_seen", "last_verified", "fp_risk", "examples")
 # rules whose registers list leaves out neutral on purpose
-NO_NEUTRAL = {"EST-05", "EAI-12", "EAI-13", "EAI-14", "EAI-15", "EAI-16", "EAI-17", "EAI-18", "EAI-19"}
+NO_NEUTRAL = {"EST-05", "EAI-12", "EAI-13", "EAI-14", "EAI-15", "EAI-16", "EAI-17", "EAI-18"}
 
 
 def _files():
@@ -49,11 +49,11 @@ class Sema(unittest.TestCase):
         self.raw = load_raw()
 
     def test_count(self):
-        self.assertEqual(len(engine.all_rules()), 31)
+        self.assertEqual(len(engine.all_rules()), 30)
         by = {}
         for d in self.raw:
             by[d["layer"]] = by.get(d["layer"], 0) + 1
-        self.assertEqual(by, {"ai": 19, "style": 7, "density": 5})
+        self.assertEqual(by, {"ai": 18, "style": 7, "density": 5})
 
     def test_required_fields(self):
         for d in self.raw:

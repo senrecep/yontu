@@ -361,36 +361,6 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "(?:(?m:^)[ \\t]*(?:(?:[-*+>]|\\d+[.)]|#{1,6})[ \\t]+)?|(?<=[.!?])\\s+)(?:Once|When|Until|Whenever) (?:the|a|an|no|neither|any)\\b",
-   "case": "exact",
-   "registers": [
-    "docs"
-   ],
-   "message": "A sentence opens with \"When the ...\" or \"Once a ...\": the text narrates the system as a chain of events",
-   "suggestion": "address the reader (\"When you ...\") or use a numbered list of steps",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
-   "examples": {
-    "pos": [
-     "When a request fails, the API returns a 500 status code.",
-     "Retry the request. Once the server responds, the client clears the queue."
-    ],
-    "neg": [
-     "When you run the tests, they print a summary.",
-     "If the file is missing, the tool exits with code 2.",
-     "If the file is missing, the tool exits with code 2."
-    ]
-   },
-   "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
-  },
-  {
-   "id": "EAI-15",
-   "layer": "ai",
-   "kind": "regex",
-   "level": "info",
-   "evidence": "hipotez",
-   "model_era": "2026+",
-   "fp_risk": "high",
    "pattern": "(?<=[a-z])(?<!\\bwas)(?<!\\bis)(?<!\\bare)(?<!\\bwere)(?<!\\bbe)(?<!\\bbeen)(?<!\\bnot)(?<!\\bget)(?<!\\bgot)(?<!\\bdo)(?<!\\bdoing)(?<!\\bdone)(?<!\\bor)(?<!\\band)(?<!\\beven)(?<!\\bever)(?<!\\bjust)(?<!\\bif)(?<!\\bEven)(?<!\\bJust)(?<!\\bDoing)\\s+so\\s+(?!(?!only\\b)[a-z]+ly\\b|[a-z]+\\s+(?:it|nobody|everything|that)\\b|that\\b|this\\b|far\\b|much\\b|many\\b|on\\b|we\\b|I\\b|you\\b|there\\b|the\\b|long\\b|as\\b|well\\b)[a-z]+(?:\\s+[a-z]+){0,2}\\s+(?:can|could|are|is|do|does|don't|doesn't|no longer|never|stay|work|run|remain|match|pass|fit|reach|appear|need|only|will|won't|get|keep|aren't|isn't|cannot|can't|[a-z]{2,}s)\\b",
    "case": "exact",
    "registers": [
@@ -413,7 +383,7 @@
    "last_verified": "2026-12-07"
   },
   {
-   "id": "EAI-16",
+   "id": "EAI-15",
    "layer": "ai",
    "kind": "regex",
    "level": "info",
@@ -442,7 +412,7 @@
    "last_verified": "2026-12-07"
   },
   {
-   "id": "EAI-17",
+   "id": "EAI-16",
    "layer": "ai",
    "kind": "regex",
    "level": "info",
@@ -471,7 +441,7 @@
    "last_verified": "2026-12-07"
   },
   {
-   "id": "EAI-18",
+   "id": "EAI-17",
    "layer": "ai",
    "kind": "regex",
    "level": "info",
@@ -500,7 +470,7 @@
    "last_verified": "2026-12-07"
   },
   {
-   "id": "EAI-19",
+   "id": "EAI-18",
    "layer": "ai",
    "kind": "regex",
    "level": "info",

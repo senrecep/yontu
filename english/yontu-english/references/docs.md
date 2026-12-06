@@ -15,7 +15,6 @@ The band is 8 to 24 words on average, at most 40 in one sentence (EST-01, EST-07
 - Chatbot residue (EAI-09): `I hope this helps`, `Let me know if you have questions`. It is a `warning` here.
 - Didactic asides (EAI-07): "It's important to note that". State the fact.
 - Inflated verbs (EAI-02): "serves as", "stands as". Write "is".
-- Event chains (EAI-14): "When the request fails, ...", "Once a job finishes, ...", sentence after sentence. Address the reader or use numbered steps.
 - Wordy phrases (EDN-01 to EDN-05): "in order to", "due to the fact that", "is able to".
 - Emoji at the start of headings or list items (EST-05).
 
