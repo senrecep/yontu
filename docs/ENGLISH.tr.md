@@ -40,9 +40,9 @@ Hiçbir İngilizce kural hata düzeyinde değildir. `ai` katmanındaki kurallar 
 
 - Depoya üçüncü taraflara ait derlem metni girmez. Bir indirme betiği her derlemi sabit bir adresten ve sağlama toplamıyla indirir, depo dışında tutar. Depoya yalnızca betik ve toplu ölçümler girer.
 - Her kural için insan metninde ve model metninde 1.000 sözcükte kaç kez tetiklendiği ve bu iki oranın birbirine oranı raporlanır. Bu orana ayrışma denir, duyarlılık denmez. Duyarlılık yalnızca hedef kalıpların insanlarca elle işaretlendiği alt kümede raporlanır.
-- Sınanmamış bir kural bilgi düzeyinden çıkmak, herhangi bir kural da ölçüm etiketini almak için [ROADMAP.md](../ROADMAP.md) dosyasındaki Türkçe ölçümle aynı uyarı sınırının altında kalmalı. Bu sınır hem anadili İngilizce olan yazarlarda hem de anadili İngilizce olmayan yazarlarda sağlanmalı.
+- Sınanmamış bir kural bilgi düzeyinden çıkmak, herhangi bir kural da ölçüm etiketini almak için [ROADMAP.md](../ROADMAP.md) dosyasındaki Türkçe ölçümle aynı uyarı sınırının altında kalmalı. Bu sınır hem ana dili İngilizce olan yazarlarda hem de ana dili İngilizce olmayan yazarlarda sağlanmalı.
 - Register eşikleri insan metnindeki dağılımdan seçilir, sonra dondurulur ve derlemin ayrılmış bölümünde raporlanır.
 - Kör değerlendirmede değerlendiriciler metnin kaynağını ve onu hangi kuralın işaretlediğini bilmez. Dil modeli başvuru etiketi yazmaz, yanlış alarm kararı vermez.
 - Her `ai` kuralı her sürümde yeniden ölçülür. Modellerin artık fazla kullanmadığı bir kalıp emekliye ayrılır.
 
-Henüz bir ölçüm yayımlanmadı. Yayımlanana kadar proje yontu English için duyarlılık ya da yanlış alarm oranı vermez.
+İlk ölçüm [calibration.md](calibration.md#english-round-2026-12-06) dosyasında yayımlandı: 738 insan metni, 7 model ailesinin 1.049 cevabıyla karşılaştırıldı. Her kural iki yazar grubunda da uyarı sınırının altında kalıyor. Bugünkü `ai` kuralları 2026 modellerinin metninde çok az tetikleniyor. İnsanların yaptığı kör inceleme henüz yapılmadığı için hiçbir kural ölçüm etiketini almadı. Derlem [yontu-derlem](https://github.com/senrecep/yontu-derlem) deposunda yayımlandı.

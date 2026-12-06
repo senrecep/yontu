@@ -45,4 +45,4 @@ The measurement method is fixed before any result is published:
 - In the blind review, raters do not know the source of a text or which rule flagged it. A language model does not write reference labels or decide false positives.
 - Each `ai` rule is measured again in every release. A pattern that models stop overusing is retired.
 
-No measurement is published yet. Until it is, the project states no precision or false alarm figures for yontu English.
+The first measurement is published in [calibration.md](calibration.md#english-round-2026-12-06): 738 human texts against 1,049 answers from 7 model families. Every rule stays under the warning limit for both groups of writers, and the current `ai` rules barely fire on 2026 model text. No rule has the measured label yet, because the blind review by people is still open. The corpus is published in [yontu-derlem](https://github.com/senrecep/yontu-derlem).
