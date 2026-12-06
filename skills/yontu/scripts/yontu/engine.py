@@ -295,6 +295,13 @@ def _run_regex(rule, ctx):
             continue  # this register uses it mid-paragraph; only a line-opening one counts
         if rule.get("skip_sentence_initial") and bi._sentence_initial(ctx.text, start):
             continue  # capitalized at sentence start: may be a common noun (Banner'lar)
+        if rule.get("skip_identifiers") and (
+                (start and ctx.raw[start - 1] in "@#.-_/=")
+                or re.match(r"[-.=_]\w", ctx.raw[end:end + 2])):
+            continue  # @yaren, #tag, nikah.com, imkan-cli, imkan=1: a name, not a word
+        if (rule.get("skip_capitalized") and ctx.raw[start:start + 1].isupper()
+                and not bi._sentence_initial(ctx.text, start)):
+            continue  # capitalized mid-sentence: a name (Kamil Başaran), not the dictionary word
         orig = ctx.raw[start:end]
         raw = ctx.raw if rule.case != "exact" else None
         sugg = _render(rule.get("suggestion"), m, raw) if rule.get("suggestion") else None
@@ -315,8 +322,9 @@ def _run_regex(rule, ctx):
             if suffix and rule.get("fix_bare_only"):
                 stem = _keep_case(orig, right)
                 sugg = "%s (ekin uyumunu yeniden kurun)" % stem
-            elif tdk and rule.get("fixable", True):
-                fix = repl
+            elif tdk and rule.get("fixable", True) and not (
+                    rule.get("skip_capitalized") and orig[:1].isupper()):
+                fix = repl  # a capital that survives the skip may still be a name: no fix
         f = _make(rule, ctx, start, end, suggestion=sugg, fix=fix)
         if rule.get("multiword_cap") and bi.multiword_term(ctx.text, start, end):
             # Pull Request'ler, GitHub Action'lar: a capitalized term, not a lone proper name
