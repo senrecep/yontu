@@ -1492,7 +1492,7 @@
   },
   {
    "id": "SY-05",
-   "exclude": "%B(?:[01]?\\d|2[0-3])\\.[0-5]\\d[ \\t]+saat",
+   "exclude": "%B(?:[01]?\\d|2[0-3])\\.[0-5]\\d[ \\t]+saatler",
    "layer": "tdk",
    "level": "info",
    "evidence": "kaynak",

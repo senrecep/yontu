@@ -151,11 +151,12 @@ class TestYanlisAlarm(unittest.TestCase):
 
     def test_ks07v_foreign_spelling(self):
         for text in ("Raporu Azure'da sakladık.", "Yeni sürüm Flutter'da yazıldı.", "Kral George'un tacı.",
-                     "Ekran Monitor'ü gösterdi.", "Yazarın adı Tellier'nin kitabında geçer.",
+                     "Ekran Monitor'ü gösterdi.", "Kod Culture'daki değeri okur.", "Konuşma Keynote'un sonundaydı.", "Yazarın adı Tellier'nin kitabında geçer.",
                      "Uygulama Blue'nun önizlemesiyle geldi.", "Dosya Mac'lerde açılır."):
             self.assertEqual(hits(text, "KS-07V"), [], text)
         for text in ("Mehmet'a sordum.", "Emine'ya sordum.", "Berker'a sordum.", "Muzaffer'a sordum.",
-                     "Hakan'e sordum."):
+                     "Hakan'e sordum.", "Hande'ya sordum.", "Lale'dan aldım.", "Sude'nun evi.",
+                     "Trabzonspor'e gol attı."):
             self.assertTrue(hits(text, "KS-07V"), text)
 
     def test_ky01_english_letters_and_units(self):
@@ -171,6 +172,7 @@ class TestYanlisAlarm(unittest.TestCase):
         self.assertTrue(hits("Bir çok kişi geldi.", "BK-02"))
         self.assertEqual(hits("Toplantı 14.30 saatleri arasında sürdü.", "SY-05", register="haber"), [])
         self.assertTrue(hits("Fiyat 2.5 kat arttı.", "SY-05", register="haber"))
+        self.assertTrue(hits("Yolculuk 2.25 saat sürdü.", "SY-05", register="haber"))
         self.assertEqual(hits("Bu sonuç, elbette ki başka çalışmalara da konu oldu.", "KI-03"), [])
         self.assertTrue(hits("Evde ki kitabı getir.", "KI-03"))
         self.assertEqual(hits("Yöntem başarıyı artırır ve, bu yüzden, öğretmenlere önerilir.", "VR-02"), [])

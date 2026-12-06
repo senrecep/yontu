@@ -194,8 +194,9 @@ def _other_reading(base, suf):
 _BACK_TO_FRONT = {"a": "e", "ı": "i", "o": "ö", "u": "ü"}
 # spellings Turkish does not use, in a name without Turkish letters: its spoken vowels are unknown
 _FOREIGN_SPELLING = re.compile(
-    r"^[a-z]*(?:[wxq]|th|sh|ph|ck|oo|ee|ea|ou|ie|ue|ui|tion|[aou][b-df-hj-np-tv-z]+e$"
-    r"|(?:tt|gg|nn|pp|bb|dd)ers?$|..[aeiou][a-z]*ors?$)[a-z]*$|^mac$")  # Azure, Flutter, Monitor; not Emine, Berker, Muzaffer
+    r"^[a-z]*(?:[wxq]|th|sh|ph|ck|oo|ee|ea|eo|ou|ie|ue|ui|tion|(?:ure|ote|age|obe|ome|one|ose|ype|ule)$"
+    r"|(?:tt|gg|nn|pp|bb|dd)ers?$|..[aeiou][a-z]*(?<!sp)ors?$)[a-z]*$|^mac$")
+# Azure, Flutter, Monitor; not Emine, Hande, Lale, Berker, Muzaffer, Trabzonspor
 
 
 # English words often written with a Turkish suffix in tech prose
