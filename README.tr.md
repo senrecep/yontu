@@ -80,6 +80,7 @@ Komut satırı aracı:
 ```
 pipx install yontu          # yontu komutunu PATH'e koyar
 uvx yontu lint metin.md     # kurulumsuz
+pipx install "yontu[deep]"  # isteğe bağlı: lint --deep, Python 3.10 ya da üstü
 ```
 
 Depo kopyasından kurulum yapmadan: `python3 skills/yontu/scripts/yontu lint metin.md`.
@@ -155,6 +156,7 @@ MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunl
 yontu lint DOSYA [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
+yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
 yontu compare ESKI YENI             # sadakat kapısı
 yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği, yoğunluk
 yontu rules [--layer tdk]           # kural listesi
@@ -162,7 +164,7 @@ yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
 yontu profiles [KIMLIK]             # türler ve register'lar
 ```
 
-`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
+`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, fiille biten cümlelerin payı ve kök üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 
@@ -208,7 +210,7 @@ Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü
 ## Sınırlar
 
 - yontu bir yapay zekâ dedektörü değildir. Kalıp bildirir. Bir bulgu metnin makineyle yazıldığını göstermez, temiz rapor da tersini kanıtlamaz. Dedektör atlatmak bu projenin amacı değildir.
-- `ai-iz`, `stil` ve `yogunluk` kuralları yüzey biçimine bakan düzenli ifadeler ve sayımlardır. Biçimbilim çözümlemesi yoktur. Yanlış alarm olur, çoğu `info` düzeyindedir.
+- `ai-iz`, `stil` ve `yogunluk` kuralları yüzey biçimine bakan düzenli ifadeler ve sayımlardır. Biçimbilim çözümlemesi yoktur (`--deep` yalnız ölçü ekler). Yanlış alarm olur, çoğu `info` düzeyindedir.
 - Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İki kalibrasyon turu bütün kuralları `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` ve `ui` türlerinde insan metinleriyle ölçtü ([birinci tur](docs/calibration.md#first-round-2026-12-06), [ikinci tur](docs/calibration.md#second-round-2026-12-06)). Öbür türler ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
 - Sözlük paketi yok. Denetleyici bilinen yanlışları yakalar, her yazım yanlışını değil.
 
