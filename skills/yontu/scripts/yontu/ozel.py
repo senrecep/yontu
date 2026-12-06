@@ -164,8 +164,8 @@ ENGLISH_LETTER = {
 _SAYABLE = re.compile(r"^(?:[^AEIİOÖUÜ]?[AEIİOÖUÜ])+[^AEIİOÖUÜ]?$")
 # acronyms said with English letter names in Turkish tech prose
 ENGLISH_READ = set("""
-AI API AWS CI CD CLI CPU CSS DNS GCP GPU HTML HTTP HTTPS ID IDE IP JS JSON LLM ML NPM OS PDF
-PHP PR QA SDK SQL SSH TS UI URL UX VM VPN XML YAML
+AI API AWS CI CD CLI CLR CPU CSS DNS FBI GCP GPU HTML HTTP HTTPS IBM ID IDE IP JS JSON LLM ML NPM OS PDF
+PHP PR QA SDK SQL SSH SSL TFS TS UI URL UX VM VPN XML XNA YAML
 """.split())
 # acronyms with vowels that are still spelled with Turkish letter names (AB "a-be")
 TURKISH_SPELLED = {"AB", "AK", "AA", "AŞ", "ABB", "AVM", "AKM", "AYM", "AÖF", "İBB", "AİHM", "AİHS"}
@@ -192,6 +192,11 @@ def _other_reading(base, suf):
 
 
 _BACK_TO_FRONT = {"a": "e", "ı": "i", "o": "ö", "u": "ü"}
+# spellings Turkish does not use, in a name without Turkish letters: its spoken vowels are unknown
+_FOREIGN_SPELLING = re.compile(
+    r"^[a-z]*(?:[wxq]|th|sh|ph|ck|oo|ee|ea|eo|ou|ie|ue|ui|tion|(?:ure|ote|age|obe|ome|one|ose|ype|ule)$"
+    r"|(?:tt|gg|nn|pp|bb|dd)ers?$|..[aeiou][a-z]*(?<!sp)ors?$)[a-z]*$|^mac$")
+# Azure, Flutter, Monitor; not Emine, Hande, Lale, Berker, Muzaffer, Trabzonspor
 
 
 # English words often written with a Turkish suffix in tech prose
@@ -314,6 +319,8 @@ def apostrophe_suffix(rule, ctx):
         if target == "name" and _english_evidence(base, ctx.raw) and _english_name_reading(
                 tu.tr_lower(base), suf):
             continue
+        if target == "name" and rule.get("check") == "vowel" and _FOREIGN_SPELLING.search(tu.tr_lower(base)):
+            continue  # Azure, Flutter, George, Tellier: the vowel follows a reading the spelling hides
         if target == "name" and suf[0] in "dt" and good[0] in "dt" and good[0] != suf[0]:
             continue  # voicing is KS-07's job
         yield {"start": m.start(), "end": m.end(),

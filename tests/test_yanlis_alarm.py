@@ -147,6 +147,37 @@ class TestYanlisAlarm(unittest.TestCase):
         for text in ("Bu defter da kayboldu.", "Bu kitap de kayboldu.", "Bu bilet da yandı."):
             self.assertTrue(hits(text, "DD-07"), text)
 
+    # second calibration round (akademik, haber, blog, hukuk, ui)
+
+    def test_ks07v_foreign_spelling(self):
+        for text in ("Raporu Azure'da sakladık.", "Yeni sürüm Flutter'da yazıldı.", "Kral George'un tacı.",
+                     "Ekran Monitor'ü gösterdi.", "Kod Culture'daki değeri okur.", "Konuşma Keynote'un sonundaydı.", "Yazarın adı Tellier'nin kitabında geçer.",
+                     "Uygulama Blue'nun önizlemesiyle geldi.", "Dosya Mac'lerde açılır."):
+            self.assertEqual(hits(text, "KS-07V"), [], text)
+        for text in ("Mehmet'a sordum.", "Emine'ya sordum.", "Berker'a sordum.", "Muzaffer'a sordum.",
+                     "Hakan'e sordum.", "Hande'ya sordum.", "Lale'dan aldım.", "Sude'nun evi.",
+                     "Trabzonspor'e gol attı."):
+            self.assertTrue(hits(text, "KS-07V"), text)
+
+    def test_ky01_english_letters_and_units(self):
+        for text in ("Sunucu IBM'in donanımıyla çalışır.", "Bağlantı SSL'in üstünden kurulur.",
+                     "Kart 8 GB RAM'e sahip.", "Dosya 300 MB'a ulaştı.", "Dava FBI'ın elinde."):
+            self.assertEqual(hits(text, "KY-01"), [], text)
+        for text in ("ABD'ya göre.", "CHP'ya göre."):
+            self.assertTrue(hits(text, "KY-01"), text)
+
+    def test_small_round_two_fixes(self):
+        self.assertEqual(hits("Ailelerin büyük bir çoğunluğu geldi.", "BK-02"), [])
+        self.assertEqual(hits("Herhangi bir çoklu seçim yapılmadı.", "BK-02"), [])
+        self.assertTrue(hits("Bir çok kişi geldi.", "BK-02"))
+        self.assertEqual(hits("Toplantı 14.30 saatleri arasında sürdü.", "SY-05", register="haber"), [])
+        self.assertTrue(hits("Fiyat 2.5 kat arttı.", "SY-05", register="haber"))
+        self.assertTrue(hits("Yolculuk 2.25 saat sürdü.", "SY-05", register="haber"))
+        self.assertEqual(hits("Bu sonuç, elbette ki başka çalışmalara da konu oldu.", "KI-03"), [])
+        self.assertTrue(hits("Evde ki kitabı getir.", "KI-03"))
+        self.assertEqual(hits("Yöntem başarıyı artırır ve, bu yüzden, öğretmenlere önerilir.", "VR-02"), [])
+        self.assertTrue(hits("Elma aldım ve, armut da aldım.", "VR-02"))
+
     def test_ks07v_english_readings(self):
         for text in ("Database'e tablo eklendi.", "Engine'in hatası giderildi.", "Solver'a kısıt eklendi.",
                      "Feinstein'ın makalesi.", "Lastprivate'da da böyle."):

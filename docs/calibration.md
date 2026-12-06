@@ -2,7 +2,7 @@
 
 How yontu measures its Turkish rules against human text. The corpus stays on the maintainer's machine; only aggregate counts and the counter corpus prompts enter the repository, under `docs/calibration/`.
 
-Scope for the first round: the `teknik` and `commit` registers. Other registers keep their current thresholds until they are measured, and the README says which registers are measured.
+The first round measured the `teknik` and `commit` registers, the second `akademik`, `haber`, `blog`, `hukuk` and `ui`. Other registers keep their current thresholds until they are measured, and the README says which registers are measured.
 
 ## Corpus
 
@@ -313,6 +313,45 @@ Measurement file: [`tr-20261206-e768a53.json`](calibration/tr-20261206-e768a53.j
 | AI-C6 (dense "olarak") | `commit` | 1 (0.73) | 0 (0) | `null` | 0.51 |
 
 Of these, only AI-C7 separates the sets clearly by AUC. The other rules fire on a few answers, so their ratios rest on a handful of findings, and one model family can be the whole reason. None of them is `veri`: that needs a second family and the blind review. Two more `ai-iz` rules fired on the `teknik` answers but miss the first step: AI-C11 (27 findings, held-out ratio 9.3, held-out AUC 0.72, the highest of any `ai-iz` rule) because its human held-out rate is 0.54, and AI-C2 because its human held-out rate is 0.80 and its ratio is 1.6. No other `ai-iz` rule fired on any answer. The measurement file has the values for every rule.
+
+## Second round (2026-12-06)
+
+Measurement file: [`tr-20261206-df40430.json`](calibration/tr-20261206-df40430.json), taken at commit df40430. This corpus is kept apart from the first one (`~/yontu-derlem/insan2`), so the first round's `tdk` sample and labels stay valid.
+
+| Register | Part | Texts | Words |
+|---|---|---|---|
+| `akademik` | development | 67 | 23,005 |
+| `akademik` | held-out | 38 | 13,397 |
+| `haber` | development | 131 | 23,526 |
+| `haber` | held-out | 52 | 8,254 |
+| `blog` | development | 71 | 27,423 |
+| `blog` | held-out | 29 | 10,813 |
+| `hukuk` | development | 71 | 22,845 |
+| `hukuk` | held-out | 34 | 10,400 |
+| `ui` | development | 71 | 18,847 |
+| `ui` | held-out | 40 | 10,821 |
+
+Every register meets the size rule in [Parts](#parts).
+
+Sources, each published before 2022-11-30 (git and wiki sources are read at a revision before that date; the others are read as published today):
+
+- `akademik`: Turkish abstracts and introductions from two DergiPark journals, Kastamonu Eğitim Dergisi and Hacettepe Üniversitesi Edebiyat Fakültesi Dergisi, 2016 to 2022. Both state CC BY 4.0 in their current footer; the license at each publication date was not verified. Hacettepe's issue pages also say that authors transfer their copyright to the journal, which is compatible with the CC BY footer. A third journal was dropped because its pages said all rights belong to the journal.
+- `haber`: Vikihaber articles at their revision before the cutoff, under CC BY 2.5 per the Vikihaber copyright page.
+- `blog`: four personal blogs kept in git repositories, read at their last commit before the cutoff: Daron Yöndem (CC BY-SA 4.0, stated in the README in 2020, after the posts; the repository is MIT since 2017), Fatih Hayrioğlu (GPL-2.0 since 2014), Engin Polat (CC BY-NC-ND 3.0 in the site footer since 2017-06-15, while most of the sampled posts are older; the repository is MIT) and Süleyman Poyraz (CC BY-SA 4.0 for written content, added in 2026, after the snapshot; at the snapshot only an MIT theme license). These licenses are recorded as found; for three of the blogs they postdate the posts. Posts that paraphrase English articles or are mostly quotations were left out.
+- `hukuk`: regulations and laws as first published in the Resmî Gazete, and the reasoning of individual application decisions of the Constitutional Court. Article 31 of the Turkish copyright law (5846) makes officially published legislation and court decisions free to use. The sites' own terms page could not be found.
+- `ui`: Turkish interface strings from GNOME, Firefox and LibreOffice translation files, each file read at a commit before the cutoff. One text is up to 40 consecutive strings of one file, one string per line. These are translations, and strings that are mostly placeholders were left out. Odoo was dropped after review because its Turkish file reads as machine translated.
+
+No source was found for `deneme`, `resmi`, `kurumsal`, `pazarlama`, `is-eposta`, `sosyal`, `sohbet`, `sozlu`, `edebi` and `notr`. For `deneme`, text whose author died more than 70 years ago is free but is written in the Turkish of before 1950, and the Bilkent Turkish Writings dataset is shared by someone who does not hold the rights. These registers stay unmeasured.
+
+Results:
+
+- `--sinir 0.5` prints nothing in either part of any of the five registers, before and after the fixes below, and still prints nothing on the first-round corpus.
+- `tdk` sample: 645 findings of 64 rules. Two model labelers disagreed on 263 of them, far more than in the first round, mostly on whether an acronym or foreign name follows its English or its Turkish reading; a third model settled them. 590 were real mistakes, 54 false alarms and 1 extraction damage. The maintainer has not checked these labels.
+- The worst rules were KS-07V (3 of 30 real) and KY-01 (5 of 15). The fixes below remove 35 of the 54 false alarms; each kind of fix has regression tests in `tests/test_yanlis_alarm.py`:
+  - KS-07V no longer judges names spelled in a way Turkish never is (Azure, Flutter, George, Tellier). It also loses a few real mistakes this way (`Adobe'un`). Turkish names without Turkish letters (Emine, Hande, Berker, Trabzonspor) are still checked.
+  - KY-01 reads IBM, SSL, FBI, XNA, TFS and CLR with English letter names, like the acronyms already listed, and skips RAM, ROM and size units such as MB, so a suffix wrong under every reading (`GB'ya`) is no longer caught either. The labelers marked 3 of these forms as real mistakes by the Turkish reading; under the project's rule for technical acronyms they are accepted.
+  - BK-02 (`büyük bir çoğunluğu`, `herhangi bir çoklu`), SY-05 (a time before `saatleri`), KI-03 (`elbette ki`) and VR-02 (`ve, bu yüzden,`) got narrower patterns.
+- 19 false alarms remain. Some are not worth a rule change: code inside the text, such as a regular expression in a blog post, a configuration value or a formula parameter name in interface strings (SP-01, SP-02, YZ-02B, MI-02, BH-04), an em dash a site put in place of `--` (CZ-01), screen ratios like `16:10` (NK-03), and a typo (`ye da`, DD-07). The others are foreign names whose reading the spelling does not show: `Tools'da` (KS-07), `Esc'ye`, `Sublime'da`, `Firebug'ın`, `Sanders'ın`, `Image'ı` and `Stylus'ın` (KS-07V). `Okyanusu'un` was labelled a false alarm because of the rule's wording, but the suggested `Okyanusu'nun` is right.
 
 ## The `veri` label
 
