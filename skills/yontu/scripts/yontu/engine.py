@@ -295,6 +295,10 @@ def _run_regex(rule, ctx):
             continue  # this register uses it mid-paragraph; only a line-opening one counts
         if rule.get("skip_sentence_initial") and bi._sentence_initial(ctx.text, start):
             continue  # capitalized at sentence start: may be a common noun (Banner'lar)
+        if rule.get("skip_identifiers") and (
+                (start and ctx.raw[start - 1] in "@#.-_/=")
+                or re.match(r"[-.=_]\w", ctx.raw[end:end + 2])):
+            continue  # @yaren, #tag, nikah.com, imkan-cli, imkan=1: a name, not a word
         if (rule.get("skip_capitalized") and ctx.raw[start:start + 1].isupper()
                 and not bi._sentence_initial(ctx.text, start)):
             continue  # capitalized mid-sentence: a name (Kamil Başaran), not the dictionary word

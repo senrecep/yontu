@@ -2336,7 +2336,8 @@
     ]
    },
    "source": "TDK Yazım Kılavuzu, Düzeltme İşareti",
-   "skip_capitalized": true
+   "skip_capitalized": true,
+   "skip_identifiers": true
   },
   {
    "id": "DZ-06",
@@ -3050,18 +3051,24 @@
     "pos": [
      "Bu kağıt ince.",
      "Bunu yapmak imkansız.",
-     "Halihazırda kurulu."
+     "Halihazırda kurulu.",
+     "Bu sorun halen sürüyor."
     ],
     "neg": [
      "Bu kâğıdı imzala.",
      "Bunu Kamil Bey söyledi.",
      "Askeri eğitime gitti.",
      "Mekanik bir arıza.",
-     "Öğrenciler fenni çok sevdi."
+     "Öğrenciler fenni çok sevdi.",
+     "Ayın etrafındaki halenin rengi soluktu.",
+     "Kullanıcı @yaren etiketlendi.",
+     "Siteyi nikah.com adresine taşıdık."
     ]
    },
    "source": "gts, 2026-12-06 dizini (https://sozluk.gov.tr/data/autocomplete.json); TDK Yazım Kılavuzu, Düzeltme İşareti",
-   "skip_capitalized": true
+   "skip_capitalized": true,
+   "skip_identifiers": true,
+   "exclude": "%Bhalen[%L]+"
   }
  ],
  "snapshot": {

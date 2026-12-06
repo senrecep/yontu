@@ -98,6 +98,8 @@ def derive(items, taken=()):
       inflected the stripped form is a headword plus a common ending (askeri / askerî)
       prefix    a plain headword starts with it, so the suffix match would hit that word
       taken     another rule already handles the form
+    The report also lists kept keys that equal a headword ending in a vowel plus -n (halen:
+    hale + n, "your halo"), whose suffixed forms need an exclude in the rule.
     """
     words = headwords(items)
     circ = set(w for w in words if re.search("[âîû]", w))
@@ -162,10 +164,15 @@ def main(argv=None):
         data = json.load(fh)
     old = next(r for r in data["rules"] if r["id"] == RULE_ID)["map"]
     pairs, dropped = derive(items, map_keys(data["rules"]))
+    plain = headwords(items)
+    review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
+                    and re.search("[aeıioöuü]$", k[:-1]))
     added, removed, changed = diff(old, pairs)
     print("index %s: %d headwords, %d pairs" % (os.path.basename(path), len(items), len(pairs)))
     for why, keys in dropped.items():
         print("dropped %-9s %4d  %s" % (why, len(keys), " ".join(keys[:12])))
+    print("check   %4d  %s  (headword + -n: does the rule exclude its suffixed forms?)"
+          % (len(review), " ".join(review)))
     for name, keys in (("added", added), ("removed", removed), ("changed", changed)):
         print("%-7s %4d  %s" % (name, len(keys), " ".join(keys)))
     if args.yaz:
