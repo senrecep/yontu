@@ -152,10 +152,16 @@ def rule_by_id(rid):
 
 
 def rule_data(rid):
-    """Rule definition by id, case-insensitive. None when unknown."""
+    """Rule definition by id, case-insensitive. None when unknown. A long map (the
+    dictionary rules) is cut to its size and its first pairs, so explain stays small."""
     key = (rid or "").strip().lower()
     for r in all_rules():
         if r.id.lower() == key:
+            m = r.d.get("map")
+            if m and len(m) > 50:
+                d = dict(r.d, map=dict(list(m.items())[:10]))
+                d["map_size"] = len(m)
+                return d
             return r.d
     return None
 

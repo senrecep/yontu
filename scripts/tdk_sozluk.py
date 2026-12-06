@@ -14,6 +14,7 @@ the snapshot date go into the repository.
 Without --dizin the newest .cache/tdk/gts-*.json is used.
 """
 import argparse
+import bisect
 import datetime
 import glob
 import io
@@ -38,8 +39,15 @@ SUFFIXES = sorted(set(
     "nin nın nun nün im ım um üm ler lar li lı lu lü lik lık luk lük ci cı cu cü çi çı çu çü "
     "ce ca çe ça siz sız suz süz le la yle yla leri ları ki".split()), key=len, reverse=True)
 # Verb endings, for compounds whose joined form is a verb stem plus an ending (boşal-an).
-VERB_SUFFIXES = ("an en ar er ır ir ur ür dı di du dü tı ti tu tü mış miş muş müş ma me mak "
+VERB_SUFFIXES = ("r an en ar er ır ir ur ür dı di du dü tı ti tu tü mış miş muş müş ma me mak "
                  "mek acak ecek ınca ince ıp ip up üp arak erek ken ıl il ul ül ın in").split()
+# A locative or past copula on a noun, or a tense on a verb, then a person or copula ending:
+# ön-de-yim, özel-di-ler, kabak-ta-dır, işe-r-im.
+FIRST_NOUN = "da de ta te dı di du dü tı ti".split()
+FIRST_VERB = ("r ar er ır ir ur ür dı di du dü tı ti mış miş muş müş acak ecek").split()
+PERSON = ("yım yim yum yüm yız yiz yuz yüz ım im um üm ız iz uz üz sın sin sun sün "
+          "dır dir dur dür tır tir tur tür lar ler m n k").split()
+VOWELS = "aeıioöuüâîû"
 SOFT = {"b": "p", "c": "ç", "d": "t", "ğ": "k", "g": "k"}
 
 
@@ -72,6 +80,16 @@ def headwords(items):
         if w and re.fullmatch(r"[a-zçğıöşüâîû]+", w):
             out.add(w)
     return out
+
+
+def _starts_another(k, sorted_words, allowed=()):
+    """Some headword other than k (and not in allowed) starts with k."""
+    i = bisect.bisect_left(sorted_words, k)
+    while i < len(sorted_words) and sorted_words[i].startswith(k):
+        if sorted_words[i] != k and sorted_words[i] not in allowed:
+            return True
+        i += 1
+    return False
 
 
 def _stems(stem):
@@ -110,6 +128,7 @@ def derive(items, taken=()):
     circ = set(w for w in words if re.search("[âîû]", w))
     plain = words - circ
     stripped = set(w.translate(STRIP) for w in circ)
+    ordered = sorted(plain)
     pairs, dropped = {}, {"headword": [], "inflected": [], "prefix": [], "taken": []}
     for w in sorted(circ):
         s = w.translate(STRIP)
@@ -119,7 +138,7 @@ def derive(items, taken=()):
             why = "headword"
         elif _inflected(s, plain):
             why = "inflected"
-        elif any(h != s and h.startswith(s) and h not in stripped for h in plain):
+        elif _starts_another(s, ordered, stripped):
             why = "prefix"
         else:
             pairs[s] = w
@@ -128,36 +147,49 @@ def derive(items, taken=()):
     return pairs, dropped
 
 
-def _partial_split(k, stems):
-    """k is a stem plus the start of an ending (arama-l: aramalar; boşal-an: boşalan)."""
+def _partial_split(k, nouns, verbs):
+    """k is a stem plus the start of an ending (arama-l: aramalar; boşal-an: boşalan), or
+    plus one ending and the start of a person ending (ön-de-yi: öndeyim; işe-r-i: işerim)."""
     ends = SUFFIXES + VERB_SUFFIXES
     for i in range(2, len(k)):
-        rest = k[i:]
-        if k[:i] in stems and any(e.startswith(rest) for e in ends):
+        stem, rest = k[:i], k[i:]
+        if stem not in nouns and stem not in verbs:
+            continue
+        if any(e.startswith(rest) for e in ends):
             return True
+        firsts = (FIRST_NOUN if stem in nouns else []) + (FIRST_VERB if stem in verbs else [])
+        for e in firsts:
+            tail = rest[len(e):]
+            if not (rest.startswith(e) and tail) or (tail[0] == "y" and e[-1] not in VOWELS):
+                continue  # ön-de-yim but gül-er-iz: y joins only after a vowel
+            if any(x.startswith(tail) for x in PERSON):
+                return True
     return False
 
 
-def derive_compounds(items, taken=()):
+def derive_compounds(items, taken=(), rewritten=()):
     """Returns (pairs, dropped) for two-word headwords written joined: veritabanı maps to
     "veri tabanı". Reasons as in derive(); inflected also covers a stem plus the start of an
     ending (aramal: arama + -lar, boşalan: boşal- + -an)."""
     words = headwords(items)
     stripped = set(w.translate(STRIP) for w in words)
-    stems = words | set(w[:-3] for w in words if w.endswith(("mak", "mek")))
+    verbs = set(w[:-3] for w in words if w.endswith(("mak", "mek")))
+    # words TDK writes joined inside a longer headword (vızvız böceği): never split them
+    ordered = sorted(words)
+    inner = set(t for x in items if " " in x["madde"].strip() for t in x["madde"].split())
     pairs, dropped = {}, {"headword": [], "inflected": [], "prefix": [], "taken": []}
     for x in items:
         w = x["madde"].strip()
         if not re.fullmatch(r"[a-zçğıöşüâîû]+ [a-zçğıöşüâîû]+", w):
             continue
         k = w.replace(" ", "")
-        if k in taken or k.translate(STRIP) in taken:
-            why = "taken"
-        elif k in words or k.translate(STRIP) in stripped:
+        if k in taken or k.translate(STRIP) in taken or any(t in rewritten for t in w.split()):
+            why = "taken"  # another rule handles the form or would rewrite a word of it (yada)
+        elif k in words or k.translate(STRIP) in stripped or k in inner:
             why = "headword"
-        elif _inflected(k, words) or _partial_split(k, stems):
+        elif _inflected(k, words) or _partial_split(k, words, verbs):
             why = "inflected"
-        elif any(h != k and h.startswith(k) for h in words):
+        elif _starts_another(k, ordered):
             why = "prefix"
         else:
             pairs[k] = w
@@ -168,13 +200,14 @@ def derive_compounds(items, taken=()):
     return pairs, dropped
 
 
-def map_keys(rules, skip=RULE_ID):
-    """Forms another map rule handles: its keys, and its right forms written as one word."""
+def map_keys(rules, skip=RULE_ID, rights=True):
+    """Forms another map rule handles: its keys, and (rights) its right forms as one word."""
     out = set()
     for r in rules:
         if r.get("kind") == "map" and r["id"] != skip:
             out.update(r["map"])
-            out.update(v for v in r["map"].values() if " " not in v)
+            if rights:
+                out.update(v for v in r["map"].values() if " " not in v)
     return out
 
 
@@ -221,9 +254,13 @@ def main(argv=None):
     plain = headwords(items)
     print("index %s: %d headwords" % (os.path.basename(path), len(items)))
     new = {}
-    for rid, fn in ((RULE_ID, derive), (COMPOUND_ID, derive_compounds)):
+    for rid in (RULE_ID, COMPOUND_ID):
         old = next(r for r in data["rules"] if r["id"] == rid)["map"]
-        pairs, dropped = fn(items, map_keys(data["rules"], rid))
+        taken = map_keys(data["rules"], rid)
+        if rid == RULE_ID:
+            pairs, dropped = derive(items, taken)
+        else:
+            pairs, dropped = derive_compounds(items, taken, map_keys(data["rules"], rid, False))
         new[rid] = pairs
         review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
                         and re.search("[aeıioöuü]$", k[:-1]))

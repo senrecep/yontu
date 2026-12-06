@@ -32,13 +32,17 @@ class TdkSozluk(unittest.TestCase):
         index = [{"madde": w} for w in (
             "veri", "taban", "veri tabanı", "arama", "ara", "mal", "ara mal", "boş", "alan",
             "boşalmak", "boş alan", "her", "gün", "her gün", "kar", "yağı", "kar yağı",
-            "karyağı", "ön", "izleme", "ön izleme", "önizlemeci")]
-        pairs, dropped = ts.derive_compounds(index, taken={"hergün"})
-        self.assertEqual(pairs, {"veritabanı": "veri tabanı"})
-        self.assertEqual(dropped["headword"], ["karyağı"])
-        self.assertEqual(dropped["inflected"], ["aramal", "boşalan"])  # arama-lar, boşal-an
+            "karyağı", "ön", "izleme", "ön izleme", "önizlemeci", "ön deyi", "deyi",
+            "vız", "vız vız", "vızvız böceği", "işemek", "iş", "eri", "iş eri", "yada", "taşı",
+            "yada taşı", "güler", "yüz", "güler yüz")]
+        pairs, dropped = ts.derive_compounds(index, taken={"hergün"}, rewritten={"yada"})
+        self.assertEqual(pairs, {"veritabanı": "veri tabanı", "güleryüz": "güler yüz",
+                                 "vızvızböceği": "vızvız böceği"})
+        self.assertEqual(dropped["headword"], ["karyağı", "vızvız"])  # joined in vızvız böceği
+        # arama-lar, boşal-an, işe-r-im, ön-de-yim
+        self.assertEqual(dropped["inflected"], ["aramal", "boşalan", "işeri", "öndeyi"])
         self.assertEqual(dropped["prefix"], ["önizleme"])  # önizlemeci starts with it
-        self.assertEqual(dropped["taken"], ["hergün"])
+        self.assertEqual(dropped["taken"], ["hergün", "yadataşı"])  # DD-02 would rewrite yada
 
     def test_lookup_matches_regex(self):
         # one-word map rules are looked up word by word; the result must equal the regex
@@ -84,6 +88,12 @@ class TdkSozluk(unittest.TestCase):
             self.assertEqual(engine.fix(text), text)
         self.assertEqual(engine.fix("Dün Zekai Bey geldi."), "Dün Zekai Bey geldi.")
         self.assertEqual(engine.fix("Bu imkansız."), "Bu imkânsız.")
+
+    def test_explain_cuts_long_map(self):
+        d = engine.rule_data("BK-23")
+        self.assertEqual(len(d["map"]), 10)
+        self.assertGreater(d["map_size"], 10000)
+        self.assertNotIn("map_size", engine.rule_data("DZ-06"))
 
     def test_script_outside_runtime(self):
         self.assertFalse(ts.__file__.startswith(PKG))
