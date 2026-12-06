@@ -6,6 +6,15 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.4.1](https://github.com/senrecep/yontu/compare/v0.4.0...v0.4.1) (2026-12-06)
+
+
+### Fixed
+
+* **rules:** DD-07 reads English -er words and spelled-out acronyms ([#43](https://github.com/senrecep/yontu/issues/43)) ([1ed5d84](https://github.com/senrecep/yontu/commit/1ed5d84b13a3b1642898cff07de3be5ad041ccff))
+* **rules:** first Turkish calibration round (teknik, commit) ([#40](https://github.com/senrecep/yontu/issues/40)) ([5f4d9d1](https://github.com/senrecep/yontu/commit/5f4d9d194653d39cf035779a3695404f3bfc487a))
+* **rules:** second calibration round (akademik, haber, blog, hukuk, ui) ([#44](https://github.com/senrecep/yontu/issues/44)) ([145b262](https://github.com/senrecep/yontu/commit/145b262f7ca86926006f78a3ce6b71c0d429c449))
+
 ## [0.4.0](https://github.com/senrecep/yontu/compare/v0.3.0...v0.4.0) (2026-12-05)
 
 
