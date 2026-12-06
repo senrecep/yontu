@@ -6,6 +6,15 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.7.0](https://github.com/senrecep/yontu/compare/v0.6.0...v0.7.0) (2026-12-06)
+
+
+### Added
+
+* **hook:** AI-E15 session template repetition in the stop hook ([#51](https://github.com/senrecep/yontu/issues/51)) ([f655974](https://github.com/senrecep/yontu/commit/f655974c9962be72cf0664f3d391862e8416f57c))
+* **metrics:** lint --deep with morphological figures from zeyrek ([#53](https://github.com/senrecep/yontu/issues/53)) ([205378d](https://github.com/senrecep/yontu/commit/205378d65e2a05a7e3311fed432258687d122685))
+* **rules:** ST-39 project glossary and ST-40 mixed suffix spelling ([#52](https://github.com/senrecep/yontu/issues/52)) ([914078a](https://github.com/senrecep/yontu/commit/914078a7517477a2103077bdd960c168b5e6a94e))
+
 ## [0.6.0](https://github.com/senrecep/yontu/compare/v0.5.0...v0.6.0) (2026-12-06)
 
 
