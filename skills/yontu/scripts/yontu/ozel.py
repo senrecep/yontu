@@ -774,6 +774,128 @@ def synonym_rotation(rule, ctx):
                    "message": "%s (%s)" % (rule.get("message", ""), ", ".join(x.group() for x in found))}
 
 
+def _without_english(ctx, text):
+    """text with the English spans blanked, so a variant's first use is a Turkish one
+    (lint drops findings in English spans afterwards)."""
+    for s, e in (getattr(ctx, "_lang", None) or {}).get("en_spans") or []:
+        text = text[:s] + " " * (e - s) + text[e:]
+    return text
+
+
+def _glossary_text(ctx):
+    # a table row, the right side of "→" and a gloss in parentheses, dağıtım (deployment),
+    # name the other terms on purpose
+    return re.sub(r"(?m)^\s*\|.*$|→.*$|\([^()\n]{0,80}\)", lambda m: " " * len(m.group()),
+                  _without_english(ctx, ctx.noquote_low))
+
+
+def _follows(prev, s):
+    """Each vowel of s follows the one before it, starting from prev: front or back, and
+    rounding for a high vowel."""
+    for c in s:
+        if c not in tu.VOWELS:
+            continue
+        if (c in tu.BACK_VOWELS) != (prev in tu.BACK_VOWELS):
+            return False
+        if c in "ıiuü" and (c in tu.ROUND_VOWELS) != (prev in tu.ROUND_VOWELS):
+            return False
+        prev = c
+    return True
+
+
+def _harmonic(stem, tail):
+    """The tail follows the stem's last spelled vowel (logu, not login; FRONT_EXCEPTIONS
+    such as saate, rolü count as front). Words read against their spelling (serverı) fail
+    and are simply not counted."""
+    v = tu.last_vowel(stem)
+    if stem.split()[-1] in FRONT_EXCEPTIONS:
+        v = _BACK_TO_FRONT.get(v, v)
+    return bool(v) and _follows(v, tail)
+
+
+# A noun's suffix chain in the order of the lists in scripts/tdk_sozluk.py: plural, possessive,
+# case, then -ki (fixed vowel, may take plural and case again), then copula or person ending.
+_I, _A = "[ıiuü]", "[ae]"
+_PL = "(?:l%sr)?" % _A
+_POSS = "(?:%s?m%sz|%s?n%sz|l%sr%s|%s?m|%s?n|s?%s)?" % (_I, _I, _I, _I, _A, _I, _I, _I, _I)
+_CASE = "(?:n?[dt]%sn?|[ny]?%s|[ny]?%sn?|y?l%s|y?%snc%s)?" % (_A, _A, _I, _A, _I, _A)
+_COP = "(?:[dt]%sr(?:l%sr)?|y?[dt]%s(?:[mkn]|n%sz|l%sr)?|y?%sm|y?%sz|s%sn(?:%sz)?)?" % (
+    _I, _A, _I, _I, _A, _I, _I, _I, _I)
+_CHAIN = re.compile("(%s%s%s)(?:(ki)(%s%s))?(%s)$" % (_PL, _POSS, _CASE, _PL, _CASE, _COP))
+
+
+def _inflection(stem, tail):
+    """True when tail parses as Turkish noun endings in vowel harmony with the stem
+    (sunucudaki, sunucularımızı), so English words that start with a term (Login, Logo,
+    Deployer) do not count."""
+    m = _CHAIN.match(tail)
+    if not m:
+        return False
+    if m.group(2) is None:
+        return _harmonic(stem, m.group(1) + m.group(4))
+    return _harmonic(stem, m.group(1)) and _follows("i", m.group(3) + m.group(4))
+
+
+def glossary(rule, ctx):
+    """One concept under several terms of the project glossary (.yontu.json "terimler").
+    A term counts bare, with an apostrophe and a suffix, or with joined noun endings in
+    vowel harmony (_inflection), so log never matches Login, Logo or logaritma."""
+    low = _glossary_text(ctx)
+    for entry in ctx.config.get("terimler") or []:
+        terms = [" ".join(tu.tr_lower(tu.nfc(t)).split())
+                 for t in [entry["terim"]] + list(entry["esdeger"])]
+        alt = "|".join(r"\s+".join(re.escape(w) for w in t.split())
+                       for t in sorted(set(terms), key=len, reverse=True))
+        first = {}
+        for m in re.finditer("(?<![" + tu.LETTERS + "0-9])(" + alt + ")(" + tu.APOS + "[" + tu.LOWER
+                             + "]+|[" + tu.LOWER + "]*)(?![" + tu.LETTERS + "0-9])", low):
+            term, tail = " ".join(m.group(1).split()), m.group(2)
+            if tail and tail[0] not in "'’" and not _inflection(term, tail):
+                continue
+            first.setdefault(term, m)
+        if len(first) < 2:
+            continue
+        for term, m in sorted(first.items(), key=lambda x: x[1].start()):
+            if term != terms[0]:
+                yield {"start": m.start(), "end": m.end(),
+                       "message": "%s Sözlükteki terim: \"%s\"." % (rule.get("message", ""),
+                                                                   entry["terim"])}
+
+
+_MIXED_APOS = re.compile(r"(?<![" + tu.LETTERS + r"0-9])([a-z]{3,})['’]([" + tu.LOWER + r"]+)(?!["
+                         + tu.LETTERS + r"0-9])")
+_LOWER_WORD = re.compile(r"(?<![" + tu.LETTERS + r"0-9'’])[" + tu.LOWER + r"]+(?![" + tu.LETTERS
+                         + r"0-9'’])")
+_TAIL_MAX = max(len(t) for t in tu._TR_TAILS)
+
+
+def mixed_inflection(rule, ctx):
+    """The same lowercase Latin stem inflected once after an apostrophe (deploy'u) and once
+    joined with the very same ending (deployu). The ending the writer put after the
+    apostrophe is the evidence that the joined word is inflection, and the ending must
+    follow the stem's spelled vowels: Apple next to app'le stays silent (a, then e). An
+    English word that is stem plus a harmonic ending (checkin next to check'in) still
+    matches. One pass over the words."""
+    apos, tails = {}, {}
+    for m in _MIXED_APOS.finditer(_without_english(ctx, ctx.noquote)):
+        if m.group(2) in tu._TR_TAILS:
+            apos.setdefault(m.group(1), []).append(m)
+            tails.setdefault(m.group(1), set()).add(m.group(2))
+    if not apos:
+        return
+    joined = {}
+    for m in _LOWER_WORD.finditer(_without_english(ctx, ctx.noquote_low)):
+        w = m.group()
+        for n in range(1, min(_TAIL_MAX, len(w) - 3) + 1):
+            if w[-n:] in tails.get(w[:-n], ()) and _harmonic(w[:-n], w[-n:]):
+                joined.setdefault(w[:-n], []).append(m)
+                break
+    for stem in sorted(joined, key=lambda s: apos[s][0].start()):
+        js = joined[stem]
+        m = js[0] if len(js) <= len(apos[stem]) else apos[stem][0]
+        yield {"start": m.start(), "end": m.end()}
+
+
 def first_sentence(rule, ctx):
     """Pattern that matters only in the first prose sentence of the text."""
     sents = _prose_sentences(ctx)

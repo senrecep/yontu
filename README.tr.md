@@ -168,7 +168,7 @@ yontu profiles [KIMLIK]             # türler ve register'lar
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 
-Proje ayarları `.yontu.json` dosyasına yazılır (`register`, `tur`, `enable`, `rules`). Tek satırda bir kuralı kapatmak için `<!-- yontu-disable-next-line KS-01 -->`, bir bölüm için `<!-- yontu-disable KS-01 -->` ve `<!-- yontu-enable KS-01 -->` kullanılır.
+Proje ayarları `.yontu.json` dosyasına yazılır (`register`, `tur`, `enable`, `rules`, `terimler`). `terimler` projenin terim sözlüğüdür: `[{"terim": "dağıtım", "esdeger": ["deployment", "deploy"]}]` yazılırsa aynı kavram bir metinde birden çok terimle geçtiğinde ST-39 öteki terimleri gösterir ve `dağıtım` terimini önerir. Tek satırda bir kuralı kapatmak için `<!-- yontu-disable-next-line KS-01 -->`, bir bölüm için `<!-- yontu-disable KS-01 -->` ve `<!-- yontu-enable KS-01 -->` kullanılır.
 
 ## Türler
 

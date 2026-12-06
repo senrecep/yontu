@@ -35,8 +35,9 @@ Some metrics need real morphological analysis: passive voice, `-(y)An` participl
 
 Long technical texts often switch between a Turkish term and its English original, or between two Turkish terms, for the same thing.
 
-- A project glossary in `.yontu.json`.
-- Findings when one concept appears under several terms in a document, or when code-mixed terms are inflected inconsistently.
+- Done: the project glossary is the `terimler` key in `.yontu.json`. ST-39 (`stil`, `info`) reports each term other than the glossary term when one concept appears under several terms in a document. It reads the config, so it stays silent without a glossary. The MCP `lint_text` tool takes no config, so there it finds nothing.
+- Done: ST-40 (`stil`, `info`) reports a word given the same ending once after an apostrophe and once joined in the same document (`deploy'u`, `deployu`). The ending written after the apostrophe is the evidence that the joined word is inflected, and it must follow the stem's spelled vowels, so `Apple`, `login` or `deployment` do not match. An English word that reads as the stem plus a fitting ending still does when the text has both (`checkin` next to `check'in`), and a stem whose ending follows its pronunciation (`server'ı`, `serverı`) is not reported. A different ending (`deploy'u`, `deployda`) is not reported.
+- Next: two spellings of the same ending (`deploy'u`, `deploy'yu`). Vowel harmony on English words follows how they are said, so this needs the pronunciation readings the KS rules use.
 
 ## Session template repetition
 

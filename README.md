@@ -178,7 +178,7 @@ yontu profiles [ID]                 # genres and registers
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 
-Project settings go in `.yontu.json` (keys `register`, `tur`, `enable`, `rules`). Silence a rule in place with `<!-- yontu-disable-next-line KS-01 -->`, or a range with `<!-- yontu-disable KS-01 -->` and `<!-- yontu-enable KS-01 -->`.
+Project settings go in `.yontu.json` (keys `register`, `tur`, `enable`, `rules`, `terimler`). `terimler` is the project glossary: with `[{"terim": "dağıtım", "esdeger": ["deployment", "deploy"]}]`, a document that uses more than one of these terms gets an ST-39 finding at the first use of each term other than `dağıtım`. Silence a rule in place with `<!-- yontu-disable-next-line KS-01 -->`, or a range with `<!-- yontu-disable KS-01 -->` and `<!-- yontu-enable KS-01 -->`.
 
 ## Profiles
 

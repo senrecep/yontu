@@ -184,6 +184,20 @@ def check_config(cfg):
     bad += ["%s=%s" % (k, v) for k, v in table.items() if k in keys and v not in values]
     if bad:
         raise ValueError("bilinmeyen kural, etiket ya da düzey: %s" % ", ".join(bad))
+    _check_terms(cfg)
+
+
+def _check_terms(cfg):
+    """Raise ValueError for a malformed glossary ("terimler"); lint() runs it too."""
+    terms = cfg.get("terimler", [])
+    if not isinstance(terms, list):
+        raise ValueError("ayar dosyasında \"terimler\" bir liste olmalı")
+    for i, t in enumerate(terms):
+        if not (isinstance(t, dict) and isinstance(t.get("terim"), str) and t["terim"].strip()
+                and isinstance(t.get("esdeger"), list) and t["esdeger"]
+                and all(isinstance(x, str) and x.strip() for x in t["esdeger"])):
+            raise ValueError("ayar dosyasında \"terimler\" %d. öge geçersiz: \"terim\" bir metin, "
+                             "\"esdeger\" boş olmayan bir metin listesi olmalı" % (i + 1))
 
 
 # --- level resolution --------------------------------------------------------
@@ -755,6 +769,7 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
     lang_report=True also the language report under "lang_report", with deep=True the
     morphological figures under "deep" (needs zeyrek, see derin.py)."""
     config = config or {}
+    _check_terms(config)
     register = register or config.get("register")
     tur = tur or config.get("tur")
     text, crs = _lf(text)  # work on LF text, report offsets in the original
