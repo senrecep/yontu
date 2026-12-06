@@ -6,6 +6,8 @@ Usage:
       texts and words per register and part, no linting
   scripts/calibrate.py --derlem DIR --cikti docs/calibration/tr-YYYYMMDD-SHA.json
       run every rule and write the aggregate counts
+  scripts/calibrate.py --derlem DIR --karsi DIR2 --cikti OUT.json
+      the measurement JSON with the separation of every rule (measure c)
   scripts/calibrate.py --derlem DIR --bolum gelistirme --sinir 0.5
       list non-tdk rule and register pairs whose published level rate is above the limit
   scripts/calibrate.py --derlem DIR --tdk-ornek DIR/tdk-ornek.tsv
@@ -125,14 +127,16 @@ def read_manifest(corpus, karsi=False):
     return rows
 
 
-def raw_counts(text, register):
-    """Measure (a): every rule run directly, without level resolution or lint() filters."""
+def raw_counts(text, register, words=False):
+    """Measure (a): every rule run directly, without level resolution or lint() filters.
+
+    words also returns the word count lint() reports for the text."""
     text, _ = engine._lf(text)
     reg, tur, _ = profiller.resolve(register, None, text, None)
     ctx = engine.Context(text, reg, tur, {})
     engine.lang_units(ctx)
-    return collections.Counter(
-        {r.id: len(engine._run_rule(r, ctx)) for r in engine.all_rules()})
+    raw = collections.Counter({r.id: len(engine._run_rule(r, ctx)) for r in engine.all_rules()})
+    return (raw, ctx.nwords) if words else raw
 
 
 def percentile(values, p):
@@ -147,6 +151,23 @@ def per1k(n, words):
     return round(1000.0 * n / words, 4) if words else 0.0
 
 
+def auc(model, human):
+    """Probability that a model text has a higher rate than a human text, ties counted as half
+    (Mann-Whitney U over average ranks). None when either list is empty."""
+    m, h = len(model), len(human)
+    if not m or not h:
+        return None
+    values = sorted([(v, 1) for v in model] + [(v, 0) for v in human])
+    rank_sum, i = 0.0, 0
+    while i < len(values):
+        j = i
+        while j < len(values) and values[j][0] == values[i][0]:
+            j += 1
+        rank_sum += (i + 1 + j) / 2.0 * sum(k for _, k in values[i:j])  # ranks i+1..j, averaged
+        i = j
+    return round((rank_sum - m * (m + 1) / 2.0) / (m * h), 4)
+
+
 def _commit():
     try:
         out = subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"],
@@ -156,12 +177,15 @@ def _commit():
         return None
 
 
-def measure(rows):
-    """Aggregate counts for every rule, register and part. Holds no text."""
+def measure(rows, karsi=None):
+    """Aggregate counts for every rule, register and part. Holds no text.
+
+    karsi, the rows of a counter corpus, adds measure (c) for each register both corpora have:
+    the whole counter corpus against each part of the human corpus."""
     groups = collections.defaultdict(list)
     for row in rows:
         groups[(row["register"], row["part"])].append(row)
-    corpus, rules = {}, {}
+    corpus, rules, human_rates = {}, {}, {}
     for r in engine.all_rules():
         rules[r.id] = {"layer": r.layer, "evidence": r.evidence, "level": r.level,
                        "registers": {}}
@@ -181,6 +205,7 @@ def measure(rows):
             for rid in rules:
                 rates[rid].append(per1k(raw_doc[rid], res["words"]))
         corpus.setdefault(reg, {})[prt] = {"texts": len(docs), "words": words}
+        human_rates[(reg, prt)] = (raw, words, rates)
         for rid, entry in rules.items():
             entry["registers"].setdefault(reg, {})[prt] = {
                 "raw": raw[rid], "raw_1k": per1k(raw[rid], words),
@@ -188,8 +213,43 @@ def measure(rows):
                 "p99": percentile(rates[rid], 99),
                 "lint": linted[rid], "published": published[rid],
                 "published_1k": per1k(published[rid], words)}
-    return {"schema": SCHEMA, "yontu": yontu.__version__, "commit": _commit(),
-            "corpus": corpus, "kurallar": rules}
+    result = {"schema": SCHEMA, "yontu": yontu.__version__, "commit": _commit(),
+              "corpus": corpus, "kurallar": rules}
+    if karsi is not None:
+        result["karsi"] = separation(karsi, corpus, rules, human_rates)
+    return result
+
+
+def separation(karsi, corpus, rules, human_rates):
+    """Measure (c) into rules[id]["ayrisma"][register]; returns the counter corpus counts.
+
+    ratio is the counter raw rate over the human raw rate, None when the rule never fired
+    on that human part; the raw counts stay next to it."""
+    groups = collections.defaultdict(list)
+    for row in karsi:
+        groups[row["register"]].append(row)
+    out = {}
+    for reg, docs in sorted(groups.items()):
+        words, raw, rates = 0, collections.Counter(), collections.defaultdict(list)
+        for row in docs:
+            raw_doc, n = raw_counts(row["text"], reg, words=True)
+            words += n
+            raw.update(raw_doc)
+            for rid in rules:
+                rates[rid].append(per1k(raw_doc[rid], n))
+        out[reg] = {"texts": len(docs), "words": words,
+                    "models": sorted(set(row["model"] for row in docs))}
+        if reg not in corpus:  # no human text to compare with
+            continue
+        for rid, entry in rules.items():
+            cell = {"raw": raw[rid], "raw_1k": per1k(raw[rid], words)}
+            for prt in corpus[reg]:
+                h_raw, h_words, h_rates = human_rates[(reg, prt)]
+                h_1k = per1k(h_raw[rid], h_words)
+                cell[prt] = {"ratio": round(cell["raw_1k"] / h_1k, 4) if h_1k else None,
+                             "auc": auc(rates[rid], h_rates[rid])}
+            entry.setdefault("ayrisma", {})[reg] = cell
+    return out
 
 
 def over_limit(result, prt, limit):
@@ -409,7 +469,8 @@ def main(argv=None):
     g.add_argument("--kor-sonuc", metavar="KEY", help="score a blind review from its key")
     ap.add_argument("--bolum", choices=PARTS, default="gelistirme", help="part for --sinir")
     ap.add_argument("--tdk-etiket", metavar="PATH", help="labelled --tdk-ornek file, for --cikti")
-    ap.add_argument("--karsi", metavar="DIR", help="counter corpus of model answers, for --kor-paket")
+    ap.add_argument("--karsi", metavar="DIR",
+                    help="counter corpus of model answers, for --cikti or --kor-paket")
     ap.add_argument("--kural", metavar="IDS", help="comma-separated candidate rules, for --kor-paket")
     ap.add_argument("--adet", type=int, default=96, help="spans per rule and source, for --kor-paket")
     ap.add_argument("--etiket", action="append", default=[], metavar="PATH",
@@ -424,8 +485,10 @@ def main(argv=None):
             return 0
         if not args.derlem:
             raise ValueError("--derlem is required")
-        if args.karsi and not args.kor_paket or args.kural and not args.kor_paket:
-            raise ValueError("--karsi and --kural go with --kor-paket")
+        if args.karsi and not (args.kor_paket or args.cikti):
+            raise ValueError("--karsi goes with --cikti or --kor-paket")
+        if args.kural and not args.kor_paket:
+            raise ValueError("--kural goes with --kor-paket")
         if args.tdk_etiket and not args.cikti:
             raise ValueError("--tdk-etiket goes with --cikti")
         if args.tdk_ornek:
@@ -440,10 +503,11 @@ def main(argv=None):
             if not rule_ids:
                 raise ValueError("--kor-paket needs --kural")
         rows = read_manifest(args.derlem)
+        karsi = read_manifest(args.karsi, karsi=True) if args.karsi else None
         if args.kor_paket:
             sources = [("insan", rows)]
-            if args.karsi:
-                sources.append(("model", read_manifest(args.karsi, karsi=True)))
+            if karsi:
+                sources.append(("model", karsi))
         precision = tdk_precision(args.tdk_etiket) if args.tdk_etiket else {}
     except (OSError, ValueError, UnicodeDecodeError) as e:
         print("calibrate: %s" % e, file=sys.stderr)
@@ -473,7 +537,7 @@ def main(argv=None):
         write_tsv(targets[1], ("ornek", "kural", "kaynak", "path", "start", "end"), key)
         print("wrote %d spans to %s" % (len(package), args.kor_paket))
         return 0
-    result = measure(rows)
+    result = measure(rows, karsi if args.cikti else None)
     for rid, p in precision.items():
         result["kurallar"][rid]["precision"] = p
     if args.cikti:

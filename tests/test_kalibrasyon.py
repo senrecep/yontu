@@ -93,6 +93,47 @@ class Kalibrasyon(unittest.TestCase):
         self.assertTrue(any(c["raw"] for e in d["kurallar"].values()
                             for p in e["registers"].values() for c in p.values()))
 
+    def test_separation(self):
+        karsi = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, karsi)
+        src = os.path.join(FIX, "ai-metin-blog.md")
+        shutil.copy(src, os.path.join(karsi, "a.md"))
+        with io.open(os.path.join(karsi, "manifest.tsv"), "w", encoding="utf-8") as fh:
+            fh.write("\t".join(cal.COUNTER_COLUMNS) + "\n" + "\t".join(
+                ["a.md", "teknik", "tr", "model-x", "2026-11-02", "teknik-01", _sha(src)]) + "\n")
+        out = os.path.join(self.dir, "out.json")
+        self.assertEqual(_run("--derlem", self.dir, "--karsi", karsi, "--cikti", out), 0)
+        with io.open(out, encoding="utf-8") as fh:
+            d = json.load(fh)
+        self.assertEqual(set(d["karsi"]), {"teknik"})
+        self.assertEqual(d["karsi"]["teknik"]["texts"], 1)
+        self.assertEqual(d["karsi"]["teknik"]["models"], ["model-x"])
+        raw, words = cal.raw_counts(cal.read_manifest(karsi, karsi=True)[0]["text"], "teknik", True)
+        self.assertEqual(d["karsi"]["teknik"]["words"], words)
+        fired = 0
+        for rid, entry in d["kurallar"].items():
+            self.assertEqual(set(entry["ayrisma"]), {"teknik"})  # commit has no counter text
+            cell = entry["ayrisma"]["teknik"]
+            self.assertEqual(cell["raw"], raw[rid])
+            self.assertEqual(set(cell) - {"raw", "raw_1k"}, set(d["corpus"]["teknik"]))
+            for prt, sep in cell.items():
+                if prt in ("raw", "raw_1k"):
+                    continue
+                human = entry["registers"]["teknik"][prt]["raw_1k"]
+                if human:
+                    self.assertAlmostEqual(sep["ratio"], cell["raw_1k"] / human, places=3)
+                else:
+                    self.assertIsNone(sep["ratio"])
+                self.assertTrue(0 <= sep["auc"] <= 1)
+                fired += sep["auc"] > 0.5
+        self.assertTrue(fired)  # the model fixture fires rules the human fixtures do not
+        with io.open(out, encoding="utf-8") as fh:
+            body = fh.read()
+        with io.open(src, encoding="utf-8") as fh:
+            words_ = fh.read().split()
+        for i in range(len(words_) - 3):
+            self.assertNotIn(" ".join(words_[i:i + 4]), body)
+
     def test_no_text_in_output(self):
         out = os.path.join(self.dir, "out.json")
         _run("--derlem", self.dir, "--cikti", out)
@@ -195,8 +236,8 @@ class TdkOrnek(unittest.TestCase):
             self.assertEqual(_run("--derlem", self.dir, "--tdk-ornek", target), 2, target)
             self.assertFalse(os.path.exists(target) and not os.path.isdir(target), target)
         self.assertEqual(os.listdir(other), [])
-        self.assertEqual(_run("--derlem", self.dir, "--karsi", other, "--cikti",
-                              os.path.join(self.dir, "o.json")), 2)  # --karsi needs --kor-paket
+        self.assertEqual(_run("--derlem", self.dir, "--karsi", other, "--sinir", "0.5"),
+                         2)  # --karsi needs --cikti or --kor-paket
         # a corpus inside the repository cannot carry its text into docs/ either
         self.assertEqual(_run("--derlem", os.path.join(ROOT, "docs"), "--tdk-ornek", docs), 2)
         self.assertFalse(os.path.exists(docs))
@@ -296,6 +337,13 @@ class KorDegerlendirme(unittest.TestCase):
         # p = 0.8, z = 1.96: (0.8 + 0.19208 -+ 1.96 * sqrt(0.016 + 0.009604)) / 1.38416
         self.assertEqual(cal.wilson(8, 10), [0.4902, 0.9433])
         self.assertIsNone(cal.wilson(0, 0))
+
+    def test_auc_hand_computed(self):
+        # pairs (model, human): 3>1, 3>2, 2>1, 2=2 counts half; 3.5 of 4
+        self.assertEqual(cal.auc([3, 2], [1, 2]), 0.875)
+        self.assertEqual(cal.auc([0, 0], [0, 0, 0]), 0.5)
+        self.assertEqual(cal.auc([0], [5]), 0.0)
+        self.assertIsNone(cal.auc([], [1]))
 
     def test_package_hides_rule_and_source(self):
         hum, karsi = tempfile.mkdtemp(), tempfile.mkdtemp()
