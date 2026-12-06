@@ -298,7 +298,7 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "medium",
-   "pattern": ",\\s+not (?!a single%E|a lot%E|to mention%E|to be%E|in the (?:least|slightest)%E|the least%E)(?:a|an|the|by|our|to|in|as|on|for)%E",
+   "pattern": ",\\s+not (?!a single%E|a lot%E|to mention%E|to be%E|in the (?:least|slightest)%E|the least%E|for the first time%E|for long%E|to worry%E|to put%E|a moment%E|a minute%E|a word%E|by a long shot%E|on my watch%E)(?:a|an|the|by|our|to|in|as|on|for)%E",
    "registers": [
     "blog"
    ],
@@ -312,11 +312,14 @@
     ],
     "neg": [
      "We did not ship the patch on Friday.",
-     "The new cache was fast, not to mention cheap."
+     "The new cache was fast, not to mention cheap.",
+     "Surprisingly, not the whole team agreed.",
+     "He arrived, not a moment too soon."
     ]
    },
    "first_seen": "2026-12-06",
-   "last_verified": "2026-12-07"
+   "last_verified": "2026-12-07",
+   "exclude": "(?:^|[.!?]\\s+)(?:[%W]+|and yet|but then)\\s*,\\s+not%E"
   },
   {
    "id": "EAI-13",
@@ -340,11 +343,15 @@
     ],
     "neg": [
      "Causing a crash was never the intent of this flag.",
-     "Refactor the parser, making sure the old API still works."
+     "Refactor the parser, making sure the old API still works.",
+     "Rename the config key, breaking change for v2 users.",
+     "The CLI now supports reading, adding and removing keys.",
+     "If the queue is full, adding items now blocks."
     ]
    },
    "first_seen": "2026-12-06",
-   "last_verified": "2026-12-07"
+   "last_verified": "2026-12-07",
+   "exclude": "breaking changes?%E|,\\s+[%W]+ing(?:,|\\s+(?:and|or)%E)|ing(?=,\\s+[%W]+ing%E),|(?:^|[.!?]\\s+)(?:if|when|while|previously|once|after|before|on)%E[^,\\n]*,\\s+[%W]+ing%E"
   },
   {
    "id": "EST-01",
