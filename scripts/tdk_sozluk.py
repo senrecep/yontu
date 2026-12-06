@@ -163,7 +163,9 @@ def _partial_split(k, nouns, verbs):
         if any(e.startswith(rest) for e in ends):
             return True
         if stem in nouns:
-            for e in POSSESSIVE:
+            poss = POSSESSIVE + (["m", "n", "mız", "miz", "muz", "müz", "nız", "niz", "nuz", "nüz"]
+                                 if stem[-1] in VOWELS else [])  # bira-n-da
+            for e in poss:
                 tail = rest[len(e):]
                 if rest.startswith(e) and tail and any(x.startswith(tail) for x in AFTER_POSSESSIVE):
                     return True
