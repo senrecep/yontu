@@ -902,6 +902,156 @@
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
   },
   {
+   "id": "AI-C19",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Aynı paragrafta üç ya da daha çok \"-sIylA\" (komutuyla, amacıyla, aracılığıyla) var. Bir kısmını \"ile\" ya da fiille söyleyin.",
+   "family": "ai-C",
+   "kind": "count",
+   "per": "paragraph",
+   "min": 3,
+   "pattern": "\\b(?![Dd]olayısıyla\\b|[Bb]irbir|[Hh][aâ]liyle\\b|[Dd]eyimiyle\\b|[Ss]ırasıyla\\b|[Tt]amamıyla\\b|[Tt]ümüyle\\b|[Bb]ütünüyle\\b)\\w{2,}(?:ı|i|u|ü)yl[ae]\\b",
+   "case": "exact",
+   "registers": [
+    "teknik"
+   ],
+   "test_register": "teknik",
+   "examples": {
+    "pos": [
+     "Anahtar başlığıyla gönderilir, yanıt koduyla doğrulanır ve sonuç kimliğiyle kaydedilir.",
+     "İş kuyruğuyla alınır, numarasıyla izlenir ve sağlayıcısıyla eşlenir."
+    ],
+    "neg": [
+     "Anahtar başlıkla gönderilir ve yanıt doğrulanır.",
+     "Komutuyla çalıştırılır, sonra kapatılır."
+    ]
+   },
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+  },
+  {
+   "id": "AI-C20",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Türkçe terimin ardına parantez içinde İngilizcesi eklenmiş (\"gecikme (debounce)\"). Commit mesajında tek terim seçin.",
+   "family": "ai-C",
+   "pattern": "\\b[A-Za-zÇĞİÖŞÜçğıöşü][a-zçğıöşü]{2,}(?<![dt][iıuü])\\s\\([a-zA-Z][a-zA-Z-]{2,}(?:\\s[a-zA-Z-]+){0,2}\\)(?=[\\s,.;])",
+   "case": "exact",
+   "registers": [
+    "commit"
+   ],
+   "test_register": "commit",
+   "examples": {
+    "pos": [
+     "Arama kutusuna gecikme (debounce) eklendi.",
+     "İlgili göç (migration) dosyası eklendi."
+    ],
+    "neg": [
+     "fix(arama): gecikme eklendi",
+     "Sınır 50 MB (eskiden 10 MB) oldu."
+    ]
+   },
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+  },
+  {
+   "id": "AI-C21",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Yöntem cümlesinde \"aracılığıyla\" ya da \"yoluyla\". Araç bir yöntemse çoğu zaman \"ile\" ya da \"kullanılarak\" daha doğal; kaynak bir kurumsa \"aracılığıyla\" yerinde.",
+   "family": "ai-C",
+   "pattern": "\\b(?:aracılığıyla|yoluyla)\\s+(?:[^\\s.;:]+\\s+){0,3}?(?:toplan|elde\\s+edil|belirlen|seçil|derlen|çözümlen|analiz\\s+edil|ulaşıl|ulaştırıl|örneklem|dahil\\s+edil|uygulan|incelen)",
+   "registers": [
+    "akademik"
+   ],
+   "test_register": "akademik",
+   "examples": {
+    "pos": [
+     "Veriler yarı yapılandırılmış görüşme formu aracılığıyla toplanmıştır.",
+     "Katılımcılara ölçek çevrim içi form yoluyla ulaştırılmıştır."
+    ],
+    "neg": [
+     "Veriler anket ile toplanmıştır.",
+     "Ölçek, araştırmacı tarafından sınıflarda uygulanmıştır."
+    ]
+   },
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+  },
+  {
+   "id": "AI-C23",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "\"anlamlı biçimde\", \"sistematik biçimde\" gibi \"X biçimde\" zarfı. Model metinlerinde insan metinlerinden sık; yerinde değilse sıfatı fiile taşıyın ya da cümleyi sadeleştirin.",
+   "family": "ai-C",
+   "pattern": "\\b(?!(?:bir|bu|şu|o|ne|her|hangi|aynı|başka|benzer|böyle|şöyle|öyle|aşağıdaki|yukarıdaki)\\b)[a-zçğıöşüâîû]+(?<!acak)(?<!ecek)(?<!acağı)(?<!eceği)(?<![dt][ıiuü]ğ[ıiuü])(?<![dt][ıiuü]k[ıiuü])\\s+biçimde\\b",
+   "registers": [
+    "akademik"
+   ],
+   "test_register": "akademik",
+   "examples": {
+    "pos": [
+     "Okuma süresi akademik başarıyı anlamlı biçimde yordamaktadır.",
+     "Arşiv belgeleri sistematik biçimde incelenmiştir."
+    ],
+    "neg": [
+     "Veriler bir biçimde yorumlanabilir.",
+     "Belgeler ayrıntılı şekilde incelenmiştir."
+    ]
+   },
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+  },
+  {
+   "id": "AI-C24",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Cümle sahipsiz bir topluluk öznesiyle açılıyor (\"Yetkililer, ...\"). Kaynağı adlandırın ya da cümleyi yeniden kurun.",
+   "family": "ai-C",
+   "pattern": "(?:^|(?<=[.!?]\\s)|(?<=\\n))(?:Yetkililer|Ekipler),",
+   "case": "exact",
+   "registers": [
+    "haber"
+   ],
+   "test_register": "haber",
+   "examples": {
+    "pos": [
+     "Yetkililer, yolların akşama kadar açılacağını bildirdi.",
+     "Ekipler, gece boyunca çalıştı."
+    ],
+    "neg": [
+     "Belediye yetkilileri, yolların açılacağını bildirdi.",
+     "Yetkililerle görüşme yarın yapılacak."
+    ]
+   },
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+  },
+  {
+   "id": "AI-C25",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Söz aktarırken süslü fiil (vurguladı, ifade etti, dile getirdi). Haberde aktarılan söz için çoğu zaman \"dedi\", \"söyledi\" ya da \"açıkladı\" yeter.",
+   "family": "ai-C",
+   "pattern": "\\b(?:vurguladı|ifade\\s+etti|dile\\s+getirdi|ifadelerini\\s+kullandı|sözlerine\\s+ekledi|sözlerini\\s+kullandı)(?:l[ae]r)?\\b",
+   "registers": [
+    "haber"
+   ],
+   "test_register": "haber",
+   "examples": {
+    "pos": [
+     "Vali, kararın bu hafta uygulanacağını vurguladı.",
+     "Vali, ekiplerin hızlı davrandığını ifade etti."
+    ],
+    "neg": [
+     "Başkan, projenin bu yıl biteceğini söyledi.",
+     "Vurgulanan konular toplantıda ele alındı."
+    ]
+   },
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+  },
+  {
    "id": "AI-C10",
    "layer": "ai-iz",
    "level": "info",

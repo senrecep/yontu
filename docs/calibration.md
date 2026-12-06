@@ -465,6 +465,34 @@ Four rules remain; the figures are for the narrowed rules:
 
 The counter columns hold the model side out by prompt and are counted by the engine; the human columns are from the measurement file. The human `blog` corpus is small (53 development and 15 held-out texts), so a human rate of 0 there means the pattern is rare in these posts, not that people never write it. All four are `hipotez` at `info`, limited to their register, with `model_era` `2026+` and `fp_risk` `high`. Each separates weakly (AUC 0.52 to 0.61). The scripts and candidate records are published with the corpus in [yontu-derlem](https://github.com/senrecep/yontu-derlem) (`en/kural/`).
 
+## Turkish rules mined (2026-12-07)
+
+Measurement files: [`tr-20261207-0f22f8c-1.json`](calibration/tr-20261207-0f22f8c-1.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261207-0f22f8c-2.json`](calibration/tr-20261207-0f22f8c-2.json) for the second-round corpus. Both were taken at commit 0f22f8c, so they carry a suffix instead of differing by commit. The counter corpus is the one in [Counter corpus](#counter-corpus), with the regenerated `blog` answers.
+
+The search used the method of [English rules mined](#english-rules-mined-2026-12-07): development parts only on both sides, the same bar fixed before the search (at least 10 counter findings, at least 4 of the 7 families at twice the human rate or more, a human rate under 0.5 per 1,000 words, a ratio of at least 3 or no human finding, and an AUC of at least 0.55), patterns built from suffixes, function words and punctuation rather than topic words, and a second reviewer who tried to reject each candidate. The held-out part was not fresh: the existing rules had been scored on it. Before it was scored, the same gate as in the [second English round](#second-round-2026-12-07) was fixed: human rate under 0.5, ratio at least 2 or no human finding, AUC above 0.5, and at least 5 counter findings from at least 3 families, with the model side held out by prompt.
+
+24 candidates were proposed and 10 survived review. Of the 10:
+
+- Two `hukuk` candidates (a semicolon followed by a resumptive demonstrative, and "X biçimde" in place of "X şekilde") never fire: the `hukuk` profile turns off the `ai-iz` layer. They were dropped.
+- A chain of "-mAlI" obligations held back before a comma or "ve" in `teknik` failed the gate: its held-out human rate was 0.516 per 1,000 words.
+
+All 14 rejected by review cleared the bar on the numbers. Review rejected them because they flag ordinary correct Turkish, because the prompts invite them, or because they contradict the skill's own advice. Among them are five `ui` patterns ("Lütfen", "başarıyla", "Tekrar deneyin", "geçerli bir ... girin", "bu işlem"), "böylece" and "bu sayede" in `commit`, "-DIğInI göster-" in `akademik` (the `akademik` profile recommends this frame), and "sabah saatlerinde" and "-DIğInI belirterek" in `haber`. For the last one the gap comes from where the human news texts were sampled.
+
+A review of the seven rules then found that AI-C22 ("-DIğInI ortaya koy-" in `akademik`) flags the frame that the skill's references recommend for academic text, the same reason "-DIğInI göster-" was rejected. It was dropped, and its id is not reused. The review also found false alarms in four rules, which were narrowed after the held-out score had been seen: AI-C19 no longer counts "sırasıyla", "tamamıyla", "tümüyle" and "bütünüyle", AI-C20 needs at least three letters in the brackets (so "Türkçe (tr)" no longer fires), AI-C23 skips future participles ("karşılayacağı biçimde"), and AI-C24 fires only at the start of a sentence. Some known false alarms remain: AI-C20 on a role or brand in brackets ("Kullanıcı (admin)"), AI-C21 when the source is an institution ("... Kurumu aracılığıyla elde edilmiştir"), AI-C23 on common phrases such as "uygun biçimde", and AI-C25 when no speech is reported ("sevincini dile getirdi").
+
+Six rules remain; the figures are for the narrowed rules:
+
+| Rule | Register | Development: counter raw (per 1,000), human raw (per 1,000) | Held-out: counter raw (per 1,000), human raw (per 1,000) | Held-out ratio | Held-out AUC | Families that fired, held-out |
+|---|---|---|---|---|---|---|
+| AI-C19 (three or more "-(s)IylA" instrumentals in one paragraph) | `teknik` | 46 (1.66), 0 (0) | 19 (1.79), 0 (0) | `null` | 0.60 | 6 |
+| AI-C20 (English gloss in brackets after a Turkish word) | `commit` | 32 (6.08), 8 (0.30) | 5 (2.69), 1 (0.09) | 31.7 | 0.52 | 3 |
+| AI-C21 ("aracılığıyla", "yoluyla" before a method verb) | `akademik` | 109 (2.20), 1 (0.04) | 26 (1.85), 1 (0.07) | 24.7 | 0.65 | 7 |
+| AI-C23 (bare "X biçimde" adverb, without "bir") | `akademik` | 117 (2.36), 5 (0.22) | 28 (2.00), 4 (0.30) | 6.6 | 0.64 | 6 |
+| AI-C24 (sentence opens with "Yetkililer," or "Ekipler,") | `haber` | 72 (2.60), 1 (0.04) | 37 (1.75), 1 (0.12) | 14.4 | 0.60 | 7 |
+| AI-C25 (speech verbs such as "vurguladı", "ifade etti" instead of "dedi") | `haber` | 92 (3.33), 8 (0.34) | 63 (2.99), 4 (0.48) | 6.1 | 0.65 | 7 |
+
+The counter columns hold the model side out by prompt and are counted by the engine; the human columns are from the measurement files, which govern where the mining script counts differently (it found 7 development findings for AI-C25, not 8). AI-C20 only just passes, with 5 held-out counter findings from 3 families, and AI-C25 is close to the human limit at 0.48 (0.4846). All six are `hipotez` at `info` and limited to the register they were measured in. Each separates weakly (AUC 0.52 to 0.65). The search stopped after one round per register, so it is not exhaustive. None is `veri`: the blind review by people has not been done. The scripts and candidate records are in [yontu-derlem](https://github.com/senrecep/yontu-derlem) (`en/kural/`, which holds the Turkish records too).
+
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.
