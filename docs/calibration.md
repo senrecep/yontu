@@ -302,7 +302,7 @@ Known limits of the extracted text: a few words inside code spans were lost, and
 
 Measurement file: [`tr-20261206-e768a53.json`](calibration/tr-20261206-e768a53.json), taken at commit e768a53. The human corpus is the one above. The counter corpus holds one answer per prompt from one model, `claude-opus-5-5`, generated on 2026-12-05: 50 `teknik` answers (5,431 words) and 50 `commit` answers (1,367 words). The gate needs answers from at least 2 model families, so this row stays partly open. A second family was started and stopped after 13 answers when its free quota ran out; those answers are not in the manifest.
 
-`hipotez` rules in the `ai-iz` layer whose raw human rate in the held-out part is below 0.5 per 1,000 words and whose held-out ratio is at least 2, the first step toward `veri`:
+`hipotez` rules in the `ai-iz` layer whose raw human rate in the held-out part is below 0.5 per 1,000 words and whose held-out ratio is at least 2, or `null` because the rule never fired on the held-out part, the first step toward `veri`:
 
 | Rule | Register | Counter raw (per 1,000) | Human held-out raw (per 1,000) | Held-out ratio | Held-out AUC |
 |---|---|---|---|---|---|
@@ -312,7 +312,7 @@ Measurement file: [`tr-20261206-e768a53.json`](calibration/tr-20261206-e768a53.j
 | AI-C11 (semicolon in this register) | `commit` | 3 (2.19) | 2 (0.17) | 12.8 | 0.53 |
 | AI-C6 (dense "olarak") | `commit` | 1 (0.73) | 0 (0) | `null` | 0.51 |
 
-Only AI-C7 separates the sets clearly by AUC. The other rules fire on a few answers, so their ratios rest on a handful of findings, and one model family can be the whole reason. None of them is `veri`: that needs a second family and the blind review. Two more `ai-iz` rules fired on the `teknik` answers but miss the first step: AI-C11 (27 findings, held-out ratio 9.3) because its human held-out rate is 0.54, and AI-C2 because its human held-out rate is 0.80 and its ratio is 1.6. No other `ai-iz` rule fired on any answer. The measurement file has the values for every rule.
+Of these, only AI-C7 separates the sets clearly by AUC. The other rules fire on a few answers, so their ratios rest on a handful of findings, and one model family can be the whole reason. None of them is `veri`: that needs a second family and the blind review. Two more `ai-iz` rules fired on the `teknik` answers but miss the first step: AI-C11 (27 findings, held-out ratio 9.3, held-out AUC 0.72, the highest of any `ai-iz` rule) because its human held-out rate is 0.54, and AI-C2 because its human held-out rate is 0.80 and its ratio is 1.6. No other `ai-iz` rule fired on any answer. The measurement file has the values for every rule.
 
 ## The `veri` label
 
