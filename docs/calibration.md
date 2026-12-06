@@ -167,7 +167,7 @@ The three English sentences labelled `tr` are a two word heading, a short senten
 
 Until yontu English is calibrated (v0.2), its human texts are held to a fixed budget: no warning or error, and at most one info finding per rule, in each of the 9 human texts in `tests_en/fixtures/human/` (three each for `docs`, `commit` and `blog`). The Turkish budget of `max(1, words // 300)` findings is not carried over, because it was never measured.
 
-`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The 9 texts are public-domain or CC0 excerpts from before 2022-11-30, listed with their sources in `tests_en/fixtures/human/SOURCES.md`. The 0.5 warning limit is now measured on the English corpus (see [English round](#english-round-2026-12-06)): every rule stays under it in both parts and in both `native` groups. The fixture budget stays as a regression test.
+`budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The 9 texts are public-domain or CC0 excerpts from before 2022-11-30, listed with their sources in `tests_en/fixtures/human/SOURCES.md`. The 0.5 warning limit is now measured on the English corpus (see [English round](#english-round-2026-12-06)). EAI-09, the only rule above `info`, stays under it in both parts and both `native` groups; on the raw rate, every rule but EDN-01 does too. The fixture budget stays as a regression test.
 
 ## Turkish sources
 
@@ -413,10 +413,10 @@ Counter corpus: one answer per prompt from each of the same 7 model families as 
 
 Results:
 
-- `--sinir 0.5` prints nothing in either part of any register, for the whole set and for each `native` group. No rule had to drop to `info`.
+- `--sinir 0.5` prints nothing in either part of any register, for the whole set and for each `native` group. It counts only `warning` and `error` findings, and EAI-09 is the only English rule above `info`, so the raw rate is what tells whether a rule could rise. Every rule stays under 0.5 per 1,000 words on the raw rate except EDN-01 (wordy phrases such as "in order to"): 0.52 in `commit` development, 0.69 in `commit` held-out (1.19 for `native=no`) and 0.51 in `docs` held-out for `native=no`. EDN-01 cannot leave `info`.
 - The current English rules barely fire on 2026 model text. Of the 11 `ai` rules, only EAI-03, EAI-06 and EAI-08 fired at all on the 1,049 answers. The rules do fire on the positive examples in their tests, so this is a finding about the patterns, not a broken engine: the tells the rules were written from (the Wikipedia list, 2023 to 2024 models) are rare in these models' English.
 - One pair meets the first step toward `veri` with at least 10 counter findings from at least 3 families: EAI-06 (several lists of three in a paragraph) in `docs`, counter 27 findings (0.67 per 1,000 words) from all 7 families, human held-out 2 (0.15), held-out ratio 4.6. Its AUC is 0.52: the rule fires on a small share of the answers, and Grok alone fires at 2.37 per 1,000 words against 0.18 to 0.54 for the others. EAI-06 in `blog` does not separate (ratio 1.4, AUC 0.48).
-- Two rules fire more on human text than on model text, by the development part: EST-06 (mixed straight and curly quotes) in `blog` (AUC 0.35) and EDN-01 (wordy phrases such as "in order to") in all three registers (0.35 to 0.49). Neither is an `ai` rule: they are plain-language advice, so firing on human text is expected. They stay `hipotez` at `info`.
+- Some rules fire more on human text than on model text, by the development part: EST-06 (mixed straight and curly quotes) in `blog` (AUC 0.35) and `docs` (0.38), EDN-01 in all three registers (0.35 to 0.49), EDN-03 in `blog` (0.43) and `docs` (0.47), EDN-04 in `blog` (0.47) and EDN-05 in `blog` (0.45). None is an `ai` rule: they are plain-language advice, so firing on human text is expected. They stay `hipotez` at `info`.
 
 No English rule is `veri`: the blind review by people has not been done, the same as for Turkish. New English rules mined from this corpus are separate work; the held-out part is scored only once at the end of it.
 

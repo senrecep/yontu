@@ -50,6 +50,8 @@ def cut(raw, lines=""):
     text = raw.decode("utf-8").replace("\r\n", "\n")
     if lines:
         a, b = (int(x) for x in lines.split("-"))
+        if a < 1 or a > b:
+            raise ValueError("bad line range: %s" % lines)
         text = "\n".join(text.split("\n")[a - 1:b])
     return (text.strip("\n") + "\n").encode("utf-8")
 
@@ -105,6 +107,8 @@ def main(argv=None):
     ap.add_argument("--liste", default=LIST, metavar="PATH", help="the source list")
     a = ap.parse_args(argv)
     if a.satir:
+        if not 2 <= len(a.satir) <= 4:
+            ap.error("--satir takes REPO COMMIT [PATH [LINES]]")
         repo, commit = a.satir[:2]
         path, lines = (a.satir[2:] + ["", ""])[:2]
         cache = os.path.join(os.path.expanduser("~"), ".cache", "yontu-derlem-en")
