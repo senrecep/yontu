@@ -209,7 +209,7 @@ Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü
 
 - yontu bir yapay zekâ dedektörü değildir. Kalıp bildirir. Bir bulgu metnin makineyle yazıldığını göstermez, temiz rapor da tersini kanıtlamaz. Dedektör atlatmak bu projenin amacı değildir.
 - `ai-iz`, `stil` ve `yogunluk` kuralları yüzey biçimine bakan düzenli ifadeler ve sayımlardır. Biçimbilim çözümlemesi yoktur. Yanlış alarm olur, çoğu `info` düzeyindedir.
-- Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İlk kalibrasyon turu yalnızca `teknik` ve `commit` türlerinde bütün kuralları insan metinleriyle ölçtü ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06)). Öbür türler ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
+- Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İki kalibrasyon turu bütün kuralları `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` ve `ui` türlerinde insan metinleriyle ölçtü ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06)). Öbür türler ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
 - Sözlük paketi yok. Denetleyici bilinen yanlışları yakalar, her yazım yanlışını değil.
 
 ## Katkı
