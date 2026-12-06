@@ -1,6 +1,6 @@
 {
   "name": "yontu",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Yalnızca Türkçe metin için yazı denetimi: TDK kuralları, yapay zekâ izleri, metin türüne göre üslup.",
   "mcpServers": {
     "yontu": {

@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.6.0](https://github.com/senrecep/yontu/compare/v0.5.0...v0.6.0) (2026-12-06)
+
+
+### Added
+
+* **rules:** BK-23 compounds TDK writes apart, from the dictionary index ([#49](https://github.com/senrecep/yontu/issues/49)) ([75f5a58](https://github.com/senrecep/yontu/commit/75f5a58c09041d775e14ac1e1d6aa39244a5236f))
+
 ## [0.5.0](https://github.com/senrecep/yontu/compare/v0.4.1...v0.5.0) (2026-12-06)
 
 
