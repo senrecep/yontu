@@ -8,7 +8,7 @@ This page summarizes the decisions behind yontu English, the second product in t
 
 yontu English is an offline, evidence-labelled AI-pattern and style linter for agent output in English, with a fidelity gate on rewrites. It is not an AI detector: a finding says a pattern is there, not who wrote the text.
 
-The package lives in [english/yontu-english/](../english/yontu-english/README.md). It has 30 rules in three layers (`ai`, `style`, `density`) and three registers (`docs`, `commit`, `blog`), and `yontu-english compare OLD NEW` fails a rewrite that adds a number, date or name or drops a negation. It ships a CLI, an MCP server on stdio, a post-edit hook and a Claude Code plugin. The plugin works today (`/plugin marketplace add senrecep/yontu`, then `/plugin install yontu-english@yontu`). It is also on PyPI: `pipx install yontu-english`.
+The package lives in [english/yontu-english/](../english/yontu-english/README.md). It has 29 rules in three layers (`ai`, `style`, `density`) and three registers (`docs`, `commit`, `blog`), and `yontu-english compare OLD NEW` fails a rewrite that adds a number, date or name or drops a negation. It ships a CLI, an MCP server on stdio, a post-edit hook and a Claude Code plugin. The plugin works today (`/plugin marketplace add senrecep/yontu`, then `/plugin install yontu-english@yontu`). It is also on PyPI: `pipx install yontu-english`.
 
 ## Name
 

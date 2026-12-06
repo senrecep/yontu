@@ -30,8 +30,7 @@ All Wikipedia rules point to one revision of the project page Signs of AI writin
 | EAI-14 | A purpose clause on a bare `so`: `Wrap the fields so they stay in one column` (`commit` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; `so that`, `, so this`, `so far` and degree uses (`was so slow`) are left alone |
 | EAI-15 | A sentence that opens with `Every ...` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; `Every time` is left alone; no human held-out text fired |
 | EAI-16 | Points laid out as `Second, ...`, `Third, ...` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; no human held-out text fired |
-| EAI-17 | An event made the teacher: `that week taught me`, `what surprised us`, `a reminder that` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; no human held-out text fired |
-| EAI-18 | A verdict that opens with `None of this`, `Nobody`, `Nothing` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; no human held-out text fired |
+| EAI-17 | A verdict that opens with `None of this`, `Nobody`, `Nothing` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; no human held-out text fired |
 
 The `style` and `density` rules (EST, EDN) have no model era and no Wikipedia source; they are plain writing advice and stay at `info`.
 

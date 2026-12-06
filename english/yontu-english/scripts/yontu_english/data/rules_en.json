@@ -450,38 +450,6 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "\\btaught (?:me|us) (?:that (?:I|we|the|it|you|a|an|there|people|nothing|every)\\b|more|something|as much|a (?:\\w+ )?lesson)\\b|\\breminded (?:me|us) (?:that|why|how)\\b|\\b[Ww]hat (?:surprised|struck) (?:me|us)\\b|\\b(?:is|was|as) a reminder that\\b",
-   "case": "exact",
-   "registers": [
-    "blog"
-   ],
-   "message": "An event becomes the teacher (\"that week taught me\", \"what surprised us most\", \"a reminder that\")",
-   "suggestion": "state the lesson as a plain claim, or cut it",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
-   "examples": {
-    "pos": [
-     "That one comment taught me more than the docs did.",
-     "What surprised us most was how much engineering benefited."
-    ],
-    "neg": [
-     "I set a calendar reminder for the renewal.",
-     "We taught the script to retry twice.",
-     "Last spring I took a crash course in Rust at the community college.",
-     "She taught me that trick with git rebase.",
-     "My phone buzzed with a reminder that the dentist appointment was at four."
-    ]
-   },
-   "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
-  },
-  {
-   "id": "EAI-18",
-   "layer": "ai",
-   "kind": "regex",
-   "level": "info",
-   "evidence": "hipotez",
-   "model_era": "2026+",
-   "fp_risk": "high",
    "pattern": "(?:^|(?<=[.!?]\\s))(?:None of|No one|Nobody|Nothing|Not every|Not all|Not one|No single|No amount)\\b",
    "case": "exact",
    "registers": [
