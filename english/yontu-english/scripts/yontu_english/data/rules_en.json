@@ -354,6 +354,297 @@
    "exclude": "breaking changes?%E|,\\s+[%W]+ing(?:,|\\s+(?:and|or)%E)|ing(?=,\\s+[%W]+ing%E),|(?:^|[.!?]\\s+)(?:if|when|while|previously|once|after|before|on)%E[^,\\n]*,\\s+[%W]+ing%E"
   },
   {
+   "id": "EAI-14",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?:(?m:^)[ \\t]*(?:(?:[-*+>]|\\d+[.)]|#{1,6})[ \\t]+)?|(?<=[.!?])\\s+)(?:Once|When|Until|Whenever) (?:the|a|an|no|neither|any)\\b",
+   "case": "exact",
+   "registers": [
+    "docs"
+   ],
+   "message": "A sentence opens with \"When the ...\" or \"Once a ...\": the text narrates the system as a chain of events",
+   "suggestion": "address the reader (\"When you ...\") or use a numbered list of steps",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "When a request fails, the API returns a 500 status code.",
+     "Retry the request. Once the server responds, the client clears the queue."
+    ],
+    "neg": [
+     "When you run the tests, they print a summary.",
+     "If the file is missing, the tool exits with code 2.",
+     "If the file is missing, the tool exits with code 2."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-15",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?<=[a-z])(?<!\\bwas)(?<!\\bis)(?<!\\bare)(?<!\\bwere)(?<!\\bbe)(?<!\\bbeen)(?<!\\bnot)(?<!\\bget)(?<!\\bgot)(?<!\\bdo)(?<!\\bdoing)(?<!\\bdone)(?<!\\bor)(?<!\\band)(?<!\\beven)(?<!\\bever)(?<!\\bjust)(?<!\\bif)(?<!\\bEven)(?<!\\bJust)(?<!\\bDoing)\\s+so\\s+(?!(?!only\\b)[a-z]+ly\\b|[a-z]+\\s+(?:it|nobody|everything|that)\\b|that\\b|this\\b|far\\b|much\\b|many\\b|on\\b|we\\b|I\\b|you\\b|there\\b|the\\b|long\\b|as\\b|well\\b)[a-z]+(?:\\s+[a-z]+){0,2}\\s+(?:can|could|are|is|do|does|don't|doesn't|no longer|never|stay|work|run|remain|match|pass|fit|reach|appear|need|only|will|won't|get|keep|aren't|isn't|cannot|can't|[a-z]{2,}s)\\b",
+   "case": "exact",
+   "registers": [
+    "commit"
+   ],
+   "message": "A purpose clause hangs on a bare \"so\" (\"Wrap the fields so they stay in one column\")",
+   "suggestion": "state the reason once, in the body, if the subject does not already make it clear",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "Wrap these fields in double quotes so they stay in one column.",
+     "Split the fixtures into a shared folder so multiple suites can reuse them."
+    ],
+    "neg": [
+     "Split the slow job out, so this keeps CI fast.",
+     "The old parser was so slow it timed out on large files."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-16",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?:(?<![^\\n])|(?<=[.!?]\\s))Every\\b(?! time\\b)",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "A sentence opens with \"Every ...\", a sweeping generalization",
+   "suggestion": "say how many, or name the cases",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "Every engineer on our team joins the rotation.",
+     "The job ran late. Every night, it paged someone."
+    ],
+    "neg": [
+     "We review each change before it ships.",
+     "Nearly every engineer joins the rotation."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-17",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?:(?<![^\\n])|(?<=[.!?]\\s))(?:Second|Third|Fourth|Fifth),(?!\\s*(?:[Ss]econd|[Tt]hird|[Ff]ourth|[Ff]ifth|[Ss]ixth)\\b)",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "The post lays out its points as \"Second, ...\" and \"Third, ...\"",
+   "suggestion": "let each point follow from the last, or use a list",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "Second, the form timed out on slow connections.",
+     "Third, we cut the number of questions."
+    ],
+    "neg": [
+     "The second form timed out on slow connections.",
+     "We moved it to the second page."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-18",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?:^|(?<=[.!?] ))[A-Z][^.!?:\\n ]* [^.!?:\\n]{2,48}: [a-z][^.!?:\\n,]{3,80}\\.",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "A sentence holds back its point behind a colon (\"The reason was uncomfortable: we never read the logs.\")",
+   "suggestion": "state the point directly",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "We found the cause quickly. The reason was uncomfortable: we never read most of what we stored.",
+     "Only width matters: a frame's width is the share of samples."
+    ],
+    "neg": [
+     "We tracked three numbers:\n- latency\n- errors",
+     "The meeting starts at 10:30 every Monday."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-19",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "\\bthe (?:real|hard|hardest|harder|easy|easiest|tricky|trickiest|surprising|best|worst|biggest|interesting|humbling|boring|uncomfortable|awkward) (?:part|lesson|surprise|win|problem|culprit|shift|change)\\b|\\b(?:boring|unglamorous|humbling|sobering|anticlimactic)\\b",
+   "case": "lower",
+   "registers": [
+    "blog"
+   ],
+   "message": "The writer grades the story (\"the hard part\", \"the biggest surprise\", \"the fixes were boring\")",
+   "suggestion": "tell what happened and let the reader judge",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "Hosting was the easy part.",
+     "The fixes were boring, which is exactly how we like it."
+    ],
+    "neg": [
+     "We moved the cache to a separate part of the cluster.",
+     "The worst-case latency dropped to 40 ms."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-20",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "\\btaught (?:me|us) (?:that|more|something|as much|a (?:\\w+ )?lesson)\\b|\\breminded (?:me|us) (?:that|why|how)\\b|\\b(?:[Ww]hat|which) (?:surprised|struck) (?:me|us)\\b|\\ba (?:lesson|crash course|masterclass) in\\b|\\breminder that\\b",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "An event becomes the teacher (\"that week taught me\", \"what surprised us most\", \"a reminder that\")",
+   "suggestion": "state the lesson as a plain claim, or cut it",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "That one comment taught me more than the docs did.",
+     "What surprised us most was how much engineering benefited."
+    ],
+    "neg": [
+     "I set a calendar reminder for the renewal.",
+     "We taught the script to retry twice."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-21",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?:^|(?<=[.!?]\\s))(?:None of|No one|Nobody|Nothing|Not every|Not all|Not one|No single|No amount)\\b",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "A sentence opens with \"None of this\", \"Nobody\" or \"Nothing\" to deliver a verdict",
+   "suggestion": "say what did happen",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "None of this was complicated. It just took patience.",
+     "We tested every flow. Nobody noticed the slow page."
+    ],
+    "neg": [
+     "We had no one on call that night.",
+     "There is nothing to install before you start."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-22",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?<!\\bno )(?<!\\bNo )(?<!\\bmake )(?<!\\bmakes )(?<!\\bmade )(?<!\\bsuch )(?<!\\bthese )(?<!\\bthose )(?<!\\bother )(?<!\\bin )(?<!\\ball )(?<!\\bpersonal )(?<!\\blegal )(?<!\\bthe )(?<!\\bThe )(?<!\\bon )(?<!\\babout )(?<!\\bfor )(?<!\\bFor )(?<!\\bboth )(?<!\\bBoth )(?<!\\bseveral )(?<!\\bmany )(?<!\\bcomplicate )(?<!\\bkept )(?<!\\bkeep )\\b(?:mattered\\b(?! of\\b)|matters\\b(?=\\s+(?:more|less|most|as|far|much|deeply|here|because|when|to|only|even|just|too|a lot)\\b|[.:;,!?]))",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "\"matters\" or \"mattered\" used as a verdict (\"clear docs matter more than clever features\")",
+   "suggestion": "show the effect instead of saying it matters",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "Clear documentation matters more than clever features.",
+     "Some fixes were small but mattered."
+    ],
+    "neg": [
+     "To make matters worse, the backup failed.",
+     "No matter how fast the build is, the tests still run."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
+   "id": "EAI-23",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "high",
+   "pattern": "(?<=[A-Za-z0-9)\\]*_`\"”’][.!?]\\s)(?!(?:Thanks|Thank|Stay|Happy|Enjoy|Cheers|More on|See you|Feel free|Let me|Let us|Hope|Good luck|Questions)\\b)[A-Z][a-z'’]*(?:[ \\t\\n][a-z'’]+){0,4}[.!](?=\\n\\s*\\n|\\s*\\Z)",
+   "case": "exact",
+   "registers": [
+    "blog"
+   ],
+   "message": "A paragraph ends on a punchy sentence of five words or fewer (\"It held up.\")",
+   "suggestion": "fold the point into the sentence before, or cut it",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "examples": {
+    "pos": [
+     "We rewrote the importer twice and shipped it in March. It held up.",
+     "The old dashboard showed forty graphs and nobody read them. We deleted it."
+    ],
+    "neg": [
+     "We shipped the importer in March. The import time dropped from six hours to forty minutes.",
+     "It held up."
+    ]
+   },
+   "first_seen": "2026-12-07",
+   "last_verified": "2026-12-07"
+  },
+  {
    "id": "EST-01",
    "layer": "style",
    "kind": "builtin",
