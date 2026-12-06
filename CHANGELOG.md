@@ -6,6 +6,18 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.11.0](https://github.com/senrecep/yontu/compare/v0.10.0...v0.11.0) (2026-12-06)
+
+
+### Added
+
+* **yontu:** six ai-iz rules mined from the calibration corpora (AI-C19 to AI-C25, without AI-C22) ([#63](https://github.com/senrecep/yontu/issues/63)) ([1d538e9](https://github.com/senrecep/yontu/commit/1d538e9a82ae2b23bb9aaaa62607182843b247e3))
+
+
+### Fixed
+
+* **calibration:** Turkish blog prompts matched to the human developer blogs ([#62](https://github.com/senrecep/yontu/issues/62)) ([a6f5601](https://github.com/senrecep/yontu/commit/a6f56019aa6978d9eb7b56f0b3f6af69775c6331))
+
 ## [0.10.0](https://github.com/senrecep/yontu/compare/v0.9.0...v0.10.0) (2026-12-06)
 
 
