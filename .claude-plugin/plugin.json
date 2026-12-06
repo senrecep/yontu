@@ -1,6 +1,6 @@
 {
   "name": "yontu",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Yalnızca Türkçe metin için yazı denetimi: TDK yazım ve noktalama, yapay zekâ ve çeviri izleri, metin türüne göre üslup, yoğunlaştırma. Skill, MCP sunucusu ve kancalar.",
   "author": {
     "name": "senrecep"
