@@ -9,7 +9,7 @@
       "name": "yontu",
       "source": "./",
       "description": "Yalnızca Türkçe metin için tam paket: skill, çevrim dışı denetleyici, MCP sunucusu ve kancalar. TDK yazımı, yapay zekâ izleri, tür üslubu.",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "author": {
         "name": "senrecep"
       },
@@ -19,7 +19,7 @@
       "name": "yontu-lite",
       "source": "./skills/yontu",
       "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
-      "version": "0.4.1",
+      "version": "0.5.0",
       "author": {
         "name": "senrecep"
       },
