@@ -1,5 +1,5 @@
 {
- "commit": "cb446bf",
+ "commit": "68ecf8d",
  "corpus": {
   "blog": {
    "ayrilmis": {
@@ -4098,85 +4098,85 @@
    "ayrisma": {
     "blog": {
      "ayrilmis": {
-      "auc": 0.4468,
+      "auc": 0.4481,
       "native": {
        "no": {
         "auc": 0.5643,
         "ratio": null
        },
        "yes": {
-        "auc": 0.4174,
-        "ratio": 0.7889
+        "auc": 0.419,
+        "ratio": 0.8859
        }
       },
-      "ratio": 0.9358
+      "ratio": 1.0506
      },
      "gelistirme": {
-      "auc": 0.4472,
+      "auc": 0.4554,
       "native": {
        "no": {
-        "auc": 0.5228,
-        "ratio": 2.8747
+        "auc": 0.5435,
+        "ratio": 4.2366
        },
        "yes": {
         "auc": 0.3976,
-        "ratio": 0.8292
+        "ratio": 0.8147
        }
       },
-      "ratio": 1.1081
+      "ratio": 1.1405
      },
      "models": {
       "claude-opus-5-5": 0.054,
-      "deepseek/deepseek-v4-pro": 0.7354,
+      "deepseek/deepseek-v4-pro": 0.6829,
       "google/gemini-3.8-flash": 1.4968,
       "mistralai/mistral-large-4-0": 0.7852,
       "openai/gpt-6.2-sol": 0.0578,
       "qwen/qwen4-max": 0.0568,
       "x-ai/grok-4.7": 0.0523
      },
-     "raw": 57,
-     "raw_1k": 0.4519
+     "raw": 56,
+     "raw_1k": 0.444
     },
     "commit": {
      "ayrilmis": {
-      "auc": 0.5829,
+      "auc": 0.5771,
       "native": {
        "no": {
-        "auc": 0.5829,
+        "auc": 0.5771,
         "ratio": null
        },
        "yes": {
-        "auc": 0.5829,
+        "auc": 0.5771,
         "ratio": null
        }
       },
       "ratio": null
      },
      "gelistirme": {
-      "auc": 0.5763,
+      "auc": 0.5706,
       "native": {
        "no": {
-        "auc": 0.5762,
-        "ratio": 11.8635
+        "auc": 0.5704,
+        "ratio": 10.9508
        },
        "yes": {
-        "auc": 0.5764,
-        "ratio": 9.861
+        "auc": 0.5708,
+        "ratio": 11.3772
        }
       },
-      "ratio": 10.4335
+      "ratio": 11.2336
      },
      "models": {
       "claude-opus-5-5": 0.6287,
-      "deepseek/deepseek-v4-pro": 12.8008,
-      "google/gemini-3.8-flash": 7.8701,
+      "deepseek/deepseek-v4-pro": 11.7768,
+      "google/gemini-3.8-flash": 6.8864,
       "mistralai/mistral-large-4-0": 5.6151,
-      "openai/gpt-6.2-sol": 2.5467,
+      "openai/gpt-6.2-sol": 1.6978,
       "qwen/qwen4-max": 2.026,
       "x-ai/grok-4.7": 0.6382
      },
-     "raw": 65,
-     "raw_1k": 4.2412
+     "raw": 60,
+     "raw_1k": 3.9149
     },
     "docs": {
      "ayrilmis": {
@@ -4241,21 +4241,21 @@
        "yes": {
         "lint": 0,
         "p50": 0.0,
-        "p95": 2.5253,
-        "p99": 2.5253,
+        "p95": 2.2422,
+        "p99": 2.2422,
         "published": 0,
         "published_1k": 0.0,
-        "raw": 8,
-        "raw_1k": 0.5728
+        "raw": 7,
+        "raw_1k": 0.5012
        }
       },
       "p50": 0.0,
-      "p95": 2.5253,
-      "p99": 2.5253,
+      "p95": 2.2422,
+      "p99": 2.2422,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 8,
-      "raw_1k": 0.4829
+      "raw": 7,
+      "raw_1k": 0.4226
      },
      "gelistirme": {
       "lint": 0,
@@ -4263,12 +4263,12 @@
        "no": {
         "lint": 0,
         "p50": 0.0,
-        "p95": 0.7758,
+        "p95": 0.0,
         "p99": 1.7986,
         "published": 0,
         "published_1k": 0.0,
-        "raw": 3,
-        "raw_1k": 0.1572
+        "raw": 2,
+        "raw_1k": 0.1048
        },
        "yes": {
         "lint": 0,
@@ -4286,8 +4286,8 @@
       "p99": 4.7259,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 22,
-      "raw_1k": 0.4078
+      "raw": 21,
+      "raw_1k": 0.3893
      }
     },
     "commit": {
@@ -4324,7 +4324,7 @@
       "raw_1k": 0.0
      },
      "gelistirme": {
-      "lint": 7,
+      "lint": 6,
       "native": {
        "no": {
         "lint": 2,
@@ -4337,23 +4337,23 @@
         "raw_1k": 0.3575
        },
        "yes": {
-        "lint": 5,
+        "lint": 4,
         "p50": 0.0,
         "p95": 0.0,
-        "p99": 11.7647,
+        "p99": 11.1111,
         "published": 0,
         "published_1k": 0.0,
-        "raw": 5,
-        "raw_1k": 0.4301
+        "raw": 4,
+        "raw_1k": 0.3441
        }
       },
       "p50": 0.0,
       "p95": 0.0,
-      "p99": 11.7647,
+      "p99": 11.1111,
       "published": 0,
       "published_1k": 0.0,
-      "raw": 7,
-      "raw_1k": 0.4065
+      "raw": 6,
+      "raw_1k": 0.3485
      }
     },
     "docs": {

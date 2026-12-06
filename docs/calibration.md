@@ -422,18 +422,20 @@ No English rule is `veri`: the blind review by people has not been done, the sam
 
 ## English rules mined (2026-12-07)
 
-Measurement file: [`en-20261207-cb446bf.json`](calibration/en-20261207-cb446bf.json), taken at commit cb446bf on the same corpus as the [English round](#english-round-2026-12-06).
+Measurement file: [`en-20261207-68ecf8d.json`](calibration/en-20261207-68ecf8d.json), taken at commit 68ecf8d on the same corpus as the [English round](#english-round-2026-12-06).
 
-Candidates were searched on the development parts only: the human texts in the `gelistirme` part, and the model answers whose prompt id falls in the development part by the same hash split (`sha256(prompt id) % 10 >= 3`). The bar was fixed before the search: at least 10 counter findings, at least 4 of the 7 families firing at twice the human rate or more, a human rate under 0.5 per 1,000 words for the whole set and for each `native` group, a ratio of at least 3 (or no human finding), and an AUC of at least 0.55. Patterns had to be punctuation, function words or sentence shape, never topic words, because the human `docs` are about other subjects than the prompts. Each candidate then went to a second reviewer who tried to reject it: re-scoring it, reading the prompts and the matching texts, and testing ordinary correct English against the pattern. The held-out part was scored once, after the two rules were written.
+Candidates were searched on the development parts only: the human texts in the `gelistirme` part, and the model answers whose prompt id falls in the development part by the same hash split (`sha256(prompt id) % 10 >= 3`). The bar was fixed before the search: at least 10 counter findings, at least 4 of the 7 families firing at twice the human rate or more, a human rate under 0.5 per 1,000 words for the whole set and for each `native` group, a ratio of at least 3 (or no human finding), and an AUC of at least 0.55. Patterns had to be punctuation, function words or sentence shape, never topic words, because the human `docs` are about other subjects than the prompts. Each candidate then went to a second reviewer who tried to reject it: re-scoring it, reading the prompts and the matching texts, and testing ordinary correct English against the pattern. The held-out part was scored after the two rules were written. A first review then found false alarms on idioms ("not for the first time", "not a moment too soon") and gerund lists ("reading, adding and removing"), so both rules were narrowed and scored again. The figures below are for the narrowed rules, counted by the engine itself (one finding per match), so they differ a little from the search, which counted texts or paragraphs.
 
 8 candidates cleared the bar on paper and 2 survived review:
 
-| Rule | Register | Counter raw (per 1,000) | Families that fired | Human development raw (per 1,000) | Human held-out raw (per 1,000) | Held-out ratio | Held-out AUC |
-|---|---|---|---|---|---|---|---|
-| EAI-12 (clause ends with a correction, "a lesson, not a failure") | `blog` | 101 (0.80) | 6 | 3 (0.06) | 1 (0.06) | 13.3 | 0.59 |
-| EAI-13 (comma and an "-ing" clause that tacks on the effect, ", causing ...") | `commit` | 65 (4.24) | 7 | 7 (0.41) | 0 (0) | `null` | 0.58 |
+The measurement file compares each human part with all model answers, as for every other rule. Because the patterns were found on the development answers, the table below also holds out the model side: its held-out columns use only the answers to held-out prompts (70 in `blog`, 119 in `commit`).
 
-Both meet the first step toward `veri`, in both `native` groups. Neither is carried by one family: Grok and Qwen fire most for EAI-12 and Gemini never does; DeepSeek and Gemini fire most for EAI-13 and Claude and Grok least, still above the human rate. The AUC stays near 0.6 because each rule fires on a minority of the answers. Both are `hipotez` at `info`, limited to the register they were measured in, with `model_era` `2026+`.
+| Rule | Register | Development: counter raw (per 1,000), human raw (per 1,000) | Held-out: counter raw (per 1,000), human raw (per 1,000) | Held-out ratio | Held-out AUC | Families that fired, held-out |
+|---|---|---|---|---|---|---|
+| EAI-12 (clause ends with a correction, "a lesson, not a failure") | `blog` | 87 (0.86), 3 (0.05) | 14 (0.56), 1 (0.06) | 9.7 | 0.56 | 5 |
+| EAI-13 (comma and an "-ing" clause that tacks on the effect, ", causing ...") | `commit` | 43 (4.53), 6 (0.34) | 17 (2.95), 0 (0) | `null` | 0.57 | 5 |
+
+Both meet the first step toward `veri` with both sides held out, and the human rate stays under 0.5 in both `native` groups. Neither is carried by one family: over all answers, Grok and Qwen fire most for EAI-12 and Gemini never does; DeepSeek and Gemini fire most for EAI-13 and Claude and Grok least, still above the human rate. The separation is weak: the AUC is under 0.6 because each rule fires on a minority of the answers, so a single finding says little about one text. Both are `hipotez` at `info`, limited to the register they were measured in, with `model_era` `2026+`.
 
 Rejected after review:
 
