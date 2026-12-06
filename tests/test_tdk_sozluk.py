@@ -34,13 +34,15 @@ class TdkSozluk(unittest.TestCase):
             "boşalmak", "boş alan", "her", "gün", "her gün", "kar", "yağı", "kar yağı",
             "karyağı", "ön", "izleme", "ön izleme", "önizlemeci", "ön deyi", "deyi",
             "vız", "vız vız", "vızvız böceği", "işemek", "iş", "eri", "iş eri", "yada", "taşı",
-            "yada taşı", "güler", "yüz", "güler yüz")]
+            "yada taşı", "güler", "yüz", "güler yüz", "tamtam", "tam", "tamına", "tam tamına",
+            "azalmak", "az", "alıcı", "az alıcı")]
         pairs, dropped = ts.derive_compounds(index, taken={"hergün"}, rewritten={"yada"})
         self.assertEqual(pairs, {"veritabanı": "veri tabanı", "güleryüz": "güler yüz",
                                  "vızvızböceği": "vızvız böceği"})
         self.assertEqual(dropped["headword"], ["karyağı", "vızvız"])  # joined in vızvız böceği
-        # arama-lar, boşal-an, işe-r-im, ön-de-yim
-        self.assertEqual(dropped["inflected"], ["aramal", "boşalan", "işeri", "öndeyi"])
+        # arama-lar, azal-ıcı, boşal-an, işe-r-im, tamtam-ı-na, ön-de-yim
+        self.assertEqual(dropped["inflected"],
+                         ["aramal", "azalıcı", "boşalan", "işeri", "tamtamına", "öndeyi"])
         self.assertEqual(dropped["prefix"], ["önizleme"])  # önizlemeci starts with it
         self.assertEqual(dropped["taken"], ["hergün", "yadataşı"])  # DD-02 would rewrite yada
 

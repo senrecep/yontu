@@ -40,7 +40,12 @@ SUFFIXES = sorted(set(
     "ce ca çe ça siz sız suz süz le la yle yla leri ları ki".split()), key=len, reverse=True)
 # Verb endings, for compounds whose joined form is a verb stem plus an ending (boşal-an).
 VERB_SUFFIXES = ("r an en ar er ır ir ur ür dı di du dü tı ti tu tü mış miş muş müş ma me mak "
-                 "mek acak ecek ınca ince ıp ip up üp arak erek ken ıl il ul ül ın in").split()
+                 "mek acak ecek ınca ince ıp ip up üp arak erek ken ıl il ul ül ın in "
+                 "ıcı ici ucu ücü yıcı yici yucu yücü").split()
+# A possessive on a noun, then a case ending: tamtam-ı-na, gözer-im-i.
+POSSESSIVE = "ı i u ü sı si su sü ım im um üm ın in un ün".split()
+AFTER_POSSESSIVE = ("na ne nı ni nın nin nda nde ndan nden nla nle yla yle "
+                    "ı i u ü a e da de dan den la le z").split()
 # A locative or past copula on a noun, or a tense on a verb, then a person or copula ending:
 # ön-de-yim, özel-di-ler, kabak-ta-dır, işe-r-im.
 FIRST_NOUN = "da de ta te dı di du dü tı ti".split()
@@ -157,6 +162,11 @@ def _partial_split(k, nouns, verbs):
             continue
         if any(e.startswith(rest) for e in ends):
             return True
+        if stem in nouns:
+            for e in POSSESSIVE:
+                tail = rest[len(e):]
+                if rest.startswith(e) and tail and any(x.startswith(tail) for x in AFTER_POSSESSIVE):
+                    return True
         firsts = (FIRST_NOUN if stem in nouns else []) + (FIRST_VERB if stem in verbs else [])
         for e in firsts:
             tail = rest[len(e):]
