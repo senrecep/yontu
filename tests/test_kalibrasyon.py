@@ -171,6 +171,12 @@ class Kalibrasyon(unittest.TestCase):
         self.write(HEAD + good.split("\n", 1)[1] + good.split("\n")[1] + "\n")
         with self.assertRaises(ValueError, msg="duplicate"):
             cal.read_manifest(self.dir)
+        rows = good.split("\n")
+        cells = rows[2].split("\t")
+        cells[2] = ""
+        self.write("\n".join(rows[:2] + ["\t".join(cells)] + rows[3:]))
+        with self.assertRaisesRegex(ValueError, r"manifest\.tsv:3: empty lang"):
+            cal.read_manifest(self.dir)
         self.write("\ufeff" + good)  # a BOM from a spreadsheet export is fine
         self.assertEqual(len(cal.read_manifest(self.dir)), len(self.texts))
         self.write("path\tregister\n")

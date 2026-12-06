@@ -102,7 +102,10 @@ def read_manifest(corpus, karsi=False):
     missing = [c for c in cols if c not in names]
     if missing:
         raise ValueError("manifest.tsv: missing columns: %s" % ", ".join(missing))
-    langs = set((row.get("lang") or "").strip() for row in rows)
+    for n, row in enumerate(rows, 2):
+        if not (row.get("lang") or "").strip():
+            raise ValueError("manifest.tsv:%d: empty lang" % n)
+    langs = set(row["lang"].strip() for row in rows)
     if len(langs) > 1:
         raise ValueError("manifest.tsv: one language per manifest, found %s" % ", ".join(sorted(langs)))
     lang = langs.pop() if langs else "tr"
