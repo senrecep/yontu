@@ -547,7 +547,11 @@ def session_findings(payload, text, start_dir, level):
     rec = _load_record(path)
     if not rec or rec[-1].get("h") != entry["h"]:  # the same reply seen twice counts once
         rec = (rec + [entry])[-SESSION_KEEP:]
-        _save_record(path, rec)
+        try:
+            _save_record(path, rec)
+        except OSError as exc:  # a broken record costs only AI-E15, never the other findings
+            log("oturum kaydı yazılamadı, AI-E15 atlandı (%s)" % exc)
+            return []
     window = rec[-SESSION_WINDOW:]
     for (shape, s, e), key, name in zip(shapes, ("o", "c"), ("Açılış", "Kapanış")):
         n = sum(1 for r in window if r.get(key) == shape)

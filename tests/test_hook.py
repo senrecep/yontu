@@ -397,6 +397,12 @@ class SessionTemplate(Base):
         self.session(self.ex["pos"], sid="s3")
         self.assertFalse(os.path.exists(self.dir))
 
+    def test_record_failure_keeps_other_findings(self):
+        self.write("oturum", "dosya, klasör değil")
+        out = self.stop(TDK_ERR)
+        self.assertIn("BK-01", out["systemMessage"])
+        self.assertNotIn("AI-E15", out["systemMessage"])
+
     def test_clean_engine_lint(self):
         res = engine.lint(" ".join(self.ex["pos"]), register="sohbet",
                           config={"enable": ["AI-E15"]})
