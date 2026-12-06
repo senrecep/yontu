@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.5.0](https://github.com/senrecep/yontu/compare/v0.4.1...v0.5.0) (2026-12-06)
+
+
+### Added
+
+* **rules:** DZ-09 circumflex pairs from the TDK dictionary index ([#47](https://github.com/senrecep/yontu/issues/47)) ([bafa01e](https://github.com/senrecep/yontu/commit/bafa01e0f41464e410ba32bd0ad6fac728b9550f))
+
 ## [0.4.1](https://github.com/senrecep/yontu/compare/v0.4.0...v0.4.1) (2026-12-06)
 
 
