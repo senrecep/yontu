@@ -48,7 +48,8 @@ AFTER_POSSESSIVE = ("na ne nı ni nın nin nda nde ndan nden nla nle yla yle "
                     "ı i u ü a e da de dan den la le z").split()
 # A locative or past copula on a noun, or a tense on a verb, then a person or copula ending:
 # ön-de-yim, özel-di-ler, kabak-ta-dır, işe-r-im.
-FIRST_NOUN = "da de ta te dı di du dü tı ti".split()
+FIRST_NOUN = "da de ta te dan den tan ten dı di du dü tı ti".split()
+PAST = "dı di du dü tı ti".split()  # dil-den-di-ler: a past copula between the two
 FIRST_VERB = ("r ar er ır ir ur ür dı di du dü tı ti mış miş muş müş acak ecek").split()
 PERSON = ("yım yim yum yüm yız yiz yuz yüz ım im um üm ız iz uz üz sın sin sun sün "
           "dır dir dur dür tır tir tur tür lar ler m n k").split()
@@ -176,6 +177,10 @@ def _partial_split(k, nouns, verbs):
                 continue  # ön-de-yim but gül-er-iz: y joins only after a vowel
             if any(x.startswith(tail) for x in PERSON):
                 return True
+            for c in PAST:
+                if tail.startswith(c) and len(tail) > len(c) and any(
+                        x.startswith(tail[len(c):]) for x in PERSON):
+                    return True
     return False
 
 
