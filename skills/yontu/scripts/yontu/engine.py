@@ -295,6 +295,9 @@ def _run_regex(rule, ctx):
             continue  # this register uses it mid-paragraph; only a line-opening one counts
         if rule.get("skip_sentence_initial") and bi._sentence_initial(ctx.text, start):
             continue  # capitalized at sentence start: may be a common noun (Banner'lar)
+        if (rule.get("skip_capitalized") and ctx.raw[start:start + 1].isupper()
+                and not bi._sentence_initial(ctx.text, start)):
+            continue  # capitalized mid-sentence: a name (Kamil Başaran), not the dictionary word
         orig = ctx.raw[start:end]
         raw = ctx.raw if rule.case != "exact" else None
         sugg = _render(rule.get("suggestion"), m, raw) if rule.get("suggestion") else None

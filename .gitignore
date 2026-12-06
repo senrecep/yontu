@@ -22,3 +22,6 @@ site/node_modules/
 site/dist/
 site/.astro/
 .omc/
+
+# TDK dictionary index (scripts/tdk_sozluk.py), never committed
+.cache/

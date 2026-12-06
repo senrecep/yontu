@@ -55,6 +55,18 @@ Each rule is a JSON object in `data/`. Before you open a pull request:
 
 The code stays standard library only and makes no network calls at runtime.
 
+### Dictionary pairs (DZ-09)
+
+DZ-09 is generated; do not edit its `map` by hand. To refresh it from the Güncel Türkçe Sözlük:
+
+```
+python3 scripts/tdk_sozluk.py --indir   # fetches the headword index into .cache/tdk/
+python3 scripts/tdk_sozluk.py           # reports pairs added and removed, and pairs left out
+python3 scripts/tdk_sozluk.py --yaz     # writes DZ-09 and the snapshot date
+```
+
+`.cache/` is ignored by git; never commit the index. A pair is left out when the form without the circumflex is a word of its own (`kar`), looks like a word plus a common ending (`askeri`), starts another word (`mekan`, `mekanik`) or is already in another rule. Read the added pairs before you commit them, and run the clean fixtures as in step 5.
+
 ## Profiles and examples
 
 Profiles live in `data/profiles.json`. A change to a threshold needs a reason: a measured source or a fixture that shows the problem.

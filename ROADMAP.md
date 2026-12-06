@@ -19,9 +19,9 @@ Outside `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui`, every
 
 The linter knows a fixed list of misspellings. A word list built from the Güncel Türkçe Sözlük and the Yazım Kılavuzu index at build time would catch more.
 
-- Built by a script that is the only part of the project allowed to use the network. Runtime stays offline.
-- Versioned, with the snapshot date recorded in every rule set.
-- The build script reports entries that changed since the last snapshot.
+- Started: `scripts/tdk_sozluk.py` reads the Güncel Türkçe Sözlük headword index and writes the circumflex pairs (`imkan` to `imkân`) into rule DZ-09. It is the only script that uses the network, and runtime stays offline. The full index stays in `.cache/tdk/` and is not committed: the dictionary is TDK's and carries no license, so only derived pairs are shipped.
+- The snapshot date is in `rules_tdk.json` (`snapshot`) and in DZ-09's `source`. The script reports pairs added and removed against the committed rule.
+- Next: compounds written joined or apart (`birçok`, `hiçbir`) from the same index, and redirect entries (`makina` to `makine`), which must never get an autofix. The Yazım Kılavuzu index has no known endpoint yet.
 
 ## Morphology: `--deep`
 
