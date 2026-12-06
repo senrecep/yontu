@@ -5,14 +5,14 @@ import os
 import sys
 import unittest
 
-from ortak import PKG, ROOT
+from ortak import PKG, ROOT, engine
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import tdk_sozluk as ts  # noqa: E402
 
 INDEX = [{"madde": w} for w in (
     "kâğıt", "kâğıtçı", "imkân", "imkânsız", "kar", "kâr", "asker", "askerî", "nefis", "nefsî",
-    "mekân", "mekanik", "zekâ", "Kâmil", "abadi kâğıt", "a, A", "rüzgâr", "rüzgârgülü")]
+    "mekân", "mekanik", "fen", "fennî", "zekâ", "Kâmil", "abadi kâğıt", "a, A", "rüzgâr", "rüzgârgülü")]
 
 
 class TdkSozluk(unittest.TestCase):
@@ -22,7 +22,7 @@ class TdkSozluk(unittest.TestCase):
                                  "imkansız": "imkânsız", "rüzgar": "rüzgâr",
                                  "rüzgargülü": "rüzgârgülü"})
         self.assertEqual(dropped["headword"], ["kar"])         # kar is a word of its own
-        self.assertEqual(dropped["inflected"], ["askeri", "nefsi"])  # asker + -i, nefis + -i
+        self.assertEqual(dropped["inflected"], ["askeri", "fenni", "nefsi"])  # asker-i, fen-ni, nefs-i
         self.assertEqual(dropped["prefix"], ["mekan"])         # mekanik starts with it
         self.assertEqual(dropped["taken"], ["zeka"])
 
@@ -42,6 +42,13 @@ class TdkSozluk(unittest.TestCase):
         self.assertFalse(set(rule["map"]) & ts.map_keys(data["rules"]))  # no rule overlaps
         for wrong, right in rule["map"].items():
             self.assertEqual(right.translate(ts.STRIP), wrong)
+
+    def test_capital_never_fixed(self):
+        # a name at a sentence or line start is still flagged, never rewritten
+        for text in ("Kamil geldi.", "Saygılarımla,\nKamil Başaran", "Erkan dün geldi."):
+            self.assertEqual(engine.fix(text), text)
+        self.assertEqual(engine.fix("Dün Zekai Bey geldi."), "Dün Zekai Bey geldi.")
+        self.assertEqual(engine.fix("Bu imkansız."), "Bu imkânsız.")
 
     def test_script_outside_runtime(self):
         self.assertFalse(ts.__file__.startswith(PKG))

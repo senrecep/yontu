@@ -2331,10 +2331,12 @@
      "Yapay zeka"
     ],
     "neg": [
-     "Yapay zekâ"
+     "Yapay zekâ",
+     "Dün Zekai Bey geldi."
     ]
    },
-   "source": "TDK Yazım Kılavuzu, Düzeltme İşareti"
+   "source": "TDK Yazım Kılavuzu, Düzeltme İşareti",
+   "skip_capitalized": true
   },
   {
    "id": "DZ-06",
@@ -2590,7 +2592,6 @@
     "fedakarca": "fedakârca",
     "fedakarcasına": "fedakârcasına",
     "fedakarlık": "fedakârlık",
-    "fenni": "fennî",
     "ferdilik": "ferdîlik",
     "füsunkar": "füsunkâr",
     "gah": "gâh",
@@ -3055,7 +3056,8 @@
      "Bu kâğıdı imzala.",
      "Bunu Kamil Bey söyledi.",
      "Askeri eğitime gitti.",
-     "Mekanik bir arıza."
+     "Mekanik bir arıza.",
+     "Öğrenciler fenni çok sevdi."
     ]
    },
    "source": "gts, 2026-12-06 dizini (https://sozluk.gov.tr/data/autocomplete.json); TDK Yazım Kılavuzu, Düzeltme İşareti",

@@ -318,8 +318,9 @@ def _run_regex(rule, ctx):
             if suffix and rule.get("fix_bare_only"):
                 stem = _keep_case(orig, right)
                 sugg = "%s (ekin uyumunu yeniden kurun)" % stem
-            elif tdk and rule.get("fixable", True):
-                fix = repl
+            elif tdk and rule.get("fixable", True) and not (
+                    rule.get("skip_capitalized") and orig[:1].isupper()):
+                fix = repl  # a capital that survives the skip may still be a name: no fix
         f = _make(rule, ctx, start, end, suggestion=sugg, fix=fix)
         if rule.get("multiword_cap") and bi.multiword_term(ctx.text, start, end):
             # Pull Request'ler, GitHub Action'lar: a capitalized term, not a lone proper name

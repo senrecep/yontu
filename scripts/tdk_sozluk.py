@@ -71,8 +71,10 @@ def headwords(items):
 
 def _stems(stem):
     """The stem as written, unsoftened (kitab- kitap) and with a dropped vowel put back
-    (nefs- nefis, akd- akit)."""
+    (nefs- nefis, akd- akit) or a doubled consonant made single (fenn- fen)."""
     out = [stem]
+    if len(stem) >= 3 and stem[-1] == stem[-2]:
+        out.append(stem[:-1])  # fenn- fen, hakk- hak
     if stem[-1] in SOFT:
         out.append(stem[:-1] + SOFT[stem[-1]])
     if len(stem) >= 3 and not re.search("[aeıioöuüâîû]", stem[-2:]):
