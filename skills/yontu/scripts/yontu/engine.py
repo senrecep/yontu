@@ -764,9 +764,10 @@ def lang_report(text):
 
 
 def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
-         min_level="info", lang_report=False):
+         min_level="info", lang_report=False, deep=False):
     """Lint text. Returns a dict with register, tur, words and findings; with
-    lang_report=True also the language report under "lang_report"."""
+    lang_report=True also the language report under "lang_report", with deep=True the
+    morphological figures under "deep" (needs zeyrek, see derin.py)."""
     config = config or {}
     _check_terms(config)
     register = register or config.get("register")
@@ -813,6 +814,9 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
            "sentences": len(ctx.sentences), "findings": out}
     if lang_report:
         res["lang_report"] = _lang_report(ctx, crs)
+    if deep:
+        from . import derin
+        res["deep"] = derin.analyze(ctx.text, ctx.sentences)
     return res
 
 

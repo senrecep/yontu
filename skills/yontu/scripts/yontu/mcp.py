@@ -16,6 +16,7 @@ import os
 import sys
 
 from . import __version__
+from . import derin
 from . import engine
 from . import fidelity
 from . import metrics
@@ -114,7 +115,9 @@ def all_tools():
                "enable": {"type": "array", "items": {"type": "string"},
                           "description": "Turn on default-off rules by id or tag."},
                "detail": {"type": "boolean",
-                          "description": "Return every finding field (offsets, source)."}},
+                          "description": "Return every finding field (offsets, source)."},
+               "deep": {"type": "boolean",
+                        "description": "Add morphological figures under \"deep\" (needs yontu[deep])."}},
               ["text"]),
         _tool("fix_text", "Apply safe TDK fixes",
               "Apply only the safe tdk-layer autofixes. Returns the fixed text and the tdk "
@@ -196,6 +199,11 @@ def t_lint(args):
     detail = args.get("detail", False)
     if not isinstance(detail, bool):
         raise ToolError("argument must be a boolean: detail")
+    deep = args.get("deep", False)
+    if not isinstance(deep, bool):
+        raise ToolError("argument must be a boolean: deep")
+    if deep and not derin.available():
+        raise ToolError(derin.MISSING)
     layers = _list(args, "layers")
     if layers:
         bad = [x for x in layers if x not in engine.LAYERS]
@@ -208,7 +216,7 @@ def t_lint(args):
     engine.check_config(cfg)
     res = engine.lint(text, _str(args, "register"), _str(args, "tur"), cfg,
                       filename=_str(args, "filename"), layers=tuple(layers) if layers else None,
-                      min_level=level)
+                      min_level=level, deep=deep)
     res["counts"] = _counts(res["findings"])
     if not detail:
         res["findings"] = [_slim(f) for f in res["findings"]]
