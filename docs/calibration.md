@@ -117,9 +117,9 @@ Each false alarm gets a regression test in `tests/test_yanlis_alarm.py` with a s
 
 ## Counter corpus
 
-The counter corpus holds model answers to fixed prompts. The prompts are written for the project and committed under `docs/calibration/prompts/`, one file per register (`teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk`, `ui`), 50 each, one per line as `<id><TAB><prompt>`. Ids run from `<register>-01` to `<register>-50`; an id never changes meaning, so a new prompt gets a new id.
+The counter corpus holds model answers to fixed prompts. The prompts are written for the project and committed under `docs/calibration/prompts/`, one file per register (`teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk`, `ui`), 50 each, one per line as `<id><TAB><prompt>`. Ids run from `<register>-01` to `<register>-50`; an id never changes meaning, so a new prompt gets a new id. One exception: the `blog` ids were given new prompts on 2026-12-07 (see [Separation](#separation-2026-12-06)). The old prompts are in the git history and in yontu-derlem (`tr/karsi-blog-kisisel/prompts.txt`), with the answers to them.
 
-The maintainer sends the prompts with their own account, outside the repository. No script in the repository calls a model API. The answers stay local: the providers' terms for redistribution were not read. The gate needs answers from at least 2 model families; 3 are preferred.
+The maintainer sends the prompts with their own account, outside the repository. No script in the repository calls a model API. The answers are published in [yontu-derlem](https://github.com/senrecep/yontu-derlem) under CC BY 4.0, with a note on each provider's terms for training on its output. The gate needs answers from at least 2 model families; 3 are preferred.
 
 A counter corpus is a directory like the human corpus, with its own `manifest.tsv`:
 
@@ -310,7 +310,7 @@ Known limits of the extracted text: a few words inside code spans were lost, and
 
 ### Separation (2026-12-06)
 
-Measurement files: [`tr-20261206-3f76452.json`](calibration/tr-20261206-3f76452.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261206-2059dad.json`](calibration/tr-20261206-2059dad.json) for the [second-round](#second-round-2026-12-06) corpus (`akademik`, `haber`, `blog`, `hukuk`, `ui`). Both use the same counter corpus: one answer per prompt from each of 7 model families, 350 answers per register and 2,450 in all, generated on 2026-12-05 and 2026-12-06.
+Measurement files: [`tr-20261206-3f76452.json`](calibration/tr-20261206-3f76452.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261206-2059dad.json`](calibration/tr-20261206-2059dad.json) for the [second-round](#second-round-2026-12-06) corpus (`akademik`, `haber`, `blog`, `hukuk`, `ui`). Both use the same counter corpus: one answer per prompt from each of 7 model families, 350 answers per register and 2,450 in all, generated on 2026-12-05 and 2026-12-06. The `blog` answers were generated again on 2026-12-07 for new prompts and measured in [`tr-20261207-4fb02c8.json`](calibration/tr-20261207-4fb02c8.json).
 
 | Model | Answers |
 |---|---|
@@ -324,7 +324,7 @@ Measurement files: [`tr-20261206-3f76452.json`](calibration/tr-20261206-3f76452.
 
 Counter words per register: `teknik` 37,904, `commit` 7,182, `akademik` 64,124, `haber` 48,929, `blog` 93,592 (see below), `hukuk` 90,611, `ui` 49,435. Before hashing, chat text, a code fence around a whole answer, and markdown emphasis and heading marks were cut, as the [counter corpus](#counter-corpus) section asks. Two models gave the same short commit message for a few prompts, so a counter manifest may now list the same text once per model. Each rule's `ayrisma` entry also carries `models`, its raw rate per 1,000 words for each model, so a reader can see whether one family is the whole reason for a ratio. These files replace the one-family file `tr-20261206-e768a53.json`.
 
-The `blog` rows come from [`tr-20261207-4fb02c8.json`](calibration/tr-20261207-4fb02c8.json). The first `blog` prompts asked for personal lifestyle posts (a laptop, a camping weekend), while the human `blog` texts are four Turkish developer blogs: tutorials, conference notes and opinions on technology. On 2026-12-07 the prompts were rewritten to ask for posts on a software developer's blog, and all 7 families answered them again; the earlier answers are kept in the published dataset. Fenced code blocks were cut from the new answers, because the human posts had their code removed; inline code stays, and the engine masks it. With the matched genre, AI-C11 still separates (AUC 0.79), AI-C9 separates better (0.55 to 0.60, all 7 families), and AI-L3 ("yolculuk") and AI-L2 drop out of the table: they had come from the lifestyle topics. `--sinir 0.5` still prints nothing for the second-round corpus.
+The `blog` rows come from [`tr-20261207-4fb02c8.json`](calibration/tr-20261207-4fb02c8.json). The first `blog` prompts asked for personal lifestyle posts (a laptop, a camping weekend), while the human `blog` texts are four Turkish developer blogs: tutorials, conference notes and opinions on technology. On 2026-12-07 the prompts were rewritten to ask for posts on a software developer's blog, and all 7 families answered them again; the earlier answers are kept in yontu-derlem (`tr/karsi-blog-kisisel/`). Fenced code blocks were cut from the new answers, because the human posts had their code removed; inline code stays, and the engine masks it. With the matched genre, AI-C11 still separates (AUC 0.79), AI-C9 separates better (0.55 to 0.60, all 7 families), and AI-L3 ("yolculuk") and AI-L2 drop out of the table: they had come from the lifestyle topics. AI-C8 drops out too (held-out ratio 1.96). `--sinir 0.5` still prints nothing for the second-round corpus.
 
 `hipotez` rules in the `ai-iz` layer that meet the first step toward `veri` (raw human rate in the held-out part below 0.5 per 1,000 words, and held-out ratio at least 2 or `null` because the rule never fired on the held-out part), with at least 10 counter findings from at least 3 families:
 
@@ -346,7 +346,6 @@ The `blog` rows come from [`tr-20261207-4fb02c8.json`](calibration/tr-20261207-4
 | AI-L3 ("yolculuk" metaphor) | `akademik` | 34 (0.53) | 7 | 0 (0) | `null` | 0.51 |
 | AI-C3 (dense "-ArAk") | `haber` | 13 (0.27) | 5 | 0 (0) | `null` | 0.52 |
 | AI-A7B (last paragraph opens with "Sonuç olarak") | `hukuk` | 12 (0.13) | 4 | 0 (0) | `null` | 0.52 |
-| AI-C8 (several lists of three in a paragraph) | `blog` | 17 (0.18) | 5 | 1 (0.09) | 2.0 | 0.51 |
 | AI-C6 (dense "olarak") | `teknik` | 24 (0.63) | 6 | 2 (0.27) | 2.4 | 0.48 |
 
 Three rows separate the sets clearly by AUC, and in each one all 7 families fire, so no single model carries them: AI-A7B in `akademik` (each model between 4.8 and 5.2 per 1,000 words), AI-C11 in `blog` (0.6 for Claude, 1.9 to 3.7 for the others) and AI-C7 in `teknik` (1.4 to 4.5). In the other rows the rule fires on a small share of the answers, so the AUC stays near 0.5 even where the ratio is high or `null`. 36 more `hipotez` pairs met the first step with fewer findings or families before the `blog` rerun; most fired once or twice on a single model. The measurement files have every rule and pair.
