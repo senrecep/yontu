@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Build-time tool: derives circumflex pairs (zeka -> zekâ) from the headword index of the
-TDK Güncel Türkçe Sözlük and writes them into rule DZ-09 of rules_tdk.json.
+"""Build-time tool: derives pairs from the headword index of the TDK Güncel Türkçe Sözlük and
+writes them into two rules of rules_tdk.json: DZ-09, circumflex (zeka -> zekâ), and BK-23,
+compounds TDK writes apart (veritabanı -> veri tabanı).
 
 This is the only script in the project that uses the network, and it is never on the runtime
 path. The full index is kept in .cache/tdk/ and is never committed; only the derived pairs and
 the snapshot date go into the repository.
 
   python3 scripts/tdk_sozluk.py --indir            fetch the index into .cache/tdk/gts-YYYYMMDD.json
-  python3 scripts/tdk_sozluk.py [--dizin FILE]     report pairs added and removed against DZ-09
-  python3 scripts/tdk_sozluk.py --yaz [--dizin F]  write the pairs and the snapshot date
+  python3 scripts/tdk_sozluk.py [--dizin FILE]     report pairs added and removed per rule
+  python3 scripts/tdk_sozluk.py --yaz [--dizin F]  write both rules and the snapshot date
 
 Without --dizin the newest .cache/tdk/gts-*.json is used.
 """
@@ -28,6 +29,7 @@ RULES = os.path.join(ROOT, "skills", "yontu", "scripts", "yontu", "data", "rules
 CACHE = os.path.join(ROOT, ".cache", "tdk")
 URL = "https://sozluk.gov.tr/data/autocomplete.json"
 RULE_ID = "DZ-09"
+COMPOUND_ID = "BK-23"
 STRIP = str.maketrans("âîûÂÎÛ", "aiuAIU")
 # Common endings: a stripped form that is a headword plus one of these is a real word of its own
 # (askeri: asker + -i), so the pair is dropped. shortcut: no full morphology, see ROADMAP --deep.
@@ -35,6 +37,9 @@ SUFFIXES = sorted(set(
     "i ı u ü yi yı yu yü si sı su sü a e ya ye na ne da de ta te dan den tan ten in ın un ün "
     "nin nın nun nün im ım um üm ler lar li lı lu lü lik lık luk lük ci cı cu cü çi çı çu çü "
     "ce ca çe ça siz sız suz süz le la yle yla leri ları ki".split()), key=len, reverse=True)
+# Verb endings, for compounds whose joined form is a verb stem plus an ending (boşal-an).
+VERB_SUFFIXES = ("an en ar er ır ir ur ür dı di du dü tı ti tu tü mış miş muş müş ma me mak "
+                 "mek acak ecek ınca ince ıp ip up üp arak erek ken ıl il ul ül ın in").split()
 SOFT = {"b": "p", "c": "ç", "d": "t", "ğ": "k", "g": "k"}
 
 
@@ -123,8 +128,54 @@ def derive(items, taken=()):
     return pairs, dropped
 
 
+def _partial_split(k, stems):
+    """k is a stem plus the start of an ending (arama-l: aramalar; boşal-an: boşalan)."""
+    ends = SUFFIXES + VERB_SUFFIXES
+    for i in range(2, len(k)):
+        rest = k[i:]
+        if k[:i] in stems and any(e.startswith(rest) for e in ends):
+            return True
+    return False
+
+
+def derive_compounds(items, taken=()):
+    """Returns (pairs, dropped) for two-word headwords written joined: veritabanı maps to
+    "veri tabanı". Reasons as in derive(); inflected also covers a stem plus the start of an
+    ending (aramal: arama + -lar, boşalan: boşal- + -an)."""
+    words = headwords(items)
+    stripped = set(w.translate(STRIP) for w in words)
+    stems = words | set(w[:-3] for w in words if w.endswith(("mak", "mek")))
+    pairs, dropped = {}, {"headword": [], "inflected": [], "prefix": [], "taken": []}
+    for x in items:
+        w = x["madde"].strip()
+        if not re.fullmatch(r"[a-zçğıöşüâîû]+ [a-zçğıöşüâîû]+", w):
+            continue
+        k = w.replace(" ", "")
+        if k in taken or k.translate(STRIP) in taken:
+            why = "taken"
+        elif k in words or k.translate(STRIP) in stripped:
+            why = "headword"
+        elif _inflected(k, words) or _partial_split(k, stems):
+            why = "inflected"
+        elif any(h != k and h.startswith(k) for h in words):
+            why = "prefix"
+        else:
+            pairs[k] = w
+            continue
+        dropped[why].append(k)
+    for keys in dropped.values():
+        keys.sort()
+    return pairs, dropped
+
+
 def map_keys(rules, skip=RULE_ID):
-    return set(k for r in rules if r.get("kind") == "map" and r["id"] != skip for k in r["map"])
+    """Forms another map rule handles: its keys, and its right forms written as one word."""
+    out = set()
+    for r in rules:
+        if r.get("kind") == "map" and r["id"] != skip:
+            out.update(r["map"])
+            out.update(v for v in r["map"].values() if " " not in v)
+    return out
 
 
 def diff(old, new):
@@ -134,10 +185,15 @@ def diff(old, new):
     return added, removed, changed
 
 
-def write(data, pairs, date):
-    rule = next(r for r in data["rules"] if r["id"] == RULE_ID)
-    rule["map"] = dict(sorted(pairs.items()))
-    rule["source"] = "gts, %s dizini (%s); TDK Yazım Kılavuzu, Düzeltme İşareti" % (date, URL)
+SECTIONS = {RULE_ID: "Düzeltme İşareti", COMPOUND_ID: "Birleşik Kelimelerin Yazılışı"}
+
+
+def write(data, rules, date):
+    """rules maps a rule id to its new pairs."""
+    for rid, pairs in rules.items():
+        rule = next(r for r in data["rules"] if r["id"] == rid)
+        rule["map"] = dict(sorted(pairs.items()))
+        rule["source"] = "gts, %s dizini (%s); TDK Yazım Kılavuzu, %s" % (date, URL, SECTIONS[rid])
     data["snapshot"] = {"source": URL, "date": date}
     with io.open(RULES, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
@@ -147,7 +203,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--indir", action="store_true", help="fetch the index into .cache/tdk/")
     ap.add_argument("--dizin", help="index file (default: newest .cache/tdk/gts-*.json)")
-    ap.add_argument("--yaz", action="store_true", help="write DZ-09 and the snapshot date")
+    ap.add_argument("--yaz", action="store_true", help="write both rules and the snapshot date")
     args = ap.parse_args(argv)
     if args.indir:
         print("wrote", fetch())
@@ -162,21 +218,25 @@ def main(argv=None):
         items = json.load(fh)
     with io.open(RULES, encoding="utf-8") as fh:
         data = json.load(fh)
-    old = next(r for r in data["rules"] if r["id"] == RULE_ID)["map"]
-    pairs, dropped = derive(items, map_keys(data["rules"]))
     plain = headwords(items)
-    review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
-                    and re.search("[aeıioöuü]$", k[:-1]))
-    added, removed, changed = diff(old, pairs)
-    print("index %s: %d headwords, %d pairs" % (os.path.basename(path), len(items), len(pairs)))
-    for why, keys in dropped.items():
-        print("dropped %-9s %4d  %s" % (why, len(keys), " ".join(keys[:12])))
-    print("check   %4d  %s  (headword + -n: does the rule exclude its suffixed forms?)"
-          % (len(review), " ".join(review)))
-    for name, keys in (("added", added), ("removed", removed), ("changed", changed)):
-        print("%-7s %4d  %s" % (name, len(keys), " ".join(keys)))
+    print("index %s: %d headwords" % (os.path.basename(path), len(items)))
+    new = {}
+    for rid, fn in ((RULE_ID, derive), (COMPOUND_ID, derive_compounds)):
+        old = next(r for r in data["rules"] if r["id"] == rid)["map"]
+        pairs, dropped = fn(items, map_keys(data["rules"], rid))
+        new[rid] = pairs
+        review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
+                        and re.search("[aeıioöuü]$", k[:-1]))
+        added, removed, changed = diff(old, pairs)
+        print("%s: %d pairs" % (rid, len(pairs)))
+        for why, keys in dropped.items():
+            print("  dropped %-9s %5d  %s" % (why, len(keys), " ".join(keys[:12])))
+        print("  check   %5d  %s  (headword + -n: does the rule exclude its suffixed forms?)"
+              % (len(review), " ".join(review[:40])))
+        for name, keys in (("added", added), ("removed", removed), ("changed", changed)):
+            print("  %-7s %5d  %s" % (name, len(keys), " ".join(keys[:40])))
     if args.yaz:
-        write(data, pairs, date)
+        write(data, new, date)
         print("wrote", os.path.relpath(RULES, ROOT))
     return 0
 

@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -9,6 +10,7 @@ from ortak import PKG, ROOT, engine
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import tdk_sozluk as ts  # noqa: E402
+from yontu import textutil as tu  # noqa: E402
 
 INDEX = [{"madde": w} for w in (
     "kâğıt", "kâğıtçı", "imkân", "imkânsız", "kar", "kâr", "asker", "askerî", "nefis", "nefsî",
@@ -26,6 +28,34 @@ class TdkSozluk(unittest.TestCase):
         self.assertEqual(dropped["prefix"], ["mekan"])         # mekanik starts with it
         self.assertEqual(dropped["taken"], ["zeka"])
 
+    def test_derive_compounds(self):
+        index = [{"madde": w} for w in (
+            "veri", "taban", "veri tabanı", "arama", "ara", "mal", "ara mal", "boş", "alan",
+            "boşalmak", "boş alan", "her", "gün", "her gün", "kar", "yağı", "kar yağı",
+            "karyağı", "ön", "izleme", "ön izleme", "önizlemeci")]
+        pairs, dropped = ts.derive_compounds(index, taken={"hergün"})
+        self.assertEqual(pairs, {"veritabanı": "veri tabanı"})
+        self.assertEqual(dropped["headword"], ["karyağı"])
+        self.assertEqual(dropped["inflected"], ["aramal", "boşalan"])  # arama-lar, boşal-an
+        self.assertEqual(dropped["prefix"], ["önizleme"])  # önizlemeci starts with it
+        self.assertEqual(dropped["taken"], ["hergün"])
+
+    def test_lookup_matches_regex(self):
+        # one-word map rules are looked up word by word; the result must equal the regex
+        words = {"imkan": "imkân", "imkansız": "imkânsız", "kağıt": "kâğıt", "ab": "a b"}
+        texts = ["imkansızlık imkan2 imkanı kağıtçı xkağıt kağıt'ı", "ab abc abç 3ab ab_c",
+                 "imkansız imkans imkanlar\nkağıt-kalem"]
+        for suffix in (True, False):
+            d = {"id": "T-1", "layer": "tdk", "kind": "map", "map": words, "suffix": suffix}
+            look = engine.Rule(d)
+            self.assertIsNotNone(look.lookup)
+            rx = re.compile(tu.expand("%B(" + engine._trie(words) + ")" +
+                                      ("([%L]*)" if suffix else "()") + "%E"))
+            for text in texts:
+                got = [(m.span(1), m.span(2)) for m in engine._lookup_hits(look, text)]
+                want = [(m.span(1), m.span(2)) for m in rx.finditer(text)]
+                self.assertEqual(got, want, (suffix, text))
+
     def test_diff(self):
         self.assertEqual(ts.diff({"a": "â", "b": "x"}, {"b": "y", "c": "ç"}),
                          (["c"], ["a"], ["b"]))
@@ -36,12 +66,17 @@ class TdkSozluk(unittest.TestCase):
         snap = data["snapshot"]
         self.assertEqual(snap["source"], ts.URL)
         self.assertRegex(snap["date"], r"^\d{4}-\d\d-\d\d$")
-        rule = next(r for r in data["rules"] if r["id"] == ts.RULE_ID)
-        self.assertIn(snap["date"], rule["source"])
-        self.assertTrue(rule["map"])
-        self.assertFalse(set(rule["map"]) & ts.map_keys(data["rules"]))  # no rule overlaps
-        for wrong, right in rule["map"].items():
-            self.assertEqual(right.translate(ts.STRIP), wrong)
+        for rid in (ts.RULE_ID, ts.COMPOUND_ID):
+            rule = next(r for r in data["rules"] if r["id"] == rid)
+            self.assertIn(snap["date"], rule["source"])
+            self.assertTrue(rule["map"])
+            self.assertFalse(set(rule["map"]) & ts.map_keys(data["rules"], rid))  # no overlap
+            for wrong, right in rule["map"].items():
+                if rid == ts.RULE_ID:
+                    self.assertEqual(right.translate(ts.STRIP), wrong)
+                else:
+                    self.assertEqual(right.count(" "), 1)
+                    self.assertEqual(right.replace(" ", ""), wrong)
 
     def test_capital_never_fixed(self):
         # a name at a sentence or line start is still flagged, never rewritten

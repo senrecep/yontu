@@ -55,17 +55,17 @@ Each rule is a JSON object in `data/`. Before you open a pull request:
 
 The code stays standard library only and makes no network calls at runtime.
 
-### Dictionary pairs (DZ-09)
+### Dictionary pairs (DZ-09, BK-23)
 
-DZ-09 is generated; do not edit its `map` by hand. To refresh it from the Güncel Türkçe Sözlük:
+DZ-09 (circumflex) and BK-23 (compounds written apart) are generated; do not edit their `map` by hand. To refresh them from the Güncel Türkçe Sözlük:
 
 ```
 python3 scripts/tdk_sozluk.py --indir   # fetches the headword index into .cache/tdk/
 python3 scripts/tdk_sozluk.py           # reports pairs added and removed, and pairs left out
-python3 scripts/tdk_sozluk.py --yaz     # writes DZ-09 and the snapshot date
+python3 scripts/tdk_sozluk.py --yaz     # writes both rules and the snapshot date
 ```
 
-`.cache/` is ignored by git; never commit the index. A pair is left out when the form without the circumflex is a word of its own (`kar`), looks like a word plus a common ending (`askeri`), starts another word (`mekan`, `mekanik`) or is already in another rule. Read the added pairs before you commit them, and run the clean fixtures as in step 5.
+`.cache/` is ignored by git; never commit the index. A pair is left out when the form without the circumflex is a word of its own (`kar`), looks like a word plus a common ending (`askeri`), starts another word (`mekan`, `mekanik`) or is already in another rule. For compounds, a joined form is also left out when it reads as a stem plus the start of an ending (`aramal` in `aramalar`, `boşalan` from `boşalmak`). Read the added pairs before you commit them, and run the clean fixtures as in step 5.
 
 ## Profiles and examples
 
