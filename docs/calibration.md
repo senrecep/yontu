@@ -294,7 +294,7 @@ Gate status:
 | Separation of every `ai-iz` rule is published | partly: published for one model family, see below; the gate needs 2 |
 | At least one `veri` rule, or a written note | none passed: a blind review by people has not been done |
 
-The precision values in the measurement file describe the rules before the fixes in c1004a1. That commit fixed 24 of the 30 false alarms, each with a regression test in `tests/test_yanlis_alarm.py`. Six remain: `customer da` and `iabc de` (DD-07; an English word and an acronym in lower case), `Apı'de` (KS-07V; API with the dotted I lost), `Action'ları` (KS-03B, kept at `warning` by design for technical terms), and `sect,on` and `a et,keti` (SP-02; typos inside a word).
+The precision values in the measurement file describe the rules before the fixes in c1004a1. That commit fixed 24 of the 30 false alarms, each with a regression test in `tests/test_yanlis_alarm.py`. A later fix covered `customer da` and `iabc de` (DD-07: an English word read with "ır", and a lower case acronym spelled out by its letters). Four remain: `Apı'de` (KS-07V; API with the dotted I lost), `Action'ları` (KS-03B, kept at `warning` by design for technical terms), and `sect,on` and `a et,keti` (SP-02; typos inside a word). In the last three the rule reads the written text correctly and the text has a different mistake, so no fix is planned.
 
 Known limits of the extracted text: a few words inside code spans were lost, and broken markup in the source (roles without closing backticks) stays in three `teknik` texts. Neither caused a false alarm in the labelled sample.
 

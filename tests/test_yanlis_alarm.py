@@ -140,6 +140,13 @@ class TestYanlisAlarm(unittest.TestCase):
                      "Veli da geldi, çok sevindik.", "Bu tarih da önemli, çünkü savaş çıktı."):
             self.assertTrue(hits(text, "DD-07"), text)
 
+    def test_dd07_english_and_spelled_words(self):
+        for text in ("Yeni customer da listeye eklendi.", "Eski server da kapatıldı.",
+                     "Sinyaller xyzc de bozuluyor.", "Ölçüm sonucu abd de kaydedildi."):
+            self.assertEqual(hits(text, "DD-07"), [], text)
+        for text in ("Bu defter da kayboldu.", "Bu kitap de kayboldu.", "Bu bilet da yandı."):
+            self.assertTrue(hits(text, "DD-07"), text)
+
     def test_ks07v_english_readings(self):
         for text in ("Database'e tablo eklendi.", "Engine'in hatası giderildi.", "Solver'a kısıt eklendi.",
                      "Feinstein'ın makalesi.", "Lastprivate'da da böyle."):
