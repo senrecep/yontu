@@ -115,9 +115,10 @@ class Kalibrasyon(unittest.TestCase):
             self.assertEqual(set(entry["ayrisma"]), {"teknik"})  # commit has no counter text
             cell = entry["ayrisma"]["teknik"]
             self.assertEqual(cell["raw"], raw[rid])
-            self.assertEqual(set(cell) - {"raw", "raw_1k"}, set(d["corpus"]["teknik"]))
+            self.assertEqual(set(cell) - {"raw", "raw_1k", "models"}, set(d["corpus"]["teknik"]))
+            self.assertEqual(cell["models"], {"model-x": cell["raw_1k"]})  # one model holds it all
             for prt, sep in cell.items():
-                if prt in ("raw", "raw_1k"):
+                if prt in ("raw", "raw_1k", "models"):
                     continue
                 human = entry["registers"]["teknik"][prt]["raw_1k"]
                 if human:
@@ -319,6 +320,18 @@ class KarsiDerlem(unittest.TestCase):
             manifest(*bad)
             with self.assertRaises(ValueError, msg=bad):
                 cal.read_manifest(d, karsi=True)
+        # the same answer from two models is two observations; twice from one model is an error
+        shutil.copy(src, os.path.join(d, "b.md"))
+        for model, ok in (("model-y", True), ("model-x-2026", False)):
+            with io.open(os.path.join(d, "manifest.tsv"), "w", encoding="utf-8") as fh:
+                fh.write(head + "".join("\t".join([f, "teknik", "tr", m, "2026-11-02", "teknik-07",
+                                                    _sha(src)]) + "\n"
+                                        for f, m in (("a.md", "model-x-2026"), ("b.md", model))))
+            if ok:
+                self.assertEqual(len(cal.read_manifest(d, karsi=True)), 2)
+            else:
+                with self.assertRaises(ValueError):
+                    cal.read_manifest(d, karsi=True)
 
 
 class KorDegerlendirme(unittest.TestCase):

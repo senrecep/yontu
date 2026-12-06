@@ -81,7 +81,8 @@ def read_manifest(corpus, karsi=False):
     """Rows of DIR/manifest.tsv, checked. Raises ValueError on the first bad row.
 
     karsi reads a counter corpus of model answers: model, date and prompt instead of
-    source, license and native, a date after the cutoff allowed, the prompt id checked."""
+    source, license and native, a date after the cutoff allowed, the prompt id checked,
+    and the same text allowed once per model."""
     cols = COUNTER_COLUMNS if karsi else COLUMNS
     names, rows = _tsv(os.path.join(corpus, "manifest.tsv"))
     missing = [c for c in cols if c not in names]
@@ -119,9 +120,10 @@ def read_manifest(corpus, karsi=False):
         sha = hashlib.sha256(data).hexdigest()
         if sha != row["sha256"].lower():
             raise ValueError("%s: sha256 does not match %s" % (where, row["path"]))
-        if sha in seen:
+        key = (sha, row["model"]) if karsi else sha  # two models may give the same short answer
+        if key in seen:
             raise ValueError("%s: same text listed twice (%s)" % (where, row["path"]))
-        seen.add(sha)
+        seen.add(key)
         row["text"] = data.decode("utf-8")
         row["part"] = part(sha)
     return rows
@@ -224,17 +226,21 @@ def separation(karsi, corpus, rules, human_rates):
     """Measure (c) into rules[id]["ayrisma"][register]; returns the counter corpus counts.
 
     ratio is the counter raw rate over the human raw rate, None when the rule never fired
-    on that human part; the raw counts stay next to it."""
+    on that human part; the raw counts stay next to it. models gives the raw rate per model,
+    so a separation carried by one model family shows."""
     groups = collections.defaultdict(list)
     for row in karsi:
         groups[row["register"]].append(row)
     out = {}
     for reg, docs in sorted(groups.items()):
         words, raw, rates = 0, collections.Counter(), collections.defaultdict(list)
+        by_model = collections.defaultdict(lambda: [collections.Counter(), 0])
         for row in docs:
             raw_doc, n = raw_counts(row["text"], reg, words=True)
             words += n
             raw.update(raw_doc)
+            by_model[row["model"]][0].update(raw_doc)
+            by_model[row["model"]][1] += n
             for rid in rules:
                 rates[rid].append(per1k(raw_doc[rid], n))
         out[reg] = {"texts": len(docs), "words": words,
@@ -242,7 +248,8 @@ def separation(karsi, corpus, rules, human_rates):
         if reg not in corpus:  # no human text to compare with
             continue
         for rid, entry in rules.items():
-            cell = {"raw": raw[rid], "raw_1k": per1k(raw[rid], words)}
+            cell = {"raw": raw[rid], "raw_1k": per1k(raw[rid], words),
+                    "models": dict((m, per1k(c[rid], n)) for m, (c, n) in sorted(by_model.items()))}
             for prt in corpus[reg]:
                 h_raw, h_words, h_rates = human_rates[(reg, prt)]
                 h_1k = per1k(h_raw[rid], h_words)
