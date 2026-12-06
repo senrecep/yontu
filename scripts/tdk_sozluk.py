@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Build-time tool: derives circumflex pairs (zeka -> zekâ) from the headword index of the
-TDK Güncel Türkçe Sözlük and writes them into rule DZ-09 of rules_tdk.json.
+"""Build-time tool: derives pairs from the headword index of the TDK Güncel Türkçe Sözlük and
+writes them into two rules of rules_tdk.json: DZ-09, circumflex (zeka -> zekâ), and BK-23,
+compounds TDK writes apart (veritabanı -> veri tabanı).
 
 This is the only script in the project that uses the network, and it is never on the runtime
 path. The full index is kept in .cache/tdk/ and is never committed; only the derived pairs and
 the snapshot date go into the repository.
 
   python3 scripts/tdk_sozluk.py --indir            fetch the index into .cache/tdk/gts-YYYYMMDD.json
-  python3 scripts/tdk_sozluk.py [--dizin FILE]     report pairs added and removed against DZ-09
-  python3 scripts/tdk_sozluk.py --yaz [--dizin F]  write the pairs and the snapshot date
+  python3 scripts/tdk_sozluk.py [--dizin FILE]     report pairs added and removed per rule
+  python3 scripts/tdk_sozluk.py --yaz [--dizin F]  write both rules and the snapshot date
 
 Without --dizin the newest .cache/tdk/gts-*.json is used.
 """
 import argparse
+import bisect
 import datetime
 import glob
 import io
@@ -28,6 +30,7 @@ RULES = os.path.join(ROOT, "skills", "yontu", "scripts", "yontu", "data", "rules
 CACHE = os.path.join(ROOT, ".cache", "tdk")
 URL = "https://sozluk.gov.tr/data/autocomplete.json"
 RULE_ID = "DZ-09"
+COMPOUND_ID = "BK-23"
 STRIP = str.maketrans("âîûÂÎÛ", "aiuAIU")
 # Common endings: a stripped form that is a headword plus one of these is a real word of its own
 # (askeri: asker + -i), so the pair is dropped. shortcut: no full morphology, see ROADMAP --deep.
@@ -35,6 +38,22 @@ SUFFIXES = sorted(set(
     "i ı u ü yi yı yu yü si sı su sü a e ya ye na ne da de ta te dan den tan ten in ın un ün "
     "nin nın nun nün im ım um üm ler lar li lı lu lü lik lık luk lük ci cı cu cü çi çı çu çü "
     "ce ca çe ça siz sız suz süz le la yle yla leri ları ki".split()), key=len, reverse=True)
+# Verb endings, for compounds whose joined form is a verb stem plus an ending (boşal-an).
+VERB_SUFFIXES = ("r an en ar er ır ir ur ür dı di du dü tı ti tu tü mış miş muş müş ma me mak "
+                 "mek acak ecek ınca ince ıp ip up üp arak erek ken ıl il ul ül ın in "
+                 "ıcı ici ucu ücü yıcı yici yucu yücü ış iş uş üş yış yiş yuş yüş").split()
+# A possessive on a noun, then a case ending: tamtam-ı-na, gözer-im-i.
+POSSESSIVE = "ı i u ü sı si su sü ım im um üm ın in un ün".split()
+AFTER_POSSESSIVE = ("na ne nı ni nın nin nda nde ndan nden nla nle yla yle "
+                    "ı i u ü a e da de dan den la le z").split()
+# A locative or past copula on a noun, or a tense on a verb, then a person or copula ending:
+# ön-de-yim, özel-di-ler, kabak-ta-dır, işe-r-im.
+FIRST_NOUN = "a e ya ye da de ta te dan den tan ten dı di du dü tı ti".split()
+PAST = "dı di du dü tı ti".split()  # dil-den-di-ler: a past copula between the two
+FIRST_VERB = ("r ar er ır ir ur ür dı di du dü tı ti mış miş muş müş acak ecek").split()
+PERSON = ("yım yim yum yüm yız yiz yuz yüz ım im um üm ız iz uz üz sın sin sun sün "
+          "dır dir dur dür tır tir tur tür lar ler m n k").split()
+VOWELS = "aeıioöuüâîû"
 SOFT = {"b": "p", "c": "ç", "d": "t", "ğ": "k", "g": "k"}
 
 
@@ -67,6 +86,16 @@ def headwords(items):
         if w and re.fullmatch(r"[a-zçğıöşüâîû]+", w):
             out.add(w)
     return out
+
+
+def _starts_another(k, sorted_words, allowed=()):
+    """Some headword other than k (and not in allowed) starts with k."""
+    i = bisect.bisect_left(sorted_words, k)
+    while i < len(sorted_words) and sorted_words[i].startswith(k):
+        if sorted_words[i] != k and sorted_words[i] not in allowed:
+            return True
+        i += 1
+    return False
 
 
 def _stems(stem):
@@ -105,6 +134,7 @@ def derive(items, taken=()):
     circ = set(w for w in words if re.search("[âîû]", w))
     plain = words - circ
     stripped = set(w.translate(STRIP) for w in circ)
+    ordered = sorted(plain)
     pairs, dropped = {}, {"headword": [], "inflected": [], "prefix": [], "taken": []}
     for w in sorted(circ):
         s = w.translate(STRIP)
@@ -114,7 +144,7 @@ def derive(items, taken=()):
             why = "headword"
         elif _inflected(s, plain):
             why = "inflected"
-        elif any(h != s and h.startswith(s) and h not in stripped for h in plain):
+        elif _starts_another(s, ordered, stripped):
             why = "prefix"
         else:
             pairs[s] = w
@@ -123,8 +153,143 @@ def derive(items, taken=()):
     return pairs, dropped
 
 
-def map_keys(rules, skip=RULE_ID):
-    return set(k for r in rules if r.get("kind") == "map" and r["id"] != skip for k in r["map"])
+def attested(pairs, texts):
+    """Pairs whose joined form starts a word in texts, or whose two words appear in a row
+    (the second may carry an ending). texts are iterables of lower-case words."""
+    words, follow = set(), {}
+    for toks in texts:
+        words.update(toks)
+        for a, b in zip(toks, toks[1:]):
+            follow.setdefault(a, set()).add(b)
+    ordered = sorted(words)
+    keep = {}
+    for k, v in pairs.items():
+        i = bisect.bisect_left(ordered, k)
+        a, b = v.split(" ")
+        if (i < len(ordered) and ordered[i].startswith(k)) or any(
+                x.startswith(b) for x in follow.get(a, ())):
+            keep[k] = v
+    return keep
+
+
+def corpus_words(dirs):
+    """Lower-case word lists of every text in the given corpus directories (their
+    manifest.tsv as in docs/calibration.md). Read locally, never written anywhere."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import calibrate
+    low = str.maketrans("Iİ", "ıi")
+    for d in dirs:
+        karsi = "model" in io.open(os.path.join(d, "manifest.tsv"), encoding="utf-8").readline()
+        for row in calibrate.read_manifest(d, karsi=karsi):
+            yield re.findall(r"[^\W\d_]+", row["text"].translate(low).lower())
+
+
+BACK = set("aıouâû")
+FRONT = set("eiöüî")
+HARD = set("çfhkpsşt")
+
+
+def _fits(stem, e):
+    """Rough harmony for a noun ending: back or front vowel like the stem's last vowel,
+    y and n buffers only after a vowel, a bare vowel only after a consonant, t- after a
+    voiceless consonant (ilk-e not ilk-a, ada-ya, kitap-ta)."""
+    vowels = [c for c in stem if c in BACK or c in FRONT]
+    ev = [c for c in e if c in BACK or c in FRONT]
+    if vowels and ev and (vowels[-1] in BACK) != (ev[0] in BACK):
+        return False
+    after_vowel = stem[-1] in VOWELS
+    if e[0] in "yn" and e[0] != e[-1] and not after_vowel:
+        return False
+    if e[0] in VOWELS and after_vowel:
+        return False
+    if e[0] in "dt" and (e[0] == "t") != (stem[-1] in HARD):
+        return False
+    return True
+
+
+def _partial_split(k, nouns, verbs):
+    """k is a stem plus the start of an ending (arama-l: aramalar; boşal-an: boşalan), or
+    plus one ending and the start of a person ending (ön-de-yi: öndeyim; işe-r-i: işerim)."""
+    ends = SUFFIXES + VERB_SUFFIXES
+    for i in range(2, len(k)):
+        stem, rest = k[:i], k[i:]
+        if stem not in nouns and stem not in verbs:
+            continue
+        if any(e.startswith(rest) for e in ends):
+            return True
+        if stem in nouns:
+            poss = POSSESSIVE + (["m", "n", "mız", "miz", "muz", "müz", "nız", "niz", "nuz", "nüz"]
+                                 if stem[-1] in VOWELS else [])  # bira-n-da
+            for e in poss:
+                if not _fits(stem, e):
+                    continue
+                tail = rest[len(e):]
+                if rest.startswith(e) and tail and any(x.startswith(tail) for x in AFTER_POSSESSIVE):
+                    return True
+        if stem in verbs:  # el-iş-i: a verbal noun or participle with its own ending
+            for e in VERB_SUFFIXES:
+                tail = rest[len(e):]
+                if (rest.startswith(e) and tail and not (tail[0] == "y" and e[-1] not in VOWELS)
+                        and any(x.startswith(tail) for x in POSSESSIVE + ["a", "e", "ya", "ye"])):
+                    return True
+        firsts = (FIRST_NOUN if stem in nouns else []) + (FIRST_VERB if stem in verbs else [])
+        for e in firsts:
+            if e in FIRST_NOUN and stem in nouns and stem not in verbs and not _fits(stem, e):
+                continue
+            tail = rest[len(e):]
+            if not (rest.startswith(e) and tail) or (tail[0] == "y" and e[-1] not in VOWELS):
+                continue  # ön-de-yim but gül-er-iz: y joins only after a vowel
+            if any(x.startswith(tail) for x in PERSON):
+                return True
+            for c in PAST:
+                if tail.startswith(c) and len(tail) > len(c) and any(
+                        x.startswith(tail[len(c):]) for x in PERSON):
+                    return True
+    return False
+
+
+def derive_compounds(items, taken=(), rewritten=()):
+    """Returns (pairs, dropped) for two-word headwords written joined: veritabanı maps to
+    "veri tabanı". Reasons as in derive(); inflected also covers a stem plus the start of an
+    ending (aramal: arama + -lar, boşalan: boşal- + -an)."""
+    words = headwords(items)
+    stripped = set(w.translate(STRIP) for w in words)
+    verbs = set(w[:-3] for w in words if w.endswith(("mak", "mek")))
+    # words TDK writes joined inside a longer headword (vızvız böceği): never split them
+    ordered = sorted(words)
+    inner = set(t for x in items if " " in x["madde"].strip() for t in x["madde"].split())
+    pairs, dropped = {}, {"headword": [], "inflected": [], "prefix": [], "taken": []}
+    for x in items:
+        w = x["madde"].strip()
+        if not re.fullmatch(r"[a-zçğıöşüâîû]+ [a-zçğıöşüâîû]+", w):
+            continue
+        k = w.replace(" ", "")
+        if k in taken or k.translate(STRIP) in taken or any(t in rewritten for t in w.split()):
+            why = "taken"  # another rule handles the form or would rewrite a word of it (yada)
+        elif k in words or k.translate(STRIP) in stripped or k in inner:
+            why = "headword"
+        elif _inflected(k, words) or _partial_split(k, words, verbs):
+            why = "inflected"
+        elif _starts_another(k, ordered):
+            why = "prefix"
+        else:
+            pairs[k] = w
+            continue
+        dropped[why].append(k)
+    for keys in dropped.values():
+        keys.sort()
+    return pairs, dropped
+
+
+def map_keys(rules, skip=RULE_ID, rights=True):
+    """Forms another map rule handles: its keys, and (rights) its right forms as one word."""
+    out = set()
+    for r in rules:
+        if r.get("kind") == "map" and r["id"] != skip:
+            out.update(r["map"])
+            if rights:
+                out.update(v for v in r["map"].values() if " " not in v)
+    return out
 
 
 def diff(old, new):
@@ -134,10 +299,15 @@ def diff(old, new):
     return added, removed, changed
 
 
-def write(data, pairs, date):
-    rule = next(r for r in data["rules"] if r["id"] == RULE_ID)
-    rule["map"] = dict(sorted(pairs.items()))
-    rule["source"] = "gts, %s dizini (%s); TDK Yazım Kılavuzu, Düzeltme İşareti" % (date, URL)
+SECTIONS = {RULE_ID: "Düzeltme İşareti", COMPOUND_ID: "Birleşik Kelimelerin Yazılışı"}
+
+
+def write(data, rules, date):
+    """rules maps a rule id to its new pairs."""
+    for rid, pairs in rules.items():
+        rule = next(r for r in data["rules"] if r["id"] == rid)
+        rule["map"] = dict(sorted(pairs.items()))
+        rule["source"] = "gts, %s dizini (%s); TDK Yazım Kılavuzu, %s" % (date, URL, SECTIONS[rid])
     data["snapshot"] = {"source": URL, "date": date}
     with io.open(RULES, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
@@ -147,7 +317,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--indir", action="store_true", help="fetch the index into .cache/tdk/")
     ap.add_argument("--dizin", help="index file (default: newest .cache/tdk/gts-*.json)")
-    ap.add_argument("--yaz", action="store_true", help="write DZ-09 and the snapshot date")
+    ap.add_argument("--yaz", action="store_true", help="write both rules and the snapshot date")
+    ap.add_argument("--derlem", action="append", default=[],
+                    help="corpus directory; BK-23 keeps only pairs seen in these texts")
     args = ap.parse_args(argv)
     if args.indir:
         print("wrote", fetch())
@@ -162,21 +334,36 @@ def main(argv=None):
         items = json.load(fh)
     with io.open(RULES, encoding="utf-8") as fh:
         data = json.load(fh)
-    old = next(r for r in data["rules"] if r["id"] == RULE_ID)["map"]
-    pairs, dropped = derive(items, map_keys(data["rules"]))
     plain = headwords(items)
-    review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
-                    and re.search("[aeıioöuü]$", k[:-1]))
-    added, removed, changed = diff(old, pairs)
-    print("index %s: %d headwords, %d pairs" % (os.path.basename(path), len(items), len(pairs)))
-    for why, keys in dropped.items():
-        print("dropped %-9s %4d  %s" % (why, len(keys), " ".join(keys[:12])))
-    print("check   %4d  %s  (headword + -n: does the rule exclude its suffixed forms?)"
-          % (len(review), " ".join(review)))
-    for name, keys in (("added", added), ("removed", removed), ("changed", changed)):
-        print("%-7s %4d  %s" % (name, len(keys), " ".join(keys)))
+    print("index %s: %d headwords" % (os.path.basename(path), len(items)))
+    new = {}
+    for rid in (RULE_ID, COMPOUND_ID):
+        old = next(r for r in data["rules"] if r["id"] == rid)["map"]
+        taken = map_keys(data["rules"], rid)
+        if rid == RULE_ID:
+            pairs, dropped = derive(items, taken)
+        else:
+            pairs, dropped = derive_compounds(items, taken, map_keys(data["rules"], rid, False))
+            if args.derlem:
+                seen = attested(pairs, corpus_words(args.derlem))
+                dropped["unseen"] = sorted(k for k in pairs if k not in seen)
+                pairs = seen
+            else:  # without corpora keep the committed selection
+                dropped["unseen"] = sorted(k for k in pairs if k not in old)
+                pairs = dict((k, v) for k, v in pairs.items() if k in old)
+        new[rid] = pairs
+        review = sorted(k for k in pairs if k.endswith("n") and k[:-1] in plain
+                        and re.search("[aeıioöuü]$", k[:-1]))
+        added, removed, changed = diff(old, pairs)
+        print("%s: %d pairs" % (rid, len(pairs)))
+        for why, keys in dropped.items():
+            print("  dropped %-9s %5d  %s" % (why, len(keys), " ".join(keys[:12])))
+        print("  check   %5d  %s  (headword + -n: does the rule exclude its suffixed forms?)"
+              % (len(review), " ".join(review[:40])))
+        for name, keys in (("added", added), ("removed", removed), ("changed", changed)):
+            print("  %-7s %5d  %s" % (name, len(keys), " ".join(keys[:40])))
     if args.yaz:
-        write(data, pairs, date)
+        write(data, new, date)
         print("wrote", os.path.relpath(RULES, ROOT))
     return 0
 

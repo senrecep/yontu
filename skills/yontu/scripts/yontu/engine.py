@@ -30,6 +30,65 @@ def _pattern(p):
     return tu.expand(p)
 
 
+_ONE_WORD = re.compile("[" + tu.LOWER + "]+$")
+_WORD_RUN = re.compile("[" + tu.LETTERS + "0-9]+")
+_LOWER_RUN = re.compile("[" + tu.LOWER + "]*$")
+
+
+class _Hit(object):
+    """A map match found by lookup, shaped like a regex match: group 1 the key, 2 the suffix."""
+    def __init__(self, src, start, key_end, end):
+        self.string, self._spans = src, ((start, end), (start, key_end), (key_end, end))
+        self.re = _HIT_RE
+
+    def span(self, g=0):
+        return self._spans[g]
+
+    def start(self, g=0):
+        return self._spans[g][0]
+
+    def end(self, g=0):
+        return self._spans[g][1]
+
+    def group(self, g=0):
+        a, b = self._spans[g]
+        return self.string[a:b]
+
+
+_HIT_RE = re.compile("()()")
+
+
+def _lookup_hits(rule, src):
+    """Same matches as %B(key)([%L]*)%E with the longest key first, or %B(key)()%E."""
+    keys, longest, suffix = rule.lookup
+    for m in _WORD_RUN.finditer(src):
+        s, e = m.span()
+        word = m.group()
+        for n in range(min(len(word), longest), 0, -1):
+            if word[:n] in keys and (n == len(word) or (suffix and _LOWER_RUN.match(word, n))):
+                yield _Hit(src, s, s + n, e)
+                break
+
+
+def _trie(words):
+    """One regex for many words, shared prefixes factored out (thousands of dictionary pairs
+    stay fast). Longer words win, as with an alternation sorted by length."""
+    root = {}
+    for w in words:
+        node = root
+        for ch in w:
+            node = node.setdefault(ch, {})
+        node[""] = {}
+
+    def build(node):
+        alts = [re.escape(ch) + build(sub) for ch, sub in sorted(node.items()) if ch]
+        if not alts:
+            return ""
+        body = alts[0] if len(alts) == 1 else "(?:" + "|".join(alts) + ")"
+        return "(?:" + body + ")?" if "" in node else body
+    return build(root)
+
+
 class Rule(object):
     def __init__(self, d):
         self.d = d
@@ -43,9 +102,13 @@ class Rule(object):
         self.default_on = d.get("default", "on") == "on"
         self.scope = d.get("scope", "span" if self.kind in ("regex", "map") else "doc")
         self.regex = None
-        if self.kind == "map":
-            words = sorted(d["map"], key=len, reverse=True)
-            alt = "|".join(re.escape(w) for w in words)
+        self.lookup = None
+        if self.kind == "map" and self.case == "lower" and all(_ONE_WORD.match(w) for w in d["map"]):
+            # one-word keys: look each word up instead of compiling a regex (fast to load)
+            self.lookup = (frozenset(d["map"]), max(len(w) for w in d["map"]), bool(d.get("suffix")))
+            self.regex = _WORD_RUN
+        elif self.kind == "map":
+            alt = _trie(d["map"])
             tail = "([%L]*)" if d.get("suffix") else "()"
             self.regex = re.compile(tu.expand("%B(" + alt + ")" + tail + "%E"), re.M)
         elif "pattern" in d:
@@ -89,10 +152,16 @@ def rule_by_id(rid):
 
 
 def rule_data(rid):
-    """Rule definition by id, case-insensitive. None when unknown."""
+    """Rule definition by id, case-insensitive. None when unknown. A long map (the
+    dictionary rules) is cut to its size and its first pairs, so explain stays small."""
     key = (rid or "").strip().lower()
     for r in all_rules():
         if r.id.lower() == key:
+            m = r.d.get("map")
+            if m and len(m) > 50:
+                d = dict(r.d, map=dict(list(m.items())[:10]))
+                d["map_size"] = len(m)
+                return d
             return r.d
     return None
 
@@ -281,7 +350,7 @@ def _run_regex(rule, ctx):
     out = []
     src = _source_text(ctx, rule)
     grp = rule.get("group", 0)
-    for m in rule.regex.finditer(src):
+    for m in (_lookup_hits(rule, src) if rule.lookup else rule.regex.finditer(src)):
         start, end = m.span(grp)
         if start == end or ctx.masked_near(start, end):
             continue

@@ -19,9 +19,9 @@ Outside `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui`, every
 
 The linter knows a fixed list of misspellings. A word list built from the Güncel Türkçe Sözlük and the Yazım Kılavuzu index at build time would catch more.
 
-- Started: `scripts/tdk_sozluk.py` reads the Güncel Türkçe Sözlük headword index and writes the circumflex pairs (`imkan` to `imkân`) into rule DZ-09. It is the only script that uses the network, and runtime stays offline. The full index stays in `.cache/tdk/` and is not committed: the dictionary is TDK's and carries no license, so only derived pairs are shipped.
+- Started: `scripts/tdk_sozluk.py` reads the Güncel Türkçe Sözlük headword index and writes the circumflex pairs (`imkan` to `imkân`) into rule DZ-09 and the compounds TDK writes apart (`veritabanı` to `veri tabanı`) into rule BK-23. It is the only script that uses the network, and runtime stays offline. The full index stays in `.cache/tdk/` and is not committed: the dictionary is TDK's and carries no license, so only derived pairs are shipped.
 - The snapshot date is in `rules_tdk.json` (`snapshot`) and in DZ-09's `source`. The script reports pairs added and removed against the committed rule.
-- Next: compounds written joined or apart (`birçok`, `hiçbir`) from the same index, and redirect entries (`makina` to `makine`), which must never get an autofix. The Yazım Kılavuzu index has no known endpoint yet.
+- Next: compounds written apart that TDK joins (`hiç bir` to `hiçbir`). The index alone cannot tell them from a real phrase (`bir çok güzel`), so they need word frequencies or the sense of each entry. Redirect entries (`makina` to `makine`) need the per-entry API, which timed out in testing, and must never get an autofix. The Yazım Kılavuzu index has no known endpoint yet.
 
 ## Morphology: `--deep`
 
