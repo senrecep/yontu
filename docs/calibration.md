@@ -37,7 +37,7 @@ Each priority register needs at least 50 texts, at least 15,000 words in the dev
 
 (b) Published level rate. `lint(text, register=...)` with the default settings, counting `warning` and `error` findings per 1,000 words, by rule. This is the ROADMAP acceptance limit: at most 0.5 per 1,000 words. Evidence ceilings keep `hipotez` rules at `info`, so this measure binds only `hakem`, `veri` and `kaynak` rules. `yogunluk` rules are always `info` and never count.
 
-(c) Separation. The raw rate of a rule on the counter corpus (the same prompts answered by models) divided by its raw rate on the human corpus, and the AUC of per-text rates between the two sets. This is not recall: nobody marked which spans a model wrote badly. AUC describes how well one rule separates the sets; yontu never reports whether a document was written by a model. `scripts/calibrate.py` has no command for separation yet: the ratio and the AUC are pending, and every step below that needs them waits for that command.
+(c) Separation. The raw rate of a rule on the counter corpus (the same prompts answered by models) divided by its raw rate on the human corpus, and the AUC of per-text rates between the two sets. This is not recall: nobody marked which spans a model wrote badly. AUC describes how well one rule separates the sets; yontu never reports whether a document was written by a model. The whole counter corpus of a register is compared with each part of the human corpus. `--cikti OUT.json --karsi DIR2` computes it (see [Output](#output)).
 
 (d) `tdk` candidate rate. `tdk` findings per 1,000 words in the human corpus. Third-party text has real spelling mistakes, so this is not a false positive rate. Precision is known only after a person labels a sample of the findings: at most 30 per rule, each marked as a real mistake or a false alarm. A `tdk` rule that raises false alarms is fixed, not lowered.
 
@@ -62,6 +62,16 @@ Each priority register needs at least 50 texts, at least 15,000 words in the dev
 ```
 
 `kurallar` holds every rule id that `engine.all_rules()` returns, including rules that never fired, with every register and part of the corpus. `raw` and `raw_1k` are measure (a); `p50`, `p95` and `p99` are percentiles of the per-text raw rate; `lint` counts findings at any level in `lint()` output and gives measure (d) for `tdk` rules; `published` and `published_1k` are measure (b).
+
+With `--karsi DIR2`, the file also holds measure (c). A top-level `karsi` key gives `texts`, `words` and the sorted list of `models` for each register of the counter corpus. Each rule gets an `ayrisma` key for each register both corpora have:
+
+```json
+"ayrisma": {"teknik": {"raw": 22, "raw_1k": 4.0508,
+                       "gelistirme": {"ratio": 65.8667, "auc": 0.7133},
+                       "ayrilmis": {"ratio": 15.1149, "auc": 0.6878}}}
+```
+
+`raw` and `raw_1k` are measure (a) on the counter corpus. `ratio` is that rate divided by the human `raw_1k` of the part; it is `null` when the rule never fired on that part, so read the raw counts next to it. `auc` is the probability that a counter text has a higher per-text rate than a human text, with ties counted as half: 0.5 means the rule does not separate the sets, and a rule that fires on few texts stays near 0.5 even when its ratio is high.
 
 With `--tdk-etiket FILE` (see below), each labelled `tdk` rule also gets `"precision": {"labelled": 30, "real": 27, "precision": 0.9}`.
 
@@ -241,7 +251,11 @@ These steps go from an empty folder to the [G1 gate](#g1-gate). Run the commands
    python3 -c 'import sys; sys.path.insert(0, "scripts"); import calibrate; print(len(calibrate.read_manifest(sys.argv[1], karsi=True)), "answers OK")' ~/yontu-derlem/karsi
    ```
 
-10. Go through the [G1 gate](#g1-gate) table. Separation has no command yet, so that row waits.
+10. Measure separation and go through the [G1 gate](#g1-gate) table:
+
+    ```sh
+    python3 scripts/calibrate.py --derlem ~/yontu-derlem/insan --karsi ~/yontu-derlem/karsi --cikti docs/calibration/tr-$(date +%Y%m%d)-$(git rev-parse --short HEAD).json
+    ```
 
 ## G1 gate
 
@@ -252,7 +266,7 @@ The "Turkish done" gate reads these measures for `teknik` and `commit`:
 | At least 50 third-party human texts per register | `corpus` in the measurement file, `--sayim` |
 | No `ai-iz` or `stil` rule above 0.5 published warnings or errors per 1,000 words | (b) on the development part, `--sinir 0.5` prints nothing; held-out rates reported |
 | Precision of every `tdk` rule that fires on the human corpus is known | (d) and the labelled sample |
-| Separation of every `ai-iz` rule is published | (c); no command yet |
+| Separation of every `ai-iz` rule is published | (c), `--cikti` with `--karsi`, answers from at least 2 model families |
 | At least one `veri` rule, or a written note that none passed | rule data or this document |
 
 A rule outside the `tdk` layer above the limit in the development part drops to `info` for that register in `profiles.json`; when it is above the limit in every priority register, its `level` drops in the rule file. `tdk` rules are fixed under measure (d), never lowered.
@@ -277,12 +291,28 @@ Gate status:
 | At least 50 third-party human texts per register | met: 60 `teknik`, 5,567 `commit` |
 | No `ai-iz` or `stil` rule above 0.5 | met after two changes: ST-05 (commit title over 72 characters, 9.1 per 1,000 words) and AI-E9 (placeholder, 0.6, from bracket tags like `[Diary]-[Name]`) dropped to `info` in the `commit` register. `--sinir 0.5` prints nothing in either part at c1004a1. |
 | Precision of every `tdk` rule is known | met, with a caveat: the 289 sampled findings were labelled by two independent model labelers, and a third settled the 7 findings they disagreed on. The maintainer has not checked the labels yet. 258 were real mistakes, 30 were false alarms, and 1 was left unlabelled because text extraction caused it. |
-| Separation of every `ai-iz` rule is published | open: no command yet |
+| Separation of every `ai-iz` rule is published | partly: published for one model family, see below; the gate needs 2 |
 | At least one `veri` rule, or a written note | none passed: a blind review by people has not been done |
 
 The precision values in the measurement file describe the rules before the fixes in c1004a1. That commit fixed 24 of the 30 false alarms, each with a regression test in `tests/test_yanlis_alarm.py`. Six remain: `customer da` and `iabc de` (DD-07; an English word and an acronym in lower case), `Apı'de` (KS-07V; API with the dotted I lost), `Action'ları` (KS-03B, kept at `warning` by design for technical terms), and `sect,on` and `a et,keti` (SP-02; typos inside a word).
 
 Known limits of the extracted text: a few words inside code spans were lost, and broken markup in the source (roles without closing backticks) stays in three `teknik` texts. Neither caused a false alarm in the labelled sample.
+
+### Separation (2026-12-06)
+
+Measurement file: [`tr-20261206-e768a53.json`](calibration/tr-20261206-e768a53.json), taken at commit e768a53. The human corpus is the one above. The counter corpus holds one answer per prompt from one model, `claude-opus-5-5`, generated on 2026-12-05: 50 `teknik` answers (5,431 words) and 50 `commit` answers (1,367 words). The gate needs answers from at least 2 model families, so this row stays partly open. A second family was started and stopped after 13 answers when its free quota ran out; those answers are not in the manifest.
+
+`hipotez` rules in the `ai-iz` layer whose raw human rate in the held-out part is below 0.5 per 1,000 words and whose held-out ratio is at least 2, or `null` because the rule never fired on the held-out part, the first step toward `veri`:
+
+| Rule | Register | Counter raw (per 1,000) | Human held-out raw (per 1,000) | Held-out ratio | Held-out AUC |
+|---|---|---|---|---|---|
+| AI-C7 (mostly passive sentences) | `teknik` | 22 (4.05) | 2 (0.27) | 15.1 | 0.69 |
+| AI-C8 (several lists of three in a paragraph) | `teknik` | 10 (1.84) | 1 (0.13) | 13.7 | 0.58 |
+| AI-C6 (dense "olarak") | `teknik` | 6 (1.10) | 2 (0.27) | 4.1 | 0.51 |
+| AI-C11 (semicolon in this register) | `commit` | 3 (2.19) | 2 (0.17) | 12.8 | 0.53 |
+| AI-C6 (dense "olarak") | `commit` | 1 (0.73) | 0 (0) | `null` | 0.51 |
+
+Of these, only AI-C7 separates the sets clearly by AUC. The other rules fire on a few answers, so their ratios rest on a handful of findings, and one model family can be the whole reason. None of them is `veri`: that needs a second family and the blind review. Two more `ai-iz` rules fired on the `teknik` answers but miss the first step: AI-C11 (27 findings, held-out ratio 9.3, held-out AUC 0.72, the highest of any `ai-iz` rule) because its human held-out rate is 0.54, and AI-C2 because its human held-out rate is 0.80 and its ratio is 1.6. No other `ai-iz` rule fired on any answer. The measurement file has the values for every rule.
 
 ## The `veri` label
 
@@ -290,4 +320,4 @@ Known limits of the extracted text: a few words inside code spans were lost, and
 
 ## Model drift
 
-Models change, so separation measured on old answers goes stale. Before a release PR that bumps the minor version of `yontu` is merged, and at least every 6 months, the maintainer answers the same prompts with current models and measures separation again for `veri` and `warning` rules only, once measure (c) has a command. A rule whose separation fell below 2 becomes `hipotez` or is retired in the next minor release. Each run adds a dated measurement file under `docs/calibration/`. This is done by hand, not in CI.
+Models change, so separation measured on old answers goes stale. Before a release PR that bumps the minor version of `yontu` is merged, and at least every 6 months, the maintainer answers the same prompts with current models and measures separation again for `veri` and `warning` rules only. A rule whose separation fell below 2 becomes `hipotez` or is retired in the next minor release. Each run adds a dated measurement file under `docs/calibration/`. This is done by hand, not in CI.
