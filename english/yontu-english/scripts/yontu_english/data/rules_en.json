@@ -361,14 +361,14 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "(?<=[a-z])(?<!\\bwas)(?<!\\bis)(?<!\\bare)(?<!\\bwere)(?<!\\bbe)(?<!\\bbeen)(?<!\\bnot)(?<!\\bget)(?<!\\bgot)(?<!\\bdo)(?<!\\bdoing)(?<!\\bdone)(?<!\\bor)(?<!\\band)(?<!\\beven)(?<!\\bever)(?<!\\bjust)(?<!\\bif)(?<!\\bEven)(?<!\\bJust)(?<!\\bDoing)\\s+so\\s+(?!(?!only\\b)[a-z]+ly\\b|[a-z]+\\s+(?:it|nobody|everything|that)\\b|that\\b|this\\b|far\\b|much\\b|many\\b|on\\b|we\\b|I\\b|you\\b|there\\b|the\\b|long\\b|as\\b|well\\b)[a-z]+(?:\\s+[a-z]+){0,2}\\s+(?:can|could|are|is|do|does|don't|doesn't|no longer|never|stay|work|run|remain|match|pass|fit|reach|appear|need|only|will|won't|get|keep|aren't|isn't|cannot|can't|[a-z]{2,}s)\\b",
+   "pattern": "(?<=[a-z])(?<!\\bwas)(?<!\\bis)(?<!\\bare)(?<!\\bwere)(?<!\\bbe)(?<!\\bbeen)(?<!\\bnot)(?<!\\bget)(?<!\\bgot)(?<!\\bdo)(?<!\\bdoing)(?<!\\bdone)(?<!\\bor)(?<!\\band)(?<!\\beven)(?<!\\bever)(?<!\\bjust)(?<!\\bif)(?<!\\bEven)(?<!\\bJust)(?<!\\bDoing)(?<!\\bsaid)(?<!\\bsay)(?<!\\bthink)(?<!\\bhope)(?<!ly)\\s+so\\s+(?!(?!only\\b)[a-z]+ly\\b|[a-z]+\\s+(?:it|nobody|everything|that)\\b|that\\b|this\\b|far\\b|much\\b|many\\b|on\\b|we\\b|I\\b|you\\b|there\\b|the\\b|long\\b|as\\b|well\\b|in\\b|given\\b)[a-z]+(?:\\s+[a-z]+){0,2}\\s+(?:can|could|are|is|do|does|don't|doesn't|no longer|never|stay|work|run|remain|match|pass|fit|reach|appear|need|only|will|won't|get|keep|aren't|isn't|cannot|can't|[a-z]{2,}s)\\b",
    "case": "exact",
    "registers": [
     "commit"
    ],
    "message": "A purpose clause hangs on a bare \"so\" (\"Wrap the fields so they stay in one column\")",
    "suggestion": "state the reason once, in the body, if the subject does not already make it clear",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
    "examples": {
     "pos": [
      "Wrap these fields in double quotes so they stay in one column.",
@@ -376,7 +376,8 @@
     ],
     "neg": [
      "Split the slow job out, so this keeps CI fast.",
-     "The old parser was so slow it timed out on large files."
+     "The old parser was so slow it timed out on large files.",
+     "Remove the dead flag. I said so in the review comments."
     ]
    },
    "first_seen": "2026-12-07",
@@ -390,14 +391,14 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "(?:(?<![^\\n])|(?<=[.!?]\\s))Every\\b(?! time\\b)",
+   "pattern": "(?:(?<![^\\n])|(?<=[.!?]\\s))Every\\b(?! time\\b| once\\b| other\\b| so often\\b)",
    "case": "exact",
    "registers": [
     "blog"
    ],
    "message": "A sentence opens with \"Every ...\", a sweeping generalization",
    "suggestion": "say how many, or name the cases",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
    "examples": {
     "pos": [
      "Every engineer on our team joins the rotation.",
@@ -405,7 +406,8 @@
     ],
     "neg": [
      "We review each change before it ships.",
-     "Nearly every engineer joins the rotation."
+     "Nearly every engineer joins the rotation.",
+     "Every other week we hold a retro."
     ]
    },
    "first_seen": "2026-12-07",
@@ -426,7 +428,7 @@
    ],
    "message": "The post lays out its points as \"Second, ...\" and \"Third, ...\"",
    "suggestion": "let each point follow from the last, or use a list",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
    "examples": {
     "pos": [
      "Second, the form timed out on slow connections.",
@@ -448,14 +450,14 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "\\btaught (?:me|us) (?:that|more|something|as much|a (?:\\w+ )?lesson)\\b|\\breminded (?:me|us) (?:that|why|how)\\b|\\b(?:[Ww]hat|which) (?:surprised|struck) (?:me|us)\\b|\\ba (?:lesson|crash course|masterclass) in\\b|\\breminder that\\b",
+   "pattern": "\\btaught (?:me|us) (?:that (?:I|we|the|it|you|a|an|there|people|nothing|every)\\b|more|something|as much|a (?:\\w+ )?lesson)\\b|\\breminded (?:me|us) (?:that|why|how)\\b|\\b[Ww]hat (?:surprised|struck) (?:me|us)\\b|\\b(?:is|was|as) a reminder that\\b",
    "case": "exact",
    "registers": [
     "blog"
    ],
    "message": "An event becomes the teacher (\"that week taught me\", \"what surprised us most\", \"a reminder that\")",
    "suggestion": "state the lesson as a plain claim, or cut it",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
    "examples": {
     "pos": [
      "That one comment taught me more than the docs did.",
@@ -463,7 +465,10 @@
     ],
     "neg": [
      "I set a calendar reminder for the renewal.",
-     "We taught the script to retry twice."
+     "We taught the script to retry twice.",
+     "Last spring I took a crash course in Rust at the community college.",
+     "She taught me that trick with git rebase.",
+     "My phone buzzed with a reminder that the dentist appointment was at four."
     ]
    },
    "first_seen": "2026-12-07",
@@ -484,7 +489,7 @@
    ],
    "message": "A sentence opens with \"None of this\", \"Nobody\" or \"Nothing\" to deliver a verdict",
    "suggestion": "say what did happen",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
    "examples": {
     "pos": [
      "None of this was complicated. It just took patience.",
