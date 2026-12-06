@@ -154,10 +154,10 @@ class Cli(unittest.TestCase):
 
     def test_rules(self):
         code, out, _ = run("rules", "--format", "json")
-        self.assertEqual(len(set(r["id"] for r in json.loads(out))), 23)
+        self.assertEqual(len(set(r["id"] for r in json.loads(out))), 25)
         code, out, _ = run("rules", "--layer", "density")
         self.assertEqual(out.splitlines()[-1], "5 rules")
-        self.assertEqual(run("rules", "--layer", "ai,style")[1].splitlines()[-1], "18 rules")
+        self.assertEqual(run("rules", "--layer", "ai,style")[1].splitlines()[-1], "20 rules")
 
     def test_explain(self):
         code, out, _ = run("explain", "eai-07")
@@ -180,12 +180,12 @@ class Cli(unittest.TestCase):
             r = subprocess.run([sys.executable, "-I", "-B", script] + argv, stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, universal_newlines=True, cwd=ROOT)
             self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(len(json.loads(r.stdout)), 23)
+        self.assertEqual(len(json.loads(r.stdout)), 25)
         # the -m form (-E -s: like -I but keeps cwd on the path): cwd holds the scripts/yontu link
         r = subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "yontu_english", "rules"], stdout=subprocess.PIPE,
                            stderr=subprocess.PIPE, universal_newlines=True, cwd=os.path.join(EN, "scripts"))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.splitlines()[-1], "23 rules")
+        self.assertEqual(r.stdout.splitlines()[-1], "25 rules")
 
 
 if __name__ == "__main__":

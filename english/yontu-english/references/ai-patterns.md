@@ -25,6 +25,8 @@ All Wikipedia rules point to one revision of the project page Signs of AI writin
 | EAI-09 | Chatbot reply text left in a document: `I hope this helps`, `as an AI language model`, a note about a knowledge cutoff | Collaborative communication; Statements about knowledge cutoffs and Prompt refusal under Historical indicators | 2026-12-05 | hakem | `2023+`: the reply phrase is current; the cutoff and refusal phrases are older and the range covers both |
 | EAI-10 | List items that open with a bold label and a colon | Style (inline-header vertical lists, boldface) | 2026-12-05 | hipotez | `2023+`: listed as a current sign; pattern and label match the Turkish AI-C13 |
 | EAI-11 | A paragraph that opens with a summary phrase such as `In conclusion,` or `Overall,` | Section summaries under Historical indicators | 2026-12-05 | hipotez | `2023-2024`: the page lists it as a historical sign |
+| EAI-12 | A clause that ends with a correction, such as `a lesson, not a failure` (`blog` only) | Negative parallelisms (the `X, not Y` form) | 2026-12-05 | hipotez | `2026+`: mined from the 2026 English calibration answers, where 6 of 7 model families use it; idioms such as `not to mention` and `not a single` are left alone |
+| EAI-13 | A comma and an `-ing` clause that tack the effect onto a sentence, such as `, causing stale pages` (`commit` only) | none; Reinhart et al., PNAS 2025, arXiv:2410.16107 | 2026-12-06 | hipotez | `2026+`: mined from the 2026 English calibration answers, where all 7 families use it. The verbs differ from EAI-03, which covers comments on significance |
 
 The `style` and `density` rules (EST, EDN) have no model era and no Wikipedia source; they are plain writing advice and stay at `info`.
 
