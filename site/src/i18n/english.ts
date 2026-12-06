@@ -25,10 +25,10 @@ export const en = {
 
   checksTitle: 'What it checks',
   checksIntro:
-    'There are 25 rules in three layers. Each finding names its rule, its level and its evidence label. Every rule is info or warning; none is an error and none rewrites your text.',
+    'There are 31 rules in three layers. Each finding names its rule, its level and its evidence label. Every rule is info or warning; none is an error and none rewrites your text.',
   layers: [
     {
-      tag: 'EAI-01 … EAI-13',
+      tag: 'EAI-01 … EAI-19',
       title: 'ai',
       body: 'Chatbot reply text left in a document, stock phrases such as “it’s important to note”, vague attribution, trailing “-ing” comments on significance. At most a warning, and never fixed automatically.',
     },

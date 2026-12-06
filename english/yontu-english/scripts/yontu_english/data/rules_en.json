@@ -478,64 +478,6 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "(?:^|(?<=[.!?] ))[A-Z][^.!?:\\n ]* [^.!?:\\n]{2,48}: [a-z][^.!?:\\n,]{3,80}\\.",
-   "case": "exact",
-   "registers": [
-    "blog"
-   ],
-   "message": "A sentence holds back its point behind a colon (\"The reason was uncomfortable: we never read the logs.\")",
-   "suggestion": "state the point directly",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
-   "examples": {
-    "pos": [
-     "We found the cause quickly. The reason was uncomfortable: we never read most of what we stored.",
-     "Only width matters: a frame's width is the share of samples."
-    ],
-    "neg": [
-     "We tracked three numbers:\n- latency\n- errors",
-     "The meeting starts at 10:30 every Monday."
-    ]
-   },
-   "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
-  },
-  {
-   "id": "EAI-19",
-   "layer": "ai",
-   "kind": "regex",
-   "level": "info",
-   "evidence": "hipotez",
-   "model_era": "2026+",
-   "fp_risk": "high",
-   "pattern": "\\bthe (?:real|hard|hardest|harder|easy|easiest|tricky|trickiest|surprising|best|worst|biggest|interesting|humbling|boring|uncomfortable|awkward) (?:part|lesson|surprise|win|problem|culprit|shift|change)\\b|\\b(?:boring|unglamorous|humbling|sobering|anticlimactic)\\b",
-   "case": "lower",
-   "registers": [
-    "blog"
-   ],
-   "message": "The writer grades the story (\"the hard part\", \"the biggest surprise\", \"the fixes were boring\")",
-   "suggestion": "tell what happened and let the reader judge",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
-   "examples": {
-    "pos": [
-     "Hosting was the easy part.",
-     "The fixes were boring, which is exactly how we like it."
-    ],
-    "neg": [
-     "We moved the cache to a separate part of the cluster.",
-     "The worst-case latency dropped to 40 ms."
-    ]
-   },
-   "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
-  },
-  {
-   "id": "EAI-20",
-   "layer": "ai",
-   "kind": "regex",
-   "level": "info",
-   "evidence": "hipotez",
-   "model_era": "2026+",
-   "fp_risk": "high",
    "pattern": "\\btaught (?:me|us) (?:that|more|something|as much|a (?:\\w+ )?lesson)\\b|\\breminded (?:me|us) (?:that|why|how)\\b|\\b(?:[Ww]hat|which) (?:surprised|struck) (?:me|us)\\b|\\ba (?:lesson|crash course|masterclass) in\\b|\\breminder that\\b",
    "case": "exact",
    "registers": [
@@ -558,7 +500,7 @@
    "last_verified": "2026-12-07"
   },
   {
-   "id": "EAI-21",
+   "id": "EAI-19",
    "layer": "ai",
    "kind": "regex",
    "level": "info",
@@ -581,64 +523,6 @@
     "neg": [
      "We had no one on call that night.",
      "There is nothing to install before you start."
-    ]
-   },
-   "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
-  },
-  {
-   "id": "EAI-22",
-   "layer": "ai",
-   "kind": "regex",
-   "level": "info",
-   "evidence": "hipotez",
-   "model_era": "2026+",
-   "fp_risk": "high",
-   "pattern": "(?<!\\bno )(?<!\\bNo )(?<!\\bmake )(?<!\\bmakes )(?<!\\bmade )(?<!\\bsuch )(?<!\\bthese )(?<!\\bthose )(?<!\\bother )(?<!\\bin )(?<!\\ball )(?<!\\bpersonal )(?<!\\blegal )(?<!\\bthe )(?<!\\bThe )(?<!\\bon )(?<!\\babout )(?<!\\bfor )(?<!\\bFor )(?<!\\bboth )(?<!\\bBoth )(?<!\\bseveral )(?<!\\bmany )(?<!\\bcomplicate )(?<!\\bkept )(?<!\\bkeep )\\b(?:mattered\\b(?! of\\b)|matters\\b(?=\\s+(?:more|less|most|as|far|much|deeply|here|because|when|to|only|even|just|too|a lot)\\b|[.:;,!?]))",
-   "case": "exact",
-   "registers": [
-    "blog"
-   ],
-   "message": "\"matters\" or \"mattered\" used as a verdict (\"clear docs matter more than clever features\")",
-   "suggestion": "show the effect instead of saying it matters",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
-   "examples": {
-    "pos": [
-     "Clear documentation matters more than clever features.",
-     "Some fixes were small but mattered."
-    ],
-    "neg": [
-     "To make matters worse, the backup failed.",
-     "No matter how fast the build is, the tests still run."
-    ]
-   },
-   "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
-  },
-  {
-   "id": "EAI-23",
-   "layer": "ai",
-   "kind": "regex",
-   "level": "info",
-   "evidence": "hipotez",
-   "model_era": "2026+",
-   "fp_risk": "high",
-   "pattern": "(?<=[A-Za-z0-9)\\]*_`\"”’][.!?]\\s)(?!(?:Thanks|Thank|Stay|Happy|Enjoy|Cheers|More on|See you|Feel free|Let me|Let us|Hope|Good luck|Questions)\\b)[A-Z][a-z'’]*(?:[ \\t\\n][a-z'’]+){0,4}[.!](?=\\n\\s*\\n|\\s*\\Z)",
-   "case": "exact",
-   "registers": [
-    "blog"
-   ],
-   "message": "A paragraph ends on a punchy sentence of five words or fewer (\"It held up.\")",
-   "suggestion": "fold the point into the sentence before, or cut it",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"English rules mined\"",
-   "examples": {
-    "pos": [
-     "We rewrote the importer twice and shipped it in March. It held up.",
-     "The old dashboard showed forty graphs and nobody read them. We deleted it."
-    ],
-    "neg": [
-     "We shipped the importer in March. The import time dropped from six hours to forty minutes.",
-     "It held up."
     ]
    },
    "first_seen": "2026-12-07",
