@@ -789,21 +789,57 @@ def _glossary_text(ctx):
                   _without_english(ctx, ctx.noquote_low))
 
 
+def _follows(prev, s):
+    """Each vowel of s follows the one before it, starting from prev: front or back, and
+    rounding for a high vowel."""
+    for c in s:
+        if c not in tu.VOWELS:
+            continue
+        if (c in tu.BACK_VOWELS) != (prev in tu.BACK_VOWELS):
+            return False
+        if c in "ıiuü" and (c in tu.ROUND_VOWELS) != (prev in tu.ROUND_VOWELS):
+            return False
+        prev = c
+    return True
+
+
 def _harmonic(stem, tail):
-    """The tail's first vowel follows the stem's last spelled vowel: front or back, and
-    rounding for a high vowel (logu, not login). Words read against their spelling
-    (saate, serverı) fail and are simply not counted."""
-    vs = [c for c in stem if c in tu.VOWELS]
-    vt = next((c for c in tail if c in tu.VOWELS), None)
-    if not vs or not vt or (vs[-1] in tu.BACK_VOWELS) != (vt in tu.BACK_VOWELS):
+    """The tail follows the stem's last spelled vowel (logu, not login; FRONT_EXCEPTIONS
+    such as saate, rolü count as front). Words read against their spelling (serverı) fail
+    and are simply not counted."""
+    v = tu.last_vowel(stem)
+    if stem.split()[-1] in FRONT_EXCEPTIONS:
+        v = _BACK_TO_FRONT.get(v, v)
+    return bool(v) and _follows(v, tail)
+
+
+# A noun's suffix chain in the order of the lists in scripts/tdk_sozluk.py: plural, possessive,
+# case, then -ki (fixed vowel, may take plural and case again), then copula or person ending.
+_I, _A = "[ıiuü]", "[ae]"
+_PL = "(?:l%sr)?" % _A
+_POSS = "(?:%s?m%sz|%s?n%sz|l%sr%s|%s?m|%s?n|s?%s)?" % (_I, _I, _I, _I, _A, _I, _I, _I, _I)
+_CASE = "(?:n?[dt]%sn?|[ny]?%s|[ny]?%sn?|y?l%s|y?%snc%s)?" % (_A, _A, _I, _A, _I, _A)
+_COP = "(?:[dt]%sr(?:l%sr)?|y?[dt]%s(?:[mkn]|n%sz|l%sr)?|y?%sm|y?%sz|s%sn(?:%sz)?)?" % (
+    _I, _A, _I, _I, _A, _I, _I, _I, _I)
+_CHAIN = re.compile("(%s%s%s)(?:(ki)(%s%s))?(%s)$" % (_PL, _POSS, _CASE, _PL, _CASE, _COP))
+
+
+def _inflection(stem, tail):
+    """True when tail parses as Turkish noun endings in vowel harmony with the stem
+    (sunucudaki, sunucularımızı), so English words that start with a term (Login, Logo,
+    Deployer) do not count."""
+    m = _CHAIN.match(tail)
+    if not m:
         return False
-    return vt not in "ıiuü" or (vs[-1] in tu.ROUND_VOWELS) == (vt in tu.ROUND_VOWELS)
+    if m.group(2) is None:
+        return _harmonic(stem, m.group(1) + m.group(4))
+    return _harmonic(stem, m.group(1)) and _follows("i", m.group(3) + m.group(4))
 
 
 def glossary(rule, ctx):
     """One concept under several terms of the project glossary (.yontu.json "terimler").
-    A term counts bare, with an apostrophe and a suffix, or with a joined ending from
-    tu._TR_TAILS in vowel harmony, so log never matches Login, Logo or logaritma."""
+    A term counts bare, with an apostrophe and a suffix, or with joined noun endings in
+    vowel harmony (_inflection), so log never matches Login, Logo or logaritma."""
     low = _glossary_text(ctx)
     for entry in ctx.config.get("terimler") or []:
         terms = [" ".join(tu.tr_lower(tu.nfc(t)).split())
@@ -814,7 +850,7 @@ def glossary(rule, ctx):
         for m in re.finditer("(?<![" + tu.LETTERS + "0-9])(" + alt + ")(" + tu.APOS + "[" + tu.LOWER
                              + "]+|[" + tu.LOWER + "]*)(?![" + tu.LETTERS + "0-9])", low):
             term, tail = " ".join(m.group(1).split()), m.group(2)
-            if tail and tail[0] not in "'’" and not (tail in tu._TR_TAILS and _harmonic(term, tail)):
+            if tail and tail[0] not in "'’" and not _inflection(term, tail):
                 continue
             first.setdefault(term, m)
         if len(first) < 2:
@@ -836,8 +872,10 @@ _TAIL_MAX = max(len(t) for t in tu._TR_TAILS)
 def mixed_inflection(rule, ctx):
     """The same lowercase Latin stem inflected once after an apostrophe (deploy'u) and once
     joined with the very same ending (deployu). The ending the writer put after the
-    apostrophe is the evidence that the joined word is inflection: Apple, login or plugin
-    would need app'le, log'in or plug'in in the same text. One pass over the words."""
+    apostrophe is the evidence that the joined word is inflection, and the ending must
+    follow the stem's spelled vowels: Apple next to app'le stays silent (a, then e). An
+    English word that is stem plus a harmonic ending (checkin next to check'in) still
+    matches. One pass over the words."""
     apos, tails = {}, {}
     for m in _MIXED_APOS.finditer(_without_english(ctx, ctx.noquote)):
         if m.group(2) in tu._TR_TAILS:
@@ -849,7 +887,7 @@ def mixed_inflection(rule, ctx):
     for m in _LOWER_WORD.finditer(_without_english(ctx, ctx.noquote_low)):
         w = m.group()
         for n in range(1, min(_TAIL_MAX, len(w) - 3) + 1):
-            if w[-n:] in tails.get(w[:-n], ()):
+            if w[-n:] in tails.get(w[:-n], ()) and _harmonic(w[:-n], w[-n:]):
                 joined.setdefault(w[:-n], []).append(m)
                 break
     for stem in sorted(joined, key=lambda s: apos[s][0].start()):

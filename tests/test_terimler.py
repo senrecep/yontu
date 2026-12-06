@@ -66,6 +66,15 @@ class TestSozluk(unittest.TestCase):
         fs = found("Günlük tutulur. Logu silin.", "ST-39", cfg("günlük", ["log"]))
         self.assertEqual([f["match"] for f in fs], ["Logu"])
 
+    def test_suffix_chains_count_the_term(self):
+        sunucu = {"terimler": [{"terim": "sunucu", "esdeger": ["server"]}]}
+        for text, c, want in (
+                ("Bu ayarı sunucudaki dosyaya yazın. Sonra server'ı yeniden başlatın.", sunucu, "server'ı"),
+                ("Sunucumuzu güncelledik. Server'ı yeniden başlattık.", sunucu, "Server'ı"),
+                ("Sunucularımızı güncelledik. Server'ı yeniden başlattık.", sunucu, "Server'ı"),
+                ("Dağıtımlarımızda sorun çıktı. Deploy'u yarın yapacağız.", GLOSSARY, "Deploy'u")):
+            self.assertEqual([f["match"] for f in found(text, "ST-39", c)], [want], text)
+
     def test_lint_rejects_malformed_glossary(self):
         with self.assertRaises(ValueError):
             engine.lint("Dağıtım gece çalışır.", config={"terimler": [{"terim": "dağıtım"}]})
@@ -106,6 +115,7 @@ class TestKarisikEk(unittest.TestCase):
                      "Önce build'i alın. Builder hazır olunca bakın.",
                      "Bu dosya Can'ın. Canın sağ olsun.",
                      "Önce app'i kurun. Apple hesabıyla giriş yapın.",
+                     "Bunu app'le yapın. Apple hesabınızla girin.",
                      "Hatayı log'da gördük. Login sayfası açılmadı.",
                      "Önce plug'ı takın. Sonra plugin yükleyin.",
                      "Veriyi met'e yazdık. Meta etiketleri eksik.",
