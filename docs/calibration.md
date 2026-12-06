@@ -445,6 +445,20 @@ Rejected after review:
 - A semicolon joining two clauses and stacked fronted clauses in `docs`: tied to how the prompts were written, and common in edited English.
 - A "so the" result clause in `commit`: people use it the same way.
 
+### Second round (2026-12-07)
+
+Measurement file: [`en-20261207-740f7c6.json`](calibration/en-20261207-740f7c6.json), taken at commit 740f7c6. The held-out part was no longer fresh: the existing rules and EAI-12 and EAI-13 had been scored on it. Six searches ran, two per register, each from a different angle (sentence shape, connectives and markers, narrative devices), with the same development-only bar as the first round and a second reviewer for each candidate, in two passes (13 candidates and 7 kept, then 11 new and 3 kept; the search stopped there, so it is not exhaustive). 24 candidates were proposed and 10 survived review. Before the held-out part was scored, a gate was fixed for it: human rate under 0.5 per 1,000 words, ratio at least 2 or no human finding, AUC above 0.5, and at least 5 counter findings from at least 3 families, with the model side held out too. Four candidates failed the gate (a colon that holds back the point, "the hard part" verdicts, "matters" as a verdict, a short closing sentence at the end of a paragraph), and a fifth (a sentence that opens with "When the ..." in `docs`) passed it by the scoring script's word count but went over 0.5 for native writers in the measurement file, so it was dropped too. Five rules remain:
+
+| Rule | Register | Development: counter raw (per 1,000), human raw (per 1,000) | Held-out: counter raw (per 1,000), human raw (per 1,000) | Held-out ratio | Held-out AUC | Families that fired, held-out |
+|---|---|---|---|---|---|---|
+| EAI-14 (purpose clause on a bare "so") | `commit` | 26 (2.74), 3 (0.17) | 7 (1.22), 2 (0.27) | 4.5 | 0.52 | 5 |
+| EAI-15 (sentence opens with "Every") | `blog` | 71 (0.71), 0 (0) | 16 (0.64), 0 (0) | `null` | 0.61 | 5 |
+| EAI-16 ("Second," and "Third," as sentence openers) | `blog` | 63 (0.63), 0 (0) | 19 (0.76), 0 (0) | `null` | 0.58 | 5 |
+| EAI-17 (an event made the teacher: "that week taught me") | `blog` | 40 (0.40), 0 (0) | 5 (0.20), 0 (0) | `null` | 0.54 | 4 |
+| EAI-18 (verdict opens with "None of this", "Nobody", "Nothing") | `blog` | 33 (0.33), 0 (0) | 8 (0.32), 0 (0) | `null` | 0.56 | 4 |
+
+The development figures here are counted by the engine and differ slightly from the search. The human `blog` corpus is small (53 development and 15 held-out texts), so a human rate of 0 there means the pattern is rare in these posts, not that people never write it. All five are `hipotez` at `info`, limited to their register, with `model_era` `2026+` and `fp_risk` `high`. Each separates weakly on its own (AUC 0.52 to 0.61); together they give an agent several weak signals in the same text. The scripts and candidate records are published with the corpus in [yontu-derlem](https://github.com/senrecep/yontu-derlem) (`en/kural/`).
+
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.
