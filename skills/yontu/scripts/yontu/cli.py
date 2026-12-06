@@ -361,7 +361,7 @@ def build_parser():
     hp = sub.add_parser("hook", help="ajan kancası: standart girdiden JSON okur")
     hp.add_argument("--format", required=True,
                     choices=("claude", "codex", "cursor", "gemini", "antigravity", "copilot", "hermes"))
-    hp.add_argument("--event", required=True, choices=("stop", "post-edit"))
+    hp.add_argument("--event", required=True, choices=("stop", "post-edit", "session-end"))
     hp.set_defaults(func=cmd_hook)
     return p
 
