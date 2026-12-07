@@ -6,6 +6,20 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.13.0](https://github.com/senrecep/yontu/compare/v0.12.0...v0.13.0) (2026-12-07)
+
+
+### Added
+
+* **site:** JSON-LD for yontu-english, llms.txt and plainer intro text ([9ed9b08](https://github.com/senrecep/yontu/commit/9ed9b0844ff998043167bf05a718ca631c2020bb))
+
+
+### Fixed
+
+* **fidelity:** compare flags a changed day inside a year (3 Mart 2024 -&gt; 4 Mart 2024) ([0a26ccd](https://github.com/senrecep/yontu/commit/0a26ccd589361039e66dfb4a7fb57790168b2350))
+* point package and registry homepages at the website ([34f65df](https://github.com/senrecep/yontu/commit/34f65dfc29180d54a334b22f488a05d959863753))
+* **site:** registry links name one server, sameAs keeps only pages for people ([66855df](https://github.com/senrecep/yontu/commit/66855dfb3195b49b562b1119c72da2f681a92374))
+
 ## [0.12.0](https://github.com/senrecep/yontu/compare/v0.11.0...v0.12.0) (2026-12-07)
 
 
