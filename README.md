@@ -35,7 +35,7 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
 | Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
 | MCP server | `yontu mcp`, stdio, hand-written JSON-RPC, no SDK |
-| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has a post-edit hook and a Stop hook. Both read the same seven hook formats; the Claude Code plugin sets up the post-edit one |
+| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has a post-edit hook and a Stop hook. Both read the same seven hook formats; the Claude Code plugin sets up both |
 
 ## Before and after
 
@@ -114,7 +114,7 @@ Other clients:
 | claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned | none |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
 
-For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit hook; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
+For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit and a Stop hook; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
 
 In claude.ai on the web, the skill is uploaded as a zip, and code execution must be on for the linter to run. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
 
@@ -139,7 +139,7 @@ Context cost: about 210 tokens always on for the full plugin before its MCP tool
 It does less than yontu. It has no autofix, no genre profiles (`--tur`), four registers (`docs`, `commit`, `blog`, `neutral`), no `--lang-report` or `--deep`, no SessionEnd hook, no MCP prompts, no slash commands and no Gemini CLI extension. Its MCP server has 6 tools; yontu's has 9. Spelling and grammar are left to Harper or LanguageTool.
 
 ```
-/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit hook
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit and Stop hooks
 pipx install yontu-english               # CLI and MCP server
 scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
 ```

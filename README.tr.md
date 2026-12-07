@@ -106,7 +106,7 @@ claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık
 | claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | planlandı | yok |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
 
-yontu-english için Claude Code'da düzenleme sonrası kancası olan `yontu-english` eklentisi var. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
+yontu-english için Claude Code'da düzenleme sonrası ve Stop kancası olan `yontu-english` eklentisi var. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Codex, Cursor, Gemini CLI, Copilot ve Antigravity için `hooks*.english.json` kanca dosyası var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
 
 ### Kurulum profilleri
 
@@ -127,7 +127,7 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lit
 yontu'dan daha az iş yapar. Otomatik düzeltme, tür profilleri (`--tur`), `--lang-report` ve `--deep` seçenekleri, oturum sonu kancası, MCP istemleri, Claude Code komutları ve Gemini CLI eklentisi yoktur. Dört register'ı vardır (`docs`, `commit`, `blog`, `neutral`). MCP sunucusunda 6 araç bulunur, yontu'da 9. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
 
 ```
-/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası kancası
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası ve Stop kancaları
 pipx install yontu-english               # CLI ve MCP sunucusu
 scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
 ```

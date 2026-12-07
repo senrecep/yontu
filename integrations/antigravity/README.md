@@ -18,7 +18,7 @@ Merge `mcp_config.json` into `~/.gemini/config/mcp_config.json` (global) or `<wo
 
 ## yontu-english
 
-For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. There is no English hook for this agent: yontu's hook here runs on Stop, and the English package has no Stop hook. See [yontu-english](../README.md#yontu-english).
+For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. For the hook, merge the `yontu-english` block of `hooks.english.json` into the same `hooks.json` and set its `"enabled": true`. It is a disabled Stop hook in block mode like yontu's below, but it reports only English sentences and reads `YONTU_ENGLISH_STOP_MODE`. With the stock rules every chatbot phrase in a reply is advisory, so it logs the findings to stderr and returns `decision: allow`. When both packages' Stop hooks run, one may return `decision: allow` while the other returns `decision: continue`; how Antigravity combines the two is not tested. See [yontu-english](../README.md#yontu-english).
 
 ## Hooks (opt-in)
 

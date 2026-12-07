@@ -15,7 +15,7 @@ scripts/install.sh --codex --apply    # links ~/.agents/skills/yontu
 
 ## yontu-english
 
-For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. No English hook file ships for it. To add one, copy `hooks.json` and run `yontu-english hook --format copilot --event post-edit` in place of the yontu command. See [yontu-english](../README.md#yontu-english).
+For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. For the hook, merge the `postToolUse` entry of `hooks.english.json` into the same hook file as yontu's, or save it as `yontu-english.json` next to `yontu.json`. It runs `yontu-english hook` after a tool call and reports only English sentences. There is no English `agentStop` hook, for the reason given under Hooks. See [yontu-english](../README.md#yontu-english).
 
 ## Hooks
 

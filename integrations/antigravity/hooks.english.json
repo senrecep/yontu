@@ -1,0 +1,8 @@
+{
+  "yontu-english": {
+    "enabled": false,
+    "Stop": [
+      { "type": "command", "command": "YONTU_ENGLISH_STOP_MODE=block yontu-english hook --format antigravity --event stop", "timeout": 15 }
+    ]
+  }
+}
