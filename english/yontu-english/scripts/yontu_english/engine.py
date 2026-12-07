@@ -190,17 +190,27 @@ def _lang(unit, en_doc=True):
     return unit["lang"]
 
 
+def _en_doc(units):
+    """An evidence-free sentence is only unknown in a mostly English text; in a Turkish one it stays tr."""
+    size = {"en": 0, "tr": 0}
+    for u in units:
+        if _lang(u) in size:
+            size[_lang(u)] += u["end"] - u["start"]
+    return size["en"] >= size["tr"]
+
+
+def english_spans(units):
+    """(start, end) of the lang_report units lint reads: en, and unknown in a mostly English text."""
+    en_doc = _en_doc(units)
+    return [(u["start"], u["end"]) for u in units if _lang(u, en_doc) in ("en", "unknown")]
+
+
 class Context(object):
     def __init__(self, text, register, config):
         self.raw = text
         self.mask = build_mask(text)
         self.units = lang_report(text)["spans"]
-        # an evidence-free sentence is only unknown in a mostly English text; in a Turkish one it stays tr
-        size = {"en": 0, "tr": 0}
-        for u in self.units:
-            if _lang(u) in size:
-                size[_lang(u)] += u["end"] - u["start"]
-        self.en_doc = size["en"] >= size["tr"]
+        self.en_doc = _en_doc(self.units)
         # rules see English and unknown sentences only: tr and mixed ones are blanked
         other = list(self.mask)
         blanked = [u for u in self.units if _lang(u, self.en_doc) in ("tr", "mixed")]

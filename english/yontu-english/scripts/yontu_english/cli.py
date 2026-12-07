@@ -1,7 +1,7 @@
 """Command line: yontu-english.
 
 Subcommands: lint, compare, stats, rules, explain, profiles, mcp (stdio MCP server),
-hook (agent post-edit hook: JSON on stdin, one JSON object on stdout).
+hook (agent post-edit and Stop hooks: JSON on stdin, one JSON object on stdout).
 
 Exit codes, as in yontu: 0 no error-level finding, 1 at least one error-level finding
 (lint never has one today: no English rule is an error), 2 usage, file or config error.

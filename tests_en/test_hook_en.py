@@ -1,4 +1,4 @@
-"""yontu-english post-edit hook: one sample payload per agent, the EAI-09 default, kill switches."""
+"""yontu-english hooks: one sample payload per agent, the EAI-09 default, kill switches, Stop."""
 import io
 import json
 import os
@@ -11,14 +11,16 @@ from unittest import mock
 
 from ortak_en import PKG, ROOT
 from yontu import hook as tr_hook
-from yontu_english import hook
+from yontu_english import engine, hook
+
+TR_LOG = tr_hook.log  # the real one, for the log prefix test
 
 CHATBOT = "The release notes are below.\n\nI hope this helps! Let me know if you need anything else.\n"
 INFO_ONLY = "The report delves into the intricate tapestry of local history in the valley.\n"
 CLEAN = "Run the tests before you open a pull request. The script prints one line per file.\n"
 TURKISH = "Toplantı yarın saat üçte başlayacak. Herkesin gelmesi gerekiyor, gündem uzun.\n"
 SWITCHES = ("YONTU_DISABLE", "YONTU_ENGLISH_DISABLE", "YONTU_ENGLISH_HOOK_LEVEL", "YONTU_HOOK_LEVEL",
-            "CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR")
+            "CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR", "YONTU_ENGLISH_STOP_MODE", "YONTU_STOP_MODE")
 
 
 class Base(unittest.TestCase):
@@ -89,6 +91,14 @@ class Formats(Base):
                                                   "args": {"path": self.doc}}), {})
         self.assertIn("EAI-09", tr_hook.log.call_args[0][0])  # yontu's post_edit_output logs it
 
+    def test_yontu_log_lines_carry_the_english_prefix(self):
+        err = io.StringIO()
+        with mock.patch.object(tr_hook, "log", TR_LOG), mock.patch("sys.stderr", err):
+            self.run_hook("hermes", {"cwd": self.tmp, "tool_name": "write_file", "args": {"path": self.doc}})
+        self.assertEqual(err.getvalue(), "")
+        msg = hook.log.call_args[0][0]
+        self.assertTrue(msg.startswith("yontu-english, doc.md: 1 finding."), msg)
+
 
 class Selection(Base):
     def test_quiet_files(self):
@@ -96,6 +106,18 @@ class Selection(Base):
                            ("code.py", CHATBOT)):
             self.assertEqual(self.claude(self.write(name, text)), {}, name)
         self.assertEqual(self.claude(os.path.join(self.tmp, "missing.md")), {})
+
+    def test_unknown_sentences_are_linted(self):
+        # lang_report labels this line unknown, not en; the engine lints it, so the hook must too
+        out = self.claude(self.write("list.md", "- As an AI language model.\n"))
+        self.assertIn("EAI-09", out["hookSpecificOutput"]["additionalContext"])
+
+    def test_size_budget_skips_and_keeps_going(self):
+        paths = [self.write("big1.md", CLEAN * 10), self.write("big2.md", CLEAN * 10), self.doc]
+        with mock.patch.object(hook, "MAX_TOTAL_BYTES", len(CLEAN) * 15):
+            out = self.run_hook("claude", {"cwd": self.tmp, "tool_name": "Write", "tool_input": {"paths": paths}})
+        self.assertIn("doc.md: 1 finding.", out["hookSpecificOutput"]["additionalContext"])
+        self.assertTrue(any("budget" in c[0][0] for c in hook.log.call_args_list))
 
     def test_turkish_spans_are_not_reported(self):
         path = self.write("mixed.md", TURKISH + "\n" + CHATBOT)
@@ -141,14 +163,89 @@ class Switches(Base):
             self.assertEqual(self.claude(nested), {}, name)
             os.remove(marker)
 
-    def test_stop_is_a_no_op(self):
-        out = self.run_hook("claude", {"cwd": self.tmp, "last_assistant_message": CHATBOT}, event="stop")
-        self.assertEqual(out, {})
-        self.assertIn("no stop hook", hook.log.call_args[0][0])
-
     def test_fails_open(self):
         self.assertEqual(json.loads(hook.run("claude", "post-edit", "{not json")), {})
         self.assertEqual(self.run_hook("claude", ["a list"]), {})
+
+
+REPLY = "The build passed on all three platforms. I hope this helps, and the logs are attached.\n"
+CAVEAT = "As an AI language model, I cannot browse. The page you sent is not in my context.\n"
+
+
+class Stop(Base):
+    def stop(self, fmt="claude", text=REPLY, **extra):
+        env = extra.pop("env", {})
+        payload = dict({"cwd": self.tmp, "last_assistant_message": text}, **extra)
+        return self.run_hook(fmt, payload, event="stop", **env)
+
+    def test_advisory_by_default(self):
+        out = self.stop()
+        self.assertEqual(set(out), {"systemMessage"})
+        self.assertIn("yontu-english, last reply: 1 finding.", out["systemMessage"])
+        self.assertIn("(EAI-09)", out["systemMessage"])
+
+    def test_eai09_in_a_reply_never_acts(self):
+        # a sign-off or a cutoff or AI-identity caveat is normal in a chat reply
+        for text in (REPLY, CAVEAT):
+            for mode in ("block", "context"):
+                with mock.patch.dict(os.environ, {"YONTU_ENGLISH_STOP_MODE": mode}):
+                    out = self.stop(text=text)
+                self.assertEqual(set(out), {"systemMessage"}, (text, mode))
+                self.assertIn("EAI-09", out["systemMessage"])
+
+    def test_advisory_list_matches_eai09(self):
+        # a new EAI-09 phrase must be sorted into ADVISORY or left strict on purpose
+        self.assertEqual("%B(?:" + "|".join(hook.ADVISORY) + ")%E", engine.rule_by_id("EAI-09").d["pattern"])
+
+    def test_strict_findings_act(self):
+        with mock.patch.object(hook, "ADVISORY", ()):
+            with mock.patch.dict(os.environ, {"YONTU_ENGLISH_STOP_MODE": "block"}):
+                out = self.stop(text=CAVEAT)
+                self.assertEqual(out["decision"], "block")
+                self.assertIn("EAI-09", out["reason"])
+                self.assertNotIn("decision", self.stop(text=CAVEAT, stop_hook_active=True))
+                self.assertEqual(self.stop("gemini", CAVEAT)["decision"], "deny")
+                self.assertEqual(self.stop("antigravity", CAVEAT)["decision"], "continue")
+            with mock.patch.dict(os.environ, {"YONTU_ENGLISH_STOP_MODE": "context"}):
+                out = self.stop(text=CAVEAT)
+            self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "Stop")
+            self.assertNotIn("decision", out)
+            self.assertNotIn("decision", self.stop(text=CAVEAT, env={"YONTU_STOP_MODE": "block"}))
+
+    def test_named_phrases_are_masked(self):
+        for text in ('Use "I hope this helps" as the test string. The rule should flag it.\n',
+                     "Use 'I hope this helps' as the test string. The rule should flag it.\n",
+                     "Use `I hope this helps` as the test string. The rule should flag it.\n",
+                     "I hope this helps -> delete it. That line was left by the model.\n"):
+            self.assertEqual(self.stop(text=text), {}, text)
+        # apostrophes in contractions do not open a quote
+        out = self.stop(text="I don't have the logs. I hope this helps, it's all I found.\n")
+        self.assertIn("EAI-09", out["systemMessage"])
+
+    def test_turkish_reply_is_left_to_yontu(self):
+        self.assertEqual(self.stop(text=TURKISH + "Umarım işine yarar.\n"), {})
+
+    def test_antigravity_always_decides(self):
+        self.assertEqual(self.stop("antigravity", CLEAN), {"decision": "allow"})
+        self.assertEqual(self.stop("antigravity"), {"decision": "allow"})  # advisory: logged only
+        self.assertIn("EAI-09", tr_hook.log.call_args[0][0])
+        self.assertEqual(json.loads(hook.run("antigravity", "stop", "{bad")), {"decision": "allow"})
+        self.assertEqual(json.loads(hook.run("claude", "stop", "{bad")), {})
+
+    def test_transcript_fallback(self):
+        path = self.write("t.jsonl", json.dumps({"type": "assistant", "message": {
+            "role": "assistant", "content": [{"type": "text", "text": REPLY}]}}) + "\n")
+        out = self.run_hook("claude", {"cwd": self.tmp, "transcript_path": path}, event="stop")
+        self.assertIn("EAI-09", out["systemMessage"])
+
+    def test_switches_and_limits(self):
+        for env in ({"YONTU_DISABLE": "1"}, {"YONTU_ENGLISH_DISABLE": "1"}):
+            self.assertEqual(self.stop(env=env), {}, env)
+        self.write(".yontu-english-ignore", "")
+        self.assertEqual(self.stop(), {})
+        os.remove(os.path.join(self.tmp, ".yontu-english-ignore"))
+        self.assertEqual(self.stop(text=REPLY * (hook.MAX_BYTES // len(REPLY) + 1)), {})
+        self.assertEqual(self.stop(text=CLEAN), {})
 
 
 class Cli(unittest.TestCase):
