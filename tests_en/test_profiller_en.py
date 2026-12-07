@@ -103,6 +103,9 @@ class Genres(unittest.TestCase):
     def test_lookup(self):
         reg = profiles_en.lookup("commit")  # a register first, not the commit genre
         self.assertEqual((reg["kind"], reg["genres"]), ("register", ["commit", "pr", "review"]))
+        for name in ("COMMIT", " Commit "):
+            self.assertEqual(profiles_en.lookup(name)["kind"], "register", name)
+        self.assertEqual(profiles_en.lookup("Docs")["id"], "docs")
         g = profiles_en.lookup("tutorial")
         self.assertEqual((g["kind"], g["id"], g["register"]), ("genre", "howto", "docs"))
         self.assertEqual(g["register_data"]["sentence_max"], 40)

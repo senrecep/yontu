@@ -228,6 +228,19 @@ class Stop(Base):
         out = self.stop(text="I don't have the logs. I hope this helps, it's all I found.\n")
         self.assertIn("EAI-09", out["systemMessage"])
 
+    def test_arrow_mask_stops_at_a_sentence_end(self):
+        # the left of x -> y is one phrase, not the sentences before it
+        for text in ("As an AI language model I cannot browse the page you sent. Map old -> new.\n",
+                     "I renamed it. As an AI language model I cannot browse. Map a -> b.\n"):
+            self.assertIn("EAI-09", self.stop(text=text)["systemMessage"], text)
+
+    def test_bare_sign_off_at_the_end(self):
+        # "I" counts as Turkish evidence, so these short sentences tie; they are still English
+        for text in ("The build now passes on Python 3.9. I hope this helps.\n",
+                     "I hope this helps! The build now passes.\n",
+                     "I updated the parser and added two tests. I hope this helps!\n"):
+            self.assertIn("EAI-09", self.stop(text=text)["systemMessage"], text)
+
     def test_config_genre_is_ignored(self):
         # a reply is linted as neutral with no genre, whatever genre the config sets for files
         self.write(".yontu-english.json", json.dumps({"genre": "chat"}))

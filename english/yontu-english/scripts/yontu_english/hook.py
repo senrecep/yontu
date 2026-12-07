@@ -54,10 +54,6 @@ HIGH_CONFIDENCE = ("EAI-09",)
 ADVISORY = ("i hope this helps", "as an ai language model", "as a (?:large )?language model",
             "as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)",
             "up to my last training update")
-# phrases a reply names rather than writes: 'x', ‘x’ and the left side of `x -> y`
-# ("x" is engine._quote_mask, `x` is code and masked by the engine)
-_MENTION = re.compile("(?<!\\w)'[^'\n]{1,80}'(?!\\w)|\u2018[^\u2019\n]{1,80}\u2019"
-                      "|[^\n:;,()\"\u201c\u201d]{1,60}?(?=[ \t]*(?:->|\u2192))")
 _ON = ("1", "true", "yes", "on")
 
 
@@ -159,9 +155,8 @@ def lint_reply(text, start_dir, level):
     cfg = dict(_config(start_dir))
     cfg.pop("genre", None)  # a reply is no file of the configured genre
     res = engine.lint(text, register="neutral", config=cfg)  # detection reads a reply as blog
-    named = engine._quote_mask(text)
-    for m in _MENTION.finditer(text):
-        named[m.start():m.end()] = [True] * (m.end() - m.start())
+    # named, not written: "x" and `x` (engine masks code), 'x', ‘x’ and the left of x -> y
+    named = [a or b for a, b in zip(engine._quote_mask(text), engine.mention_mask(text))]
     found = [f for f in res["findings"] if any(s <= f["start"] < e for s, e in en)
              and not any(named[f["start"]:f["end"]])]
     return select(found, level)

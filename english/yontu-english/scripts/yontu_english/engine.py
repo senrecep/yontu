@@ -177,6 +177,20 @@ def resolve_level(rule, reg, config, genre=None):
 # --- running -----------------------------------------------------------------
 
 _QUOTES = [re.compile(r"\"[^\"\n]{1,400}\""), re.compile(r"“[^”\n]{1,400}”")]  # small copy of tu.quote_mask
+# phrases a text names rather than writes: 'x', ‘x’ and the left side of `x -> y`
+# (it stops at a sentence end, so a real finding before it stays)
+_MENTION = re.compile("(?<!\\w)'[^'\n]{1,80}'(?!\\w)|\u2018[^\u2019\n]{1,80}\u2019"
+                      "|(?:[^\n:;,.!?()\"\u201c\u201d]|[.!?](?!\\s)){1,60}?(?=[ \t]*(?:->|\u2192))")
+
+
+_LIST_ITEM = re.compile(r"[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+
+
+def mention_mask(text):
+    mask = [False] * len(text)
+    for m in _MENTION.finditer(text):
+        mask[m.start():m.end()] = [True] * (m.end() - m.start())
+    return mask
 
 
 def _quote_mask(text):
@@ -189,9 +203,10 @@ def _quote_mask(text):
 
 def _lang(unit, en_doc=True):
     """A unit's language for this runner. yontu labels a sentence with no evidence at all
-    (a list item like "- **Speed:** good") tr by default; here it counts as unknown."""
+    (a list item like "- **Speed:** good") tr by default, and a tie ("I hope this helps.",
+    where "I" counts as Turkish) tr with confidence 0; here both count as unknown."""
     ev = unit.get("evidence") or {}
-    if en_doc and unit["lang"] == "tr" and not unit.get("confidence") and not ev.get("tr") and not ev.get("hard_tr"):
+    if en_doc and unit["lang"] == "tr" and not unit.get("confidence") and not ev.get("hard_tr"):
         return "unknown"
     return unit["lang"]
 
@@ -231,6 +246,7 @@ class Context(object):
         self.low = lang_en.en_lower(self.text)
         self.noquote = apply_mask(self.text, _quote_mask(self.text))
         self.noquote_low = lang_en.en_lower(self.noquote)
+        self.mentioned = mention_mask(self.text)
         self.register = register
         self.reg = profiles_en.register_data(register)
         self.genre_data = profiles_en.genre_data(genre)
@@ -270,12 +286,15 @@ def _fix_for(rule, ctx, start, end):
     """The fixes-table replacement, or None: the phrase must not be quoted ("x", 'x', or
     the left of x -> y), and a fix_clause_start key must open a clause."""
     key = lang_en.en_lower(ctx.raw[start:end])
-    if key not in rule.fixes or ctx.noquote[start:end] != ctx.text[start:end]:
+    if key not in rule.fixes or ctx.noquote[start:end] != ctx.text[start:end] or any(ctx.mentioned[start:end]):
         return None
     before, after = ctx.raw[:start].rstrip(), ctx.text[end:].lstrip()  # raw: code before it is no clause start
     if before[-1:] in ("'", "\u2018") or ctx.text[end:end + 1] in ("'", "\u2019") or after[:2] == "->" or after[:1] == "\u2192":
         return None
-    if key in rule.fix_clause_start and before and before[-1] not in ".!?;:":
+    ls = ctx.raw.rfind("\n", 0, start) + 1  # a paragraph or list item start opens a clause, a wrapped line does not
+    line, prev = ctx.raw[ls:start], ctx.raw[:ls].rstrip(" \t")
+    opens = _LIST_ITEM.fullmatch(line) or (not line.strip() and (not prev.strip() or prev.endswith("\n\n")))
+    if key in rule.fix_clause_start and before and before[-1] not in ".!?;:" and not opens:
         return None
     return _keep_case(ctx.raw[start:end], rule.fixes[key])
 
