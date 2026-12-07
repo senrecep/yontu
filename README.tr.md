@@ -33,7 +33,7 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
 | Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio, SDK'siz JSON-RPC |
-| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin bir düzenleme sonrası, bir de yanıt sonu kancası vardır. İkisi de yedi kanca biçimini okur; Claude Code eklentisi düzenleme sonrası kancasını kurar |
+| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin bir düzenleme sonrası, bir de yanıt sonu kancası vardır. İkisi de yedi kanca biçimini okur; Claude Code eklentisi ikisini de kurar |
 
 ## Önce ve sonra
 
@@ -106,7 +106,7 @@ claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık
 | claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | planlandı | yok |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
 
-yontu-english için Claude Code'da düzenleme sonrası ve Stop kancası olan `yontu-english` eklentisi var. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Codex, Cursor, Gemini CLI, Copilot ve Antigravity için `hooks*.english.json` kanca dosyası var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
+yontu-english için Claude Code'da düzenleme sonrası kancası, Stop kancası ve iki komutu olan `yontu-english` eklentisi var. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Codex, Cursor, Gemini CLI, Copilot ve Antigravity için `hooks*.english.json` kanca dosyası var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
 
 ### Kurulum profilleri
 
@@ -124,10 +124,10 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lit
 
 [yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki sohbet artıklarını, kalıplaşmış yapay zekâ ifadelerini, üslup kaymalarını ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
 
-yontu'dan daha az iş yapar. Otomatik düzeltme, tür profilleri (`--tur`), `--lang-report` ve `--deep` seçenekleri, oturum sonu kancası, MCP istemleri, Claude Code komutları ve Gemini CLI eklentisi yoktur. Dört register'ı vardır (`docs`, `commit`, `blog`, `neutral`). MCP sunucusunda 6 araç bulunur, yontu'da 9. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
+Dört register'ı (`docs`, `commit`, `blog`, `neutral`) ve bunların altında on türü (`--genre`) vardır. Dört uzun ifadeyi güvenle kısaltır (`--fix`). `--lang-report` seçeneği, `humanize` ve `tighten` MCP istemleri, `/yontu-english:humanize` ve `/yontu-english:lint` komutları da vardır. MCP sunucusunda yontu'daki gibi 9 araç bulunur. yontu'dan daha az iş yapar: `--deep` seçeneği, TDK denetimi, Gemini CLI eklentisi ve oturum sonu kancası yoktur. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
 
 ```
-/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası ve Stop kancaları
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, kancalar, komutlar
 pipx install yontu-english               # CLI ve MCP sunucusu
 scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
 ```

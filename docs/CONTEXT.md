@@ -32,19 +32,22 @@ Tokens are estimates: characters divided by 3.6, rounded up. Turkish text tokeni
 
 ## yontu-english
 
-The English package, measured the same way on 2026-12-05. Tool names are counted with the plugin's server prefix, `mcp__plugin_yontu-english_yontu-english__`; the count is the same if Claude Code rewrites the hyphens.
+The English package, measured the same way on 2026-12-07, after it gained genres, `fix_text`, `lang_report`, `get_profile`, prompts and slash commands. Tool names are counted with the plugin's server prefix, `mcp__plugin_yontu-english_yontu-english__`; the count is the same if Claude Code rewrites the hyphens.
 
 | Layer | Loads | Tokens |
 |---|---|---|
 | Skill name and description | always (skill listing) | 142 |
-| MCP instructions | always, when the server is on | 65 |
+| Slash commands `/yontu-english:humanize`, `/yontu-english:lint` | always (Claude Code listing) | 0 (`disable-model-invocation`) |
+| MCP instructions | always, when the server is on | 78 |
 | MCP tool names | always, with tool search (Claude Code) | 45 (3 tools) |
-| MCP tool schemas | always, in agents without tool search | 715 (3 tools) |
-| MCP tool schemas, `YONTU_ENGLISH_MCP_TOOLS=full` | same | 1,135 (6 tools) |
+| MCP tool schemas | always, in agents without tool search | 785 (3 tools) |
+| MCP tool schemas, `YONTU_ENGLISH_MCP_TOOLS=full` | same | 1,815 (9 tools) |
+| MCP prompts `humanize`, `tighten` | only when the user picks one | 236 |
 | Hook | only when it reports a finding | 0 |
-| SKILL.md body | when the skill triggers | 970 |
+| SKILL.md body | when the skill triggers | 1,277 |
+| Genre guidance | when the genre is known | 227 to 292 (`references/genres/<id>.md`, one genre) |
 
-`claude plugin details` for `yontu-english` (Claude Code 2.1.336): about 132 always on, skill about 870 on invoke, MCP not counted.
+`claude plugin details` for `yontu-english` (Claude Code 2.1.337): about 168 always on, of which about 130 is the skill and the rest the two commands; skill about 1.2k on invoke, MCP not counted. It counts the commands although `disable-model-invocation` keeps them out of the model's listing, as it does for yontu's.
 
 ## A typical task
 
