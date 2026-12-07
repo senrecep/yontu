@@ -246,6 +246,7 @@ jobs:
           unzip -Z1 yontu-english-skill.zip | grep -qx 'yontu-english/SKILL.md'
           unzip -Z1 yontu-english-skill.zip | grep -qx 'yontu-english/scripts/yontu/__init__.py'
           if unzip -Z1 yontu-english-skill.zip | grep -qE 'egg-info|__pycache__|\.pyc$'; then echo "unexpected files in skill zip"; exit 1; fi
+          if unzip -Z1 yontu-english-skill.zip | grep -q '^yontu-english/commands/'; then echo "plugin commands in skill zip"; exit 1; fi
           # the zip runs offline and carries the yontu of this commit
           z="$RUNNER_TEMP/zip"
           mkdir -p "$z"

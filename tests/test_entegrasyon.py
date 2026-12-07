@@ -216,7 +216,7 @@ class EnglishSkillZip(unittest.TestCase):
         self.assertIn("yontu-english/scripts/yontu/__init__.py", names)
         for bad in ("pyproject.toml", "CHANGELOG.md", "README.md", "server.json", "egg-info",
                     "__pycache__", ".pyc",
-                    "/dist/", "/build/"):
+                    "/dist/", "/build/", "/commands/"):
             self.assertFalse([n for n in names if bad in n], bad)
         env = dict(os.environ)
         env.pop("PYTHONPATH", None)
