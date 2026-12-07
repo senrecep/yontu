@@ -1,39 +1,63 @@
-"""Agent post-edit hook for English prose, on yontu's payload and reply helpers.
+"""Agent hooks for English prose, on yontu's payload and reply helpers.
 
     yontu-english hook --format claude|codex|cursor|gemini|antigravity|copilot|hermes
-                       --event post-edit
+                       --event post-edit|stop
 
 Reads the agent's hook payload from stdin and prints one JSON object (`{}` when there is
 nothing to report). It never fails the agent: errors go to stderr and the hook exits 0
-with `{}`. There is no Stop hook: `--event stop` prints `{}` and a note on stderr.
+with `{}` (`{"decision": "allow"}` for an Antigravity stop).
+
+post-edit lints the English sentences of the edited prose files. stop lints the English
+sentences of the last reply in the neutral register. Turkish replies are left to yontu's
+hook. Phrases the reply quotes ('x', "x", `x`) or names before `->` are not reported. A finding is
+strict when it is a HIGH_CONFIDENCE id and its match is not in ADVISORY. In a reply, every
+stock EAI-09 phrase is ADVISORY (a sign-off or a knowledge-cutoff or AI-identity caveat said
+to the user), so with the stock rules the stop hook only reports: `context` and `block` act
+on strict findings only, and only when the agent is not already continuing.
 
 Environment:
     YONTU_DISABLE=1, .yontu-ignore                  turn off yontu and yontu-english hooks
-    YONTU_ENGLISH_DISABLE=1, .yontu-english-ignore  turn off only this hook
+    YONTU_ENGLISH_DISABLE=1, .yontu-english-ignore  turn off only these hooks
     YONTU_ENGLISH_HOOK_LEVEL                        error (default) | warning | info
+    YONTU_ENGLISH_STOP_MODE                         advisory (default) | context | block
 """
+import contextlib
 import io
 import json
 import os
+import re
 import sys
 
 from yontu import lang_report
-from yontu.hook import base_dir, disabled, edited_paths, post_edit_output, read_only_tool
+from yontu.hook import (base_dir, disabled, edited_paths, post_edit_output, read_only_tool,
+                        stop_active, stop_output, stop_text)
 from yontu.textutil import nfc
 
 from . import engine
 
 FORMATS = ("claude", "codex", "cursor", "gemini", "antigravity", "copilot", "hermes")
 EVENTS = ("post-edit", "stop")
+STOP_MODES = ("advisory", "context", "block")
 TEXT_EXT = (".md", ".mdx", ".markdown", ".txt")
 IGNORE_FILE = ".yontu-english-ignore"
 MAX_BYTES = 512 * 1024
+MAX_TOTAL_BYTES = MAX_BYTES  # per post-edit call, across files, as in yontu: every hook times out at 15 s
 MAX_CONTEXT = 3000  # each hook keeps its own budget, also when yontu's hook runs too
 MAX_ITEMS = 10
 MAX_FILES = 5
 # Reported at any level and in any register, because it is wrong in every delivered text:
 # chatbot reply text such as "I hope this helps". EAI-09 drops to info in neutral.
 HIGH_CONFIDENCE = ("EAI-09",)
+# EAI-09's alternatives, all said to the user: a sign-off, an AI-identity caveat, a
+# knowledge-cutoff caveat. Wrong in a file, normal in a chat reply: the stop hook reports
+# them but never acts on them. test_hook_en checks this list against the rule's pattern.
+ADVISORY = ("i hope this helps", "as an ai language model", "as a (?:large )?language model",
+            "as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)",
+            "up to my last training update")
+# phrases a reply names rather than writes: 'x', ‘x’ and the left side of `x -> y`
+# ("x" is engine._quote_mask, `x` is code and masked by the engine)
+_MENTION = re.compile("(?<!\\w)'[^'\n]{1,80}'(?!\\w)|\u2018[^\u2019\n]{1,80}\u2019"
+                      "|[^\n:;,()\"\u201c\u201d]{1,60}?(?=[ \t]*(?:->|\u2192))")
 _ON = ("1", "true", "yes", "on")
 
 
@@ -60,6 +84,18 @@ def english_disabled(dirs):
 def hook_level():
     level = os.environ.get("YONTU_ENGLISH_HOOK_LEVEL", "error").strip().lower()
     return level if level in ("error", "warning", "info") else "error"
+
+
+def stop_mode():
+    mode = os.environ.get("YONTU_ENGLISH_STOP_MODE", "").strip().lower()
+    return mode if mode in STOP_MODES else "advisory"
+
+
+def stop_trigger(found):
+    """True when a reply finding is strict: a HIGH_CONFIDENCE id outside ADVISORY."""
+    advisory = re.compile("(?:%s)" % "|".join(ADVISORY))
+    return any(f["id"] in HIGH_CONFIDENCE and not advisory.fullmatch(" ".join(f["match"].lower().split()))
+               for f in found)
 
 
 def select(findings, level):
@@ -96,11 +132,36 @@ def lint_file(path, level):
     except (IOError, OSError, UnicodeDecodeError) as exc:
         log("cannot read: %s (%s)" % (path, exc))
         return None
-    en = [(u["start"], u["end"]) for u in lang_report(text)["spans"] if u["lang"] == "en"]
+    en = _english(text)
     if not en:
         return None
     res = engine.lint(text, config=_config(os.path.dirname(path)), filename=path)
     found = [f for f in res["findings"] if any(s <= f["start"] < e for s, e in en)]
+    return select(found, level)
+
+
+def _english(text):
+    """Spans the engine reads as English (en and unknown), or [] for a Turkish text: one with
+    Turkish evidence (hard Turkish, or a confident tr sentence) and no en sentence."""
+    units = lang_report(text)["spans"]
+    if not any(u["lang"] == "en" for u in units) and any(
+            (u.get("evidence") or {}).get("hard_tr") or (u["lang"] == "tr" and u.get("confidence"))
+            for u in units):
+        return []
+    return engine.english_spans(units)
+
+
+def lint_reply(text, start_dir, level):
+    """Findings in the English sentences of a reply, without the phrases it only names."""
+    en = _english(text)
+    if not en:
+        return []
+    res = engine.lint(text, register="neutral", config=_config(start_dir))  # detection reads a reply as blog
+    named = engine._quote_mask(text)
+    for m in _MENTION.finditer(text):
+        named[m.start():m.end()] = [True] * (m.end() - m.start())
+    found = [f for f in res["findings"] if any(s <= f["start"] < e for s, e in en)
+             and not any(named[f["start"]:f["end"]])]
     return select(found, level)
 
 
@@ -137,16 +198,43 @@ def _display(path, base):
     return path if rel.startswith("..") else rel
 
 
+def _relog(fn, *args):
+    """Call one of yontu's output shapers; a line it logs is logged again as yontu-english."""
+    buf = io.StringIO()
+    with contextlib.redirect_stderr(buf):
+        out = fn(*args)
+    if buf.getvalue():
+        log(re.sub(r"(?m)^yontu hook: ", "", buf.getvalue()).rstrip("\n"))
+    return out
+
+
 def handle(fmt, event, payload):
     """Pure function: payload dict in, output dict out."""
+    out = _handle(fmt, event, payload)
+    if fmt == "antigravity" and event == "stop" and "decision" not in out:
+        out = {"decision": "allow"}  # Antigravity requires a decision; anything but "continue" stops
+    return out
+
+
+def _handle(fmt, event, payload):
     if not isinstance(payload, dict):
         return {}
-    if event != "post-edit":
-        log("no %s hook in this version; nothing to do" % event)
-        return {}
-    if read_only_tool(payload):
-        return {}
     base = base_dir(payload)
+    level = hook_level()
+    if event == "stop":
+        dirs = [base, os.environ.get("CLAUDE_PROJECT_DIR")]
+        if disabled(dirs) or english_disabled(dirs):
+            return {}
+        text = nfc(stop_text(payload)).replace("\r\n", "\n")
+        if not text.strip() or len(text.encode("utf-8")) > MAX_BYTES:
+            return {}
+        found = lint_reply(text, base, level)
+        if not found:
+            return {}
+        return _relog(stop_output, fmt, report("last reply", found), stop_trigger(found),
+                      stop_active(payload), stop_mode())
+    if event != "post-edit" or read_only_tool(payload):
+        return {}
     paths = []
     for p in edited_paths(payload):
         full = os.path.normpath(p if os.path.isabs(p) else os.path.join(base, p))
@@ -156,13 +244,18 @@ def handle(fmt, event, payload):
     dirs = [base, os.environ.get("CLAUDE_PROJECT_DIR")] + [os.path.dirname(p) for p in paths]
     if not paths or disabled(dirs) or english_disabled(dirs):
         return {}
-    level = hook_level()
-    parts = []
+    parts, budget = [], MAX_TOTAL_BYTES
     for p in paths:
+        size = os.path.getsize(p) if os.path.isfile(p) else 0
+        size = size if size <= MAX_BYTES else 0  # lint_file skips it anyway
+        if size > budget:
+            log("over this call's size budget, skipped: %s" % p)
+            continue
+        budget -= size
         found = lint_file(p, level)
         if found:
             parts.append(report(_display(p, base), found))
-    return post_edit_output(fmt, payload, "\n".join(parts)[:MAX_CONTEXT] if parts else None)
+    return _relog(post_edit_output, fmt, payload, "\n".join(parts)[:MAX_CONTEXT] if parts else None)
 
 
 def run(fmt, event, data):
@@ -173,5 +266,5 @@ def run(fmt, event, data):
         out = handle(fmt, event, json.loads(data) if data.strip() else {})
     except Exception as exc:  # fail open
         log("internal error, skipped: %r" % (exc,))
-        out = {}
+        out = {"decision": "allow"} if (fmt, event) == ("antigravity", "stop") else {}
     return json.dumps(out, ensure_ascii=False)

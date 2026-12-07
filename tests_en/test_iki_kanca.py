@@ -1,6 +1,6 @@
 """Both plugins installed: the yontu and yontu-english PostToolUse hooks on one edit (plan 07
-step 5). Each hook runs as its plugin config starts it, with the payload on stdin. v0.1 has
-no English Stop hook, so only post-edit is tested."""
+step 5), and their Stop hooks on one reply. Each hook runs as its plugin config starts it,
+with the payload on stdin."""
 import io
 import json
 import os
@@ -25,8 +25,9 @@ def fixture(name):
         return fh.read()
 
 
-def _commands():
-    """The PostToolUse command of each plugin, from its own config, with the plugin root filled in."""
+def _commands(event="PostToolUse"):
+    """The command of each plugin for event, from its own config, with the plugin root filled in.
+    A plugin with no entry for the event gets its PostToolUse command with --event stop."""
     with io.open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as fh:
         plugins = dict((p["name"], p) for p in json.load(fh)["plugins"])
     with io.open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as fh:
@@ -34,9 +35,11 @@ def _commands():
     out = {}
     for name, hooks in (("yontu", tr), ("yontu-english", plugins["yontu-english"]["hooks"])):
         root = os.path.normpath(os.path.join(ROOT, plugins[name]["source"]))
-        cmd = hooks["PostToolUse"][0]["hooks"][0]
-        out[name] = [sys.executable if cmd["command"] == "python3" else cmd["command"], "-B"] + [
-            a.replace("${CLAUDE_PLUGIN_ROOT}", root) for a in cmd["args"]]
+        cmd = (hooks.get(event) or hooks["PostToolUse"])[0]["hooks"][0]
+        args = [a.replace("${CLAUDE_PLUGIN_ROOT}", root) for a in cmd["args"]]
+        if event == "Stop":
+            args[args.index("--event") + 1] = "stop"
+        out[name] = [sys.executable if cmd["command"] == "python3" else cmd["command"], "-B"] + args
     return out
 
 
@@ -60,13 +63,18 @@ class IkiKanca(unittest.TestCase):
         payload = json.dumps({"hook_event_name": "PostToolUse", "cwd": self.tmp, "tool_name": "Write",
                               "tool_input": {"paths": list(paths)}})
         out = {}
-        for name, cmd in self.cmds.items():
+        for name, res in self.run_all(self.cmds, payload).items():
+            out[name] = res["hookSpecificOutput"]["additionalContext"] if res else None
+        return out
+
+    def run_all(self, cmds, payload):
+        out = {}
+        for name, cmd in cmds.items():
             # bytes both ways: the hooks print UTF-8, whatever the parent's locale is
             p = subprocess.run(cmd, input=payload.encode("utf-8"), stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, env=self.env, cwd=self.tmp, timeout=60)
             self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
-            res = json.loads(p.stdout.decode("utf-8"))
-            out[name] = res["hookSpecificOutput"]["additionalContext"] if res else None
+            out[name] = json.loads(p.stdout.decode("utf-8"))
         return out
 
     def test_mixed_file_each_reports_its_own_lines(self):
@@ -88,6 +96,18 @@ class IkiKanca(unittest.TestCase):
         self.assertIsNone(en["yontu"])
         self.assertIn("EAI-09", en["yontu-english"])
 
+    def test_mixed_reply_each_reports_its_own_lines(self):
+        reply = fixture("tr-en-kanca.md")
+        got = self.run_all(_commands("Stop"), json.dumps({"hook_event_name": "Stop", "cwd": self.tmp,
+                                                          "last_assistant_message": reply}))
+        tr, en = got["yontu"]["systemMessage"], got["yontu-english"]["systemMessage"]
+        self.assertIn("BK-01", tr)
+        self.assertNotIn("EAI-09", tr)
+        self.assertIn("EAI-09", en)
+        self.assertNotIn("BK-01", en)
+        self.assertEqual(set(_LINE.findall(tr)), {"1"})
+        self.assertEqual(set(_LINE.findall(en)), {"3"})
+
     def test_context_budget(self):
         # five long files: each hook's per-file reports together run past MAX_CONTEXT, so
         # each message must come out cut to exactly the cap (shorter means the cap was not hit)
@@ -97,6 +117,7 @@ class IkiKanca(unittest.TestCase):
         for name, msg in got.items():
             self.assertEqual(len(msg), MAX_CONTEXT, name)
         self.assertLessEqual(sum(len(m) for m in got.values()), 2 * MAX_CONTEXT)
+
 
 if __name__ == "__main__":
     unittest.main()
