@@ -34,7 +34,7 @@ The MCP server lists 3 tools by default. Claude Code shows the model only listed
 
 ## yontu-english
 
-The `yontu-english` plugin is the English package from `english/yontu-english/`: the `yontu-english` skill, the `yontu-english` MCP server (`plugin:yontu-english:yontu-english` in `claude mcp list`) and one `PostToolUse` hook on `Write|Edit|MultiEdit`. It has no Stop hook and no slash commands. The server and the hook are declared in the marketplace entry itself, since the plugin has no `plugin.json`.
+The `yontu-english` plugin is the English package from `english/yontu-english/`: the `yontu-english` skill, the `yontu-english` MCP server (`plugin:yontu-english:yontu-english` in `claude mcp list`) a `PostToolUse` hook on `Write|Edit|MultiEdit` and a `Stop` hook on the last reply. It has no slash commands. The server and the hooks are declared in the marketplace entry itself, since the plugin has no `plugin.json`.
 
 ```
 /plugin install yontu-english@yontu
@@ -42,7 +42,7 @@ The `yontu-english` plugin is the English package from `english/yontu-english/`:
 
 Only an English release bumps the version of the marketplace entry, while the yontu engine inside the plugin follows `main`. Claude Code may use that version to decide whether a cached plugin needs an update (not tested here), so an install may keep its copy, and miss yontu fixes, until the next English release. Removing the plugin with `/plugin uninstall yontu-english@yontu` and installing it again should fetch the current `main`.
 
-It does not need `pip install yontu`: `english/yontu-english/scripts/yontu` links to `skills/yontu/scripts/yontu`, and Claude Code copies the link's target into its plugin cache. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`. The hook reports only chatbot residue (`EAI-09`) by default; `YONTU_ENGLISH_HOOK_LEVEL=info` widens it. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns off this hook alone, and `YONTU_DISABLE=1` or `.yontu-ignore` turns off both packages. The server lists 3 tools; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
+It does not need `pip install yontu`: `english/yontu-english/scripts/yontu` links to `skills/yontu/scripts/yontu`, and Claude Code copies the link's target into its plugin cache. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`. The hooks report only chatbot residue (`EAI-09`) by default; `YONTU_ENGLISH_HOOK_LEVEL=info` widens them. The Stop hook lints the English sentences of the last reply and shows them as a `systemMessage`; `YONTU_ENGLISH_STOP_MODE=context|block` exists, but with the stock rules every chatbot phrase in a reply is advisory, so it still only reports. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns off these hooks alone, and `YONTU_DISABLE=1` or `.yontu-ignore` turns off both packages. The server lists 3 tools; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
 
 ## Hooks without the plugin
 

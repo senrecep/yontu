@@ -18,7 +18,7 @@ Copy `mcp.json` to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global)
 
 ## yontu-english
 
-For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. No English hook file ships for it. To add one, copy `hooks.json` and run `yontu-english hook --format cursor --event post-edit` in place of the yontu command. See [yontu-english](../README.md#yontu-english).
+For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. For the hook, merge the `postToolUse` entry of `hooks.english.json` into the same `hooks.json` as yontu's. It runs `yontu-english hook` after an edit and reports only English sentences. There is no English stop hook, for the reason given under Hooks. See [yontu-english](../README.md#yontu-english).
 
 ## Hooks
 

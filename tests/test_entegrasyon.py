@@ -108,11 +108,41 @@ class Files(unittest.TestCase):
         self.assertEqual(entry["mcpServers"]["yontu-english"]["args"], [script, "mcp"])
         # an entry without plugin.json is the manifest: a hooks file path validates but never runs
         self.assertIsInstance(entry["hooks"], dict)
-        self.assertEqual(list(entry["hooks"]), ["PostToolUse"])
+        self.assertEqual(list(entry["hooks"]), ["PostToolUse", "Stop"])
         hook = entry["hooks"]["PostToolUse"][0]["hooks"][0]
         self.assertEqual(hook["args"], [script, "hook", "--format", "claude", "--event", "post-edit"])
+        stop = entry["hooks"]["Stop"][0]
+        self.assertNotIn("matcher", stop)
+        self.assertEqual(stop["hooks"][0]["args"], [script, "hook", "--format", "claude", "--event", "stop"])
         # the cached copy of the plugin finds yontu through this link
         self.assertTrue(os.path.isfile(os.path.join(EN, "scripts", "yontu", "__init__.py")))
+
+    def test_english_hook_files(self):
+        # each agent's English twin runs yontu-english only, so both can be merged side by side
+        twins = {"codex/hooks.english.json": ["PostToolUse", "Stop"],
+                 "gemini-cli/hooks.settings.english.json": ["AfterTool", "AfterAgent"],
+                 "cursor/hooks.english.json": ["postToolUse"],
+                 "copilot/hooks.english.json": ["postToolUse"]}
+        for name, events in twins.items():
+            with self.subTest(name=name):
+                data = load(os.path.join(ROOT, "integrations", name))
+                self.assertEqual(list(data["hooks"]), events)
+                flat = json.dumps(data)
+                self.assertIn("yontu-english hook", flat)
+                self.assertNotRegex(flat, r"(?<![-\w])yontu hook")
+                if "Stop" in events or "AfterAgent" in events:
+                    self.assertIn("--event stop", flat)
+                else:
+                    self.assertNotIn("--event stop", flat)
+        gemini = load(os.path.join(ROOT, "integrations", "gemini-cli", "hooks.settings.english.json"))
+        for blocks in gemini["hooks"].values():
+            for h in blocks[0]["hooks"]:
+                self.assertEqual(h["name"], "yontu-english")
+        anti = load(os.path.join(ROOT, "integrations", "antigravity", "hooks.english.json"))
+        self.assertEqual(list(anti), ["yontu-english"])
+        self.assertIs(anti["yontu-english"]["enabled"], False)
+        cmd = anti["yontu-english"]["Stop"][0]["command"]
+        self.assertEqual(cmd, "YONTU_ENGLISH_STOP_MODE=block yontu-english hook --format antigravity --event stop")
 
     def test_mcp_configs_start_the_server(self):
         found = {"yontu": 0, "yontu-english": 0}
@@ -319,7 +349,9 @@ class Install(unittest.TestCase):
         self.assertIn('python3 "' + os.path.join(self.home, ".claude", "skills", "yontu", "scripts", "yontu") + '" mcp', out)
         code, out, _ = self.sh("--skill=yontu-english", "--all", "--profile=full")
         self.assertEqual(code, 0, out)
-        for name in ("codex/config.english.toml", "gemini-cli/settings.english.json"):
+        for name in ("codex/config.english.toml", "gemini-cli/settings.english.json",
+                     "codex/hooks.english.json", "cursor/hooks.english.json",
+                     "gemini-cli/hooks.settings.english.json", "antigravity/hooks.english.json"):
             self.assertIn(name, out)
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "integrations", name)), name)
         self.assertEqual(os.listdir(self.home), [])

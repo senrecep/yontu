@@ -131,7 +131,11 @@ hook_config() {
 	if [ "$skill" = yontu-english ]; then
 		case "$1" in
 		claude) echo "none outside the plugin. /plugin install yontu-english@yontu brings the skill, hook and MCP server: use it instead of this skill folder, not with it" ;;
-		*) echo "none (yontu-english has a hook only in the Claude Code plugin)" ;;
+		codex) echo "codex/hooks.english.json (merge these events into ~/.codex/hooks.json)" ;;
+		cursor) echo "cursor/hooks.english.json (merge these events into ~/.cursor/hooks.json)" ;;
+		gemini) echo "gemini-cli/hooks.settings.english.json (merge these events into ~/.gemini/settings.json)" ;;
+		antigravity) echo "antigravity/hooks.english.json (merge this block into ~/.gemini/config/hooks.json, set enabled: true)" ;;
+		hermes) echo "none (Hermes has no feedback hook)" ;;
 		esac
 		return
 	fi

@@ -20,7 +20,7 @@ Tools appear under the server name `yontu`.
 
 ## yontu-english
 
-Append `config.english.toml` to the same file, or run `codex mcp add yontu-english -- yontu-english mcp`. The tools have the same names as yontu's (`lint_text`, `compare_texts`, `get_style_guide`) under the server name `yontu-english`. For the skill: `scripts/install.sh --skill yontu-english --codex --apply`. No English hook file ships for Codex. To add one, copy `hooks.json` and run `yontu-english hook --format codex --event post-edit` in place of the yontu command.
+Append `config.english.toml` to the same file, or run `codex mcp add yontu-english -- yontu-english mcp`. The tools have the same names as yontu's (`lint_text`, `compare_texts`, `get_style_guide`) under the server name `yontu-english`. For the skill: `scripts/install.sh --skill yontu-english --codex --apply`. For the hooks, merge the `PostToolUse` and `Stop` events of `hooks.english.json` into the same `hooks.json` as yontu's. They run `yontu-english hook`, report only English sentences and behave like yontu's hooks below. With the stock rules every chatbot phrase in a reply is advisory, so the English Stop hook only reports, even with `YONTU_ENGLISH_STOP_MODE=block`.
 
 ## Hooks
 

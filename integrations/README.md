@@ -38,7 +38,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 - Command: `yontu-english mcp` (`pipx install yontu-english`), or without an install `python3 /path/to/yontu/english/yontu-english/scripts/yontu_english mcp`. That folder holds a `scripts/yontu` link to `skills/yontu/scripts/yontu`, so no `yontu` install is needed either. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`.
 - Server name `yontu-english`. It lists `lint_text`, `compare_texts` and `get_style_guide`, the same names as yontu, so the agent must keep tools apart by server; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 6.
 - Files: `codex/config.english.toml`, `gemini-cli/settings.english.json`, `opencode/opencode.english.json`. For any other agent, copy its yontu MCP entry, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp`.
-- Hook: Claude Code post-edit only, through the `yontu-english` plugin. No Stop hook and no hook files for other agents.
+- Hooks: the `yontu-english` plugin runs a post-edit and a Stop hook in Claude Code. For other agents, merge these events into the agent's hook config next to yontu's: `codex/hooks.english.json` (post-edit, Stop), `gemini-cli/hooks.settings.english.json` (post-edit, AfterAgent), `cursor/hooks.english.json` and `copilot/hooks.english.json` (post-edit only), `antigravity/hooks.english.json` (Stop only, disabled). Hermes, OpenCode, Windsurf, Cline, Zed and Claude Desktop have no English hook.
 - Skill: `scripts/install.sh --skill yontu-english` or `npx skills add https://github.com/senrecep/yontu/tree/main/english/yontu-english` (a local clone path to that folder was tested; the GitHub URL form was not). Before the `.well-known/agent-skills/yontu-english` link existed, `npx skills add senrecep/yontu` offered only the yontu skill; what it offers now is not tested.
 
 ## Status per agent
@@ -46,14 +46,14 @@ The English package `yontu-english` installs the same way, with its own names. I
 | Agent | Skill | MCP | Hooks | yontu-english | Folder |
 |---|---|---|---|---|---|
 | Claude Code | verified | verified | verified (plugin) | verified (plugin, local marketplace) | [claude-code](claude-code/) |
-| Codex CLI | documented | config parsed by `codex mcp list` | output checked against the 0.142.0 schemas, not run in a session | documented (`config.english.toml`) | [codex](codex/) |
-| Cursor | documented | documented | `postToolUse` documented, tool names not tested yet | generic snippet | [cursor](cursor/) |
-| Gemini CLI | verified (extension) | verified (`gemini mcp list`) | fields read from the 0.58.0 source, not run in a session | MCP verified (`gemini mcp list`), no extension | [gemini-cli](gemini-cli/) |
-| Antigravity | documented | documented | Stop only, from the reference in `agy`, not run | generic snippet | [antigravity](antigravity/) |
+| Codex CLI | documented | config parsed by `codex mcp list` | output checked against the 0.142.0 schemas, not run in a session | documented (`config.english.toml`, `hooks.english.json`) | [codex](codex/) |
+| Cursor | documented | documented | `postToolUse` documented, tool names not tested yet | MCP generic snippet; `hooks.english.json` documented | [cursor](cursor/) |
+| Gemini CLI | verified (extension) | verified (`gemini mcp list`) | fields read from the 0.58.0 source, not run in a session | MCP verified (`gemini mcp list`), no extension; `hooks.settings.english.json` documented | [gemini-cli](gemini-cli/) |
+| Antigravity | documented | documented | Stop only, from the reference in `agy`, not run | MCP generic snippet; `hooks.english.json` documented, not run | [antigravity](antigravity/) |
 | Hermes | documented | documented | none (no feedback hook) | generic snippet | [hermes](hermes/) |
 | OpenCode | documented | verified (`opencode mcp list`) | none | documented (`opencode.english.json`) | [opencode](opencode/) |
 | Windsurf | documented | path not tested yet | none | generic snippet | [windsurf](windsurf/) |
-| GitHub Copilot | documented | standard VS Code shape | `postToolUse` documented, not tested | generic snippet | [copilot](copilot/) |
+| GitHub Copilot | documented | standard VS Code shape | `postToolUse` documented, not tested | MCP generic snippet; `hooks.english.json` documented | [copilot](copilot/) |
 | Cline | documented | documented | none | generic snippet | [cline](cline/) |
 | Zed | not tested yet | documented | none | generic snippet | [zed](zed/) |
 | claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | remote connector planned, not live | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
