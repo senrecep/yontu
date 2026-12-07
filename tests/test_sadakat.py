@@ -21,6 +21,12 @@ class TestAdded(unittest.TestCase):
         self.assertIn("SD-02", [f["id"] for f in res["findings"]])
         self.assertGreaterEqual(res["errors"], 1)
 
+    def test_changed_day_inside_a_year(self):
+        # "4" geçiyor ama "2024" içinde: yeni gün yine yeni tarihtir
+        res = fidelity.compare("Sürüm 3 Mart 2024'te çıktı.", "Sürüm 4 Mart 2024'te çıktı.")
+        self.assertIn(("SD-02", "error"), [(f["id"], f["level"]) for f in res["findings"]])
+        self.assertEqual(fidelity.compare("Sürüm 3 Mart 2024'te çıktı.", "Sürüm 3 Mart 2024'te yayımlandı.")["errors"], 0)
+
     def test_new_url(self):
         self.assertIn("https://ornek.com",
                       items("Belgeye bakın.", "Belgeye https://ornek.com adresinden bakın.", "SD-03"))
