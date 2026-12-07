@@ -32,7 +32,7 @@ Grammar and spelling are out of scope: articles, prepositions, agreement and ten
 
 ## Rule levels
 
-No English rule is an error. Rules in the `ai` layer are at most a warning, and no rule carries an autofix; the agent or the writer makes every change. Each rule carries an evidence label. A rule whose pattern has not been tested stays at info. A rule whose pattern a reviewed source confirms can reach warning; today one rule does, the check for chatbot reply text left in a document. The label that means "measured on our own benchmark" is given only after that benchmark exists and the rule passes it.
+No English rule is an error. Rules in the `ai` layer are at most a warning and are never fixed automatically. The only autofix is in the `density` layer: `yontu-english lint FILE --fix` (or the MCP tool `fix_text`) shortens four wordy phrases, "due to the fact that", "for the purpose of", "at this point in time", and "in order to" where it opens a clause. Before each fix it runs the fidelity gate on the sentence, which checks numbers, names, negation and modality, and skips the fix if anything changed. The agent or the writer makes every other change. Each rule carries an evidence label. A rule whose pattern has not been tested stays at info. A rule whose pattern a reviewed source confirms can reach warning; today one rule does, the check for chatbot reply text left in a document. The label that means "measured on our own benchmark" is given only after that benchmark exists and the rule passes it.
 
 ## How rules are measured
 

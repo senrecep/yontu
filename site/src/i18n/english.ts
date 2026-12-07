@@ -25,7 +25,7 @@ export const en = {
 
   checksTitle: 'What it checks',
   checksIntro:
-    'There are 29 rules in three layers. Each finding names its rule, its level and its evidence label. Every rule is info or warning; none is an error and none rewrites your text.',
+    'There are 29 rules in three layers. Each finding names its rule, its level and its evidence label. Every rule is info or warning; none is an error. Only four wordy phrases are ever rewritten, and only when you ask with --fix.',
   layers: [
     {
       tag: 'EAI-01 … EAI-17',

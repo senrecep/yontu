@@ -32,7 +32,7 @@ python3 -m unittest discover -s tests_en
 docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-All must stay green (Turkish suite 414 tests, English suite 194 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 414 tests, English suite 208 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
@@ -56,7 +56,7 @@ Each rule is a JSON object with a unique `id`, a `layer`, a `level` and an `evid
 
 Autofix only where the rule is deterministic and false positives are near zero. Never autofix a dictionary redirect. A rule rises above its ceiling only after calibration on human text (see [ROADMAP.md](ROADMAP.md)). `tests/test_kurallar.py` enforces these limits.
 
-English rules (`EAI-`, `EST-`, `EDN-` ids) use their own layers, with the same ceilings in `contracts/policy.json`. None is `error` and none carries a fix.
+English rules (`EAI-`, `EST-`, `EDN-` ids) use their own layers, with the same ceilings in `contracts/policy.json`. None is `error`. Only `density` rules may carry a `fixes` table (lowercased match to replacement; `fix_clause_start` keys are fixed only where they open a clause), and `engine.fix` skips any fix that fails `fidelity_en.compare` on its sentence. `tests_en/test_kurallar_en.py` checks every pair.
 
 | Layer | Limit |
 |---|---|
