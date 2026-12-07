@@ -12,7 +12,7 @@ yontu-english lint README.md
 yontu-english compare old.md new.md
 ```
 
-`pip install yontu-english` works too. It pulls in yontu 0.4.0 or later, which holds the shared hook and MCP code.
+`pip install yontu-english` works too. It pulls in yontu 0.12.0 or later, which holds the shared hook and MCP code.
 
 In Claude Code, the plugin brings the skill, the MCP server and the post-edit and Stop hooks, and it does not need pip. It can sit next to the yontu or yontu-lite plugin:
 
