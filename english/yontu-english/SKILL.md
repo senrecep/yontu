@@ -38,7 +38,7 @@ stock AI phrasing and wordy filler, and keep the register. Never change what the
 `PATH`). Type it in full each time; never set a shell variable. If none runs, follow the
 references by hand. Write temp files with your file tools in the working directory and
 delete them at the end. MCP only: `lint_text`, `compare_texts`, `get_style_guide` (topic =
-`docs`, `commit`, `blog`, a genre id, `ai-patterns` or `skill`; `neutral` has no guide);
+`docs`, `commit`, `blog`, `genres/ID` for a genre guide, `ai-patterns` or `skill`; `neutral` has no guide);
 `YONTU_ENGLISH_MCP_TOOLS=full` lists all 9 tools. The user can start a run with the MCP prompts
 `humanize` and `tighten` or the commands `/yontu-english:humanize` and `/yontu-english:lint`.
 
@@ -66,7 +66,8 @@ cues. Low confidence: `neutral`, which keeps the checks but lowers chatbot resid
 Genres, by register: `docs` has `reference` (default), `readme`, `howto`, `changelog`;
 `commit` has `commit` (default), `pr`, `review`; `blog` has `blog`; `neutral` has `email`
 and `chat`. `--genre` sets the register; with a `--register` that does not match it, lint
-stops.
+stops. A register set in `.yontu-english.json` wins over `--genre`: a genre of another
+register then falls back to that register's default.
 
 The linter checks English sentences only. Turkish and mixed sentences in the same file are
 left to yontu, so a mixed document needs both skills, each on its own sentences.
