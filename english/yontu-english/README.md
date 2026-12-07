@@ -2,7 +2,7 @@
 
 <!-- mcp-name: io.github.senrecep/yontu-english -->
 
-yontu-english checks English prose offline for chatbot residue, stock AI phrasing, style drift and wordy phrases. Each finding names its rule, its level and its evidence, and a fidelity gate checks that a rewrite keeps the numbers, dates, names, negation and modality of the original. It is the English sibling of [yontu](https://github.com/senrecep/yontu), which does the same for Turkish. Standard library only, Python 3.9+, no network.
+yontu-english checks English prose offline for chatbot residue, stock AI phrasing, style drift and wordy phrases. Each finding names its rule, its level and its evidence, and a fidelity gate checks that a rewrite keeps the numbers, dates, names, negation and modality of the original. It is the English sibling of [yontu](https://github.com/senrecep/yontu), which does the same for Turkish. Overview page: <https://senrecep.github.io/yontu/english/>. Standard library only, Python 3.9+, no network.
 
 ## Install
 
