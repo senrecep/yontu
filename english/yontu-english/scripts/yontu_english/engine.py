@@ -45,6 +45,8 @@ class Rule(object):
         self.scope = d.get("scope", "span" if self.kind == "regex" else "doc")
         self.regex = re.compile(lang_en.expand(d["pattern"]), re.M) if "pattern" in d else None
         self.excl = re.compile(lang_en.expand(d["exclude"]), re.M) if d.get("exclude") else None
+        self.fixes = d.get("fixes") or {}
+        self.fix_clause_start = set(d.get("fix_clause_start") or ())
 
     def get(self, key, default=None):
         return self.d.get(key, default)
@@ -255,11 +257,34 @@ def _source_text(ctx, rule):
     return ctx.text if rule.case == "exact" else ctx.low
 
 
+def _keep_case(match, repl):
+    """Carry the match's case over to the replacement: ALL CAPS, Capitalised or as is."""
+    if match.isupper() and sum(c.isalpha() for c in match) > 1:
+        return repl.upper()
+    if match[:1].isupper():
+        return repl[:1].upper() + repl[1:]
+    return repl
+
+
+def _fix_for(rule, ctx, start, end):
+    """The fixes-table replacement, or None: the phrase must not be quoted ("x", 'x', or
+    the left of x -> y), and a fix_clause_start key must open a clause."""
+    key = lang_en.en_lower(ctx.raw[start:end])
+    if key not in rule.fixes or ctx.noquote[start:end] != ctx.text[start:end]:
+        return None
+    before, after = ctx.text[:start].rstrip(), ctx.text[end:].lstrip()
+    if before[-1:] in ("'", "\u2018") or ctx.text[end:end + 1] in ("'", "\u2019") or after[:2] == "->" or after[:1] == "\u2192":
+        return None
+    if key in rule.fix_clause_start and before and before[-1] not in ".!?;:":
+        return None
+    return _keep_case(ctx.raw[start:end], rule.fixes[key])
+
+
 def _make(rule, ctx, start, end, **kw):
     f = {
         "id": rule.id, "layer": rule.layer, "start": start, "end": end,
         "match": ctx.raw[start:end], "message": rule.get("message", ""),
-        "suggestion": rule.get("suggestion"), "fix": None,
+        "suggestion": rule.get("suggestion"), "fix": _fix_for(rule, ctx, start, end) if rule.fixes else None,
         "evidence": rule.evidence, "source": rule.get("source"),
         "family": rule.get("family"),
     }
@@ -405,6 +430,8 @@ def lint(text, register=None, config=None, filename=None, genre=None):
         for f in _run_rule(rule, ctx):
             # in a sentence that may not be English, ai and style drop to info
             unsure = f["layer"] in ("ai", "style") and any(s <= f["start"] < e for s, e in unknown)
+            if f["fix"] is not None and any(s <= f["start"] < e for s, e in unknown):
+                f["fix"] = None  # fix only sentences known to be English
             f["level"] = LEVEL_NAMES[1 if unsure else lvl]
             f["line"], f["col"] = idx.pos(f["start"])
             if not _disabled(f, blocks, nextline):
@@ -416,3 +443,33 @@ def lint(text, register=None, config=None, filename=None, genre=None):
             f["start"], f["end"] = _orig_offset(f["start"], crs), _orig_offset(f["end"], crs)
     return {"register": register, "genre": genre, "detected_by": detected_by,
             "words": ctx.nwords, "sentences": len(ctx.sentences), "findings": out}
+
+
+def fix(text, register=None, config=None, filename=None, genre=None):
+    """Apply the density fixes tables once. Returns (fixed, skipped); skipped is a list of
+    {"id", "match", "reason"}. A fix whose sentence fails fidelity_en.compare (numbers,
+    names, negation, modality) is skipped; so is the whole result if the document fails it."""
+    from . import fidelity_en
+    text = nfc(text)
+    res = lint(text, register, config, filename, genre)
+    edits = sorted((f for f in res["findings"] if f["layer"] == "density" and f["fix"] is not None),
+                   key=lambda f: f["start"], reverse=True)
+    units = [(u["start"], u["end"]) for u in lang_report(text)["spans"]]
+    out, skipped, last = text, [], len(text) + 1
+    shift = {}  # sentence start -> length change of the fixes already made in it
+    for f in edits:
+        if f["end"] > last:
+            continue
+        s, e = next(((a, b) for a, b in units if a <= f["start"] < b), (f["start"], f["end"]))
+        e += shift.get(s, 0)
+        before = out[s:e]
+        after = out[s:f["start"]] + f["fix"] + out[f["end"]:e]
+        if fidelity_en.compare(before, after)["findings"]:
+            skipped.append({"id": f["id"], "match": f["match"], "reason": "fidelity"})
+            continue
+        out = out[:f["start"]] + f["fix"] + out[f["end"]:]
+        shift[s] = shift.get(s, 0) + len(f["fix"]) - (f["end"] - f["start"])
+        last = f["start"]
+    if out != text and fidelity_en.compare(text, out)["findings"]:
+        return text, skipped + [{"id": None, "match": None, "reason": "document fidelity"}]
+    return out, skipped

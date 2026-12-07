@@ -101,6 +101,12 @@ class Formats(Base):
 
 
 class Selection(Base):
+    def test_item_shows_the_fix(self):
+        f = {"line": 3, "match": "due to the fact that", "message": "Wordy", "id": "EDN-02",
+             "suggestion": "because", "fix": "because"}
+        self.assertTrue(hook._item(f).endswith("(EDN-02) -> because"))
+        self.assertTrue(hook._item(dict(f, fix=None)).endswith("Suggestion: because"))
+
     def test_quiet_files(self):
         for name, text in (("tr.md", TURKISH), ("clean.md", CLEAN), ("info.md", INFO_ONLY),
                            ("code.py", CHATBOT)):

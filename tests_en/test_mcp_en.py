@@ -12,8 +12,9 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 ENV.pop("PYTHONPATH", None)
 ENV.pop("YONTU_ENGLISH_MCP_TOOLS", None)
 TOOLS = {"lint_text", "compare_texts", "get_style_guide"}
-TOOLS_FULL = TOOLS | {"explain_rule", "list_profiles", "get_profile", "text_stats", "lang_report"}
+TOOLS_FULL = TOOLS | {"explain_rule", "list_profiles", "get_profile", "text_stats", "lang_report", "fix_text"}
 TEXT = "I hope this helps! Let me know if you need anything else."
+FIX_TEXT = "The job failed due to the fact that the disk was full. We cache it in order to save time."
 
 
 def session(messages, env=None):
@@ -58,7 +59,7 @@ class Session(unittest.TestCase):
             call(19, "get_style_guide", {"topic": "howto"}),
             call(20, "lint_text", {"text": TEXT, "genre": "chat"}),
             call(21, "lint_text", {"text": TEXT, "genre": "nope"}),
-            req(17, "tools/call", {"name": "fix_text", "arguments": {"text": TEXT}}),
+            req(17, "tools/call", {"name": "spell_check", "arguments": {"text": TEXT}}),
             req(18, "nope"),
         ])
 
@@ -119,7 +120,7 @@ class Session(unittest.TestCase):
             self.assertIn(part, res["content"][0]["text"], mid)
 
     def test_protocol_errors(self):
-        self.assertEqual(self.r[17]["error"]["code"], -32602)  # no fix_text in English
+        self.assertEqual(self.r[17]["error"]["code"], -32602)  # an unknown tool
         self.assertEqual(self.r[18]["error"]["code"], -32601)
 
     def test_full_tool_list(self):
@@ -134,13 +135,25 @@ class Session(unittest.TestCase):
         r = session(init() + [call(1, "explain_rule", {"id": "EAI-09"}), call(2, "list_profiles"),
                               call(3, "text_stats", {"text": TEXT}),
                               call(4, "lang_report", {"text": TEXT}),
-                              call(5, "get_profile", {"id": "pull-request"})])
+                              call(5, "get_profile", {"id": "pull-request"}),
+                              call(6, "fix_text", {"text": FIX_TEXT, "register": "docs"})])
         self.assertEqual(r[1]["result"]["structuredContent"]["id"], "EAI-09")
         self.assertIn("docs", r[2]["result"]["structuredContent"]["registers"])
         self.assertIn("howto", r[2]["result"]["structuredContent"]["genres"])
         self.assertEqual(r[5]["result"]["structuredContent"]["register_data"]["name"], "Commit message")
         self.assertEqual(r[3]["result"]["structuredContent"]["sentences"], 2)
         self.assertTrue(r[4]["result"]["structuredContent"]["spans"])
+        res = r[6]["result"]["structuredContent"]
+        self.assertEqual(res["text"], FIX_TEXT.replace("due to the fact that", "because"))
+        self.assertTrue(res["changed"])
+        self.assertEqual([(f["id"], f["match"]) for f in res["remaining"]], [("EDN-01", "in order to")])
+        self.assertEqual((res["counts"]["info"], res["skipped"]), (1, []))
+
+    def test_fix_changed_is_against_nfc(self):
+        nfd = "The cafe\u0301 is closed. It stays closed for the rest of the summer season."
+        res = mcp.t_fix({"text": nfd})
+        self.assertEqual(res["text"], nfd.replace("e\u0301", "\u00e9"))
+        self.assertFalse(res["changed"])
 
 
 class InProcess(unittest.TestCase):

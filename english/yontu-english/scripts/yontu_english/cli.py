@@ -88,18 +88,43 @@ def _finding_line(name, f):
     line = "%s:%d:%d: %s %s [%s] %s" % (name, f["line"], f["col"], f["level"], f["id"], f["layer"], f["message"])
     if f.get("match") and f.get("scope") != "doc" and len(f["match"]) <= 60:
         line += " \"%s\"" % f["match"].replace("\n", " ")
-    if f.get("suggestion"):
-        line += " -> %s" % f["suggestion"]
+    hint = f.get("fix") if f.get("fix") is not None else f.get("suggestion")
+    if hint:
+        line += " -> %s" % hint
     return line
 
 
+def _fixable(res):
+    return [f for f in res["findings"] if f["layer"] == "density" and f["fix"] is not None]
+
+
 def cmd_lint(args):
+    if args.write and not args.fix:
+        raise UsageError("--write works only with --fix")
+    if args.lang_report and args.fix:
+        raise UsageError("--lang-report cannot be used with --fix")
     if args.lang_report and args.format != "json":
         raise UsageError("--lang-report works only with --format json")
+    if args.write and args.file == "-":
+        raise UsageError("--write cannot be used with standard input")
     text = _read(args.file)
     cfg = _config(args, args.file)
     layers = _layers(args.layer)
     name = "<stdin>" if args.file == "-" else args.file
+    if args.fix:
+        fixed, _ = engine.fix(text, args.register, cfg, filename=name, genre=args.genre)
+        if not args.write:
+            sys.stdout.write(fixed)
+            return 0
+        if fixed != nfc(text):
+            with io.open(args.file, "w", encoding="utf-8", newline="") as fh:
+                fh.write(fixed)
+        before = engine.lint(text, args.register, cfg, filename=name, genre=args.genre)
+        after = engine.lint(fixed, args.register, cfg, filename=name, genre=args.genre)
+        left = [f for f in after["findings"] if f["layer"] == "density"]
+        sys.stderr.write("%s: fixed %d, %d density findings left\n" % (
+            name, len(_fixable(before)) - len(_fixable(after)), len(left)))
+        return 0
     res = engine.lint(text, args.register, cfg, filename=name, genre=args.genre)
     if res["words"] == 0 and text.strip():  # as mcp.t_lint
         res["note"] = engine.NOT_LINTED
@@ -257,6 +282,9 @@ def build_parser():
     lp.add_argument("--min-level", choices=LEVELS, default="info")
     lp.add_argument("--enable", action="append", help="turn on an off-by-default rule (id or tag)")
     lp.add_argument("--config", help="path of " + engine.CONFIG_NAME)
+    lp.add_argument("--fix", action="store_true",
+                    help="print the text with the safe density fixes applied (see SKILL.md)")
+    lp.add_argument("--write", action="store_true", help="with --fix: write the fixed text back to FILE")
     lp.add_argument("--lang-report", action="store_true",
                     help="add yontu's raw sentence language report to the JSON output")
     lp.set_defaults(func=cmd_lint)
