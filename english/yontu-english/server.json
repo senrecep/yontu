@@ -3,6 +3,7 @@
   "name": "io.github.senrecep/yontu-english",
   "title": "yontu-english",
   "description": "English writing checks: AI tells, style and wordy phrasing, offline.",
+  "websiteUrl": "https://senrecep.github.io/yontu/english/",
   "repository": {
     "url": "https://github.com/senrecep/yontu",
     "source": "github"

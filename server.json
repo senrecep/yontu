@@ -3,6 +3,7 @@
   "name": "io.github.senrecep/yontu",
   "title": "yontu",
   "description": "Yalnızca Türkçe metin denetimi: TDK kuralları, yapay zekâ izleri, metin türüne göre üslup.",
+  "websiteUrl": "https://senrecep.github.io/yontu/",
   "repository": {
     "url": "https://github.com/senrecep/yontu",
     "source": "github"
