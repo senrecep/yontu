@@ -20,7 +20,7 @@ Tools appear under the server name `yontu`.
 
 ## yontu-english
 
-Append `config.english.toml` to the same file, or run `codex mcp add yontu-english -- yontu-english mcp`. The tools have the same names as yontu's (`lint_text`, `compare_texts`, `get_style_guide`) under the server name `yontu-english`. For the skill: `scripts/install.sh --skill yontu-english --codex --apply`. There is no English hook for Codex.
+Append `config.english.toml` to the same file, or run `codex mcp add yontu-english -- yontu-english mcp`. The tools have the same names as yontu's (`lint_text`, `compare_texts`, `get_style_guide`) under the server name `yontu-english`. For the skill: `scripts/install.sh --skill yontu-english --codex --apply`. No English hook file ships for Codex. To add one, copy `hooks.json` and run `yontu-english hook --format codex --event post-edit` in place of the yontu command.
 
 ## Hooks
 

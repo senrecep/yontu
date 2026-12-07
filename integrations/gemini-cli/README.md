@@ -10,7 +10,7 @@ gemini extensions install https://github.com/senrecep/yontu
 
 Local checkout: `gemini extensions link /path/to/yontu`. The extension loads `skills/yontu` and starts the MCP server with `python3`, so nothing else needs to be on PATH.
 
-The extension also contains the Claude Code `hooks/hooks.json`. Gemini CLI skips its `PostToolUse` and `Stop` entries as unknown event names. `SessionEnd` is a Gemini event name too, so that entry may load; this was not tested. The install prompt still says the extension has hooks.
+The extension also contains the Claude Code `hooks/hooks.json`. Gemini CLI skips its `PostToolUse` and `Stop` entries as unknown event names. `SessionEnd` is a Gemini event name too, so that entry may load, but its arguments use `${CLAUDE_PLUGIN_ROOT}`, which Gemini CLI is not known to expand; this was not tested. The install prompt still says the extension has hooks.
 
 ## Skill only
 
@@ -28,7 +28,7 @@ Gemini CLI starts no MCP server, user-level ones included, in a folder you have 
 
 ## yontu-english
 
-The English package has no Gemini CLI extension. `gemini extensions install` takes a repository or a local path and reads `gemini-extension.json` at its root, with no option for a subfolder (checked with `gemini extensions install --help`, Gemini CLI 0.68.0, 2026-12-05), so the root extension stays Turkish only. Add the MCP server by hand: merge `settings.english.json` into the same settings file, or run `gemini mcp add -s user yontu-english yontu-english mcp`. Install the command with `pipx install yontu-english`. For the skill, use `scripts/install.sh --skill yontu-english --gemini --apply`. There is no English hook for Gemini CLI.
+The English package has no Gemini CLI extension. `gemini extensions install` takes a repository or a local path and reads `gemini-extension.json` at its root, with no option for a subfolder (checked with `gemini extensions install --help`, Gemini CLI 0.68.0, 2026-12-05), so the root extension stays Turkish only. Add the MCP server by hand: merge `settings.english.json` into the same settings file, or run `gemini mcp add -s user yontu-english yontu-english mcp`. Install the command with `pipx install yontu-english`. For the skill, use `scripts/install.sh --skill yontu-english --gemini --apply`. No English hook file ships for Gemini CLI. To add one, copy `hooks.settings.json` and run `yontu-english hook --format gemini --event post-edit` in place of the yontu command.
 
 ## Hooks (opt-in)
 
