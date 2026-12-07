@@ -23,10 +23,13 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.hook.edited_paths` | `(payload)` | 0.2.0 |
 | `yontu.hook.disabled` | `(dirs)` | 0.2.0 |
 | `yontu.hook.post_edit_output` | `(fmt, payload, msg)` | 0.2.0 |
+| `yontu.hook.stop_text` | `(payload)` | 0.1.0 |
+| `yontu.hook.stop_active` | `(payload)` | 0.1.0 |
+| `yontu.hook.stop_output` | `(fmt, msg, trigger, active, mode)` | 0.1.0 |
 
 "Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
 
-`yontu.mcp.Server` and `serve` carry the JSON-RPC transport: a package passes its own `handlers` (tool name to a function of the arguments dict; a `ValueError` becomes a tool result with `isError`), `tools` (a function of `mode`: `None` returns the default set, `"full"` returns every schema), `prompts` (`[]`: only yontu's own prompts have text, and a server with no prompts does not advertise the capability) and `info` (`name`, `title`, `version`, `instructions`). The `yontu.hook` names read an agent's hook payload, check the shared kill switches (`YONTU_DISABLE`, `.yontu-ignore`) and shape the post-edit reply per agent; none of them holds Turkish text.
+`yontu.mcp.Server` and `serve` carry the JSON-RPC transport: a package passes its own `handlers` (tool name to a function of the arguments dict; a `ValueError` becomes a tool result with `isError`), `tools` (a function of `mode`: `None` returns the default set, `"full"` returns every schema), `prompts` (`[]`: only yontu's own prompts have text, and a server with no prompts does not advertise the capability) and `info` (`name`, `title`, `version`, `instructions`). The `yontu.hook` names read an agent's hook payload, check the shared kill switches (`YONTU_DISABLE`, `.yontu-ignore`) and shape the post-edit and Stop replies per agent; none of them holds Turkish text. `stop_text` reads the last reply from any agent's field, or else from the transcript. `stop_active` is true when the agent is already continuing. `stop_output` takes `mode` as `advisory`, `context` or `block`, acts only when `trigger and not active`, and returns `{}` when `msg` is None. For Antigravity it returns `{}` when it does not act, so the caller must put `{"decision": "allow"}` in its place.
 
 `yontu.lang_report` returns the report described in [docs/lang-report.md](../docs/lang-report.md); `tests/test_lang_report.py` checks it. Other packages read the language of a sentence only through that report.
 
@@ -65,7 +68,7 @@ Every name a user or an agent sees, per package. The two packages never share on
 | Disable comment | `yontu-disable` family | `yontu-english-disable` family |
 | Hook kill switch | `YONTU_DISABLE`, `.yontu-ignore` | `YONTU_DISABLE` and `.yontu-ignore` turn off both packages; `YONTU_ENGLISH_DISABLE` and `.yontu-english-ignore` turn off only yontu-english |
 | Hook level | `YONTU_HOOK_LEVEL` | `YONTU_ENGLISH_HOOK_LEVEL` |
-| Stop mode | `YONTU_STOP_MODE` | none: yontu-english has no Stop hook |
+| Stop mode | `YONTU_STOP_MODE` | `YONTU_ENGLISH_STOP_MODE` |
 | Release tag | `vX.Y.Z` | `yontu-english-vX.Y.Z` |
 | Skill zip | `yontu-skill.zip` | `yontu-english-skill.zip` |
 | Claude Code plugin | `yontu`, `yontu-lite` | `yontu-english` |
