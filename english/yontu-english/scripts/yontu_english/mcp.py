@@ -4,8 +4,8 @@
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
 YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, get_profile, text_stats,
-lang_report and fix_text; tools/call accepts all nine either way. No prompts. Each tool calls the package API;
-nothing here re-implements linting.
+lang_report and fix_text; tools/call accepts all nine either way. Prompts: humanize and tighten.
+Each tool calls the package API; nothing here re-implements linting.
 """
 import io
 import os
@@ -27,7 +27,8 @@ MATCH_MAX = 120
 INSTRUCTIONS = (
     "yontu-english checks English prose offline for AI-writing patterns and style. English only; "
     "for Turkish spans use the yontu server. Call lint_text before a rewrite and "
-    "compare_texts(old, new) after it. No grammar or spelling checks.")
+    "compare_texts(old, new) after it. The humanize and tighten prompts run that loop. "
+    "No grammar or spelling checks.")
 
 _RO = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
        "openWorldHint": False}
@@ -254,9 +255,69 @@ HANDLERS = {"lint_text": t_lint, "compare_texts": t_compare, "text_stats": t_sta
             "lang_report": t_lang, "fix_text": t_fix}
 
 
+# --- prompts ---------------------------------------------------------------------------
+
+def _prompt_args(text_desc):
+    return [{"name": "text", "description": text_desc, "required": True},
+            {"name": "register", "description": "Register: %s." % ", ".join(sorted(profiles_en.registers())),
+             "required": False},
+            {"name": "genre", "description": "Genre id or alias, e.g. howto, pr, email.", "required": False}]
+
+
+PROMPTS = [
+    {"name": "humanize", "title": "Humanize",
+     "description": "Rewrite English text so it reads as written by a person for its reader, "
+                    "then check it with yontu-english.",
+     "arguments": _prompt_args("English text.")},
+    {"name": "tighten", "title": "Tighten",
+     "description": "Make an English text shorter and plainer without losing content.",
+     "arguments": _prompt_args("English text.")},
+]
+
+
+def prompt_text(name, args):
+    """The user message of one prompt. ValueError (-32602 over MCP) for a missing text or an
+    unknown or conflicting register or genre; KeyError for an unknown name."""
+    text = args.get("text")
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("missing argument: text")
+    if name == "humanize":
+        head = [
+            "Rewrite the English text below so it reads as written by a person for its real reader.",
+            "Keep every fact, number, date, name, negation, modality and hedge; add nothing.",
+            "Call lint_text, fix only what the ai and style findings and the guide point to, then "
+            "call compare_texts(old=original, new=final) and revert anything reported as error.",
+            "Return only the final text.",
+        ]
+    elif name == "tighten":
+        head = [
+            "Make the English text below shorter and plainer without dropping any content.",
+            "Call lint_text with layers [\"density\", \"style\"]; the findings are suggestions.",
+            "Shorten, then call compare_texts(old=original, new=final) and revert anything reported "
+            "as error.",
+            "Return only the final text.",
+        ]
+    else:
+        raise KeyError(name)
+    reg, genre, _ = profiles_en.resolve(_str(args, "register"), text, None, _str(args, "genre"))
+    data = profiles_en.register_data(reg)
+    line = "Register %s (%s)" % (reg, data.get("name", reg))
+    topic = "genres/" + genre if genre else (reg if reg in topics() else None)
+    line += ", genre %s." % genre if genre else "."
+    if topic in topics():
+        line += ' Call get_style_guide(topic="%s").' % topic
+    band = [profiles_en.genre_data(genre).get(k) for k in ("sentence_words", "sentence_max")]
+    band = [b if b is not None else data.get(k) for b, k in zip(band, ("sentence_words", "sentence_max"))]
+    if band[0]:
+        line += " Sentences average %d-%d words" % tuple(band[0])
+        line += ", at most %d." % band[1] if band[1] else "."
+    return "\n".join(head + ["", line, "", "Text:", "", text])
+
+
 def server():
-    return Server(HANDLERS, tools, [], {"name": "yontu-english", "title": "yontu-english",
-                                        "version": __version__, "instructions": INSTRUCTIONS})
+    return Server(HANDLERS, tools, PROMPTS, {"name": "yontu-english", "title": "yontu-english",
+                                             "version": __version__, "instructions": INSTRUCTIONS},
+                  prompt_text)
 
 
 def main():
