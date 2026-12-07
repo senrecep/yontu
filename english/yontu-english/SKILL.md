@@ -47,7 +47,11 @@ delete them at the end. MCP only: `lint_text`, `compare_texts`, `get_style_guide
 | `Y explain ID` | One rule: source, evidence, model era, examples |
 | `Y profiles [ID]` | The registers and genres, or one of them |
 
-No rule is an `error` and none is fixed for you. `ai` findings are `warning` or `info`;
+No rule is an `error`. `Y lint FILE --fix` (add `--write` to save it) or the MCP tool `fix_text`
+changes only four wordy phrases: "due to the fact that" to "because", "for the purpose of"
+to "for", "at this point in time" to "at this point", and "in order to" to "to" where it
+opens a clause. A fix that changes a number, name, negation or modality in its sentence is
+skipped. Nothing else is fixed for you. `ai` findings are `warning` or `info`;
 evidence `hipotez` is a weak hint. `style` and `density` findings are always `info`. One
 match in a long text is normal; act on density and on several patterns together.
 

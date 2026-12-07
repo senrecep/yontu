@@ -32,7 +32,7 @@ Dil bilgisi ve yazım denetimi kapsam dışıdır. Tanımlık, edat, uyum ve zam
 
 ## Kural düzeyleri
 
-Hiçbir İngilizce kural hata düzeyinde değildir. `ai` katmanındaki kurallar en çok uyarı verir ve hiçbir kural metni kendisi düzeltmez. Her değişikliği ajan ya da yazar yapar. Her kuralın bir kanıt etiketi vardır. Kalıbı henüz sınanmamış bir kural bilgi düzeyinde kalır. Kalıbını incelenmiş bir kaynağın doğruladığı kural uyarı düzeyine çıkabilir. Bugün bunu yapan tek kural, belgede unutulmuş sohbet yanıtı metnini yakalayan kuraldır. "Kendi ölçümümüzde geçti" anlamına gelen etiket, ancak bu ölçüm kurulduktan ve kural onu geçtikten sonra verilir.
+Hiçbir İngilizce kural hata düzeyinde değildir. `ai` katmanındaki kurallar en çok uyarı verir ve metni kendisi düzeltmez. Tek otomatik düzeltme `density` katmanındadır: `yontu-english lint DOSYA --fix` (ya da MCP aracı `fix_text`) dört uzun kalıbı kısaltır. Bunlar "due to the fact that", "for the purpose of", "at this point in time" ve yan cümleyi başlattığı yerde "in order to" kalıbıdır. Her düzeltmeden önce cümleye sadakat denetimini uygular. Bu denetim sayıya, ada, olumsuzluğa ve kipliğe bakar; bunlardan biri değiştiyse düzeltmeyi atlar. Öteki her değişikliği ajan ya da yazar yapar. Her kuralın bir kanıt etiketi vardır. Kalıbı henüz sınanmamış bir kural bilgi düzeyinde kalır. Kalıbını incelenmiş bir kaynağın doğruladığı kural uyarı düzeyine çıkabilir. Bugün bunu yapan tek kural, belgede unutulmuş sohbet yanıtı metnini yakalayan kuraldır. "Kendi ölçümümüzde geçti" anlamına gelen etiket, ancak bu ölçüm kurulduktan ve kural onu geçtikten sonra verilir.
 
 ## Kurallar nasıl ölçülüyor
 
