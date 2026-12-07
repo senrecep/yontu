@@ -12,6 +12,9 @@ import json
 import os
 import sys
 
+from yontu import lang_report
+from yontu.textutil import nfc
+
 from . import __version__
 from . import engine, fidelity_en, profiles_en, stats_en
 
@@ -91,6 +94,8 @@ def _finding_line(name, f):
 
 
 def cmd_lint(args):
+    if args.lang_report and args.format != "json":
+        raise UsageError("--lang-report works only with --format json")
     text = _read(args.file)
     cfg = _config(args, args.file)
     layers = _layers(args.layer)
@@ -106,6 +111,8 @@ def cmd_lint(args):
         out = dict(res)
         out["file"] = name
         out["counts"] = counts
+        if args.lang_report:
+            out["lang_report"] = lang_report(nfc(text))
         sys.stdout.write(_dump(out) + "\n")
     else:
         for f in res["findings"]:
@@ -244,6 +251,8 @@ def build_parser():
     lp.add_argument("--min-level", choices=LEVELS, default="info")
     lp.add_argument("--enable", action="append", help="turn on an off-by-default rule (id or tag)")
     lp.add_argument("--config", help="path of " + engine.CONFIG_NAME)
+    lp.add_argument("--lang-report", action="store_true",
+                    help="add yontu's raw sentence language report to the JSON output")
     lp.set_defaults(func=cmd_lint)
 
     cp = sub.add_parser("compare", help="fidelity gate: OLD against NEW")

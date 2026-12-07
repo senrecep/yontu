@@ -115,6 +115,13 @@ class Cli(unittest.TestCase):
         self.assertEqual(run("lint", "-", "--enable", "EAI-99", stdin="x")[0], 2)
         self.assertEqual(run("lint", "-", "--register", "news", stdin="x")[0], 2)
         self.assertEqual(run("lint", os.path.join(ROOT, "no-such-file.md"))[0], 2)
+        self.assertEqual(run("lint", "-", "--lang-report", stdin="x")[0], 2)
+
+    def test_lint_lang_report(self):
+        res = json.loads(run("lint", "-", "--format", "json", "--lang-report", stdin=AI_TEXT)[1])
+        self.assertTrue(res["lang_report"]["spans"])
+        res = json.loads(run("lint", "-", "--format", "json", stdin=AI_TEXT)[1])
+        self.assertNotIn("lang_report", res)
 
     def test_lint_config(self):
         with tempfile.TemporaryDirectory() as d:
