@@ -78,8 +78,8 @@ class Session(unittest.TestCase):
         self.assertEqual(lint["layers"]["items"]["enum"], ["ai", "style", "density"])
         self.assertNotIn("tur", lint)
         guide = [t for t in listed if t["name"] == "get_style_guide"][0]["description"]
-        self.assertIn("register guide (blog, commit, docs), a genre guide (blog, changelog, chat, commit, "
-                      "email, howto, pr, readme, reference, review), 'ai-patterns' for", guide)
+        self.assertIn("register guide (blog, commit, docs), a genre guide (changelog, chat, email, howto, pr, "
+                      "readme, reference, review, or genres/ID for any genre), 'ai-patterns' for", guide)
         self.assertNotIn("enum", [t for t in listed if t["name"] == "get_style_guide"][0]["inputSchema"]["properties"]["topic"])
 
     def test_no_prompts(self):
