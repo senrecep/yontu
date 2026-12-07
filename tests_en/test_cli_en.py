@@ -13,7 +13,7 @@ from yontu_english import cli, engine, stats_en
 
 AI_TEXT = ("It's important to note that the new parser serves as a bridge between teams. "
            "I hope this helps! The parser is able to read files in order to save time.\n")
-STATS_KEYS = {"register", "tur", "detected_by", "words", "sentences", "paragraphs", "sentence_mean",
+STATS_KEYS = {"register", "genre", "detected_by", "words", "sentences", "paragraphs", "sentence_mean",
               "sentence_stdev", "sentence_max", "per300", "band", "long_sentences"}
 
 
@@ -38,7 +38,8 @@ class Stats(unittest.TestCase):
         res = stats_en.stats(AI_TEXT)
         self.assertEqual(set(res), STATS_KEYS)
         self.assertEqual(set(res["band"]), {"sentence_words", "sentence_max"})
-        self.assertIsNone(res["tur"])
+        self.assertIsNone(res["genre"])
+        self.assertEqual(stats_en.stats(AI_TEXT, "docs")["genre"], "reference")
 
     def test_detected_by_is_english(self):
         self.assertEqual(stats_en.stats("x", "docs")["detected_by"], "argument")
@@ -148,7 +149,10 @@ class Cli(unittest.TestCase):
     def test_stats(self):
         code, out, _ = run("stats", "-", "--register", "docs", stdin=AI_TEXT)
         self.assertEqual(code, 0)
-        self.assertIn("register        docs (argument)", out)
+        self.assertIn("register        docs/reference (argument)", out)
+        out = run("stats", "-", "--genre", "chat", stdin=AI_TEXT)[1]
+        self.assertIn("register        neutral/chat (argument)", out)
+        self.assertIn("band            sentence 3-16, at most -", out)
         self.assertEqual(set(json.loads(run("stats", "-", "--format", "json", stdin=AI_TEXT)[1])), STATS_KEYS)
 
     def test_stats_drops_git_comments_in_commits(self):
@@ -176,9 +180,26 @@ class Cli(unittest.TestCase):
 
     def test_profiles(self):
         code, out, _ = run("profiles")
-        self.assertEqual(out.splitlines()[-1], "4 registers")
+        self.assertEqual(out.splitlines()[-1], "4 registers, 10 genres")
+        self.assertIn("howto      How-to guide (docs)", out)
         self.assertEqual(json.loads(run("profiles", "neutral", "--format", "json")[1])["ai_info"], True)
+        commit = json.loads(run("profiles", "commit", "--format", "json")[1])
+        self.assertEqual((commit["kind"], commit["genres"]), ("register", ["commit", "pr", "review"]))
+        self.assertEqual(json.loads(run("profiles", "slack", "--format", "json")[1])["id"], "chat")
+        self.assertEqual(sorted(json.loads(run("profiles", "--format", "json")[1])), ["genres", "registers"])
         self.assertEqual(run("profiles", "news")[0], 2)
+
+    def test_genre(self):
+        code, out, _ = run("lint", "-", "--genre", "tutorial", stdin=AI_TEXT)
+        self.assertRegex(out.splitlines()[-1], r" · docs/howto \(argument\)$")
+        self.assertRegex(run("lint", "-", stdin="Plain words here.\n")[1].splitlines()[-1], r" · neutral \(default\)$")
+        self.assertEqual(json.loads(run("lint", "-", "--genre", "pr", "--format", "json", stdin=AI_TEXT)[1])["genre"], "pr")
+        code, _, err = run("lint", "-", "--genre", "howtoo", stdin=AI_TEXT)
+        self.assertEqual(code, 2)
+        self.assertIn("unknown genre: howtoo (did you mean: howto;", err)
+        code, _, err = run("lint", "-", "--register", "docs", "--genre", "chat", stdin=AI_TEXT)
+        self.assertEqual(code, 2)
+        self.assertIn("genre chat belongs to register neutral, not docs", err)
 
     def test_from_the_checkout(self):
         # the file path form, with -I so yontu comes from the scripts/yontu link

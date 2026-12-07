@@ -222,6 +222,14 @@ class Stop(Base):
         out = self.stop(text="I don't have the logs. I hope this helps, it's all I found.\n")
         self.assertIn("EAI-09", out["systemMessage"])
 
+    def test_config_genre_is_ignored(self):
+        # a reply is linted as neutral with no genre, whatever genre the config sets for files
+        self.write(".yontu-english.json", json.dumps({"genre": "chat"}))
+        with mock.patch.object(engine, "lint", wraps=engine.lint) as lint:
+            self.assertIn("EAI-09", self.stop()["systemMessage"])
+        self.assertNotIn("genre", lint.call_args[1]["config"])
+        self.assertIsNone(lint.call_args[1].get("genre"))
+
     def test_turkish_reply_is_left_to_yontu(self):
         self.assertEqual(self.stop(text=TURKISH + "Umarım işine yarar.\n"), {})
 
