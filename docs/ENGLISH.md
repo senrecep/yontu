@@ -8,7 +8,7 @@ This page summarizes the decisions behind yontu English, the second product in t
 
 yontu English is an offline, evidence-labelled AI-pattern and style linter for agent output in English, with a fidelity gate on rewrites. It is not an AI detector: a finding says a pattern is there, not who wrote the text.
 
-The package lives in [english/yontu-english/](../english/yontu-english/README.md). It has 29 rules in three layers (`ai`, `style`, `density`) and three registers (`docs`, `commit`, `blog`), and `yontu-english compare OLD NEW` fails a rewrite that adds a number, date or name or drops a negation. It ships a CLI, an MCP server on stdio, a post-edit hook and a Claude Code plugin. The plugin works today (`/plugin marketplace add senrecep/yontu`, then `/plugin install yontu-english@yontu`). It is also on PyPI: `pipx install yontu-english`.
+The package lives in [english/yontu-english/](../english/yontu-english/README.md). It has 29 rules in three layers (`ai`, `style`, `density`) and three registers (`docs`, `commit`, `blog`) plus `neutral` for text it cannot place, and `yontu-english compare OLD NEW` fails a rewrite that adds a number, date, name, URL or code span or changes the number of negations. It ships a CLI, an MCP server on stdio, a post-edit hook and a Claude Code plugin. The plugin works today (`/plugin marketplace add senrecep/yontu`, then `/plugin install yontu-english@yontu`). It is also on PyPI: `pipx install yontu-english`.
 
 ## Name
 
@@ -20,7 +20,7 @@ Names that were considered and dropped: a separate brand name for the English to
 
 ## One repository, two packages
 
-yontu English is a second package in the same repository, not a separate repository. It has its own version. Its own changelog and release tag are configured in release-please and appear with the first release. It imports from `yontu` only the names listed in [contracts/README.md](../contracts/README.md), so the rule runner, the MCP transport and the hook helpers exist once. Someone who installs yontu English also installs the Turkish data; that cost is small. The packages split into two repositories only if their contributors or release pace drift apart.
+yontu English is a second package in the same repository, not a separate repository. It has its own version. Its changelog is [english/yontu-english/CHANGELOG.md](../english/yontu-english/CHANGELOG.md), and release-please tags its releases as `yontu-english-vX.Y.Z`, from 0.1.0 on. It imports from `yontu` only the names listed in [contracts/README.md](../contracts/README.md), so the rule runner, the MCP transport and the hook helpers exist once. Someone who installs yontu English also installs the Turkish data; that cost is small. The packages split into two repositories only if their contributors or release pace drift apart.
 
 ## Turkish first
 
@@ -34,7 +34,7 @@ Grammar and spelling are out of scope: articles, prepositions, agreement and ten
 
 No English rule is an error. Rules in the `ai` layer are at most a warning, and no rule carries an autofix; the agent or the writer makes every change. Each rule carries an evidence label. A rule whose pattern has not been tested stays at info. A rule whose pattern a reviewed source confirms can reach warning; today one rule does, the check for chatbot reply text left in a document. The label that means "measured on our own benchmark" is given only after that benchmark exists and the rule passes it.
 
-## How rules will be measured
+## How rules are measured
 
 The measurement method is fixed before any result is published:
 

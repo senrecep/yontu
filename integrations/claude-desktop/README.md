@@ -1,4 +1,4 @@
-# Claude Desktop and claude.ai
+# Claude Desktop
 
 ## MCP
 
@@ -14,7 +14,11 @@ Logs: `~/Library/Logs/Claude/mcp*.log`.
 
 ## Skill
 
-Zip the `skills/yontu` folder (the zip must contain `yontu/SKILL.md`) and upload it under Settings, Capabilities, Skills. The frontmatter uses only spec fields, which the upload requires.
+Build the zip with `scripts/package-skill.sh` (it must contain `yontu/SKILL.md`) and upload it as described in [claude-ai](../claude-ai/) (Customize, then Skills). The frontmatter uses only spec fields, which the upload requires.
+
+## yontu-english
+
+For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. There is no English hook for this agent. See [yontu-english](../README.md#yontu-english).
 
 ## Hooks
 

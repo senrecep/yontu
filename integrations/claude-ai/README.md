@@ -36,7 +36,7 @@ Anthropic's help pages do not say whether the iOS and Android apps run custom sk
 
 ## MCP server
 
-Planned for v0.2: a remote server at `https://yontu.senrecep.com/mcp`, added in claude.ai as a custom connector. It is not live yet. Until then the MCP server runs only in clients that start a local process, such as Claude Desktop ([claude-desktop](../claude-desktop/)) and Claude Code.
+Planned: a remote server at `https://yontu.senrecep.com/mcp`, added in claude.ai as a custom connector. It is not live yet, and no release is set for it. Until then the MCP server runs only in clients that start a local process, such as Claude Desktop ([claude-desktop](../claude-desktop/)) and Claude Code.
 
 ## Hooks
 

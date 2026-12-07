@@ -13,6 +13,10 @@ scripts/install.sh --codex --apply    # links ~/.agents/skills/yontu
 - VS Code: copy `mcp.json` to `.vscode/mcp.json`. The key is `servers`, not `mcpServers`.
 - Copilot CLI: merge `mcp-config.json` into `~/.copilot/mcp-config.json`.
 
+## yontu-english
+
+For English text, add a second MCP server entry next to the `yontu` one and name it `yontu-english`. Its command is the absolute path of `yontu-english` (`pipx install yontu-english`) with the argument `mcp`, or `python3` with `/path/to/yontu/english/yontu-english/scripts/yontu_english` and `mcp`. No English hook file ships for it. To add one, copy `hooks.json` and run `yontu-english hook --format copilot --event post-edit` in place of the yontu command. See [yontu-english](../README.md#yontu-english).
+
 ## Hooks
 
 Copy `hooks.json` to `.github/hooks/yontu.json` (the cloud agent reads it from the default branch) or to `~/.copilot/hooks/yontu.json` for the CLI.

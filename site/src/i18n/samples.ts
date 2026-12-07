@@ -1,6 +1,6 @@
 // Real samples and real CLI output. The before/after pair comes from
 // skills/yontu/references/ornekler.md (README genre); the terminal lines were
-// produced by yontu 0.1.0 on these exact files.
+// produced by yontu 0.11.0 on these exact files.
 
 export type Segment = { t: string; drop?: boolean; rule?: string; code?: boolean };
 
@@ -28,7 +28,9 @@ export const before: Segment[][] = [
   [
     { t: 'Kullanım: ' },
     { t: 'Analiz işlemini gerçekleştirmek', drop: true, rule: 'YS-A25' },
-    { t: ' için aşağıdaki komutu kolayca çalıştırabilirsiniz:', drop: true },
+    { t: ' için aşağıdaki komutu ', drop: true },
+    { t: 'kolayca', drop: true, rule: 'ST-37' },
+    { t: ' çalıştırabilirsiniz:', drop: true },
     { t: ' ' },
     { t: 'yontu lint metin.md', code: true },
   ],
@@ -48,8 +50,9 @@ export const lintBefore = {
     'metin.md:3:119: bilgi AI-D15 [ai-iz] Pazarlama sıfatı üçlüsü. Aracın ne yaptığını yazın. “modern, güçlü ve kullanıcı dostu”',
     'metin.md:3:204: bilgi AI-D13 [ai-iz] Kalıp vaat: "bir üst seviyeye taşımak". Neyin nasıl değiştiğini yazın. “bir üst seviyeye taşımaktır”',
     'metin.md:5:11: bilgi YS-A25 [yogunluk] Hafif fiil kalıbı: "-mA işlemini gerçekleştirmek". “Analiz işlemini gerçekleştirmek” → fiilin kendisi',
+    'metin.md:5:65: bilgi ST-37 [stil] Kolaylık vaadi. Ne kadar kolay olduğunu adımlar göstersin. “kolayca”',
   ],
-  summary: 'metin.md: 0 hata, 1 uyarı, 4 bilgi · teknik/readme (flag)',
+  summary: 'metin.md: 0 hata, 1 uyarı, 5 bilgi · teknik/readme (flag)',
 };
 
 export const lintAfter = {

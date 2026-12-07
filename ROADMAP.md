@@ -8,11 +8,12 @@ The English product, yontu English, has its own summary: [docs/ENGLISH.md](docs/
 
 Outside `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui`, every style threshold comes from the literature or from review and is not measured against human Turkish text. `hipotez` rules stay at `info`, and no rule has the `veri` label yet.
 
-- First round: `teknik` and `commit`, measured on 2026-12-06 (results in `docs/calibration.md`); separation is published for 7 model families across all 7 measured registers (the blind review is still open). `docs/calibration.md` defines the corpus manifest, the measures and the split; `scripts/calibrate.py` runs them. The corpus stays local and only aggregate counts are committed, under `docs/calibration/`.
+- First round: `teknik` and `commit`, measured on 2026-12-06 (results in `docs/calibration.md`); separation is published for 7 model families across all 7 measured registers (the blind review is still open). `docs/calibration.md` defines the corpus manifest, the measures and the split; `scripts/calibrate.py` runs them. The texts are published in [yontu-derlem](https://github.com/senrecep/yontu-derlem); this repository commits only aggregate counts, under `docs/calibration/`.
 - Second round: `akademik`, `haber`, `blog`, `hukuk` and `ui`, measured on 2026-12-06. No licensed source was found for the other registers, `deneme` included.
 - Collect at least 50 human texts from third parties for each register not yet measured. `tests/fixtures/insan/` holds 3 human-register reference texts per register today, written for the project, enough to catch false positives in tests but not to calibrate. The registers left need a source with a clear license; `deneme` needs modern essays under an open license, since public-domain essays are written in the Turkish of before 1950.
 - Acceptance: a rule may produce at most 0.5 `warning` or `error` findings per 1,000 words on that corpus. A rule above that drops to `info`.
-- Counter corpus: the same 50 prompts answered by several models, to measure how well each rule separates the two sets.
+- Done: counter corpus, 50 prompts per register answered by 7 model families (2,450 Turkish and 1,049 English answers, published in [yontu-derlem](https://github.com/senrecep/yontu-derlem)). Rules mined from the development parts shipped as `hipotez` at `info`: AI-C19 to AI-C25 without AI-C22 (yontu 0.11.0) and EAI-12 to EAI-17 (yontu English 0.2.0 and 0.3.0).
+- Next: the blind review by people. No rule has passed it, so no rule is `veri`.
 - Passing calibration is the only way a rule can rise above its evidence ceiling.
 
 ## Static TDK dictionary

@@ -18,7 +18,9 @@
         { "type": "json", "path": "server.json", "jsonpath": "$.packages[0].version" },
         { "type": "json", "path": "gemini-extension.json", "jsonpath": "$.version" },
         { "type": "generic", "path": "skills/yontu/scripts/yontu/__init__.py" },
-        { "type": "generic", "path": "skills/yontu/SKILL.md" }
+        { "type": "generic", "path": "skills/yontu/SKILL.md" },
+        { "type": "generic", "path": "site/src/i18n/strings.ts" },
+        { "type": "generic", "path": "site/src/components/Landing.astro" }
       ]
     },
     "english/yontu-english": {
