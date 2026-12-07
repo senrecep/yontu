@@ -57,9 +57,10 @@ def canonical_genre(name):
 def lookup(name):
     """A register (with its genres) or a genre (with its register data). Registers come first,
     so commit and blog name the register. ValueError when unknown."""
-    if name in registers():
-        return dict(registers()[name], id=name, kind="register",
-                    genres=[g for g, d in genres().items() if d["register"] == name])
+    key = (name or "").strip().lower()
+    if key in registers():
+        return dict(registers()[key], id=key, kind="register",
+                    genres=[g for g, d in genres().items() if d["register"] == key])
     g = canonical_genre(name)
     data = genres()[g]
     return dict(data, id=g, kind="genre", register_data=register_data(data["register"]))

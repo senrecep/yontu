@@ -117,7 +117,7 @@ class Session(unittest.TestCase):
         self.assertNotIn("note", res["structuredContent"])
 
     def test_unlinted_text_says_so(self):
-        self.assertIn("not linted", mcp.t_lint({"text": "I hope this helps."})["note"])
+        self.assertIn("not linted", mcp.t_lint({"text": "Bu bir deneme."})["note"])
         self.assertNotIn("note", mcp.t_lint({"text": ""}))
 
     def test_compare_flags_a_new_number(self):

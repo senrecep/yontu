@@ -40,6 +40,11 @@ class Duzeltme(unittest.TestCase):
         self.assertEqual(fix(LEAD + "Note: In order to retry, clear the cache first."),
                          LEAD + "Note: To retry, clear the cache first.")
 
+    def test_in_order_to_at_a_line_start(self):
+        for lead, mark in (("## Setup\n\n", ""), ("", "- "), ("", "1. ")):
+            self.assertEqual(fix(LEAD + "\n\n" + lead + mark + "In order to install it, run make."),
+                             LEAD + "\n\n" + lead + mark + "To install it, run make.", (lead, mark))
+
     def test_two_fixes_in_one_sentence(self):
         old = "Due to the fact that the disk was full, the job stopped for the purpose of a cleanup."
         self.assertEqual(fix(LEAD + old), LEAD + "Because the disk was full, the job stopped for a cleanup.")
@@ -48,7 +53,9 @@ class Duzeltme(unittest.TestCase):
         for text in ('The phrase "due to the fact that" is wordy, so we avoid it in the docs.',
                      "The phrase 'due to the fact that' is wordy, so we avoid it in the docs.",
                      "Replace due to the fact that -> because in the docs before the release.",
-                     "Run `grep 'due to the fact that'` over the docs before the release."):
+                     "Run `grep 'due to the fact that'` over the docs before the release.",
+                     "The log says 'we stopped the build due to the fact that it failed twice' and nothing more.",
+                     "The log says \u2018we stopped the build due to the fact that it failed twice\u2019 and nothing more."):
             self.assertEqual(fix(LEAD + text), LEAD + text, text)
         code = "```\n# due to the fact that\n```\n"
         self.assertEqual(fix(LEAD + "\n\n" + code), LEAD + "\n\n" + code)
