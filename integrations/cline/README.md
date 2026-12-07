@@ -18,6 +18,10 @@ For Cline globally, or for Roo, link the folder yourself, for example `ln -s /pa
 
 `autoApprove` lists the 3 tools the server shows by default. None of them change anything on disk. For all 9 tools, add `"env": {"YONTU_MCP_TOOLS": "full"}` to the entry; `fix_text`, `text_stats`, `explain_rule`, `list_profiles`, `get_profile` and `lang_report` also only return text, so you can approve them too.
 
+## yontu-english
+
+For English text, copy the MCP entry above, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp` (`pipx install yontu-english`). See [yontu-english](../README.md#yontu-english). There is no English hook for this agent.
+
 ## Hooks
 
 None.

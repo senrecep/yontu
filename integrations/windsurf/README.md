@@ -14,6 +14,10 @@ scripts/install.sh --codex --apply    # links ~/.agents/skills/yontu
 
 Merge `mcp_config.json` into `~/.codeium/windsurf/mcp_config.json` (classic Windsurf) or `.devin/mcp_config.json` / `~/.config/devin/mcp_config.json` (Devin Local).
 
+## yontu-english
+
+For English text, copy the MCP entry above, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp` (`pipx install yontu-english`). See [yontu-english](../README.md#yontu-english). There is no English hook for this agent.
+
 ## Hooks
 
 None in v1. The hook format is changing during the move to Devin Local.

@@ -16,6 +16,10 @@ Copy `yontu-rule.md` to `.agents/rules/yontu.md`. A rule without a valid `trigge
 
 Merge `mcp_config.json` into `~/.gemini/config/mcp_config.json` (global) or `<workspace>/.agents/mcp_config.json`.
 
+## yontu-english
+
+For English text, copy the MCP entry above, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp` (`pipx install yontu-english`). See [yontu-english](../README.md#yontu-english). There is no English hook for this agent.
+
 ## Hooks (opt-in)
 
 Antigravity's `PostToolUse` hook has no feedback channel: it must return `{}`. yontu therefore ships no edit hook for it.

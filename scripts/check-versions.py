@@ -67,6 +67,10 @@ def collect():
     found.append(("gemini-extension.json version", _json("gemini-extension.json").get("version")))
     found.append(("skills/yontu/SKILL.md metadata.version",
                   _regex("skills/yontu/SKILL.md", r'^  version:\s*"([^"]+)"')))
+    for rel in ("site/src/i18n/strings.ts", "site/src/components/Landing.astro"):
+        if os.path.exists(os.path.join(ROOT, rel)):  # every marked line must agree
+            vs = sorted(set(re.findall(r"(\d+\.\d+\.\d+)\b.*x-release-please-version", _read(rel))))
+            found.append((rel + " x-release-please-version", ",".join(vs) or None))
     groups = {"yontu": found}
     if has_en:
         en_server = _json(EN + "/server.json")

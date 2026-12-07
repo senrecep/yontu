@@ -33,7 +33,7 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
 | Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio, SDK'siz JSON-RPC |
-| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin tek kancası düzenleme sonrasında çalışır ve yalnız Claude Code'da vardır |
+| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin tek kancası düzenleme sonrasında çalışır. Yedi kanca biçimini de okur, ama hazır ayarı yalnız Claude Code eklentisinde vardır |
 
 ## Önce ve sonra
 
@@ -122,7 +122,9 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lit
 
 ## yontu English
 
-[yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki yapay zekâ izlerini ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
+[yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki sohbet artıklarını, kalıplaşmış yapay zekâ ifadelerini, üslup kaymalarını ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
+
+yontu'dan daha az iş yapar. Otomatik düzeltme, tür profilleri (`--tur`), `--lang-report` ve `--deep` seçenekleri, yanıt sonu ve oturum sonu kancaları, MCP istemleri, Claude Code komutları ve Gemini CLI eklentisi yoktur. Dört register'ı vardır (`docs`, `commit`, `blog`, `neutral`). MCP sunucusunda 6 araç bulunur, yontu'da 9. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası kancası
@@ -164,7 +166,7 @@ yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
 yontu profiles [KIMLIK]             # türler ve register'lar
 ```
 
-`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve kök üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
+`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 
@@ -211,7 +213,7 @@ Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü
 
 - yontu bir yapay zekâ dedektörü değildir. Kalıp bildirir. Bir bulgu metnin makineyle yazıldığını göstermez, temiz rapor da tersini kanıtlamaz. Dedektör atlatmak bu projenin amacı değildir.
 - `ai-iz`, `stil` ve `yogunluk` kuralları yüzey biçimine bakan düzenli ifadeler ve sayımlardır. Biçimbilim çözümlemesi yoktur (`--deep` yalnız ölçü ekler). Yanlış alarm olur, çoğu `info` düzeyindedir.
-- Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İki kalibrasyon turu bütün kuralları `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` ve `ui` türlerinde insan metinleriyle ölçtü ([birinci tur](docs/calibration.md#first-round-2026-12-06), [ikinci tur](docs/calibration.md#second-round-2026-12-06)). Öbür türler ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
+- Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İki kalibrasyon turu bütün kuralları `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` ve `ui` register'larında insan metinleriyle ölçtü ([birinci tur](docs/calibration.md#first-round-2026-12-06), [ikinci tur](docs/calibration.md#second-round-2026-12-06)). Öbür register'lar ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
 - Sözlük paketi yok. Denetleyici bilinen yanlışları yakalar, her yazım yanlışını değil.
 
 ## Katkı

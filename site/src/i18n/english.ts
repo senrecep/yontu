@@ -1,5 +1,5 @@
 // Text for /english/, the yontu English product page. English only.
-// Terminal output below is real: yontu-english 0.0.0 run from the repository
+// Terminal output below is real: yontu-english 0.3.0 run from the repository
 // checkout on the sample shown on the page, with the command as shown.
 import type { Segment } from './samples';
 
@@ -54,7 +54,7 @@ export const en = {
   legendRule: 'rule the linter reported',
   sampleKept:
     'Kept: the parser, the cache and the reason it skips files. Dropped: the comment on significance, the aside, two wordy phrases and the chatbot sign-off. The rewrite adds no fact.',
-  sampleSource: 'Output from yontu-english 0.0.0, run from the repository checkout.',
+  sampleSource: 'Output from yontu-english 0.3.0, run from the repository checkout.',
 
   gateTitle: 'The fidelity gate',
   gateBody:

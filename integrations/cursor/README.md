@@ -16,6 +16,10 @@ Copy `yontu.mdc` to `.cursor/rules/yontu.mdc`. The extension must be `.mdc`. It 
 
 Copy `mcp.json` to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global), or merge its `mcpServers` entry.
 
+## yontu-english
+
+For English text, copy the MCP entry above, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp` (`pipx install yontu-english`). See [yontu-english](../README.md#yontu-english). There is no English hook for this agent.
+
 ## Hooks
 
 Copy `hooks.json` to `.cursor/hooks.json` or `~/.cursor/hooks.json`.

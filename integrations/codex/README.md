@@ -26,7 +26,7 @@ Append `config.english.toml` to the same file, or run `codex mcp add yontu-engli
 
 Copy `hooks.json` to `~/.codex/hooks.json` (merge with an existing file) or to `<repo>/.codex/hooks.json` in a trusted project. Codex asks you to review each hook in `/hooks` before it runs, and again when the command changes.
 
-- `PostToolUse` returns `hookSpecificOutput.additionalContext` with the findings for an edited `.md`, `.mdx` or `.txt` file.
+- `PostToolUse` returns `hookSpecificOutput.additionalContext` with the findings for an edited `.md`, `.mdx`, `.markdown` or `.txt` file.
 - `Stop` returns `systemMessage` only. The Stop output schema has no `additionalContext`. `YONTU_STOP_MODE=block` switches to `decision: block`.
 
 ## Status

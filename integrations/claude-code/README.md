@@ -84,7 +84,7 @@ Add to `~/.claude/settings.json` or `.claude/settings.json`, with your own path:
 ## Verified
 
 - `claude plugin validate .` and `--strict` pass (2026-11-06, Claude Code 2.1.318).
-- `yontu-lite` installed from a local marketplace in a clean config. `claude plugin details` shows one skill, about 129 tokens always on and 1.6k on invoke.
+- `yontu-lite` installed from a local marketplace in a clean config (2026-11-06, Claude Code 2.1.318). `claude plugin details` showed one skill, about 129 tokens always on and 1.6k on invoke.
 - `claude --plugin-dir <copy> mcp list` shows `plugin:yontu:yontu ... Connected`.
 - `tests/test_hook.py` runs the exact argv from `hooks/hooks.json` with sample payloads.
 - `yontu-english` installed from a local marketplace (`claude plugin marketplace add ./`) in a clean config (2026-12-05, Claude Code 2.1.336). `claude plugin details` lists one skill (`yontu-english`), one hook and one MCP server; the `yontu` and `yontu-lite` details in the same config do not list `yontu-english`. The cached copy holds `scripts/yontu` as plain files, and with no `yontu` installed, `python3 -I <cache>/scripts/yontu_english mcp` answers `initialize` and `lint_text`, and the hook argv reports `EAI-09` on an edited `.md` file. `claude mcp list` shows `plugin:yontu-english:yontu-english ... Connected`, though for a local marketplace it runs the server from the checkout. An install from GitHub (`/plugin marketplace add senrecep/yontu`) is still to be run after merge.

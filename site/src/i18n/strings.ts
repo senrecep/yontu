@@ -40,7 +40,7 @@ const tr = {
   legendRule: 'denetleyicinin bulduğu kural',
   demoKept:
     'Korunan: aracın adı, bulduğu üç sorun, komut. Atılan: sıfat üçlüsü, ünlem, “kolayca”. Başlık cümle düzenine geçti. Metne yeni bilgi eklenmedi.',
-  demoSource: 'Örnek, depodaki skills/yontu/references/ornekler.md dosyasından. Çıktılar yontu 0.1.0 ile alındı.',
+  demoSource: 'Örnek, depodaki skills/yontu/references/ornekler.md dosyasından. Çıktılar yontu 0.11.0 ile alındı.',
 
   benefitsTitle: 'Neye bakar',
   benefits: [
@@ -96,9 +96,9 @@ const tr = {
   facts: [
     ['bağımlılık', '0, yalnız Python standart kitaplığı'],
     ['MCP', 'elle yazılmış JSON-RPC, SDK yok'],
-    ['test', '251 birim testi, her değişiklikte CI’da'],
+    ['test', 'Türkçe ve İngilizce birim testleri, her değişiklikte CI’da'],
     ['Python', '3.9, 3.10, 3.11, 3.12, 3.13, 3.14 ve macOS'],
-    ['sürüm', '0.1.0, PyPI ve MCP Registry’de'],
+    ['sürüm', '0.11.0, PyPI ve MCP Registry’de'], // x-release-please-version
     ['yayın', 'GitHub Releases, SHA256 özetleriyle'],
   ] as [string, string][],
   gateTitle: 'Kapı, eklenen tarihi yakalar',
@@ -207,7 +207,7 @@ const en: typeof tr = {
   demoKept:
     'Kept: the name, the three things it finds, the command. Dropped: the adjective triad, the exclamation, “kolayca” (easily). The title moved to sentence case. Nothing was added.',
   demoSource:
-    'The sample is from skills/yontu/references/ornekler.md in the repository, with output from yontu 0.1.0. It stays in Turkish because that is what the tool reads.',
+    'The sample is from skills/yontu/references/ornekler.md in the repository, with output from yontu 0.11.0. It stays in Turkish because that is what the tool reads.',
 
   benefitsTitle: 'What it looks at',
   benefits: [
@@ -263,9 +263,9 @@ const en: typeof tr = {
   facts: [
     ['dependencies', '0, Python standard library only'],
     ['MCP', 'hand written JSON-RPC, no SDK'],
-    ['tests', '251 unit tests, run in CI on every change'],
+    ['tests', 'Turkish and English unit tests, run in CI on every change'],
     ['Python', '3.9, 3.10, 3.11, 3.12, 3.13, 3.14 and macOS'],
-    ['version', '0.1.0, on PyPI and the MCP Registry'],
+    ['version', '0.11.0, on PyPI and the MCP Registry'], // x-release-please-version
     ['release', 'GitHub Releases with SHA256 checksums'],
   ] as [string, string][],
   gateTitle: 'The gate catches an added date',

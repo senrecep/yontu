@@ -56,7 +56,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 | GitHub Copilot | documented | standard VS Code shape | `postToolUse` documented, not tested | generic snippet | [copilot](copilot/) |
 | Cline | documented | documented | none | generic snippet | [cline](cline/) |
 | Zed | not tested yet | documented | none | generic snippet | [zed](zed/) |
-| claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | remote connector planned for v0.2 | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
+| claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | remote connector planned, not live | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
 | Claude Desktop | zip upload | documented | none | zip upload, not tested yet | [claude-desktop](claude-desktop/) |
 | Any other agent | `AGENTS.md` snippet | any stdio MCP client | none | generic snippet | [generic](generic/) |
 

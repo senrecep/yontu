@@ -35,7 +35,7 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
 | Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
 | MCP server | `yontu mcp`, stdio, hand-written JSON-RPC, no SDK |
-| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has one post-edit hook, in Claude Code only |
+| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has one post-edit hook. It reads the same seven hook formats, but only the Claude Code plugin sets it up |
 
 ## Before and after
 
@@ -116,6 +116,8 @@ Other clients:
 
 For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit hook; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
 
+In claude.ai on the web, the skill is uploaded as a zip, and code execution must be on for the linter to run. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
+
 Config files, exact paths and what was tested on which version: [integrations/](integrations/README.md).
 
 ### Install profiles
@@ -133,6 +135,8 @@ Context cost: about 210 tokens always on for the full plugin before its MCP tool
 ## yontu English
 
 [yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
+
+It does less than yontu. It has no autofix, no genre profiles (`--tur`), four registers (`docs`, `commit`, `blog`, `neutral`), no `--lang-report` or `--deep`, no Stop or SessionEnd hook, no MCP prompts, no slash commands and no Gemini CLI extension. Its MCP server has 6 tools; yontu's has 9. Spelling and grammar are left to Harper or LanguageTool.
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit hook
@@ -174,7 +178,7 @@ yontu explain AI-E6                 # one rule with source and examples
 yontu profiles [ID]                 # genres and registers
 ```
 
-`--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
+`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 

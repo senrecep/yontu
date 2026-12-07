@@ -110,7 +110,7 @@ One-time setup by the repository owner:
 
 ## Human text
 
-The most useful contribution is clean Turkish text written by people, in any genre: abstracts, news, documentation, e-mails, UI strings, commit messages. Calibration needs at least 50 texts per register. Send only text you have the right to share, and say where it came from and when it was written; text from after 2022-11-30 cannot be used. Third-party text goes into the maintainer's local calibration corpus and is never committed to the repository (see `docs/calibration.md`).
+The most useful contribution is clean Turkish text written by people, in any genre: abstracts, news, documentation, e-mails, UI strings, commit messages. Calibration needs at least 50 texts per register. Send only text you have the right to share, and say where it came from and when it was written; text from after 2022-11-30 cannot be used. Third-party text is never committed to this repository. It goes into the calibration corpus, which is published in [yontu-derlem](https://github.com/senrecep/yontu-derlem) when the text's license allows it (see `docs/calibration.md`).
 
 ## Writing style for this repository
 

@@ -1,6 +1,6 @@
 # Calibration
 
-How yontu measures its Turkish rules against human text. The corpus stays on the maintainer's machine; only aggregate counts and the counter corpus prompts enter the repository, under `docs/calibration/`.
+How yontu measures its Turkish rules against human text. The corpus is kept outside this repository and published in [yontu-derlem](https://github.com/senrecep/yontu-derlem). Only aggregate counts, the counter corpus prompts and the English source list enter this repository, under `docs/calibration/`.
 
 The first round measured the `teknik` and `commit` registers, the second `akademik`, `haber`, `blog`, `hukuk` and `ui`. Other registers keep their current thresholds until they are measured, and the README says which registers are measured.
 
@@ -29,7 +29,7 @@ ENGLISH.md asks for the warning limit both for native writers and for writers wh
 
 The English counter corpus prompts are in `docs/calibration/prompts/en/` (`docs.txt`, `commit.txt`, `blog.txt`, 50 each), so the English `commit` ids do not collide with the Turkish ones. The blog prompts ask for first-person posts on a team engineering blog, a government digital team's blog or a personal developer blog, the genre of the human `blog` texts; the first set asked for personal lifestyle posts and was replaced before any rule was judged on it. The first English measurement is in [English round](#english-round-2026-12-06).
 
-Third-party text, including text that contributors send, stays in the local corpus. It is never committed: `tests/fixtures/insan/` holds only text written for the project.
+Third-party text, including text that contributors send, is never committed to this repository: `tests/fixtures/insan/` holds only text written for the project. The calibration texts whose license allows it are published in [yontu-derlem](https://github.com/senrecep/yontu-derlem).
 
 ## Parts
 
@@ -119,7 +119,7 @@ Each false alarm gets a regression test in `tests/test_yanlis_alarm.py` with a s
 
 The counter corpus holds model answers to fixed prompts. The prompts are written for the project and committed under `docs/calibration/prompts/`, one file per register (`teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk`, `ui`), 50 each, one per line as `<id><TAB><prompt>`. Ids run from `<register>-01` to `<register>-50`; an id never changes meaning, so a new prompt gets a new id. One exception: the `blog` ids were given new prompts on 2026-12-07 (see [Separation](#separation-2026-12-06)). The old prompts are in the git history and in yontu-derlem (`tr/karsi-blog-kisisel/prompts.txt`), with the answers to them.
 
-The maintainer sends the prompts with their own account, outside the repository. No script in the repository calls a model API. The answers are published in [yontu-derlem](https://github.com/senrecep/yontu-derlem) under CC BY 4.0, with a note on each provider's terms for training on its output. The gate needs answers from at least 2 model families; 3 are preferred.
+The maintainer sends the prompts with their own account, outside the repository. No script in the repository calls a model API. The answers are published in [yontu-derlem](https://github.com/senrecep/yontu-derlem) under CC BY 4.0, with a note on each provider's terms for training on its output. The human texts are published there too, each under its source license. The gate needs answers from at least 2 model families; 3 are preferred.
 
 A counter corpus is a directory like the human corpus, with its own `manifest.tsv`:
 
@@ -165,13 +165,13 @@ The three English sentences labelled `tr` are a two word heading, a short senten
 
 ## English v0.1 budget
 
-Until yontu English is calibrated (v0.2), its human texts are held to a fixed budget: no warning or error, and at most one info finding per rule, in each of the 9 human texts in `tests_en/fixtures/human/` (three each for `docs`, `commit` and `blog`). The Turkish budget of `max(1, words // 300)` findings is not carried over, because it was never measured.
+Until yontu English is calibrated, its human texts are held to a fixed budget: no warning or error, and at most one info finding per rule, in each of the 9 human texts in `tests_en/fixtures/human/` (three each for `docs`, `commit` and `blog`). The Turkish budget of `max(1, words // 300)` findings is not carried over, because it was never measured.
 
 `budget_problems` in `tests_en/test_fixtures_en.py` applies the rule, and `test_human_texts_stay_in_budget` runs it on each human text in its register. The 9 texts are public-domain or CC0 excerpts from before 2022-11-30, listed with their sources in `tests_en/fixtures/human/SOURCES.md`. The 0.5 warning limit is now measured on the English corpus (see [English round](#english-round-2026-12-06)). EAI-09, the only rule above `info`, stays under it in both parts and both `native` groups; on the raw rate, every rule but EDN-01 does too. The fixture budget stays as a regression test.
 
 ## Turkish sources
 
-Every source starts as unverified. A source enters the corpus only after its license or a written permission allows local reading and measuring. Texts are not redistributed, but the terms are still recorded.
+Every source starts as unverified. A source enters the corpus only after its license or a written permission allows reading and measuring. The texts are published in [yontu-derlem](https://github.com/senrecep/yontu-derlem), each under the license of its source, and the terms are recorded in its manifests.
 
 | Source | Register | Dates | License | Citation | Expected texts and words |
 |---|---|---|---|---|---|
@@ -395,7 +395,7 @@ Results:
 
 ## English round (2026-12-06)
 
-Measurement file: [`en-20261206-463b3a2.json`](calibration/en-20261206-463b3a2.json), taken at commit 463b3a2 with yontu English 0.1.0. The source list is [`en-kaynaklar.tsv`](calibration/en-kaynaklar.tsv): 738 texts, each a file or commit message at a fixed commit, with its sha256. `scripts/derlem_en.py --cikti DIR` downloads them again outside the repository and checks every hash.
+Measurement file: [`en-20261206-463b3a2.json`](calibration/en-20261206-463b3a2.json), taken at commit 463b3a2 with yontu English 0.1.0. The source list is [`en-kaynaklar.tsv`](calibration/en-kaynaklar.tsv): 738 texts, each a file or commit message at a fixed commit, with its sha256. `scripts/derlem_en.py --cikti DIR` downloads them again outside the repository and checks every hash. yontu-derlem publishes 730 of them: 8 `blog` posts whose repositories license only the site theme are listed in its `dislanan.tsv`.
 
 | Register | Part | Texts | Words | `native=no` texts |
 |---|---|---|---|---|
@@ -408,7 +408,7 @@ Measurement file: [`en-20261206-463b3a2.json`](calibration/en-20261206-463b3a2.j
 
 Sources, all written before 2022-11-30 in public repositories with a license: `docs` from 26 repositories (government design systems and developer documentation such as GOV.UK, cloud.gov and the CFPB, and company style guides), `commit` from 44 repositories (UK government services and others, at most 40 messages per repository), `blog` from 20 repositories (18F, digital.gov, the USGS water data blog, Let's Encrypt, the Go blog, company engineering blogs and personal developer blogs). The selection rules were fixed before any text was linted, and four audit rounds by independent reviewers removed texts that broke them (interviews, announcements, mostly code, reposts, cuts that end mid-block). `native` is decided from project-level evidence, never from a person's name. `blog` held-out has only 3 `native=no` texts, so that cell is thin.
 
-Counter corpus: one answer per prompt from each of the same 7 model families as the Turkish one, generated on 2026-12-05 and 2026-12-06: 349 `docs` answers (40,061 words; Claude's `docs-10` is missing because the model tried to look for a file instead of answering), 350 `commit` (15,326) and 350 `blog` (126,131). A code fence around a whole answer was cut. Markdown emphasis was kept, because the English human texts are verbatim markdown too.
+Counter corpus: one answer per prompt from each of the same 7 model families as the Turkish one, generated on 2026-12-06: 349 `docs` answers (40,061 words; Claude's `docs-10` is missing because the model tried to look for a file instead of answering), 350 `commit` (15,326) and 350 `blog` (126,131). A code fence around a whole answer was cut. Markdown emphasis was kept, because the English human texts are verbatim markdown too.
 
 Results:
 
