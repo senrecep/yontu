@@ -12,7 +12,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
 | `english/yontu-english/` | The English package `yontu-english`, also the `yontu-english` Claude Code plugin: `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
-| `english/yontu-english/scripts/yontu_english/` | `engine.py`, `cli.py`, `mcp.py` (on `yontu.mcp.Server`), `hook.py` (post-edit only, on `yontu.hook` helpers), `fidelity_en.py`, `stats_en.py`, `profiles_en.py`, `ozel_en.py`, `lang_en.py`, `paths.py`; `data/` holds `rules_en.json`, `lexicon_en.json`, `profiles_en.json` |
+| `english/yontu-english/scripts/yontu_english/` | `engine.py`, `cli.py`, `mcp.py` (on `yontu.mcp.Server`), `hook.py` (post-edit and Stop, on `yontu.hook` helpers), `fidelity_en.py`, `stats_en.py`, `profiles_en.py`, `ozel_en.py`, `lang_en.py`, `paths.py`; `data/` holds `rules_en.json`, `lexicon_en.json`, `profiles_en.json` |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
 | `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), `karisik/` (mixed Turkish and English texts, also read by the English suite), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
 | `tests_en/` | English suite; `tests_en/ortak_en.py` holds shared paths and loaders; `tests_en/fixtures/README.md` lists the English fixtures |
@@ -32,7 +32,7 @@ python3 -m unittest discover -s tests_en
 docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-All must stay green (Turkish suite 413 tests, English suite 157 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 413 tests, English suite 169 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]

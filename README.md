@@ -35,7 +35,7 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
 | Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
 | MCP server | `yontu mcp`, stdio, hand-written JSON-RPC, no SDK |
-| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has one post-edit hook. It reads the same seven hook formats, but only the Claude Code plugin sets it up |
+| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has a post-edit hook and a Stop hook. Both read the same seven hook formats; the Claude Code plugin sets up the post-edit one |
 
 ## Before and after
 
@@ -136,7 +136,7 @@ Context cost: about 210 tokens always on for the full plugin before its MCP tool
 
 [yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
 
-It does less than yontu. It has no autofix, no genre profiles (`--tur`), four registers (`docs`, `commit`, `blog`, `neutral`), no `--lang-report` or `--deep`, no Stop or SessionEnd hook, no MCP prompts, no slash commands and no Gemini CLI extension. Its MCP server has 6 tools; yontu's has 9. Spelling and grammar are left to Harper or LanguageTool.
+It does less than yontu. It has no autofix, no genre profiles (`--tur`), four registers (`docs`, `commit`, `blog`, `neutral`), no `--lang-report` or `--deep`, no SessionEnd hook, no MCP prompts, no slash commands and no Gemini CLI extension. Its MCP server has 6 tools; yontu's has 9. Spelling and grammar are left to Harper or LanguageTool.
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit hook

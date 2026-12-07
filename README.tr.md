@@ -33,7 +33,7 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
 | Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio, SDK'siz JSON-RPC |
-| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin tek kancası düzenleme sonrasında çalışır. Yedi kanca biçimini de okur, ama hazır ayarı yalnız Claude Code eklentisinde vardır |
+| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin bir düzenleme sonrası, bir de yanıt sonu kancası vardır. İkisi de yedi kanca biçimini okur; Claude Code eklentisi düzenleme sonrası kancasını kurar |
 
 ## Önce ve sonra
 
@@ -124,7 +124,7 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lit
 
 [yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki sohbet artıklarını, kalıplaşmış yapay zekâ ifadelerini, üslup kaymalarını ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
 
-yontu'dan daha az iş yapar. Otomatik düzeltme, tür profilleri (`--tur`), `--lang-report` ve `--deep` seçenekleri, yanıt sonu ve oturum sonu kancaları, MCP istemleri, Claude Code komutları ve Gemini CLI eklentisi yoktur. Dört register'ı vardır (`docs`, `commit`, `blog`, `neutral`). MCP sunucusunda 6 araç bulunur, yontu'da 9. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
+yontu'dan daha az iş yapar. Otomatik düzeltme, tür profilleri (`--tur`), `--lang-report` ve `--deep` seçenekleri, oturum sonu kancası, MCP istemleri, Claude Code komutları ve Gemini CLI eklentisi yoktur. Dört register'ı vardır (`docs`, `commit`, `blog`, `neutral`). MCP sunucusunda 6 araç bulunur, yontu'da 9. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, düzenleme sonrası kancası
