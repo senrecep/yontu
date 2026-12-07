@@ -10,7 +10,7 @@ Id: `changelog`. Register: `docs`. Linter: `yontu-english lint --genre changelog
 - Cut: EDN-03, EAI-01, and entries that praise the release instead of naming the change.
 - Keep: version numbers, dates, issue numbers and breaking changes, first and exact.
 - Typical AI errors: "a wide range of improvements", "enhance the overall experience".
-- Unmeasured: list entries are not prose, so the sentence band and rhythm rules mostly stay quiet here; no band is set.
+- Unmeasured: the genre keeps the `docs` band; list entries are not prose, so the band and rhythm rules mostly stay quiet here.
 
 > Before: This release introduces a wide range of improvements to the parser that are designed to enhance the overall experience.
 

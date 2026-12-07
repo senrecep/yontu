@@ -111,9 +111,9 @@ def all_tools():
     if tops:
         regs = [t for t in tops if t in profiles_en.registers()]
         desc = "Markdown guidance: a register guide (%s)" % ", ".join(regs)
-        gens = [g for g in sorted(profiles_en.genres()) if "genres/" + g in tops]
+        gens = [g for g in sorted(profiles_en.genres()) if "genres/" + g in tops and g not in tops]
         if gens:
-            desc += ", a genre guide (%s)" % ", ".join(gens)
+            desc += ", a genre guide (%s, or genres/ID for any genre)" % ", ".join(gens)
         if "ai-patterns" in tops:
             desc += ", 'ai-patterns' for where each ai rule comes from"
         out.append(_tool("get_style_guide", "Get a style guide",
