@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.4.0...yontu-english-v0.4.1) (2026-12-07)
+
+
+### Fixed
+
+* **english:** compare flags a changed day inside a year (March 3, 2024 -&gt; March 4, 2024) ([14e73ef](https://github.com/senrecep/yontu/commit/14e73efaf6f6714c0886114f1c5fe271266471d8))
+* point package and registry homepages at the website ([34f65df](https://github.com/senrecep/yontu/commit/34f65dfc29180d54a334b22f488a05d959863753))
+
 ## [0.4.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.3.0...yontu-english-v0.4.0) (2026-12-07)
 
 
