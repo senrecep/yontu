@@ -268,6 +268,23 @@ class InProcess(unittest.TestCase):
         self.assertNotIn("prompts", ask(s, "initialize")["result"]["capabilities"])
         self.assertIn("prompts", ask(mcp.Server(), "initialize")["result"]["capabilities"])
 
+    def test_foreign_server_prompt_text(self):
+        def build(name, args):
+            if "text" not in args:
+                raise ValueError("missing argument: text")
+            return "T:" + args["text"]
+
+        def ask(params):
+            return s.handle({"jsonrpc": "2.0", "id": 1, "method": "prompts/get", "params": params})
+        s = mcp.Server({}, lambda mode: [], [{"name": "tighten", "description": "x"}],
+                       {"name": "x", "title": "x", "version": "0", "instructions": ""}, build)
+        out = ask({"name": "tighten", "arguments": {"text": "abc"}})["result"]
+        self.assertEqual(out["description"], "x")
+        self.assertEqual(out["messages"][0]["content"]["text"], "T:abc")
+        self.assertEqual(ask({"name": "yogunlastir", "arguments": {"text": "a"}})["error"]["code"], -32602)
+        err = ask({"name": "tighten"})["error"]
+        self.assertEqual((err["code"], err["message"]), (-32602, "missing argument: text"))
+
     def test_internal_error(self):
         s = mcp.Server()
         with mock.patch.object(s, "dispatch", side_effect=RuntimeError("x")), \

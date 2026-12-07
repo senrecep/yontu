@@ -440,12 +440,15 @@ class Server(object):
     """JSON-RPC session. The arguments let another package serve its own tool set over the
     same transport (contracts/README.md); None means this module's own value:
     handlers HANDLERS, tools tools() (called with None for tools/list and "full" for argument
-    checks), prompts PROMPTS (only yontu's own prompts have text, so another package passes []),
-    info {"name", "title", "version", "instructions"}."""
+    checks), prompts PROMPTS (a list of prompt specs; another package passes its own, or []),
+    info {"name", "title", "version", "instructions"}, prompt_text a function (name, args) -> str
+    whose ValueError becomes -32602 (None: this module's prompt_text when prompts is None too,
+    else none, so a server with its own prompts and no prompt_text answers -32602)."""
 
-    def __init__(self, handlers=None, tools=None, prompts=None, info=None):
+    def __init__(self, handlers=None, tools=None, prompts=None, info=None, prompt_text=None):
         self.protocol = PROTOCOLS[0]
         self._handlers, self._tools, self._prompts, self._info = handlers, tools, prompts, info
+        self._prompt_text = prompt_text
 
     def _get(self):
         """(handlers, tools, prompts, info), each resolved when used, so module defaults stay live."""
@@ -495,11 +498,12 @@ class Server(object):
     def get_prompt(self, params):
         name = params.get("name")
         spec = [p for p in self._get()[2] if p["name"] == name]
-        if not spec or self._prompts is not None:  # prompt_text builds only yontu's prompts
+        builder = self._prompt_text or (prompt_text if self._prompts is None else None)
+        if not spec or builder is None:
             raise RpcError(-32602, "unknown prompt: %s" % name)
         args = params.get("arguments") or {}
         try:
-            text = prompt_text(name, args if isinstance(args, dict) else {})
+            text = builder(name, args if isinstance(args, dict) else {})
         except ValueError as exc:
             raise RpcError(-32602, str(exc))
         return {"description": spec[0]["description"],
