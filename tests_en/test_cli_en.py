@@ -117,6 +117,32 @@ class Cli(unittest.TestCase):
         self.assertEqual(run("lint", "-", "--register", "news", stdin="x")[0], 2)
         self.assertEqual(run("lint", os.path.join(ROOT, "no-such-file.md"))[0], 2)
         self.assertEqual(run("lint", "-", "--lang-report", stdin="x")[0], 2)
+        for argv, msg in ((("--write",), "--write works only with --fix"),
+                          (("--fix", "--lang-report", "--format", "json"), "--lang-report cannot be used with --fix"),
+                          (("--fix", "--write"), "--write cannot be used with standard input")):
+            code, _, err = run("lint", "-", *argv, stdin="x")
+            self.assertEqual(code, 2, argv)
+            self.assertIn(msg, err)
+
+    def test_lint_fix(self):
+        text = "The build runs every night on the main branch. In order to keep it fast, we cache the wheels.\r\n"
+        out = run("lint", "-", stdin=text)[1]
+        self.assertIn('"In order to" -> To', out)
+        code, out, _ = run("lint", "-", "--fix", stdin=text)
+        self.assertEqual((code, out), (0, text.replace("In order to", "To")))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "a.md")
+            with io.open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(text)
+            code, out, err = run("lint", path, "--fix", "--write")
+            self.assertEqual((code, out), (0, ""))
+            self.assertIn("a.md: fixed 1, 0 density findings left", err)
+            with io.open(path, encoding="utf-8", newline="") as fh:
+                self.assertEqual(fh.read(), text.replace("In order to", "To"))
+            mtime = os.stat(path).st_mtime_ns
+            code, _, err = run("lint", path, "--fix", "--write")
+            self.assertIn("fixed 0, 0 density findings left", err)
+            self.assertEqual(os.stat(path).st_mtime_ns, mtime)  # nothing to fix: not rewritten
 
     def test_lint_lang_report(self):
         res = json.loads(run("lint", "-", "--format", "json", "--lang-report", stdin=AI_TEXT)[1])

@@ -83,6 +83,27 @@ class Sema(unittest.TestCase):
             for key in ("pattern", "exclude"):
                 self.assertNotIn("%N", d.get(key) or "", d["id"])
 
+    def test_fixes(self):
+        """Only density rules carry fixes; each key is a match of the rule and each pair
+        passes the fidelity gate."""
+        from yontu_english import fidelity_en
+        n = 0
+        for d in self.raw:
+            fixes = d.get("fixes") or {}
+            self.assertTrue(set(d.get("fix_clause_start") or ()) <= set(fixes), d["id"])
+            if not fixes:
+                continue
+            self.assertEqual(d["layer"], "density", d["id"])
+            rule = engine.rule_by_id(d["id"])
+            for key, repl in fixes.items():
+                n += 1
+                self.assertEqual(key, key.lower(), d["id"])
+                self.assertEqual(rule.regex.search(key).group(), key, (d["id"], key))
+                old = "The team stopped the job %s the disk was full." % key
+                new = "The team stopped the job %s the disk was full." % repl
+                self.assertEqual(fidelity_en.compare(old, new)["findings"], [], key)
+        self.assertEqual(n, 4)
+
     def test_source(self):
         for d in self.raw:
             src = d["source"]

@@ -4,7 +4,7 @@
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
 YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, get_profile, text_stats
-and lang_report; tools/call accepts all eight either way. No prompts. Each tool calls the package API;
+lang_report and fix_text; tools/call accepts all nine either way. No prompts. Each tool calls the package API;
 nothing here re-implements linting.
 """
 import io
@@ -94,6 +94,11 @@ def all_tools():
         _tool("text_stats", "Text statistics",
               "Sentence length and wordy-phrase density of the English sentences, with the band "
               "for the genre or register.", {"text": text, "register": reg, "genre": genre}, ["text"]),
+        _tool("fix_text", "Fix wordy phrases",
+              "Apply the safe density fixes (e.g. 'due to the fact that' -> 'because') and return "
+              "the text with the density findings left. A fix that changes a number, name, negation "
+              "or modality in its sentence is skipped and listed. Nothing else is rewritten.",
+              {"text": text, "register": reg, "genre": genre}, ["text"]),
         _tool("lang_report", "Sentence languages",
               "Raw yontu language report (spans, protected regions). The English linter treats "
               "evidence-free tr sentences as unknown, so this is not exactly what lint_text read.",
@@ -192,6 +197,16 @@ def t_lint(args):
     return res
 
 
+def t_fix(args):
+    text = _str(args, "text", True)
+    reg, genre = _register(args), _str(args, "genre")
+    fixed, skipped = engine.fix(text, reg, genre=genre)
+    left = [f for f in engine.lint(fixed, reg, genre=genre)["findings"] if f["layer"] == "density"]
+    return {"text": fixed, "changed": fixed != nfc(text), "remaining": [_slim(f) for f in left],
+            "counts": dict((k, sum(1 for f in left if f["level"] == k)) for k in ("error", "warning", "info")),
+            "skipped": skipped}
+
+
 def t_compare(args):
     return fidelity_en.compare(_str(args, "old", True), _str(args, "new", True))
 
@@ -236,7 +251,7 @@ def t_guide(args):
 HANDLERS = {"lint_text": t_lint, "compare_texts": t_compare, "text_stats": t_stats,
             "explain_rule": t_explain, "list_profiles": t_list, "get_profile": t_profile,
             "get_style_guide": t_guide,
-            "lang_report": t_lang}
+            "lang_report": t_lang, "fix_text": t_fix}
 
 
 def server():

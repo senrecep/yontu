@@ -172,7 +172,9 @@ def _item(f):
     if len(match) > 40:
         match = match[:40] + "..."
     line = '- line %d: "%s" %s (%s)' % (f["line"], match, f["message"], f["id"])
-    if f.get("suggestion"):
+    if f.get("fix") is not None:
+        line += " -> %s" % f["fix"]
+    elif f.get("suggestion"):
         line += " Suggestion: %s" % f["suggestion"]
     return line
 
