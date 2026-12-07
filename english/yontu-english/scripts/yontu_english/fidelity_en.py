@@ -302,8 +302,9 @@ class _Side(object):
             return key in self.words
         if kind == "number":
             return bool(number_keys(key) & self.numkeys)
-        if kind == "date":
-            return all(p in self.low for p in key.split())
+        if kind == "date":  # a number part must be whole: "4" is not in "2024"
+            return all(re.search(r"(?<!\d)%s(?:st|nd|rd|th)?(?!\d)" % re.escape(p), self.low) if p.isdigit()
+                       else p in self.low for p in key.split())
         if kind == "code":
             return lang_en.en_lower(key) in self.low
         return False
