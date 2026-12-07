@@ -72,6 +72,8 @@ Every name a user or an agent sees, per package. The two packages never share on
 | Release tag | `vX.Y.Z` | `yontu-english-vX.Y.Z` |
 | Skill zip | `yontu-skill.zip` | `yontu-english-skill.zip` |
 | Claude Code plugin | `yontu`, `yontu-lite` | `yontu-english` |
+| MCP prompts | `turkcelestir`, `yogunlastir` | `humanize`, `tighten` |
+| Genre flag, config key | `--tur`, `tur` | `--genre`, `genre` |
 
 ## Schemas and policy
 

@@ -60,6 +60,13 @@ class Session(unittest.TestCase):
             call(20, "lint_text", {"text": TEXT, "genre": "chat"}),
             call(21, "lint_text", {"text": TEXT, "genre": "nope"}),
             req(17, "tools/call", {"name": "spell_check", "arguments": {"text": TEXT}}),
+            req(30, "prompts/get", {"name": "humanize", "arguments": {"text": TEXT, "genre": "howto"}}),
+            req(31, "prompts/get", {"name": "tighten", "arguments": {}}),
+            req(32, "prompts/get", {"name": "tighten", "arguments": {"text": TEXT, "register": "legal"}}),
+            req(33, "prompts/get", {"name": "humanize",
+                                    "arguments": {"text": TEXT, "register": "docs", "genre": "email"}}),
+            req(34, "prompts/get", {"name": "nope", "arguments": {"text": TEXT}}),
+            req(35, "prompts/get", {"name": "turkcelestir", "arguments": {"text": TEXT}}),
             req(18, "nope"),
         ])
 
@@ -69,7 +76,7 @@ class Session(unittest.TestCase):
         self.assertEqual(res["serverInfo"]["title"], "yontu-english")
         self.assertTrue(res["instructions"].startswith("yontu-english checks English prose"))
         self.assertIn("English only", res["instructions"])
-        self.assertEqual(res["capabilities"], {"tools": {"listChanged": False}})  # no prompts
+        self.assertEqual(res["capabilities"], {"tools": {"listChanged": False}, "prompts": {"listChanged": False}})
 
     def test_default_tool_list_is_small(self):
         listed = self.r[1]["result"]["tools"]
@@ -83,8 +90,23 @@ class Session(unittest.TestCase):
                       "readme, reference, review, or genres/ID for any genre), 'ai-patterns' for", guide)
         self.assertNotIn("enum", [t for t in listed if t["name"] == "get_style_guide"][0]["inputSchema"]["properties"]["topic"])
 
-    def test_no_prompts(self):
-        self.assertEqual(self.r[2]["result"]["prompts"], [])
+    def test_prompts(self):
+        listed = self.r[2]["result"]["prompts"]
+        self.assertEqual([p["name"] for p in listed], ["humanize", "tighten"])
+        for p in listed:
+            self.assertEqual([(a["name"], a["required"]) for a in p["arguments"]],
+                             [("text", True), ("register", False), ("genre", False)])
+        res = self.r[30]["result"]
+        self.assertEqual(res["description"], listed[0]["description"])
+        msg = res["messages"][0]["content"]["text"]
+        self.assertTrue(msg.endswith("\n" + TEXT))
+        self.assertIn('Register docs (Documentation), genre howto. Call get_style_guide(topic="genres/howto").', msg)
+        self.assertIn("compare_texts", msg)
+        for mid, part in ((31, "missing argument: text"), (32, "unknown register: legal"),
+                          (33, "genre email belongs to register neutral"), (34, "unknown prompt: nope"),
+                          (35, "unknown prompt: turkcelestir")):
+            self.assertEqual(self.r[mid]["error"]["code"], -32602, mid)
+            self.assertIn(part, self.r[mid]["error"]["message"], mid)
 
     def test_lint_finds_the_chatbot_residue(self):
         res = self.r[10]["result"]
@@ -163,6 +185,18 @@ class InProcess(unittest.TestCase):
         res = mcp.t_lint({"text": TEXT, "register": "docs", "detail": True})
         self.assertIn("start", res["findings"][0])
         self.assertEqual(res["counts"]["warning"], 1)
+
+    def test_prompt_lines_follow_the_profile(self):
+        msg = mcp.prompt_text("tighten", {"text": TEXT, "genre": "howto"})
+        self.assertIn("Sentences average 8-20 words, at most 40.", msg)
+        msg = mcp.prompt_text("tighten", {"text": "Fix the cache key", "register": "commit"})
+        self.assertIn('genre commit. Call get_style_guide(topic="genres/commit").', msg)
+        self.assertNotIn("Sentences average", msg)  # the commit register sets no band
+        msg = mcp.prompt_text("humanize", {"text": TEXT})
+        self.assertIn("Register neutral (Neutral (not detected)).\n", msg)
+        self.assertNotIn("get_style_guide", msg)
+        with self.assertRaises(KeyError):
+            mcp.prompt_text("nope", {"text": TEXT})
 
     def test_every_handler_has_a_schema(self):
         self.assertEqual(set(mcp.HANDLERS), set(t["name"] for t in mcp.all_tools()))
