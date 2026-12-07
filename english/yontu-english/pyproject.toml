@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "senrecep" }]
-keywords = ["english", "linter", "writing", "ai", "mcp", "claude"]
+keywords = ["english", "linter", "humanizer", "writing", "ai", "ai-writing", "style", "prose", "agent-skills", "mcp", "claude"]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Environment :: Console",
@@ -28,9 +28,10 @@ classifiers = [
 dependencies = ["yontu>=0.12.0,<1"]
 
 [project.urls]
-Homepage = "https://github.com/senrecep/yontu"
+Homepage = "https://senrecep.github.io/yontu/english/"
 Repository = "https://github.com/senrecep/yontu"
 Issues = "https://github.com/senrecep/yontu/issues"
+Changelog = "https://github.com/senrecep/yontu/blob/main/english/yontu-english/CHANGELOG.md"
 
 [project.scripts]
 yontu-english = "yontu_english.cli:main"
