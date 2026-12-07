@@ -3,8 +3,8 @@
     yontu-english mcp
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
-YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, text_stats and
-lang_report; tools/call accepts all seven either way. No prompts. Each tool calls the package API;
+YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, get_profile, text_stats
+and lang_report; tools/call accepts all eight either way. No prompts. Each tool calls the package API;
 nothing here re-implements linting.
 """
 import io
@@ -70,12 +70,13 @@ def all_tools():
     text = _s("English text (Markdown allowed; code, URLs and quotes are skipped).")
     reg = _s("Register. Detected from filename and text when omitted.",
              enum=sorted(profiles_en.registers()))
+    genre = _s("Genre id or alias, e.g. howto, pr, email. Sets the register when that is omitted.")
     out = [
         _tool("lint_text", "Lint English text",
               "Lint English text for AI-writing patterns, style and wordy phrasing. Findings carry "
               "id, layer (ai, style, density), level, line, col, match, message and evidence. "
               "Hints only: no rule is an error.",
-              {"text": text, "register": reg,
+              {"text": text, "register": reg, "genre": genre,
                "layers": {"type": "array", "items": {"type": "string", "enum": list(engine.LAYERS)},
                           "description": "Limit to these layers."},
                "min_level": _s("Drop findings below this level.", enum=list(LEVEL_NAMES)),
@@ -92,7 +93,7 @@ def all_tools():
               {"old": _s("Original text."), "new": _s("Rewritten text.")}, ["old", "new"]),
         _tool("text_stats", "Text statistics",
               "Sentence length and wordy-phrase density of the English sentences, with the band "
-              "for the register.", {"text": text, "register": reg}, ["text"]),
+              "for the genre or register.", {"text": text, "register": reg, "genre": genre}, ["text"]),
         _tool("lang_report", "Sentence languages",
               "Raw yontu language report (spans, protected regions). The English linter treats "
               "evidence-free tr sentences as unknown, so this is not exactly what lint_text read.",
@@ -100,17 +101,25 @@ def all_tools():
         _tool("explain_rule", "Explain a rule",
               "Full definition of one rule: message, level, evidence, source, model_era and examples.",
               {"id": _s("Rule id, for example EAI-09.")}, ["id"]),
-        _tool("list_profiles", "List registers", "All registers with their bands and settings.", {}),
+        _tool("list_profiles", "List registers and genres",
+              "All registers and genres with their bands and settings.", {}),
+        _tool("get_profile", "Get a register or genre",
+              "One register with its genres, or one genre with its register data.",
+              {"id": _s("Register or genre id, e.g. docs or howto.")}, ["id"]),
     ]
     tops = topics()
     if tops:
         regs = [t for t in tops if t in profiles_en.registers()]
         desc = "Markdown guidance: a register guide (%s)" % ", ".join(regs)
+        gens = [g for g in sorted(profiles_en.genres()) if "genres/" + g in tops]
+        if gens:
+            desc += ", a genre guide (%s)" % ", ".join(gens)
         if "ai-patterns" in tops:
             desc += ", 'ai-patterns' for where each ai rule comes from"
         out.append(_tool("get_style_guide", "Get a style guide",
                          desc + ", or 'skill' for the workflow.",
-                         {"topic": _s("Topic name.", enum=tops)}, ["topic"]))
+                         {"topic": _s("Topic name. A register name gives the register guide; "
+                                      "genres/ID gives that genre's guide.")}, ["topic"]))
     return out
 
 
@@ -170,7 +179,7 @@ def t_lint(args):
         raise ValueError("unknown min_level: %s" % level)
     cfg = {"enable": _list(args, "enable") or []}
     engine.check_config(cfg)
-    res = engine.lint(text, _register(args), cfg, filename=_str(args, "filename"))
+    res = engine.lint(text, _register(args), cfg, filename=_str(args, "filename"), genre=_str(args, "genre"))
     if res["words"] == 0 and text.strip():  # otherwise this looks like a clean result
         res["note"] = engine.NOT_LINTED
     floor = engine.LEVELS[level]
@@ -188,7 +197,7 @@ def t_compare(args):
 
 
 def t_stats(args):
-    return stats_en.stats(_str(args, "text", True), _register(args))
+    return stats_en.stats(_str(args, "text", True), _register(args), genre=_str(args, "genre"))
 
 
 def t_explain(args):
@@ -203,20 +212,30 @@ def t_lang(args):
 
 
 def t_list(args):
-    return {"registers": profiles_en.profiles()}
+    return profiles_en.profiles()
+
+
+def t_profile(args):
+    return profiles_en.lookup(_str(args, "id", True))
 
 
 def t_guide(args):
-    topic = _str(args, "topic", True)
-    if topic not in topics():
+    topic = path = _str(args, "topic", True)
+    if path not in topics():
+        try:  # a genre id or alias that is not already a topic (commit and blog name the register guide)
+            path = "genres/" + profiles_en.canonical_genre(topic)
+        except ValueError:
+            pass
+    if path not in topics():
         raise ValueError("unknown topic: %s (%s)" % (topic, ", ".join(topics()) or "none installed"))
-    path = os.path.join(paths.skill_dir(), "SKILL.md") if topic == "skill" else paths.reference_path(topic)
+    path = os.path.join(paths.skill_dir(), "SKILL.md") if path == "skill" else paths.reference_path(path)
     with io.open(path, encoding="utf-8") as fh:
         return fh.read()
 
 
 HANDLERS = {"lint_text": t_lint, "compare_texts": t_compare, "text_stats": t_stats,
-            "explain_rule": t_explain, "list_profiles": t_list, "get_style_guide": t_guide,
+            "explain_rule": t_explain, "list_profiles": t_list, "get_profile": t_profile,
+            "get_style_guide": t_guide,
             "lang_report": t_lang}
 
 

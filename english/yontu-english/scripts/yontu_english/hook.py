@@ -156,7 +156,9 @@ def lint_reply(text, start_dir, level):
     en = _english(text)
     if not en:
         return []
-    res = engine.lint(text, register="neutral", config=_config(start_dir))  # detection reads a reply as blog
+    cfg = dict(_config(start_dir))
+    cfg.pop("genre", None)  # a reply is no file of the configured genre
+    res = engine.lint(text, register="neutral", config=cfg)  # detection reads a reply as blog
     named = engine._quote_mask(text)
     for m in _MENTION.finditer(text):
         named[m.start():m.end()] = [True] * (m.end() - m.start())

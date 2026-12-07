@@ -2,7 +2,8 @@
 skills/yontu/scripts/yontu/ozel.py at f93bb31, with English letters, words and messages;
 yontu.ozel is not on the allowlist. tests_en/test_ozel_en.py keeps each copy in step
 with its Turkish original. Copied: sentence_band, sentence_max, burstiness,
-mixed_quotes, short_sentence_share and their helpers _prose_sentences, _not_prose, _band.
+mixed_quotes, short_sentence_share and their helpers _prose_sentences, _not_prose, _band
+(the genre stands in for yontu's tür profile).
 The English unit filter runs in engine.Context, so there is no English-sentence test here."""
 import math
 import re
@@ -52,6 +53,8 @@ def _not_prose(body, ws):
 
 
 def _band(ctx, key):
+    if ctx.genre_data.get(key) is not None:
+        return ctx.genre_data.get(key)
     return ctx.reg.get(key)
 
 

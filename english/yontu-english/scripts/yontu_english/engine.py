@@ -125,6 +125,10 @@ def check_config(cfg):
     bad += ["%s=%s" % (k, v) for k, v in table.items() if k in keys and v not in values]
     if bad:
         raise ValueError("unknown rule, tag or level: %s" % ", ".join(bad))
+    if cfg.get("genre") is not None:
+        if not isinstance(cfg["genre"], str):
+            raise ValueError('"genre" in the config must be a string')
+        profiles_en.canonical_genre(cfg["genre"])
 
 
 # --- level resolution --------------------------------------------------------
@@ -140,8 +144,8 @@ def _lookup(table, rule):
     return None
 
 
-def resolve_level(rule, reg, config):
-    """Return level int (0 = off). Order: default, register, config, cap.
+def resolve_level(rule, reg, config, genre=None):
+    """Return level int (0 = off). Order: default, register, genre, config, cap.
     reg None means no register data: only the rule and the config count."""
     config = config or {}
     enabled = set(config.get("enable") or [])
@@ -155,7 +159,7 @@ def resolve_level(rule, reg, config):
     rdata = profiles_en.register_data(reg) if reg else {}
     if rule.layer in rdata.get("layers_off", []):
         level = 0
-    for table in (rdata.get("rules"), config.get("rules")):
+    for table in (rdata.get("rules"), profiles_en.genre_data(genre).get("rules"), config.get("rules")):
         value = _lookup(table, rule)
         if value == "off":
             level = 0
@@ -206,7 +210,7 @@ def english_spans(units):
 
 
 class Context(object):
-    def __init__(self, text, register, config):
+    def __init__(self, text, register, config, genre=None):
         self.raw = text
         self.mask = build_mask(text)
         self.units = lang_report(text)["spans"]
@@ -227,6 +231,7 @@ class Context(object):
         self.noquote_low = lang_en.en_lower(self.noquote)
         self.register = register
         self.reg = profiles_en.register_data(register)
+        self.genre_data = profiles_en.genre_data(genre)
         self.config = config or {}
         self.sentences = [x for x in lang_en.split_sentences(self.text) if self.text[x[0]:x[1]] != "."]
         self.paragraphs = split_paragraphs(self.text)
@@ -369,23 +374,32 @@ def _strip_git_comments(text):
     return re.sub(r"(?m)^#.*$", lambda x: " " * len(x.group()), text)
 
 
-def lint(text, register=None, config=None, filename=None):
-    """Lint English text. Returns {"register", "detected_by", "words", "sentences", "findings"}.
-    Without a register, it is detected from filename, then from the text (profiles_en.resolve)."""
+def is_commit_message(genre, filename):
+    """git drops '#' lines only from a commit message, not from PR or review text."""
+    return genre == "commit" or os.path.basename((filename or "").replace("\\", "/")) == "COMMIT_EDITMSG"
+
+
+def lint(text, register=None, config=None, filename=None, genre=None):
+    """Lint English text. Returns {"register", "genre", "detected_by", "words", "sentences",
+    "findings"}. Without a register or genre, they are detected from filename, then from the
+    text (profiles_en.resolve). Only a register and a genre both given here must agree; one
+    from the config gives way to the other."""
     config = config or {}
     text = nfc(text)
-    register, detected_by = profiles_en.resolve(register or config.get("register"), text, filename)
+    register, genre, detected_by = profiles_en.resolve(
+        register or config.get("register"), text, filename, genre or config.get("genre"),
+        strict=bool(register and genre))
     crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
     text = text.replace("\r\n", "\n")  # work on LF text, report offsets in the original
-    if register == "commit":
+    if is_commit_message(genre, filename):
         text = _strip_git_comments(text)
-    ctx = Context(text, register, config)
+    ctx = Context(text, register, config, genre)
     unknown = [(u["start"], u["end"]) for u in ctx.units if _lang(u, ctx.en_doc) == "unknown"]
     blocks, nextline = _directives(text)
     idx = LineIndex(text)
     out = []
     for rule in all_rules():
-        lvl = resolve_level(rule, register, config)
+        lvl = resolve_level(rule, register, config, genre)
         if not lvl:
             continue
         for f in _run_rule(rule, ctx):
@@ -400,5 +414,5 @@ def lint(text, register=None, config=None, filename=None):
         crs = [i - k for k, i in enumerate(crs)]
         for f in out:
             f["start"], f["end"] = _orig_offset(f["start"], crs), _orig_offset(f["end"], crs)
-    return {"register": register, "detected_by": detected_by,
+    return {"register": register, "genre": genre, "detected_by": detected_by,
             "words": ctx.nwords, "sentences": len(ctx.sentences), "findings": out}

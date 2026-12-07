@@ -100,7 +100,7 @@ def cmd_lint(args):
     cfg = _config(args, args.file)
     layers = _layers(args.layer)
     name = "<stdin>" if args.file == "-" else args.file
-    res = engine.lint(text, args.register, cfg, filename=name)
+    res = engine.lint(text, args.register, cfg, filename=name, genre=args.genre)
     if res["words"] == 0 and text.strip():  # as mcp.t_lint
         res["note"] = engine.NOT_LINTED
     floor = engine.LEVELS[args.min_level]
@@ -120,7 +120,7 @@ def cmd_lint(args):
         if res.get("note"):
             sys.stdout.write("%s: %s\n" % (name, res["note"]))
         sys.stdout.write("%s: %d errors, %d warnings, %d info · %s (%s)\n" % (
-            name, counts["error"], counts["warning"], counts["info"], res["register"], res["detected_by"]))
+            name, counts["error"], counts["warning"], counts["info"], _where(res), res["detected_by"]))
     return 1 if counts["error"] else 0
 
 
@@ -135,6 +135,10 @@ def cmd_compare(args):
     return 1 if res["errors"] else 0
 
 
+def _where(res):
+    return res["register"] + ("/" + res["genre"] if res.get("genre") else "")
+
+
 def _range(x):
     if x is None:
         return "-"
@@ -145,13 +149,14 @@ def _range(x):
 
 def cmd_stats(args):
     text = _read(args.file)
-    res = stats_en.stats(text, args.register, filename=None if args.file == "-" else args.file)
+    res = stats_en.stats(text, args.register, filename=None if args.file == "-" else args.file,
+                         genre=args.genre)
     if args.format == "json":
         sys.stdout.write(_dump(res) + "\n")
         return 0
     band = res["band"]
     rows = [
-        ("register", "%s (%s)" % (res["register"], res["detected_by"])),
+        ("register", "%s (%s)" % (_where(res), res["detected_by"])),
         ("words", res["words"]),
         ("sentences", res["sentences"]),
         ("paragraphs", res["paragraphs"]),
@@ -203,23 +208,23 @@ def cmd_explain(args):
 
 
 def cmd_profiles(args):
-    regs = profiles_en.profiles()
     if args.id:
-        if args.id not in regs:
-            raise UsageError("no such register: %s (known: %s)" % (args.id, ", ".join(sorted(regs))))
-        data = regs[args.id]
+        data = profiles_en.lookup(args.id)  # ValueError: exit 2 in main
         if args.format == "json":
             sys.stdout.write(_dump(data) + "\n")
             return 0
         for k, v in sorted(data.items()):
             sys.stdout.write("%-14s %s\n" % (k, json.dumps(v) if isinstance(v, (list, dict)) else v))
         return 0
+    data = profiles_en.profiles()
     if args.format == "json":
-        sys.stdout.write(_dump(regs) + "\n")
+        sys.stdout.write(_dump(data) + "\n")
         return 0
-    for k, v in regs.items():
-        sys.stdout.write("%-9s %s\n" % (k, v.get("name", "")))
-    sys.stdout.write("%d registers\n" % len(regs))
+    for k, v in data["registers"].items():
+        sys.stdout.write("%-10s %s\n" % (k, v.get("name", "")))
+    for k, v in data["genres"].items():
+        sys.stdout.write("%-10s %s (%s)\n" % (k, v.get("name", ""), v["register"]))
+    sys.stdout.write("%d registers, %d genres\n" % (len(data["registers"]), len(data["genres"])))
     return 0
 
 
@@ -247,6 +252,7 @@ def build_parser():
     lp.add_argument("file", help="file, or - for standard input")
     lp.add_argument("--format", **fmt)
     lp.add_argument("--register", help="docs, commit, blog or neutral (default: detected)")
+    lp.add_argument("--genre", help="genre id or alias, e.g. howto, pr, email (default: from the register)")
     lp.add_argument("--layer", action="append", help="ai, style, density (comma-separated for more)")
     lp.add_argument("--min-level", choices=LEVELS, default="info")
     lp.add_argument("--enable", action="append", help="turn on an off-by-default rule (id or tag)")
@@ -265,6 +271,7 @@ def build_parser():
     sp.add_argument("file")
     sp.add_argument("--format", **fmt)
     sp.add_argument("--register")
+    sp.add_argument("--genre", help="genre id or alias, e.g. howto, pr, email (default: from the register)")
     sp.set_defaults(func=cmd_stats)
 
     rp = sub.add_parser("rules", help="list the rules")
@@ -277,7 +284,7 @@ def build_parser():
     ep.add_argument("--format", **fmt)
     ep.set_defaults(func=cmd_explain)
 
-    pp = sub.add_parser("profiles", help="list the registers, or show one")
+    pp = sub.add_parser("profiles", help="list the registers and genres, or show one")
     pp.add_argument("id", nargs="?")
     pp.add_argument("--format", **fmt)
     pp.set_defaults(func=cmd_profiles)

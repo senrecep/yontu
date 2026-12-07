@@ -12,7 +12,7 @@ ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 ENV.pop("PYTHONPATH", None)
 ENV.pop("YONTU_ENGLISH_MCP_TOOLS", None)
 TOOLS = {"lint_text", "compare_texts", "get_style_guide"}
-TOOLS_FULL = TOOLS | {"explain_rule", "list_profiles", "text_stats", "lang_report"}
+TOOLS_FULL = TOOLS | {"explain_rule", "list_profiles", "get_profile", "text_stats", "lang_report"}
 TEXT = "I hope this helps! Let me know if you need anything else."
 
 
@@ -55,6 +55,8 @@ class Session(unittest.TestCase):
             call(14, "lint_text", {}),
             call(15, "lint_text", {"text": TEXT, "register": "legal"}),
             call(16, "get_style_guide", {"topic": "nope"}),
+            call(20, "lint_text", {"text": TEXT, "genre": "chat"}),
+            call(21, "lint_text", {"text": TEXT, "genre": "nope"}),
             req(17, "tools/call", {"name": "fix_text", "arguments": {"text": TEXT}}),
             req(18, "nope"),
         ])
@@ -76,6 +78,7 @@ class Session(unittest.TestCase):
         self.assertNotIn("tur", lint)
         guide = [t for t in listed if t["name"] == "get_style_guide"][0]["description"]
         self.assertIn("register guide (blog, commit, docs), 'ai-patterns' for", guide)
+        self.assertNotIn("enum", [t for t in listed if t["name"] == "get_style_guide"][0]["inputSchema"]["properties"]["topic"])
 
     def test_no_prompts(self):
         self.assertEqual(self.r[2]["result"]["prompts"], [])
@@ -99,6 +102,12 @@ class Session(unittest.TestCase):
     def test_style_guide_returns_the_skill(self):
         self.assertIn("yontu-english", self.r[12]["result"]["content"][0]["text"])
 
+    def test_genres(self):
+        res = self.r[20]["result"]["structuredContent"]
+        self.assertEqual((res["register"], res["genre"]), ("neutral", "chat"))
+        self.assertTrue(self.r[21]["result"]["isError"])
+        self.assertIn("unknown genre: nope", self.r[21]["result"]["content"][0]["text"])
+
     def test_bad_arguments_are_tool_errors(self):
         for mid, part in ((13, "unknown argument: bogus"), (14, "missing argument: text"),
                           (15, "unknown register: legal"), (16, "unknown topic: nope")):
@@ -121,9 +130,12 @@ class Session(unittest.TestCase):
     def test_hidden_tools_still_callable(self):
         r = session(init() + [call(1, "explain_rule", {"id": "EAI-09"}), call(2, "list_profiles"),
                               call(3, "text_stats", {"text": TEXT}),
-                              call(4, "lang_report", {"text": TEXT})])
+                              call(4, "lang_report", {"text": TEXT}),
+                              call(5, "get_profile", {"id": "pull-request"})])
         self.assertEqual(r[1]["result"]["structuredContent"]["id"], "EAI-09")
         self.assertIn("docs", r[2]["result"]["structuredContent"]["registers"])
+        self.assertIn("howto", r[2]["result"]["structuredContent"]["genres"])
+        self.assertEqual(r[5]["result"]["structuredContent"]["register_data"]["name"], "Commit message")
         self.assertEqual(r[3]["result"]["structuredContent"]["sentences"], 2)
         self.assertTrue(r[4]["result"]["structuredContent"]["spans"])
 
