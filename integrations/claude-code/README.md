@@ -34,7 +34,7 @@ The MCP server lists 3 tools by default. Claude Code shows the model only listed
 
 ## yontu-english
 
-The `yontu-english` plugin is the English package from `english/yontu-english/`: the `yontu-english` skill, the `yontu-english` MCP server (`plugin:yontu-english:yontu-english` in `claude mcp list`) a `PostToolUse` hook on `Write|Edit|MultiEdit` and a `Stop` hook on the last reply. Its slash commands are `/yontu-english:humanize` and `/yontu-english:lint`, from `english/yontu-english/commands/`. The server and the hooks are declared in the marketplace entry itself, since the plugin has no `plugin.json`.
+The `yontu-english` plugin is the English package from `english/yontu-english/`: the `yontu-english` skill, the `yontu-english` MCP server (`plugin:yontu-english:yontu-english` in `claude mcp list`), a `PostToolUse` hook on `Write|Edit|MultiEdit` and a `Stop` hook on the last reply. Its slash commands are `/yontu-english:humanize` and `/yontu-english:lint`, from `english/yontu-english/commands/`. The server and the hooks are declared in the marketplace entry itself, since the plugin has no `plugin.json`.
 
 ```
 /plugin install yontu-english@yontu

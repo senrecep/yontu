@@ -45,7 +45,7 @@ export const en = {
   ],
   registersTitle: 'Registers',
   registersBody:
-    'Thresholds follow the register: docs, commit or blog. Pass one with --register, or let the linter detect it; text it cannot place falls back to neutral. Ten genres sit under the registers, such as howto, pr and email; --genre picks one and sets its register.',
+    'Thresholds follow the register: docs, commit or blog. Pass one with --register, or let the linter detect it; text it cannot place falls back to neutral. Ten genres sit under the registers, such as howto, pr and email; --genre picks one and sets its register, unless the config file sets a register.',
 
   sampleTitle: 'One file, before and after',
   sampleBefore: 'Before: notes.md',
@@ -123,12 +123,12 @@ export const lintBefore = {
     'notes.md:3:165: info EDN-02 [density] "due to the fact that" can be "because" "due to the fact that" -> because',
     'notes.md:5:1: warning EAI-09 [ai] Chatbot reply text left in the document "I hope this helps" -> delete it; it was written to the person who asked, not to the reader',
   ],
-  summary: 'notes.md: 0 errors, 1 warnings, 4 info · docs (argument)',
+  summary: 'notes.md: 0 errors, 1 warnings, 4 info · docs/reference (argument)',
 };
 
 export const lintAfter = {
   cmd: 'python3 english/yontu-english/scripts/yontu_english lint notes-new.md --register docs',
-  summary: 'notes-new.md: 0 errors, 0 warnings, 0 info · docs (argument)',
+  summary: 'notes-new.md: 0 errors, 0 warnings, 0 info · docs/reference (argument)',
 };
 
 export const gate = {
