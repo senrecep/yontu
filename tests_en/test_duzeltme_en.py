@@ -32,7 +32,8 @@ class Duzeltme(unittest.TestCase):
     def test_in_order_to_only_opens_a_clause(self):
         for text in ("We cache the result in order to save time.",
                      "Put the files in order to compare them.",
-                     "We cache the result\nin order to save time."):
+                     "We cache the result\nin order to save time.",
+                     "Usage: `make` in order to build the docs."):
             self.assertEqual(fix(LEAD + text), LEAD + text, text)
         self.assertEqual(fix(LEAD + "We stopped the job; in order to retry it, we cleared the cache."),
                          LEAD + "We stopped the job; to retry it, we cleared the cache.")

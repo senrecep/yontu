@@ -272,7 +272,7 @@ def _fix_for(rule, ctx, start, end):
     key = lang_en.en_lower(ctx.raw[start:end])
     if key not in rule.fixes or ctx.noquote[start:end] != ctx.text[start:end]:
         return None
-    before, after = ctx.text[:start].rstrip(), ctx.text[end:].lstrip()
+    before, after = ctx.raw[:start].rstrip(), ctx.text[end:].lstrip()  # raw: code before it is no clause start
     if before[-1:] in ("'", "\u2018") or ctx.text[end:end + 1] in ("'", "\u2019") or after[:2] == "->" or after[:1] == "\u2192":
         return None
     if key in rule.fix_clause_start and before and before[-1] not in ".!?;:":
