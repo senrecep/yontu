@@ -320,8 +320,9 @@ class _Side(object):
             return _present_name(key, self.words)
         if kind == "sayı":
             return bool(number_keys(key) & self.numkeys)
-        if kind == "tarih":
-            return all(p in self.low for p in key.split())
+        if kind == "tarih":  # sayı parçası tam olmalı: "4", "2024" içinde sayılmaz
+            return all(re.search(r"(?<!\d)%s(?!\d)" % re.escape(p), self.low) if p.isdigit()
+                       else p in self.low for p in key.split())
         if kind == "kod":
             return tu.tr_lower(key) in self.low
         return False
