@@ -6,6 +6,20 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.12.0](https://github.com/senrecep/yontu/compare/v0.11.0...v0.12.0) (2026-12-07)
+
+
+### Added
+
+* **contracts:** allow yontu.hook stop_text, stop_active and stop_output ([dac3f7f](https://github.com/senrecep/yontu/commit/dac3f7f7f4430e73b62631cf0f77668b9b14eeb4))
+* **english:** --lang-report and the lang_report MCP tool ([c37b336](https://github.com/senrecep/yontu/commit/c37b3364720b2f922d71c554162d9fc370329256))
+* **english:** MCP prompts humanize and tighten ([979ac61](https://github.com/senrecep/yontu/commit/979ac613d253cd0f87c23f2cdaed0dd5945c96c8))
+* **english:** one guide per genre and the genre checklist ([935339a](https://github.com/senrecep/yontu/commit/935339a137fbcf17cb6426f0cd3cfcfb2a5925a6))
+* **english:** safe autofix for four wordy phrases (--fix, --write, fix_text) ([6ad4a11](https://github.com/senrecep/yontu/commit/6ad4a11c42bf6e1e9e6702527a0ee922aff4d24f))
+* **english:** slash commands /yontu-english:humanize and /yontu-english:lint ([85de11e](https://github.com/senrecep/yontu/commit/85de11e599bceb9f533acdf06b5b3dd75bd134f9))
+* **english:** Stop hook in the plugin and hook files for other agents ([23c5511](https://github.com/senrecep/yontu/commit/23c5511b41e0a48fffa4e5f3f09ad0fa740279c9))
+* **mcp:** Server takes prompt_text so another package can serve prompts ([ec35447](https://github.com/senrecep/yontu/commit/ec3544788da2e6c926c900d9b5c95da5a4482693))
+
 ## [0.11.0](https://github.com/senrecep/yontu/compare/v0.10.0...v0.11.0) (2026-12-06)
 
 

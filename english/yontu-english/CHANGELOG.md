@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.4.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.3.0...yontu-english-v0.4.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **english:** stats JSON key tur is now genre
+
+### Added
+
+* **english:** --lang-report and the lang_report MCP tool ([c37b336](https://github.com/senrecep/yontu/commit/c37b3364720b2f922d71c554162d9fc370329256))
+* **english:** genres for lint, stats, profiles and the MCP server ([5ade8d0](https://github.com/senrecep/yontu/commit/5ade8d01cc4873f503cab73b23460cde0e3ab5ec))
+* **english:** MCP prompts humanize and tighten ([979ac61](https://github.com/senrecep/yontu/commit/979ac613d253cd0f87c23f2cdaed0dd5945c96c8))
+* **english:** one guide per genre and the genre checklist ([935339a](https://github.com/senrecep/yontu/commit/935339a137fbcf17cb6426f0cd3cfcfb2a5925a6))
+* **english:** safe autofix for four wordy phrases (--fix, --write, fix_text) ([6ad4a11](https://github.com/senrecep/yontu/commit/6ad4a11c42bf6e1e9e6702527a0ee922aff4d24f))
+* **english:** slash commands /yontu-english:humanize and /yontu-english:lint ([85de11e](https://github.com/senrecep/yontu/commit/85de11e599bceb9f533acdf06b5b3dd75bd134f9))
+* **english:** Stop hook for the last reply ([0a8288e](https://github.com/senrecep/yontu/commit/0a8288e6dacc7e63444165c966dfb130fe925b4e))
+* **mcp:** Server takes prompt_text so another package can serve prompts ([ec35447](https://github.com/senrecep/yontu/commit/ec3544788da2e6c926c900d9b5c95da5a4482693))
+
+
+### Fixed
+
+* **english:** in order to after inline code is no clause start ([131e18a](https://github.com/senrecep/yontu/commit/131e18a2ab535755df8c1c01856268a67736fe01))
+* **english:** stop hook catches a bare sign-off, mention masks stop at a sentence end ([37ba033](https://github.com/senrecep/yontu/commit/37ba0336498146bf1b763ff8cde9688eacffceb3))
+
 ## [0.3.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.2.0...yontu-english-v0.3.0) (2026-12-06)
 
 
