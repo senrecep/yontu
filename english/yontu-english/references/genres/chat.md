@@ -1,0 +1,18 @@
+# Chat message · neutral
+
+Id: `chat`. Register: `neutral`. Linter: `yontu-english lint --genre chat`. Alias: `slack`.
+
+- Reader: a teammate reading between other messages.
+- Sentences: 3 to 16 words on average.
+- Address: "you", or none.
+- Mood and tense: present tense, plain and direct.
+- Structure: the answer first, then one line of why if needed.
+- Cut: EAI-09, praise for the question, sign-offs.
+- Keep: links, error text and names exactly.
+- Typical AI errors: `Great question!` at the start, `I hope this helps!` at the end.
+- Unmeasured: the 3 to 16 band is a guess; `neutral` keeps chatbot residue at `info`.
+
+<!-- yontu-english-disable-next-line EAI-09 -->
+> Before: Great question! The build failed because the cache was stale. I hope this helps!
+
+After: The build failed because the cache was stale.

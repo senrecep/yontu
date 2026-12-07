@@ -1,10 +1,14 @@
-"""English genres: what each genre changes in lint (with the default genre as the control)
-and genre resolution through the engine."""
+"""English genres: what each genre changes in lint (with the default genre as the control),
+genre resolution through the engine, and the Before/After pairs of references/genres/<id>.md."""
+import io
+import os
+import re
 import unittest
 
-import ortak_en  # noqa: F401  (sets sys.path)
-from yontu_english import engine, stats_en
+from ortak_en import EN
+from yontu_english import engine, fidelity_en, mcp, profiles_en, stats_en
 
+GUIDE_DIR = os.path.join(EN, "references", "genres")
 POOL = ("the tool reads new files every day and sends the results to the team as a "
         "short report but keeps old records too").split()
 
@@ -92,6 +96,58 @@ class Resolution(unittest.TestCase):
         self.assertIn("EAI-09", ids(engine.lint(pr, genre="pr")))
         self.assertNotIn("EAI-09", ids(engine.lint(pr, genre="commit")))
         self.assertNotIn("EAI-09", ids(engine.lint(pr, filename=".git/COMMIT_EDITMSG")))
+
+
+class Guides(unittest.TestCase):
+    def test_style_guide_topics(self):
+        self.assertTrue(mcp.t_guide({"topic": "howto"}).startswith("# How-to guide · docs"))
+        self.assertTrue(mcp.t_guide({"topic": "tutorial"}).startswith("# How-to guide · docs"))
+        self.assertTrue(mcp.t_guide({"topic": "commit"}).startswith("# Register: commit"))
+        self.assertTrue(mcp.t_guide({"topic": "genres/commit"}).startswith("# Commit message · commit"))
+        with self.assertRaisesRegex(ValueError, "unknown topic: nope"):
+            mcp.t_guide({"topic": "nope"})
+
+
+def guide_examples():
+    """(genre, kind, text) for every "> Before:" and "After:" line in references/genres/<id>.md."""
+    out = []
+    for name in sorted(os.listdir(GUIDE_DIR)):
+        gid = name[:-3]
+        with io.open(os.path.join(GUIDE_DIR, name), encoding="utf-8") as fh:
+            rows = fh.read().split("\n")
+        m = re.match(r"# .+ · (\w+)$", rows[0])
+        assert m and m.group(1) == profiles_en.genres()[gid]["register"], name
+        for row in rows:
+            if row.startswith("> Before: "):
+                out.append((gid, "before", row[len("> Before: "):]))
+            elif row.startswith("After: "):
+                out.append((gid, "after", row[len("After: "):]))
+    return out
+
+
+class GuideExamples(unittest.TestCase):
+    def test_one_file_per_genre(self):
+        names = set(n[:-3] for n in os.listdir(GUIDE_DIR) if n.endswith(".md"))
+        self.assertEqual(names, set(profiles_en.genres()))
+        with io.open(os.path.join(EN, "references", "genres.md"), encoding="utf-8") as fh:
+            index = fh.read()
+        for gid in profiles_en.genres():
+            self.assertIn("[`%s`](genres/%s.md)" % (gid, gid), index)
+
+    def test_examples(self):
+        rows = guide_examples()
+        self.assertEqual(sorted(set(g for g, k, _ in rows if k == "before")), sorted(profiles_en.genres()))
+        pairs = {}
+        for gid, kind, text in rows:
+            pairs.setdefault(gid, {})[kind] = text
+        for gid, pair in pairs.items():
+            before, after = pair["before"], pair["after"]
+            rb, ra = engine.lint(before, genre=gid), engine.lint(after, genre=gid)
+            self.assertGreater(rb["words"], 0, gid)
+            self.assertGreater(ra["words"], 0, gid)
+            self.assertTrue(rb["findings"], gid)
+            self.assertEqual([f["id"] for f in ra["findings"] if f["layer"] == "ai"], [], gid)
+            self.assertEqual(fidelity_en.compare(before, after)["errors"], 0, gid)
 
 
 if __name__ == "__main__":

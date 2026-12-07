@@ -23,10 +23,11 @@ stock AI phrasing and wordy filler, and keep the register. Never change what the
 
 ## Checklist (do every step, even for short texts)
 
-1. Pick the register: `docs`, `commit`, `blog` or `neutral` (see below). Never guess one.
-2. Lint the input: `Y lint IN.md --register ID`.
-3. Read `references/ID.md` (one short file; `neutral` has none). `review` stops here and
-   reports the findings.
+1. Pick the register and the genre (`Y profiles`; see below). Never guess one.
+2. Lint the input: `Y lint IN.md --genre ID` (or `--register ID` when no genre fits).
+3. Read `references/genres/ID.md` (one short file), or the register guide
+   `references/REGISTER.md` (`neutral` has none). A review task stops here and reports
+   the findings.
 4. Write the rewrite to `OUT.md` under the hard rules below.
 5. Lint the new text. For each `ai` id from step 2 still there, note "fixed" or "kept:
    reason". Run `Y compare IN.md OUT.md` and fix every `error`. Skip this and the run is
@@ -37,14 +38,14 @@ stock AI phrasing and wordy filler, and keep the register. Never change what the
 `PATH`). Type it in full each time; never set a shell variable. If none runs, follow the
 references by hand. Write temp files with your file tools in the working directory and
 delete them at the end. MCP only: `lint_text`, `compare_texts`, `get_style_guide` (topic =
-`docs`, `commit`, `blog`, `ai-patterns` or `skill`; `neutral` has no guide).
+`docs`, `commit`, `blog`, a genre id, `ai-patterns` or `skill`; `neutral` has no guide).
 
 | Command | Use |
 |---|---|
-| `Y lint FILE --register ID` | Findings with layer, id, level, evidence, suggestion |
+| `Y lint FILE --genre ID` | Findings with layer, id, level, evidence, suggestion |
 | `Y compare OLD NEW` | Fidelity gate: new or lost numbers, dates, names, negation, modality |
 | `Y explain ID` | One rule: source, evidence, model era, examples |
-| `Y profiles` | The registers |
+| `Y profiles [ID]` | The registers and genres, or one of them |
 
 No rule is an `error` and none is fixed for you. `ai` findings are `warning` or `info`;
 evidence `hipotez` is a weak hint. `style` and `density` findings are always `info`. One
@@ -53,8 +54,13 @@ match in a long text is normal; act on density and on several patterns together.
 ## Register
 
 Detect, never ask: user words or flags, then the file name (`COMMIT_EDITMSG` commit,
-`README*` and `CHANGELOG*` docs, a `.md` file under `docs/` docs), then content cues. Low
-confidence: `neutral`, which keeps the checks but lowers chatbot residue to `info`.
+`README*` readme, `CHANGELOG*` changelog, a `.md` file under `docs/` docs), then content
+cues. Low confidence: `neutral`, which keeps the checks but lowers chatbot residue to `info`.
+
+Genres, by register: `docs` has `reference` (default), `readme`, `howto`, `changelog`;
+`commit` has `commit` (default), `pr`, `review`; `blog` has `blog`; `neutral` has `email`
+and `chat`. `--genre` sets the register; with a `--register` that does not match it, lint
+stops.
 
 The linter checks English sentences only. Turkish and mixed sentences in the same file are
 left to yontu, so a mixed document needs both skills, each on its own sentences.
@@ -78,5 +84,7 @@ left to yontu, so a mixed document needs both skills, each on its own sentences.
 - [references/docs.md](references/docs.md): documentation, READMEs, changelogs.
 - [references/commit.md](references/commit.md): commit messages and pull request text.
 - [references/blog.md](references/blog.md): blog posts and personal writing.
+- [references/genres.md](references/genres.md): the ten genres, what each changes in lint,
+  and one guide per genre in `references/genres/`.
 - [references/ai-patterns.md](references/ai-patterns.md): where each `ai` rule comes from;
   read it to explain a finding. Sources are cited by revision; no text is copied.

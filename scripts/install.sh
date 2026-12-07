@@ -108,7 +108,7 @@ if [ "$skill" = yontu ]; then
 	src="$root/skills/yontu" cli=yontu script=yontu cpflags=-R tools=YONTU_MCP_TOOLS nfull=9
 else
 	src="$root/english/yontu-english" cli=yontu-english script=yontu_english cpflags=-RL
-	tools=YONTU_ENGLISH_MCP_TOOLS nfull=7
+	tools=YONTU_ENGLISH_MCP_TOOLS nfull=8
 fi
 if [ ! -f "$src/SKILL.md" ]; then
 	echo "error: $src/SKILL.md not found" >&2
