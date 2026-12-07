@@ -45,7 +45,7 @@ export const en = {
   ],
   registersTitle: 'Registers',
   registersBody:
-    'Thresholds follow the register: docs, commit or blog. Pass one with --register, or let the linter detect it; text it cannot place falls back to neutral.',
+    'Thresholds follow the register: docs, commit or blog. Pass one with --register, or let the linter detect it; text it cannot place falls back to neutral. Ten genres sit under the registers, such as howto, pr and email; --genre picks one and sets its register.',
 
   sampleTitle: 'One file, before and after',
   sampleBefore: 'Before: notes.md',
@@ -73,7 +73,7 @@ export const en = {
   routes: [
     {
       name: 'Claude Code plugin',
-      note: 'Brings the skill, the MCP server and the post-edit hook. It does not need pip and can sit next to the yontu plugin.',
+      note: 'Brings the skill, the MCP server, the post-edit and Stop hooks and the slash commands /yontu-english:humanize and /yontu-english:lint. It does not need pip and can sit next to the yontu plugin.',
       code: '/plugin marketplace add senrecep/yontu\n/plugin install yontu-english@yontu',
     },
     {

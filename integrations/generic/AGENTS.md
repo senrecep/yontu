@@ -34,8 +34,8 @@ Output: for a rewrite, return only the text. For a review, list span, problem, f
 Apply this section to English text only. Leave Turkish text, and the Turkish sentences of a mixed document, to the section above.
 
 Tools, in this order of preference:
-- MCP server `yontu-english`: `lint_text`, `compare_texts`, `get_style_guide` (pass a register such as `docs`, `commit` or `blog`). The names match yontu's tools; call the ones of the `yontu-english` server.
-- CLI: `yontu-english lint FILE [--register ID]`, `yontu-english compare OLD NEW`.
+- MCP server `yontu-english`: `lint_text`, `compare_texts`, `get_style_guide` (pass a register such as `docs`, `commit` or `blog`, or `genres/ID` for a genre such as `howto` or `pr`). The names match yontu's tools; call the ones of the `yontu-english` server.
+- CLI: `yontu-english lint FILE [--register ID] [--genre ID] [--fix]`, `yontu-english compare OLD NEW`.
 - Neither available: follow the rules below by hand.
 
 No English rule is an `error`. `ai` findings are hints with an evidence label; `hipotez` ones are weak hints. It is not an AI detector and does not check grammar or spelling.

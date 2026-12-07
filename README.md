@@ -114,7 +114,7 @@ Other clients:
 | claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned | none |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
 
-For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit and a Stop hook; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
+For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit and a Stop hook and two slash commands; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
 
 In claude.ai on the web, the skill is uploaded as a zip, and code execution must be on for the linter to run. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
 
@@ -136,10 +136,10 @@ Context cost: about 210 tokens always on for the full plugin before its MCP tool
 
 [yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
 
-It does less than yontu. It has no autofix, no genre profiles (`--tur`), four registers (`docs`, `commit`, `blog`, `neutral`), no `--lang-report` or `--deep`, no SessionEnd hook, no MCP prompts, no slash commands and no Gemini CLI extension. Its MCP server has 6 tools; yontu's has 9. Spelling and grammar are left to Harper or LanguageTool.
+It has four registers (`docs`, `commit`, `blog`, `neutral`) and ten genres under them (`--genre`), a safe fix for four wordy phrases (`--fix`), `--lang-report`, the MCP prompts `humanize` and `tighten`, and the slash commands `/yontu-english:humanize` and `/yontu-english:lint`. Its MCP server has 9 tools, like yontu's. It does less than yontu: no `--deep`, no TDK, no Gemini CLI extension and no session-end hook. Spelling and grammar are left to Harper or LanguageTool.
 
 ```
-/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, post-edit and Stop hooks
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, hooks, slash commands
 pipx install yontu-english               # CLI and MCP server
 scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
 ```
