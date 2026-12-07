@@ -36,7 +36,8 @@ Install yontu-english:
 
 - [yontu on PyPI](https://pypi.org/project/yontu/)
 - [yontu-english on PyPI](https://pypi.org/project/yontu-english/)
-- [MCP Registry entry for yontu](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.senrecep/yontu)
+- [MCP Registry entry for yontu](https://registry.modelcontextprotocol.io/v0/servers/io.github.senrecep%2Fyontu/versions/latest)
+- [MCP Registry entry for yontu-english](https://registry.modelcontextprotocol.io/v0/servers/io.github.senrecep%2Fyontu-english/versions/latest)
 - [Source code on GitHub](https://github.com/senrecep/yontu)
 
 ## Optional
