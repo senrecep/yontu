@@ -18,6 +18,7 @@
     {
       "name": "yontu-lite",
       "source": "./skills/yontu",
+      "strict": false,
       "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
       "version": "0.13.0",
       "author": {
@@ -36,6 +37,7 @@
     {
       "name": "yontu-english",
       "source": "./english/yontu-english",
+      "strict": false,
       "description": "English text only: skill, offline linter, MCP server, a post-edit hook and a Stop hook. AI tells, style, wordy phrasing. Can be installed next to yontu or yontu-lite.",
       "version": "0.4.1",
       "author": {
