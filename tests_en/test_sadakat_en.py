@@ -72,6 +72,11 @@ class Sadakat(unittest.TestCase):
         for fid in ("SD-02", "SD-03", "SD-04"):
             self.assertIn((fid, "error"), found)
 
+    def test_changed_day_inside_a_year(self):
+        # "4" occurs, but only inside "2024": a new day is still a new date
+        self.assertIn(("SD-02", "error"), ids("It ships on March 3, 2024.", "It ships on March 4, 2024."))
+        self.assertNotIn(("SD-02", "error"), ids("It ships on March 3, 2024.", "It ships on March 3rd, 2024."))
+
     def test_claim_and_first_person(self):
         self.assertIn("SD-16", [i for i, _ in ids("Shipping is free.", "Shipping is cheap.")])
         self.assertIn("SD-10", [i for i, _ in ids("The tool reads files.", "We read files with the tool.")])
