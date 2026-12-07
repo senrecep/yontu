@@ -55,6 +55,7 @@ class Session(unittest.TestCase):
             call(14, "lint_text", {}),
             call(15, "lint_text", {"text": TEXT, "register": "legal"}),
             call(16, "get_style_guide", {"topic": "nope"}),
+            call(19, "get_style_guide", {"topic": "howto"}),
             call(20, "lint_text", {"text": TEXT, "genre": "chat"}),
             call(21, "lint_text", {"text": TEXT, "genre": "nope"}),
             req(17, "tools/call", {"name": "fix_text", "arguments": {"text": TEXT}}),
@@ -77,7 +78,8 @@ class Session(unittest.TestCase):
         self.assertEqual(lint["layers"]["items"]["enum"], ["ai", "style", "density"])
         self.assertNotIn("tur", lint)
         guide = [t for t in listed if t["name"] == "get_style_guide"][0]["description"]
-        self.assertIn("register guide (blog, commit, docs), 'ai-patterns' for", guide)
+        self.assertIn("register guide (blog, commit, docs), a genre guide (blog, changelog, chat, commit, "
+                      "email, howto, pr, readme, reference, review), 'ai-patterns' for", guide)
         self.assertNotIn("enum", [t for t in listed if t["name"] == "get_style_guide"][0]["inputSchema"]["properties"]["topic"])
 
     def test_no_prompts(self):
@@ -103,6 +105,7 @@ class Session(unittest.TestCase):
         self.assertIn("yontu-english", self.r[12]["result"]["content"][0]["text"])
 
     def test_genres(self):
+        self.assertTrue(self.r[19]["result"]["content"][0]["text"].startswith("# How-to guide · docs"))
         res = self.r[20]["result"]["structuredContent"]
         self.assertEqual((res["register"], res["genre"]), ("neutral", "chat"))
         self.assertTrue(self.r[21]["result"]["isError"])

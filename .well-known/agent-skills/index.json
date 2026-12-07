@@ -52,7 +52,18 @@
         "references/ai-patterns.md",
         "references/blog.md",
         "references/commit.md",
-        "references/docs.md"
+        "references/docs.md",
+        "references/genres.md",
+        "references/genres/blog.md",
+        "references/genres/changelog.md",
+        "references/genres/chat.md",
+        "references/genres/commit.md",
+        "references/genres/email.md",
+        "references/genres/howto.md",
+        "references/genres/pr.md",
+        "references/genres/readme.md",
+        "references/genres/reference.md",
+        "references/genres/review.md"
       ]
     }
   ]
