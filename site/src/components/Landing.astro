@@ -40,7 +40,7 @@ const jsonLd = JSON.stringify([
     softwareVersion: '0.12.0', // x-release-please-version
     license: 'https://opensource.org/licenses/MIT',
     downloadUrl: 'https://pypi.org/project/yontu/',
-    sameAs: [repo, 'https://pypi.org/project/yontu/', 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.senrecep/yontu'],
+    sameAs: [repo, 'https://pypi.org/project/yontu/'],
     author: { '@type': 'Person', name: 'Recep Şen', url: 'https://github.com/senrecep' },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
@@ -103,7 +103,7 @@ let wordIndex = 0;
           <p class="hero-sub">{t.heroSub}</p>
           <CodeBlock code={installCmd} copy={t.copy} copied={t.copied} label={t.ctaLabel} size="lg" />
           <ul class="proof-line" role="list">
-            {t.proof.map((p, i) => <li>{i === 0 ? <a href="https://pypi.org/project/yontu/">{p}</a> : p}</li>)}
+            {t.proof.map((p) => <li>{p}</li>)}
           </ul>
         </div>
         <figure class="tablet hero-run" aria-labelledby="hero-run-cap">
@@ -279,7 +279,7 @@ let wordIndex = 0;
           <p class="hero-sub">{t.heroSub}</p>
           <CodeBlock code={installCmd} copy={t.copy} copied={t.copied} label={t.ctaLabel} size="lg" tone="stone" />
           <ul class="proof-line" role="list">
-            {t.proof.map((p, i) => <li>{i === 0 ? <a href="https://pypi.org/project/yontu/">{p}</a> : p}</li>)}
+            {t.proof.map((p) => <li>{p}</li>)}
           </ul>
         </div>
         <h3 class="routes-title" data-reveal>{t.routesTitle}</h3>
