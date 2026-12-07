@@ -3,7 +3,7 @@
     yontu-english mcp
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
-YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, get_profile, text_stats
+YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, get_profile, text_stats,
 lang_report and fix_text; tools/call accepts all nine either way. No prompts. Each tool calls the package API;
 nothing here re-implements linting.
 """
