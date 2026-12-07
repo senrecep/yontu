@@ -3,14 +3,16 @@
     yontu-english mcp
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
-YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles and text_stats;
-tools/call accepts all six either way. No prompts. Each tool calls the package API;
+YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, text_stats and
+lang_report; tools/call accepts all seven either way. No prompts. Each tool calls the package API;
 nothing here re-implements linting.
 """
 import io
 import os
 
+from yontu import lang_report
 from yontu.mcp import Server, serve
+from yontu.textutil import nfc
 
 from . import __version__
 from . import engine, fidelity_en, paths, profiles_en, stats_en
@@ -91,6 +93,10 @@ def all_tools():
         _tool("text_stats", "Text statistics",
               "Sentence length and wordy-phrase density of the English sentences, with the band "
               "for the register.", {"text": text, "register": reg}, ["text"]),
+        _tool("lang_report", "Sentence languages",
+              "Raw yontu language report (spans, protected regions). The English linter treats "
+              "evidence-free tr sentences as unknown, so this is not exactly what lint_text read.",
+              {"text": _s("Text to split into sentences and label by language.")}, ["text"]),
         _tool("explain_rule", "Explain a rule",
               "Full definition of one rule: message, level, evidence, source, model_era and examples.",
               {"id": _s("Rule id, for example EAI-09.")}, ["id"]),
@@ -192,6 +198,10 @@ def t_explain(args):
     return d
 
 
+def t_lang(args):
+    return lang_report(nfc(_str(args, "text", True)))
+
+
 def t_list(args):
     return {"registers": profiles_en.profiles()}
 
@@ -206,7 +216,8 @@ def t_guide(args):
 
 
 HANDLERS = {"lint_text": t_lint, "compare_texts": t_compare, "text_stats": t_stats,
-            "explain_rule": t_explain, "list_profiles": t_list, "get_style_guide": t_guide}
+            "explain_rule": t_explain, "list_profiles": t_list, "get_style_guide": t_guide,
+            "lang_report": t_lang}
 
 
 def server():

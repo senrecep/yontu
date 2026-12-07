@@ -338,7 +338,7 @@ class Install(unittest.TestCase):
         self.assertIn(os.path.join(self.home, ".claude", "skills", "yontu-english"), out)
         self.assertIn("cp -RL " + EN + " ", out)
         self.assertIn("YONTU_ENGLISH_MCP_TOOLS=full", out)
-        self.assertIn("all 6", out)
+        self.assertIn("all 7", out)
         # --copy: the MCP hint runs the copy, and the plugin is offered instead of the folder
         dest = os.path.join(self.home, ".claude", "skills", "yontu-english")
         self.assertIn('python3 "' + os.path.join(dest, "scripts", "yontu_english") + '" mcp', out)
