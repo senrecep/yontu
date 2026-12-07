@@ -59,7 +59,7 @@ const ogImage = abs(ogImagePath);
     <meta property="og:site_name" content="yontu" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDesc} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={t.ogLocale} />
     {alternates && <meta property="og:locale:alternate" content={lang === 'tr' ? 'en_US' : 'tr_TR'} />}
     <meta property="og:image" content={ogImage} />

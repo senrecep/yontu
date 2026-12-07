@@ -2,7 +2,26 @@
 import Base from '../../layouts/Base.astro';
 import EnglishLanding from '../../components/EnglishLanding.astro';
 import { en } from '../../i18n/english';
+
+const repo = 'https://github.com/senrecep/yontu';
+// No softwareVersion: this file is not in release-please's extra-files for yontu-english.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'yontu-english',
+  description: en.description,
+  url: new URL(`${import.meta.env.BASE_URL}english/`, Astro.site).href,
+  inLanguage: 'en',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Python 3.9+',
+  license: 'https://opensource.org/licenses/MIT',
+  downloadUrl: 'https://pypi.org/project/yontu-english/',
+  sameAs: [repo, 'https://pypi.org/project/yontu-english/', 'https://registry.modelcontextprotocol.io/v0/servers?search=io.github.senrecep/yontu-english'],
+  author: { '@type': 'Person', name: 'Recep Şen', url: 'https://github.com/senrecep' },
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+}).replace(/</g, '\\u003c');
 ---
 <Base lang="en" title={en.title} description={en.description} canonicalPath="english/" alternates={false} ogImage="og-english.png" ogImageAlt={en.ogImageAlt}>
+  <script slot="head" type="application/ld+json" set:html={jsonLd} />
   <EnglishLanding />
 </Base>

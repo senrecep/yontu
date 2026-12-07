@@ -18,7 +18,7 @@ export default defineConfig({
       },
       i18n: {
         defaultLocale: 'tr',
-        locales: { tr: 'tr-TR', en: 'en-US' },
+        locales: { tr: 'tr', en: 'en' },
       },
     }),
   ],
