@@ -50,7 +50,7 @@ const pluginCmd = t.routes[0].code;
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <h1 id="hero-title" class="display grad">
-          {t.heroTitle.map((line) => <span class="line">{line}</span>)}
+          {t.heroTitle.map((line) => <><span class="line">{line}</span>{' '}</>)}
         </h1>
         <p class="hero-sub">{t.heroSub}</p>
         <CodeBlock code={pluginCmd} copy={t.copy} copied={t.copied} label={t.ctaLabel} size="lg" />
@@ -167,7 +167,7 @@ const pluginCmd = t.routes[0].code;
           </li>
         ))}
       </ul>
-      <p class="note">{t.pipNote[0]}<code>{t.pipNote[1]}</code>{t.pipNote[2]}</p>
+      <p class="note">{t.pipNote[0]}<a href="https://pypi.org/project/yontu-english/"><code>{t.pipNote[1]}</code></a>{t.pipNote[2]}</p>
     </div>
   </section>
 </main>

@@ -1,0 +1,45 @@
+# yontu
+
+> yontu is a Turkish humanizer and TDK spelling and punctuation linter for AI agents. yontu-english is its sibling for English: an offline humanizer and linter for AI tells, style and wordy phrasing. Both ship as an agent skill, an offline Python CLI and a stdio MCP server. MIT license, standard library only, Python 3.9+.
+
+yontu flags AI and translation patterns in Turkish text, checks spelling and punctuation against the Türk Dil Kurumu (TDK) rules, and fits wording to the genre of the text. yontu-english flags chatbot residue, stock AI phrasing, style drift and wordy phrases. Each finding names its rule, its level and its evidence label. Both have a fidelity gate (`compare OLD NEW`) that checks that a rewrite keeps the numbers, dates, names, negation and modality of the original. Neither is an AI detector.
+
+Install yontu:
+
+- Claude Code plugin: `/plugin marketplace add senrecep/yontu`, then `/plugin install yontu@yontu`
+- CLI: `pipx install yontu`, or `uvx yontu lint file.md` without installing
+- MCP server: `uvx yontu mcp` (registry name `io.github.senrecep/yontu`)
+
+Install yontu-english:
+
+- Claude Code plugin: `/plugin install yontu-english@yontu`
+- CLI: `pipx install yontu-english`
+- MCP server: `uvx yontu-english mcp` (registry name `io.github.senrecep/yontu-english`)
+
+## Docs
+
+- [yontu README](https://raw.githubusercontent.com/senrecep/yontu/main/README.md): what yontu checks, install routes for each agent, CLI and MCP reference
+- [yontu README in Turkish](https://raw.githubusercontent.com/senrecep/yontu/main/README.tr.md): the same in Turkish
+- [yontu SKILL.md](https://raw.githubusercontent.com/senrecep/yontu/main/skills/yontu/SKILL.md): the agent skill for Turkish text
+- [yontu-english README](https://raw.githubusercontent.com/senrecep/yontu/main/english/yontu-english/README.md): what yontu-english checks, install, CLI and MCP reference
+- [yontu-english SKILL.md](https://raw.githubusercontent.com/senrecep/yontu/main/english/yontu-english/SKILL.md): the agent skill for English text
+- [docs/ENGLISH.md](https://raw.githubusercontent.com/senrecep/yontu/main/docs/ENGLISH.md): the English package in more detail
+- [Agent skills index](https://raw.githubusercontent.com/senrecep/yontu/main/.well-known/agent-skills/index.json): both skills and their files, in the agent-skills discovery format
+
+## Pages
+
+- [yontu, Turkish page](https://senrecep.github.io/yontu/)
+- [yontu, English page](https://senrecep.github.io/yontu/en/)
+- [yontu-english page](https://senrecep.github.io/yontu/english/)
+
+## Packages
+
+- [yontu on PyPI](https://pypi.org/project/yontu/)
+- [yontu-english on PyPI](https://pypi.org/project/yontu-english/)
+- [MCP Registry entry for yontu](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.senrecep/yontu)
+- [Source code on GitHub](https://github.com/senrecep/yontu)
+
+## Optional
+
+- [yontu changelog](https://raw.githubusercontent.com/senrecep/yontu/main/CHANGELOG.md)
+- [yontu-english changelog](https://raw.githubusercontent.com/senrecep/yontu/main/english/yontu-english/CHANGELOG.md)

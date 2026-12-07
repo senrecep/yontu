@@ -23,7 +23,7 @@ const tr = {
 
   heroTitle: ['Ajanınızın Türkçesini yontar.', 'Anlamına dokunmaz.'],
   heroSub:
-    'Yapay zekâ ajanlarıyla Türkçe yazanlar için açık kaynak bir linter. Çeviri kalıplarını işaretler, yazımı ve noktalamayı TDK kurallarına göre denetler.',
+    'yontu, yapay zekâ ajanlarıyla Türkçe yazanlar için açık kaynak bir humanizer ve linter. Yapay zekâ izlerini ve çeviri kalıplarını işaretler, yazımı ve noktalamayı TDK kurallarına göre denetler.',
   ctaLabel: 'Kurulum, tek komut',
   proof: ['PyPI ve MCP Registry’de', 'Python 3.9 ile 3.14 arası', 'bağımlılık yok', 'MIT lisansı'],
   heroDemoLabel: 'Gerçek bir çalıştırma',
@@ -189,7 +189,7 @@ const en: typeof tr = {
 
   heroTitle: ['Carves your agent’s Turkish.', 'Leaves the meaning alone.'],
   heroSub:
-    'An open source linter for anyone writing Turkish with AI agents. It flags translation patterns and checks spelling and punctuation against the Türk Dil Kurumu (TDK) rules.',
+    'yontu is an open source humanizer and linter for anyone writing Turkish with AI agents. It flags AI tells and translation patterns and checks spelling and punctuation against the Türk Dil Kurumu (TDK) rules.',
   ctaLabel: 'Install, one command',
   proof: ['On PyPI and the MCP Registry', 'Python 3.9 to 3.14', 'no dependencies', 'MIT license'],
   heroDemoLabel: 'A real run',

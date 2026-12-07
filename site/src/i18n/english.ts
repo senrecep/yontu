@@ -7,7 +7,7 @@ export const en = {
   htmlLang: 'en',
   title: 'yontu English · AI-pattern and style linter for English text',
   description:
-    'An offline, evidence-labelled AI-pattern and style linter for agent output, with a fidelity gate on rewrites. It is not an AI detector.',
+    'yontu English is an offline humanizer and linter for agent output: it flags AI patterns and style drift, labels the evidence for each finding, and gates rewrites on fidelity. It is not an AI detector.',
   ogImageAlt: 'yontu English: AI-pattern and style linter for AI agents',
   skip: 'Skip to content',
   brand: 'yontu English',
@@ -19,7 +19,7 @@ export const en = {
 
   heroTitle: ['Lints your agent’s English.', 'Keeps the facts in place.'],
   heroSub:
-    'An offline, evidence-labelled AI-pattern and style linter for agent output, with a fidelity gate on rewrites. It is not an AI detector.',
+    'yontu English is an offline humanizer and linter for agent output: it flags AI patterns and style drift, labels the evidence for each finding, and gates rewrites on fidelity. It is not an AI detector.',
   ctaLabel: 'Install in Claude Code',
   proof: ['Offline', 'Python 3.9 and later', 'standard library only', 'MIT license'],
 
@@ -29,17 +29,17 @@ export const en = {
   layers: [
     {
       tag: 'EAI-01 … EAI-17',
-      title: 'ai',
+      title: 'AI tells',
       body: 'Chatbot reply text left in a document, stock phrases such as “it’s important to note”, vague attribution, trailing “-ing” comments on significance. At most a warning, and never fixed automatically.',
     },
     {
       tag: 'EST-01 … EST-07',
-      title: 'style',
+      title: 'Style',
       body: 'Sentence length outside the register’s band, very even or very clipped rhythm, mixed quote styles, emoji at the start of headings.',
     },
     {
       tag: 'EDN-01 … EDN-05',
-      title: 'density',
+      title: 'Wordy phrasing',
       body: 'Wordy phrases with a shorter equal: “due to the fact that”, “is able to”, “with regard to”.',
     },
   ],
