@@ -14,7 +14,7 @@ yontu-english compare old.md new.md
 
 `pip install yontu-english` works too. It pulls in yontu 0.12.0 or later, which holds the shared hook and MCP code.
 
-In Claude Code, the plugin brings the skill, the MCP server and the post-edit and Stop hooks, and it does not need pip. It can sit next to the yontu or yontu-lite plugin:
+In Claude Code, the plugin brings the skill, the MCP server, the post-edit and Stop hooks and the slash commands `/yontu-english:humanize` and `/yontu-english:lint`, and it does not need pip. It can sit next to the yontu or yontu-lite plugin:
 
 ```
 /plugin install yontu-english --marketplace senrecep/yontu
@@ -24,8 +24,8 @@ On Claude Code before 2.1.275, run `/plugin marketplace add senrecep/yontu` firs
 
 Other agents can use it three ways:
 
-- MCP server on stdio: `uvx yontu-english mcp`. Tools: `lint_text`, `compare_texts`, `get_style_guide`; set `YONTU_ENGLISH_MCP_TOOLS=full` for `explain_rule`, `list_profiles` and `text_stats`.
-- Post-edit hook: `yontu-english hook --format claude --event post-edit` reads the agent's hook payload on stdin. `--format` also takes `codex`, `cursor`, `gemini`, `antigravity`, `copilot` and `hermes`. The Claude Code plugin sets it up; for Codex, Cursor, Gemini CLI, Copilot and Antigravity, merge the `hooks*.english.json` file under `integrations/<agent>/` into their hook config by hand. By default it reports only chatbot residue such as `I hope this helps`; `YONTU_ENGLISH_HOOK_LEVEL=info` adds the other `ai` findings; `warning` adds only `ai` rules that `.yontu-english.json` raises to warning. Turn it off with `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file; `YONTU_DISABLE=1` and `.yontu-ignore` turn off the yontu hooks too.
+- MCP server on stdio: `uvx yontu-english mcp`. Tools: `lint_text`, `compare_texts`, `get_style_guide`; set `YONTU_ENGLISH_MCP_TOOLS=full` for all 9, adding `fix_text`, `text_stats`, `lang_report`, `explain_rule`, `list_profiles` and `get_profile`. Prompts: `humanize` and `tighten`, each with `text` and an optional `register` or `genre`.
+- Hooks: `yontu-english hook --format claude --event post-edit` (or `--event stop` for the last reply) reads the agent's hook payload on stdin. `--format` also takes `codex`, `cursor`, `gemini`, `antigravity`, `copilot` and `hermes`. The Claude Code plugin sets it up; for Codex, Cursor, Gemini CLI, Copilot and Antigravity, merge the `hooks*.english.json` file under `integrations/<agent>/` into their hook config by hand. By default it reports only chatbot residue such as `I hope this helps`; `YONTU_ENGLISH_HOOK_LEVEL=info` adds the other `ai` findings; `warning` adds only `ai` rules that `.yontu-english.json` raises to warning. Turn it off with `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file; `YONTU_DISABLE=1` and `.yontu-ignore` turn off the yontu hooks too.
 - Skill: the `SKILL.md` and `references/` in the [repository](https://github.com/senrecep/yontu/tree/main/english/yontu-english).
 
 ## Limits
