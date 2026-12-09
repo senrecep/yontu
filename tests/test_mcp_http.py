@@ -180,6 +180,36 @@ class Rotalar(unittest.TestCase):
         conn.endheaders()
         self.assertEqual(conn.getresponse().status, 411)
 
+    def test_oversized_body_still_gets_its_reply(self):
+        # the client keeps sending after the server has answered; without the drain the
+        # server's close resets the connection and the 413 is lost (seen on macOS)
+        import socket
+        body = b"x" * (mcp_http.MAX_BODY * 3)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.addCleanup(sock.close)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 4096)  # keep most of the body unsent
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        sock.settimeout(10)
+        sock.connect(("127.0.0.1", self.srv.server_address[1]))
+        sock.sendall(b"POST /mcp HTTP/1.1\r\nHost: t\r\nContent-Type: application/json\r\n"
+                     b"Content-Length: %d\r\n\r\n" % len(body))
+        sent = 0
+        try:
+            while sent < len(body):
+                sent += sock.send(body[sent:sent + 65536])
+        except OSError:
+            pass
+        reply = b""
+        while True:
+            try:
+                chunk = sock.recv(65536)
+            except ConnectionResetError:
+                break
+            if not chunk:
+                break
+            reply += chunk
+        self.assertTrue(reply.startswith(b"HTTP/1.1 413"), reply[:60])
+
     def test_text_cap_is_a_tool_error(self):
         big = "a" * (mcp_http.MAX_TEXT + 1)
         st, _, body = rpc(self.srv, 1, "tools/call", {"name": "lint_text", "arguments": {"text": big}})

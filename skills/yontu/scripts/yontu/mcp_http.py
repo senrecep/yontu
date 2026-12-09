@@ -35,6 +35,8 @@ from urllib.parse import urlsplit
 from . import mcp
 
 MAX_BODY = 256 * 1024
+DRAIN_MAX = 1024 * 1024  # bytes of an unread body dropped before close
+DRAIN_TIME = 2.0  # seconds spent on that at most
 MAX_TEXT = 50000
 # shortcut: many lint regexes (rule patterns, apostrophe suffixes, sen_siz) take time that grows
 # with the square of the longest unbroken string (one 50,000-character word: about 160 s, holding
@@ -107,7 +109,39 @@ class Handler(BaseHTTPRequestHandler):
     def _path(self):
         return urlsplit(self.path).path
 
+    def _body_length(self):
+        try:
+            return max(0, int(self.headers.get("Content-Length", "0")))
+        except ValueError:
+            return 0
+
+    def finish(self):
+        if self.close_connection and getattr(self, "_unread", 0):
+            self._linger(self._unread)
+        super().finish()
+
+    def _linger(self, n):
+        """Drop part of an unread body before closing. Closing a socket with unread input
+        sends a reset, and a client still sending its body then loses the reply (413, 404)."""
+        try:
+            self.wfile.flush()
+            self.connection.shutdown(1)  # socket.SHUT_WR; the module stays free of socket imports
+            end = time.monotonic() + DRAIN_TIME
+            left = min(n, DRAIN_MAX)
+            while left > 0:
+                wait = end - time.monotonic()
+                if wait <= 0:
+                    break
+                self.connection.settimeout(wait)
+                chunk = self.connection.recv(min(65536, left))
+                if not chunk:
+                    break
+                left -= len(chunk)
+        except OSError:
+            pass
+
     def _not_post(self):
+        self._unread = self._body_length()
         if self.headers.get("Content-Length", "0") != "0" or self.headers.get("Transfer-Encoding"):
             self.close_connection = True  # the body is not read: it must not become the next request
         path = self._path()
@@ -133,6 +167,7 @@ class Handler(BaseHTTPRequestHandler):
         """Answer one POST. Returns the status, or (status, method, tool) once known."""
         keep = self.close_connection
         self.close_connection = True  # until the body is read, an unread body ends the connection
+        self._unread = self._body_length()
         factory = self.server.routes.get(self._path())
         if factory is None:
             code = 405 if self._path() == HEALTH else 404
@@ -162,6 +197,7 @@ class Handler(BaseHTTPRequestHandler):
             return 413
         try:
             raw = self.rfile.read(n)
+            self._unread = 0
             self.close_connection = keep
             msg = json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
