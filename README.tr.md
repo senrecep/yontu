@@ -95,7 +95,7 @@ claude mcp add yontu -- uvx yontu mcp
 
 Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`.
 
-claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu `https://yontu.senrecep.com/mcp` adresinde çalışıyor ve oturum açmadan özel bağlayıcı (custom connector) olarak eklenebiliyor. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu `https://yontu.senrecep.com/mcp` adresinde çalışıyor ve oturum açmadan özel bağlayıcı (custom connector) olarak eklenebiliyor: [tek tıkla claude.ai'a ekle](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp). Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Sağlayıcıya ve yüzeye göre
 
