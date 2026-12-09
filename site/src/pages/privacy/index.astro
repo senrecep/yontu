@@ -7,7 +7,7 @@ import Mark from '../../components/Mark.astro';
 const base = import.meta.env.BASE_URL;
 const repo = 'https://github.com/senrecep/yontu';
 ---
-<Base lang="en" title="Privacy · yontu" description="yontu and yontu-english collect no data, make no network calls and keep nothing." canonicalPath="privacy/" alternates={false}>
+<Base lang="en" title="Privacy · yontu" description="The yontu and yontu-english software collects no data and makes no network calls. What the hosted MCP server keeps, once it is live." canonicalPath="privacy/" alternates={false}>
   <style is:inline>
     .policy { max-width: 680px; padding-block: 48px 64px; }
     .policy h1 { font-size: 32px; line-height: 40px; margin: 24px 0 8px; }
@@ -36,7 +36,16 @@ const repo = 'https://github.com/senrecep/yontu';
     </ul>
 
     <h2>Your assistant</h2>
-    <p>The text you work on is sent to your AI assistant, such as Claude or ChatGPT, under that provider's own terms. yontu adds no other recipient.</p>
+    <p>The text you work on is sent to your AI assistant, such as Claude or ChatGPT, under that provider's own terms. The local software adds no other recipient.</p>
+
+    <h2>The hosted MCP server</h2>
+    <p>This section applies once the hosted server is live; it is not live yet. The server will answer at <code>https://yontu.senrecep.com/mcp</code> (Turkish) and <code>https://yontu.senrecep.com/en/mcp</code> (English), for assistants that connect to a remote MCP server, such as a custom connector on claude.ai. It needs no account and no sign-in.</p>
+    <ul>
+      <li>When your assistant calls one of its tools, the text in that call is sent to the server. The server checks it in memory and sends the findings back. It does not store the text or write it to a log.</li>
+      <li>The server logs only request counts, and for each call the tool name, the status and how long it took.</li>
+      <li>The server runs on the maintainer's own machine behind Cloudflare. Cloudflare and the hosting provider may log your IP address and the requested path under their own terms.</li>
+      <li>For sensitive text, use the local server (<code>yontu mcp</code>, <code>yontu-english mcp</code>) or the plugins, which make no network calls.</li>
+    </ul>
 
     <h2>This website</h2>
     <p>This site is hosted on GitHub Pages. It uses no cookies, no analytics and no third-party scripts, and serves its fonts itself. GitHub may log visits as its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> describes.</p>
@@ -48,7 +57,16 @@ const repo = 'https://github.com/senrecep/yontu';
       <h1>Gizlilik</h1>
       <p>Bu metin yontu ve yontu-english yazılımlarını kapsar: Python paketleri, Agent Skills biçimindeki beceriler, MCP sunucuları, kancalar ve <code>yontu</code>, <code>yontu-lite</code>, <code>yontu-english</code> eklentileri.</p>
       <p>Yazılım hiçbir veri toplamaz. Denetleyiciler sizin bilgisayarınızda ya da asistanın kod ortamında çalışır, ağa bağlanmaz, telemetri göndermez, kişisel veri saklamaz. Yalnızca sizin istediğiniz dosyaları yazar. Yalnız <code>YONTU_HOOK_LEVEL=info</code> ayarlandığında yontu'nun Stop kancası, yanıtların aynı biçimde açılıp kapandığını görmek için geçici klasörde oturum başına küçük bir dosya tutar. Bu dosyada her yanıtın ilk ve son cümlesinin ilk iki üç sözcüğü (küçük harfle, sayılar ve adlar gizlenmiş) ile kısa bir özet değeri bulunur. Dosyayı oturum kapanınca SessionEnd kancası siler; bir günden eski dosyalar da kancanın bir sonraki yazışında silinir.</p>
-      <p>Üzerinde çalıştığınız metin, kullandığınız asistana (Claude, ChatGPT gibi) o sağlayıcının kendi koşullarıyla gider; yontu başka bir alıcı eklemez. Bu site GitHub Pages üzerindedir; çerez, analiz aracı ya da üçüncü taraf betik kullanmaz. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+      <p>Üzerinde çalıştığınız metin, kullandığınız asistana (Claude, ChatGPT gibi) o sağlayıcının kendi koşullarıyla gider; yerel yazılım başka bir alıcı eklemez.</p>
+      <h2>Barındırılan MCP sunucusu</h2>
+      <p>Bu bölüm barındırılan sunucu yayına girince geçerli olur; sunucu henüz yayında değil. Sunucu, uzak MCP sunucusuna bağlanan asistanlar için (örneğin claude.ai'daki özel bağlayıcı) <code>https://yontu.senrecep.com/mcp</code> (Türkçe) ve <code>https://yontu.senrecep.com/en/mcp</code> (İngilizce) adreslerinde çalışacak. Hesap ya da oturum açma istemez.</p>
+      <ul>
+        <li>Asistanınız araçlarından birini çağırdığında o çağrıdaki metin sunucuya gider. Sunucu metni bellekte denetler ve bulguları geri gönderir. Metni saklamaz, kayda (log) yazmaz.</li>
+        <li>Sunucu yalnız istek sayılarını, her çağrı için de araç adını, sonuç durumunu ve süresini kaydeder.</li>
+        <li>Sunucu, geliştiricinin kendi makinesinde Cloudflare arkasında çalışır. Cloudflare ve barındırma sağlayıcısı, kendi koşullarıyla IP adresinizi ve istenen yolu kaydedebilir.</li>
+        <li>Hassas metinler için yerel sunucuyu (<code>yontu mcp</code>, <code>yontu-english mcp</code>) ya da ağa bağlanmayan eklentileri kullanın.</li>
+      </ul>
+      <p>Bu site GitHub Pages üzerindedir; çerez, analiz aracı ya da üçüncü taraf betik kullanmaz. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
     </div>
   </main>
 </Base>
