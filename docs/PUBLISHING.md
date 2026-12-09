@@ -21,20 +21,20 @@ All facts below were checked on 2026-12-09, from the official page named in each
 | Icon | `plugins/<name>/.claude-plugin/icon.png`, 1024 x 1024 PNG |
 | Hosted MCP server (live since 2026-12-09) | https://yontu.senrecep.com/mcp (Turkish), https://yontu.senrecep.com/en/mcp (English) |
 
-The hosted server is planned as an authless Docker container on the maintainer's Dokploy server behind Cloudflare. It is not deployed, and nothing in this guide was tested against it.
+The hosted server is an authless Docker container on the maintainer's Dokploy server, with Let's Encrypt TLS and no Cloudflare proxy. It went live on 2026-12-09 and was added to claude.ai the same day.
 
 ## Work to finish before you submit
 
-These are changes to the repository. Each goes in its own commit, split by package as [CONTRIBUTING.md](../CONTRIBUTING.md) explains. None of them is part of this guide's commit.
+These are changes to the repository. Each goes in its own commit, split by package as [CONTRIBUTING.md](../CONTRIBUTING.md) explains. As of 2026-12-09 only items 3.3 (the OpenAI exception) and 3.4 are open.
 
-1. English listing text. The Anthropic directory builds the listing from `plugin.json` and the plugin README, and OpenAI converts `plugin.json` too. The `description` of `yontu` and `yontu-lite` in their `plugin.json`, the matching entries in `.claude-plugin/marketplace.json`, the top-level marketplace description, `server.json` and `gemini-extension.json` are still in Turkish. Translate them first (proposals are in [Answer sheets](#answer-sheets)). The `yontu-english` texts are already in English. After a listing is live, its name and short description follow the published version, so a later change needs a new release.
+1. Done on 2026-12-09, in the release after 0.16.0. English listing text. The Anthropic directory builds the listing from `plugin.json` and the plugin README, and OpenAI converts `plugin.json` too. The `description` of `yontu` and `yontu-lite` in their `plugin.json`, the matching entries in `.claude-plugin/marketplace.json`, the top-level marketplace description, `server.json` and `gemini-extension.json` are still in Turkish. Translate them first (proposals are in [Answer sheets](#answer-sheets)). The `yontu-english` texts are already in English. After a listing is live, its name and short description follow the published version, so a later change needs a new release.
 2. A version bump per update. release-please already raises `version` in every `plugin.json`. Both the Anthropic directory and the OpenAI validator expect a new version for each update (OpenAI reports `plugin_version_unchanged`).
 3. For the hosted server only:
    1. Deploy it and add it to claude.ai yourself as a custom connector with "No sign-in", then call every tool from a chat. Done on 2026-12-09: claude.ai detected No sign-in, and a chat called all nine Turkish tools and two English ones.
    2. Done on 2026-12-09. Rewrite the privacy page. It says today that text stays on the user's machine. With a remote server the text goes to yontu.senrecep.com, and Cloudflare and the reverse proxy may log IP addresses and paths by default. Say what the server logs (the plan: method, tool name, status, duration, never text or IP) and how long the platform logs are kept.
    3. Done for every path; the OpenAI exception is still open. Return 404 on every `/.well-known/*` path. A reported claude.ai problem (anthropics/claude-ai-mcp issue 457, closed on 2026-06-25) forced an OAuth sign-in when a server answered 401 or anything but 404 on the OAuth discovery paths. OpenAI's domain check needs one exception, `/.well-known/openai-apps-challenge`, so serve that path and keep 404 on the others.
-   4. Check that Cloudflare bot and WAF rules do not block Anthropic's egress ranges (160.79.104.0/21 and 153.61.208.0/20). Anthropic's troubleshooting page lists 403 and 429 from the edge as a cause of failed connections.
-   5. For OpenAI only, publish a terms of service page. OpenAI's MCP review asks for a `termsOfServiceURL`, and the project has no such page.
+   4. Not needed while the name is not proxied by Cloudflare; check it if the proxy is turned on. Check that Cloudflare bot and WAF rules do not block Anthropic's egress ranges (160.79.104.0/21 and 153.61.208.0/20). Anthropic's troubleshooting page lists 403 and 429 from the edge as a cause of failed connections.
+   5. Done on 2026-12-09: https://senrecep.github.io/yontu/terms/. OpenAI's MCP review asks for a `termsOfServiceURL`.
 
 ## Priority order
 
@@ -45,7 +45,7 @@ The order puts the most reach for the least work first.
 3. Cline MCP Marketplace. One GitHub issue. It needs a 400 x 400 PNG and install steps that Cline can follow.
 4. skills.sh. Nothing to submit. The listing appears once people run `npx skills add senrecep/yontu` with telemetry on.
 5. OpenAI plugin directory, `yontu-lite` as a skills-only plugin. It reaches ChatGPT and Codex, but it needs identity verification and a repackaged ZIP, and the local-execution flag may need a contact at OpenAI.
-6. Hosted server, once it is live and the privacy page is updated: add `remotes` to both `server.json` files, then submit both servers to the Anthropic Connectors Directory. Glama picks up remote Streamable HTTP servers from the MCP Registry by itself, so step 2 then covers the hosted server too.
+6. Hosted server. It is live, the privacy page covers it and both `server.json` files list it in `remotes` (since 0.16.0 and 0.6.0). Submit both servers to the Anthropic Connectors Directory. Glama picks up remote Streamable HTTP servers from the MCP Registry by itself, so step 2 then covers the hosted server too.
 7. awesome-copilot and the Cursor marketplace. Both reach many users but need new manifests first: an Agent Plugins 1.0 `plugin.json` and `mcp.json` for awesome-copilot, `.cursor-plugin` manifests and Cursor hook events for Cursor. Test Claude Code again after adding them.
 8. Kiro and JetBrains. Kiro has no submission, only import by URL; JetBrains curates its list and has no form. Document the Kiro import URLs and ask JetBrains in an issue.
 9. Optional or later: GitHub MCP Registry (check first whether yontu already shows), mcp.so (a $39 paid path), Smithery (needs an MCPB bundle).
@@ -55,21 +55,21 @@ The order puts the most reach for the least work first.
 
 | Venue | Status | Next step |
 |---|---|---|
-| Anthropic plugin directory, `yontu-lite` | to do | translate `plugin.json`, then submit |
+| Anthropic plugin directory, `yontu-lite` | to do | submit |
 | Anthropic plugin directory, `yontu-english` | to do | submit; expect a reviewer hold |
-| Anthropic plugin directory, `yontu` | to do | translate `plugin.json`, then submit; expect a reviewer hold |
-| Anthropic Connectors Directory (2 servers) | blocked | server not deployed; privacy page |
-| OpenAI plugin directory, `yontu-lite` | to do | identity verification, ZIP with package-relative script paths |
+| Anthropic plugin directory, `yontu` | to do | submit; expect a reviewer hold |
+| Anthropic Connectors Directory (2 servers) | to do | submit both servers |
+| OpenAI plugin directory, `yontu-lite` | to do | identity verification, then upload `yontu-lite-openai.zip` from the release |
 | OpenAI plugin directory, `yontu-english` | to do | after `yontu-lite`; hooks, MCP and commands removed |
-| OpenAI plugin directory, hosted MCP | blocked | server, terms page, domain check |
+| OpenAI plugin directory, hosted MCP | blocked | domain check path, test cases, demo video |
 | Cursor marketplace | blocked | `.cursor-plugin` manifests and Cursor hooks |
 | cursor.directory | blocked | same manifests; form not seen |
-| awesome-copilot | blocked | Agent Plugins 1.0 `plugin.json` and root `mcp.json` |
+| awesome-copilot | to do | submit; the Agent Plugins 1.0 manifests exist since 0.16.0 |
 | Cline MCP Marketplace | to do | 400 x 400 PNG; check install from README |
 | Glama | to do | submit the repository |
 | mcp.so | to do (optional) | decide on the paid path |
 | Smithery | blocked | needs an MCPB bundle |
-| Official MCP Registry | done | add `remotes` once the server is live |
+| Official MCP Registry | done | `remotes` listed since 0.16.0 |
 | GitHub MCP Registry | to do | check github.com/mcp for yontu |
 | Gemini CLI extensions gallery | done | card shows 0.13.0; wait for the crawler |
 | JetBrains skills repository | to do | ask in an issue |
@@ -164,14 +164,14 @@ URL: https://platform.openai.com/plugins
 Tracks. There are three. Only the first is open to yontu today.
 
 1. Skills only. Open to any verified publisher. Needs no MCP test cases and no demo video.
-2. Remote MCP. Needs the hosted server, a domain check at `/.well-known/openai-apps-challenge`, 5 positive and 3 negative test cases, a demo video, and website, support, privacy and terms URLs. Blocked until the server is live and a terms page exists. An authless server is accepted: set `extensions["com.openai"].auth.type` to `"none"` on the remote server entry in `mcp.json` (Agent Plugins) or `.mcp.json` (Codex). API keys and fixed bearer tokens are not accepted. Source: https://developers.openai.com/codex/submit-plugins.
+2. Remote MCP. Needs the hosted server, a domain check at `/.well-known/openai-apps-challenge`, 5 positive and 3 negative test cases, a demo video, and website, support, privacy and terms URLs. The server and the terms page exist; the domain check path, the test cases and the video are still to do. An authless server is accepted: set `extensions["com.openai"].auth.type` to `"none"` on the remote server entry in `mcp.json` (Agent Plugins) or `.mcp.json` (Codex). API keys and fixed bearer tokens are not accepted. Source: https://developers.openai.com/codex/submit-plugins.
 3. Local stdio MCP (desktop-only). Approved partners only. Without allowlisting, the validator drops the MCP config (`mcp_configuration_excluded`). There is no public application form.
 
 Prerequisites for the skills-only track, starting with `yontu-lite`.
 
 - A ZIP with `.claude-plugin/plugin.json` (a non-empty `description`) and at least one `skills/<name>/SKILL.md`. The portal converts it to `.codex-plugin/plugin.json`.
 - No hooks, no `userConfig`, no Claude-only settings. `yontu-lite` has none. For `yontu-english` later, remove `hooks/` and `.mcp.json` and turn `commands/*.md` into skills.
-- Call bundled scripts with package-relative paths. Neither SKILL.md uses the word Claude, but line 39 of `plugins/yontu-lite/skills/yontu/SKILL.md` and line 37 of `plugins/yontu-english/skills/yontu-english/SKILL.md` run the linter through `${CLAUDE_SKILL_DIR}`, a Claude variable that claude.ai chat already leaves unfilled. Whether ChatGPT or Codex fills it is not tested. In the OpenAI build, change that to a path relative to SKILL.md, such as `python3 scripts/yontu` (or `python3 scripts/yontu_english`). Do not count on the `PATH` fallback in the same line: a fresh ChatGPT or Codex install has no `yontu` command. Then run the clean-environment test in step 4.
+- Call bundled scripts with package-relative paths. Neither SKILL.md uses the word Claude, but line 39 of `plugins/yontu-lite/skills/yontu/SKILL.md` and line 37 of `plugins/yontu-english/skills/yontu-english/SKILL.md` run the linter through `${CLAUDE_SKILL_DIR}`, a Claude variable that claude.ai chat already leaves unfilled. Whether ChatGPT or Codex fills it is not tested. The OpenAI build changes that to `python3 scripts/yontu`, run from the folder that holds SKILL.md, or `python3` with the full path to that script (Python resolves a relative script path from the current folder, not from SKILL.md). Do not count on the `PATH` fallback in the same line: a fresh ChatGPT or Codex install has no `yontu` command. Then run the clean-environment test in step 4.
 - No symlinks in the ZIP (`archive_member_type_unsupported`, `skill_symlink_ignored`). The `plugins/` folders hold real copies, but a ZIP built from `english/yontu-english` must follow its `scripts/yontu` link.
 - The `requires_local_executor` caveat. The skill runs the Python linter. A skills-only plugin that needs local execution sets `requires_local_executor: true` under `extensions.com.openai`, which makes it desktop-only. The guide asks plugins that need local execution to contact OpenAI first, so the flag may be refused without that contact. Whether the skill can run its scripts on ChatGPT web without the flag is not tested.
 - The OpenAI version of the package is a separate build, not a change to `plugins/`, so the Claude plugins keep their hooks and wording. For `yontu-lite`, `scripts/build-openai-zip.py` makes it: it keeps `.claude-plugin/plugin.json`, the icon, `LICENSE` and `skills/`, rewrites the linter line in SKILL.md to `python3 scripts/yontu`, and writes real files only. `tests/test_openai_zip.py` checks the result.
@@ -287,9 +287,9 @@ Smithery publishes local stdio servers as prebuilt MCPB bundles with `smithery m
 
 Sources: https://registry.modelcontextprotocol.io/v0/servers?search=yontu, https://modelcontextprotocol.io/registry/remote-servers, the schema at https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json. Checked 2026-12-09.
 
-Status. Published. The API lists `io.github.senrecep/yontu` up to 0.15.0 and `io.github.senrecep/yontu-english` up to 0.5.0, both as PyPI packages. The release workflow publishes each new version (see [CONTRIBUTING.md](../CONTRIBUTING.md), Releasing). Zed, PulseMCP and GitHub point at this registry.
+Status. Published. Since 0.16.0 and 0.6.0 the API lists `io.github.senrecep/yontu` and `io.github.senrecep/yontu-english` with both the PyPI package and the hosted URL in `remotes`. The release workflow publishes each new version (see [CONTRIBUTING.md](../CONTRIBUTING.md), Releasing). Zed, PulseMCP and GitHub point at this registry.
 
-Adding the hosted server. Do this only after the server is live. Add to each `server.json`:
+Adding the hosted server. Done in 0.16.0 and 0.6.0. Each `server.json` has:
 
 ```json
 "remotes": [
@@ -407,7 +407,7 @@ These answers match the privacy page. For the hosted server they change: the tex
 | Description (2000) | Turkish long description above | English long description above |
 | Categories (1 to 5) | pick from the portal list (not in the research) | same |
 | Documentation URL | https://senrecep.github.io/yontu/ or a page for the hosted server | https://senrecep.github.io/yontu/english/ |
-| Privacy URL | https://senrecep.github.io/yontu/privacy/ (updated first) | same |
+| Privacy URL | https://senrecep.github.io/yontu/privacy/ | same |
 | Support contact | https://github.com/senrecep/yontu/issues | same |
 | Icon | `plugins/yontu/.claude-plugin/icon.png` | `plugins/yontu-english/.claude-plugin/icon.png` |
 | Slug | `yontu` | `yontu-english` |
