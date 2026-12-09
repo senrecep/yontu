@@ -8,7 +8,9 @@ Her kalıbın yanında linterin onu nasıl yakaladığı yazar. "Tek geçiş": b
 "Tekrar" ya da "yoğunluk": kalıp bir kez geçince linter susar, ancak belirtilen sayıda ya da
 oranda geçince bilgi notu verir. Böyle bir kalıbı tek cümleyle deneyen bulgu görmez. "Tür": yalnız adı geçen
 türlerde çalışır. "Yok": linterde kural yoktur, yalnız elle aranır. Kural adı kimliğin önüne
-`AI-` eklenerek bulunur (B12 → AI-B12).
+`AI-` eklenerek bulunur (B12 → AI-B12). `hukuk` ve `edebi` türünde bu kuralların hiçbiri
+çalışmaz, yalnız `tdk` katmanı çalışır. Bazıları akademik ve resmî türde de kapalıdır (A5,
+A6, C1, C2, C7); `yontu explain KİMLİK` hangi türlerde çalıştığını gösterir.
 
 Bu kalıplar tek başına kanıt değildir. Bir kalıbın bir kez geçmesi doğaldır. Sorun yoğunluk
 ve bir arada görülmedir. Kısa metinde (50 sözcüğün altında) tek tek say, 50-150 sözcükte en
@@ -171,7 +173,7 @@ Linter: yok.
 | D9 | Boş doğrular | `Her şeyin bir dengesi vardır` | tek geçiş |
 | D10 | Uydurma vaka | `Geçen yıl bir müşterimiz…` (girdide yoksa) | yok |
 | D11 | Kayıt kayması | resmî metinde argo, sohbette resmî yazı dili | yok |
-| D12 | Broşür dili | `hayalinizdeki`, `bir tık uzağınızda` | AI-D12 tekrar (2), AI-D12P tek geçiş |
+| D12 | Broşür dili | `hayalinizdeki`, `bir tık uzağınızda` | AI-D12 tekrar (2); AI-D12P tek geçiş, yalnız pazarlama türünde |
 
 D3 için dikkat: Girdideki gerçek çekince korunur. Yalnız üst üste binmiş çekinceleri
 (`muhtemelen … olabileceği düşünülebilir`) tek çekinceye indir.
