@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.14.0](https://github.com/senrecep/yontu/compare/v0.13.0...v0.14.0) (2026-12-09)
+
+
+### Added
+
+* **plugin:** one self-contained folder per plugin under plugins/ ([1d9b3c2](https://github.com/senrecep/yontu/commit/1d9b3c26ae2ff556a00cf5b87a8778d08f7399a9))
+
 ## [0.13.0](https://github.com/senrecep/yontu/compare/v0.12.0...v0.13.0) (2026-12-07)
 
 
