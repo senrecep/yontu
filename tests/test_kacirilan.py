@@ -31,6 +31,15 @@ class TestKacirilan(unittest.TestCase):
         for t in ("Kitap sende dursun, gel.", "Sende gül var mı?", "Sende git kurulu mu?", "Sende bak mı var?"):
             self.assertEqual(hits(t, "DA-01"), [], t)
 
+    def test_yz10_spoken_future(self):
+        # YZ-10 keeps the a/e stems the Kılavuz names; ST-41 takes the rest at info
+        text = "Seni beklicem. Onu çok sevicek. Yarın gelicem. Sıcak bir gün, çabucak geçti."
+        self.assertEqual([f["suggestion"] for f in hits(text, "YZ-10")], ["bekleyeceğim"])
+        found = hits(text, "ST-41")
+        self.assertEqual([f["suggestion"] for f in found], ["sevecek", "geleceğim"])
+        self.assertEqual([f["level"] for f in found], ["info", "info"])
+        self.assertEqual(engine.fix(text), text)
+
 
 if __name__ == "__main__":
     unittest.main()
