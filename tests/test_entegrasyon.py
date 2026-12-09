@@ -47,7 +47,11 @@ def shipped_json():
         os.path.join(".well-known", "agent-skills", "index.json"))]
     files += glob.glob(os.path.join(ROOT, "plugins", "*", ".claude-plugin", "plugin.json"))
     files += glob.glob(os.path.join(ROOT, "plugins", "*", ".mcp.json"))
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", "plugin.json"))
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", "mcp.json"))
     files += glob.glob(os.path.join(ROOT, "plugins", "*", "hooks", "hooks.json"))
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", "com.openai", "hooks", "hooks.json"))
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", "com.github.copilot", "hooks", "hooks.json"))
     if os.path.isdir(EN):
         files.append(os.path.join(EN, "server.json"))
     return sorted(files)
@@ -117,13 +121,13 @@ class Files(unittest.TestCase):
                          [script, "mcp"])
         hooks = load(os.path.join(plug, "hooks", "hooks.json"))["hooks"]
         self.assertEqual(list(hooks), ["PostToolUse", "Stop"])
-        def line(h):  # an exec form (command + args) as the one shell string it stands for
-            return " ".join([h["command"]] + ['"%s"' % a if "${" in a else a for a in h.get("args", [])])
+        # one command string: Codex drops args and fills the placeholder into the string
         hook = hooks["PostToolUse"][0]["hooks"][0]
-        self.assertEqual(line(hook), 'python3 "%s" hook --format claude --event post-edit' % script)
+        self.assertNotIn("args", hook)
+        self.assertEqual(hook["command"], 'python3 "%s" hook --format claude --event post-edit' % script)
         stop = hooks["Stop"][0]
         self.assertNotIn("matcher", stop)
-        self.assertEqual(line(stop["hooks"][0]), 'python3 "%s" hook --format claude --event stop' % script)
+        self.assertEqual(stop["hooks"][0]["command"], 'python3 "%s" hook --format claude --event stop' % script)
         # the plugin carries its own copy of yontu, as real files
         engine = os.path.join(plug, "skills", "yontu-english", "scripts", "yontu")
         self.assertFalse(os.path.islink(engine))
@@ -137,6 +141,70 @@ class Files(unittest.TestCase):
                 self.assertEqual(manifest["name"], entry["name"])
                 self.assertEqual(manifest["version"], entry["version"])
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, "plugins", entry["name"], "README.md")))
+
+    def test_agent_plugins_manifest(self):
+        # Agent Plugins 1.0 (agent-plugins.org): a closed plugin.json and an mcp.json whose
+        # servers name their transport. Codex, Cursor, VS Code and Kiro read this form
+        ap = "https://agent-plugins.org/schemas/1.0.0/"
+        allowed = {"$schema", "name", "version", "description", "author", "homepage",
+                   "repository", "license", "keywords", "extensions"}
+        for name in ("yontu", "yontu-lite", "yontu-english"):
+            with self.subTest(name=name):
+                plug = os.path.join(ROOT, "plugins", name)
+                claude = load(os.path.join(plug, ".claude-plugin", "plugin.json"))
+                root = load(os.path.join(plug, "plugin.json"))
+                self.assertLessEqual(set(root), allowed)
+                self.assertEqual(root["$schema"], ap + "plugin.schema.json")
+                for key in set(root) - {"$schema", "extensions"}:
+                    self.assertEqual(root[key], claude[key], key)
+                # Codex reads a root manifest's hooks only through its com.openai extension. Its
+                # copy names ${PLUGIN_ROOT}: `npx plugins -t codex` rewrites ${CLAUDE_PLUGIN_ROOT}
+                # to ${CODEX_PLUGIN_ROOT}, which Codex does not set
+                hooks = os.path.join(plug, "hooks", "hooks.json")
+                ours = os.path.join(plug, "com.openai", "hooks", "hooks.json")
+                if not os.path.isfile(hooks):
+                    self.assertNotIn("extensions", root)
+                    self.assertFalse(os.path.exists(ours))
+                else:
+                    self.assertEqual(root["extensions"],
+                                     {"com.openai": {"hooks": "./com.openai/hooks/hooks.json"}})
+                    with io.open(hooks, encoding="utf-8") as a, io.open(ours, encoding="utf-8") as b:
+                        self.assertEqual(b.read(), a.read().replace("${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_ROOT}"))
+                # VS Code and Copilot CLI read a root manifest's hooks and commands only from
+                # com.github.copilot/, in Copilot's hook format: the post-edit hook alone, as in
+                # integrations/copilot (no stop output reaches the model there)
+                copilot = os.path.join(plug, "com.github.copilot")
+                if not os.path.isfile(hooks):
+                    self.assertFalse(os.path.exists(copilot))
+                else:
+                    post = load(hooks)["hooks"]["PostToolUse"][0]["hooks"][0]
+                    spec = load(os.path.join(copilot, "hooks", "hooks.json"))
+                    self.assertEqual(spec, {"version": 1, "hooks": {"postToolUse": [{
+                        "type": "command",
+                        "command": post["command"].replace("${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_ROOT}")
+                                                  .replace("--format claude", "--format copilot"),
+                        "env": {"PLUGIN_ROOT": "${PLUGIN_ROOT}"},
+                        "timeoutSec": post["timeout"]}]}})
+                    cmds, theirs = os.path.join(plug, "commands"), os.path.join(copilot, "commands")
+                    self.assertEqual(sorted(os.listdir(theirs)), sorted(os.listdir(cmds)))
+                    for n in os.listdir(cmds):
+                        with io.open(os.path.join(cmds, n), encoding="utf-8") as a, \
+                                io.open(os.path.join(theirs, n), encoding="utf-8") as b:
+                            self.assertEqual(b.read(), a.read().replace("${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_ROOT}"))
+                legacy = os.path.join(plug, ".mcp.json")
+                if not os.path.isfile(legacy):
+                    self.assertFalse(os.path.exists(os.path.join(plug, "mcp.json")))
+                    continue
+                mcp = load(os.path.join(plug, "mcp.json"))
+                self.assertEqual(set(mcp), {"$schema", "mcpServers"})
+                self.assertEqual(mcp["$schema"], ap + "mcp.schema.json")
+                old = load(legacy)["mcpServers"]
+                self.assertEqual(set(mcp["mcpServers"]), set(old))
+                for server, cfg in mcp["mcpServers"].items():
+                    self.assertEqual(cfg["type"], "stdio")
+                    self.assertEqual(cfg["command"], old[server]["command"])
+                    self.assertEqual(cfg["args"], [a.replace("${CLAUDE_PLUGIN_ROOT}", "${PLUGIN_ROOT}")
+                                                   for a in old[server]["args"]])
 
     def test_plugin_folders_are_current_and_hold_no_links(self):
         out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build-plugins.py"), "--check"],

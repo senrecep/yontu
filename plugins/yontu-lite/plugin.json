@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "yontu-lite",
+  "version": "0.15.0",
+  "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
+  "author": {
+    "name": "senrecep"
+  },
+  "homepage": "https://senrecep.github.io/yontu/",
+  "repository": "https://github.com/senrecep/yontu",
+  "license": "MIT",
+  "keywords": [
+    "turkish",
+    "türkçe",
+    "tdk",
+    "humanizer"
+  ]
+}

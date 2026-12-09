@@ -72,6 +72,7 @@ class TestSurum(unittest.TestCase):
                 "server.json": json.dumps({"version": "0.1.0", "packages": [{"version": "0.1.0"}]}),
                 "SKILL.md": '---\nname: yontu-english\nmetadata:\n  version: "0.1.0"\n---\n',
                 "plugin/.claude-plugin/plugin.json": json.dumps({"name": "yontu-english", "version": "0.1.0"}),
+                "plugin/plugin.json": json.dumps({"name": "yontu-english", "version": "0.1.0"}),
             }
             os.makedirs(os.path.join(en, "plugin", ".claude-plugin"))
             for rel, body in files.items():
@@ -79,8 +80,9 @@ class TestSurum(unittest.TestCase):
                     fh.write(body)
             # the English plugin folder carries the same version in its manifest and skill copy
             plug = os.path.join(tmp, "plugins", "yontu-english")
-            with open(os.path.join(plug, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as fh:
-                json.dump({"name": "yontu-english", "version": "0.1.0"}, fh)
+            for rel in (".claude-plugin/plugin.json", "plugin.json"):
+                with open(os.path.join(plug, rel), "w", encoding="utf-8") as fh:
+                    json.dump({"name": "yontu-english", "version": "0.1.0"}, fh)
             for rel in ("scripts/yontu_english/__init__.py", "SKILL.md"):
                 with open(os.path.join(plug, "skills", "yontu-english", rel), "w", encoding="utf-8") as fh:
                     fh.write(files[rel])
