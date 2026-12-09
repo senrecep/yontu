@@ -1,6 +1,6 @@
 # claude.ai (web) and Claude mobile apps
 
-The skill works in claude.ai. The MCP server does not yet: claude.ai connects only to remote servers, and yontu's server is local stdio.
+The skill works in claude.ai. The MCP server reaches claude.ai only as a remote server, added as a custom connector; the hosted one is not live yet (see [MCP server](#mcp-server)).
 
 ## Skill
 
@@ -51,7 +51,28 @@ Anthropic's help pages do not say whether the iOS and Android apps run custom sk
 
 ## MCP server
 
-Planned: a remote server at `https://yontu.senrecep.com/mcp`, added in claude.ai as a custom connector. It is not live yet, and no release is set for it. Until then the MCP server runs only in clients that start a local process, such as Claude Desktop ([claude-desktop](../claude-desktop/)) and Claude Code.
+claude.ai connects only to remote MCP servers, over HTTPS on port 443. yontu has a Streamable HTTP mode (`yontu mcp --http`, `yontu-english mcp --http`) and a container that serves both, in [deploy/mcp](../../deploy/mcp/README.md). The hosted URLs will be:
+
+| Server | URL |
+|---|---|
+| yontu (Turkish) | `https://yontu.senrecep.com/mcp` |
+| yontu-english | `https://yontu.senrecep.com/en/mcp` |
+
+They are not live yet, and no connector has been added to claude.ai with them, so the steps below are from Anthropic's docs and were not run. Until the server is live, the MCP server runs only in clients that start a local process, such as Claude Desktop ([claude-desktop](../claude-desktop/)) and Claude Code.
+
+To add one on Free, Pro, Max or Ultra:
+
+1. Open Customize > Connectors and choose Add custom connector.
+2. Enter the URL from the table and choose no sign-in. The server has no authentication.
+3. Turn the connector on in a chat from the `+` menu.
+
+On Team and Enterprise an Owner or Primary Owner adds it once under Organization settings > Connectors (on Enterprise, a custom role that can manage libraries can too). Each member then clicks Connect. The URL of a connector cannot be edited later: you remove it and add it again, and members connect again.
+
+A connector added this way works in claude.ai on the web, in Claude Desktop and in the Claude mobile apps, because Anthropic's cloud makes the connection, not the device. The Free plan allows one custom connector. Claude Code signed in with a claude.ai subscription loads the account's connectors too; with an API key it does not, and `claude mcp add --transport http yontu https://yontu.senrecep.com/mcp` adds the server directly.
+
+Over HTTP all nine tools are listed, since a connector user cannot set `YONTU_MCP_TOOLS`. Every tool is read-only and carries a title and `readOnlyHint`. `deep` mode is off. One argument may hold at most 50,000 characters, with no run of more than 1,000 characters without whitespace, so a long URL or a data URI in the text is refused; remove it or run yontu locally.
+
+Text you send to a remote connector leaves your device and reaches the server through Anthropic's cloud, Cloudflare and the reverse proxy. The server keeps no text. It logs the method, the tool name, the status and the time taken, and for an error only the exception type, never the text or your address. For text that must stay on your machine, use the skill with code execution, or the stdio server in Claude Desktop or Claude Code.
 
 ## Hooks
 
@@ -59,4 +80,4 @@ None.
 
 ## Status
 
-Zip layout checked with `unzip -l` and by running the linter from the unpacked zip. The upload itself, and behavior on mobile, were not run. Menu names come from Anthropic's help center and can change.
+Zip layout checked with `unzip -l` and by running the linter from the unpacked zip. The upload itself, and behavior on mobile, were not run. The HTTP server was tested locally in its container (initialize, tools/list, tools/call on both paths, the error codes); the custom connector was not. Menu names come from Anthropic's help center and can change.
