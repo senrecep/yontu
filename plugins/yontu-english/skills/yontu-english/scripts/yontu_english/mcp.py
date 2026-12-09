@@ -1,6 +1,7 @@
 """MCP stdio server for yontu-english: the English tools over yontu's JSON-RPC transport.
 
     yontu-english mcp
+    yontu-english mcp --http [--host 127.0.0.1] [--port 8080]   # Streamable HTTP on /mcp
 
 tools/list shows three tools by default (lint_text, compare_texts, get_style_guide).
 YONTU_ENGLISH_MCP_TOOLS=full also lists explain_rule, list_profiles, get_profile, text_stats,
@@ -314,10 +315,18 @@ def prompt_text(name, args):
     return "\n".join(head + ["", line, "", "Text:", "", text])
 
 
-def server():
-    return Server(HANDLERS, tools, PROMPTS, {"name": "yontu-english", "title": "yontu-english",
-                                             "version": __version__, "instructions": INSTRUCTIONS},
+def server(full=False):
+    """The Server; full=True lists all nine tools whatever YONTU_ENGLISH_MCP_TOOLS says."""
+    listing = (lambda mode=None: tools(mode or "full")) if full else tools
+    return Server(HANDLERS, listing, PROMPTS, {"name": "yontu-english", "title": "yontu-english",
+                                               "version": __version__, "instructions": INSTRUCTIONS},
                   prompt_text)
+
+
+def http_server():
+    """The Server for HTTP. A connector user cannot set YONTU_ENGLISH_MCP_TOOLS, so all nine
+    tools are listed unless it is set to something other than full."""
+    return server(os.environ.get("YONTU_ENGLISH_MCP_TOOLS", "full").strip().lower() == "full")
 
 
 def main():
