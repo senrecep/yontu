@@ -90,7 +90,7 @@ const legendOrder: Get[] = ['yes', 'no', 'notyet', 'local', 'hand', 'unclear', '
         </thead>
         {providers.map((p) => (
           <tbody>
-            <tr class="group"><th scope="colgroup" colspan="4">{p[lang].title}</th></tr>
+            <tr class="group"><th scope="rowgroup" colspan="4">{p[lang].title}</th></tr>
             {p.routes.map((r) => (
               <tr>
                 <th scope="row"><a href={`#${r.id}`}>{r[lang].title}</a></th>
@@ -125,7 +125,7 @@ const legendOrder: Get[] = ['yes', 'no', 'notyet', 'local', 'hand', 'unclear', '
               <ul class="gets" role="list">
                 {parts3(r.gets).map(({ g, part }) => <li>{part} <span class={`get get--${g}`}>{t.status[g]}</span></li>)}
               </ul>
-              {x.who && <p class="who">{x.who}</p>}
+              {x.who && <p class="who">{parts(x.who).map((y) => y.code ? <code>{y.x}</code> : y.x)}</p>}
               {x.steps && <ol>{x.steps.map((s) => <li>{parts(s).map((y) => y.code ? <code>{y.x}</code> : y.x)}</li>)}</ol>}
               {r.code && <CodeBlock code={r.code} copy={t.copy} copied={t.copied} />}
               {x.note && <p class="note">{parts(x.note).map((y) => y.code ? <code>{y.x}</code> : y.x)}</p>}
