@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.7.0...yontu-english-v0.8.0) (2026-12-09)
+
+
+### Added
+
+* **english:** widen EAI-01, EAI-11 and EAI-19 after the 0.7.0 tester report ([7e33f6e](https://github.com/senrecep/yontu/commit/7e33f6e1ab20c3825487765bfb503239f97bacfd))
+
+
+### Fixed
+
+* **english:** enable accepts "all" ([749851a](https://github.com/senrecep/yontu/commit/749851a70ad2514f0a081121683c004d6e7e9c7d))
+
 ## [0.7.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.6.1...yontu-english-v0.7.0) (2026-12-09)
 
 
