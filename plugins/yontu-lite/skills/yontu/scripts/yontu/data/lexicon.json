@@ -548,6 +548,66 @@
    }
   },
   {
+   "layer": "yogunluk",
+   "level": "info",
+   "evidence": "hipotez",
+   "family": "ys-A",
+   "prec": 2,
+   "source": "references/yogunlastirma.md",
+   "default": "off",
+   "tags": [
+    "concision-extra"
+   ],
+   "registers_off": [
+    "hukuk",
+    "resmi"
+   ],
+   "id": "YS-A95",
+   "message": "Hafif fiil kalıbı: \"yapılması gerçekleştirildi\".",
+   "pattern": "%B(?:yapılması|edilmesi)\\s+gerçekleştir[%L]*",
+   "suggestion": "yapıldı, edildi",
+   "examples": {
+    "pos": [
+     "Toplantının yapılması gerçekleştirildi.",
+     "Ödemenin iade edilmesi gerçekleştirilmiştir."
+    ],
+    "neg": [
+     "Toplantı yapıldı.",
+     "Saha çalışması gerçekleştirildi."
+    ]
+   }
+  },
+  {
+   "layer": "yogunluk",
+   "level": "info",
+   "evidence": "hipotez",
+   "family": "ys-A",
+   "prec": 2,
+   "source": "references/yogunlastirma.md",
+   "default": "off",
+   "tags": [
+    "concision-extra"
+   ],
+   "registers_off": [
+    "hukuk",
+    "resmi"
+   ],
+   "id": "YS-A96",
+   "message": "Hafif fiil kalıbı: \"... aşamasında bulunmak\".",
+   "pattern": "%Başamas[ıi]nda\\s+bulun(?:makta|uyor)[%L]*",
+   "suggestion": "\"bulunmak\"ı atın (\"test aşamasında\") ya da fiili çekin (\"karar veriyoruz\")",
+   "examples": {
+    "pos": [
+     "Karar verme aşamasında bulunmaktayız.",
+     "Proje test aşamasında bulunuyor."
+    ],
+    "neg": [
+     "Karar veriyoruz.",
+     "Proje test aşamasında."
+    ]
+   }
+  },
+  {
    "id": "YS-B01",
    "layer": "yogunluk",
    "level": "info",

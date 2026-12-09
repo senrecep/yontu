@@ -62,6 +62,12 @@ L (linter):
 
 L0: `önem arz etmek` → önemli olmak (A89). Hukukta kapalıdır, orada terimdir.
 
+L0: `yapılması gerçekleştirildi`, `edilmesi gerçekleştirildi` → yapıldı, edildi (A95). Yalnız
+bu dar biçim: "saha çalışması gerçekleştirildi" adla kurulur, eşleşmez.
+
+L0: `... aşamasında bulunmak` → "bulunmak" atılır ("test aşamasında") ya da fiil çekilir
+("karar veriyoruz") (A96). `-mIş bulunmaktayız` AI-A10'dadır.
+
 S (yeniden yazımda, bağlama bakarak):
 - `katkı sağlamak`, `katkıda bulunmak` → katkı sunmak. "katkı sunmak" yerleşiktir, işaretlenmez.
 - `yardımcı olmak` → yardım etmek, kolaylaştırmak, katkı sunmak. "hızlandırır" gibi tam neden
