@@ -43,7 +43,7 @@ const repo = 'https://github.com/senrecep/yontu';
     <ul>
       <li>When your assistant calls one of its tools, the text in that call is sent to the server. The server checks it in memory and sends the findings back. It does not store the text or write it to a log.</li>
       <li>The server logs only request counts, and for each call the tool name, the status and how long it took.</li>
-      <li>The server runs on the maintainer's own machine behind Cloudflare. Cloudflare and the hosting provider may log your IP address and the requested path under their own terms.</li>
+      <li>It will run on a server that the maintainer manages, behind Cloudflare. Cloudflare and the hosting provider may log your IP address and the requested path under their own terms.</li>
       <li>For sensitive text, use the local server (<code>yontu mcp</code>, <code>yontu-english mcp</code>) or the plugins, which make no network calls.</li>
     </ul>
 
@@ -63,7 +63,7 @@ const repo = 'https://github.com/senrecep/yontu';
       <ul>
         <li>Asistanınız araçlarından birini çağırdığında o çağrıdaki metin sunucuya gider. Sunucu metni bellekte denetler ve bulguları geri gönderir. Metni saklamaz, kayda (log) yazmaz.</li>
         <li>Sunucu yalnız istek sayılarını, her çağrı için de araç adını, sonuç durumunu ve süresini kaydeder.</li>
-        <li>Sunucu, geliştiricinin kendi makinesinde Cloudflare arkasında çalışır. Cloudflare ve barındırma sağlayıcısı, kendi koşullarıyla IP adresinizi ve istenen yolu kaydedebilir.</li>
+        <li>Sunucu, geliştiricinin yönettiği bir sunucuda, Cloudflare arkasında çalışacak. Cloudflare ve barındırma sağlayıcısı, kendi koşullarıyla IP adresinizi ve istenen yolu kaydedebilir.</li>
         <li>Hassas metinler için yerel sunucuyu (<code>yontu mcp</code>, <code>yontu-english mcp</code>) ya da ağa bağlanmayan eklentileri kullanın.</li>
       </ul>
       <p>Bu site GitHub Pages üzerindedir; çerez, analiz aracı ya da üçüncü taraf betik kullanmaz. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>.</p>

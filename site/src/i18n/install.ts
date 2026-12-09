@@ -143,11 +143,11 @@ export const providers: Provider[] = [
         tested: '2026-12-09',
         en: {
           title: 'Claude Code in the terminal',
-          note: 'Every part loads: skill, hooks, MCP server and slash commands. Install `yontu` or `yontu-lite`, not both. From the shell: `claude plugin install yontu --marketplace senrecep/yontu` (Claude Code 2.1.292 or later).',
+          note: 'Every part loads: skill, hooks, MCP server and slash commands. Install `yontu` or `yontu-lite`, not both. From the shell: `claude plugin install yontu --marketplace senrecep/yontu` (Claude Code 2.1.292 or later; this form was not tested).',
         },
         tr: {
           title: 'Terminalde Claude Code',
-          note: 'Bütün parçalar yüklenir: skill, kancalar, MCP sunucusu ve komutlar. `yontu` ile `yontu-lite` eklentilerinden yalnız birini kurun. Kabuktan: `claude plugin install yontu --marketplace senrecep/yontu` (Claude Code 2.1.292 ve üstü).',
+          note: 'Bütün parçalar yüklenir: skill, kancalar, MCP sunucusu ve komutlar. `yontu` ile `yontu-lite` eklentilerinden yalnız birini kurun. Kabuktan: `claude plugin install yontu --marketplace senrecep/yontu` (Claude Code 2.1.292 ve üstü; bu biçim denenmedi).',
         },
       },
       {
@@ -180,7 +180,7 @@ export const providers: Provider[] = [
         en: {
           title: 'Claude Code on the web',
           steps: ['Add the plugins to your claude.ai account (claude.ai/customize/plugins), then start a new session.'],
-          note: 'Cloud sessions get plugins only from the claude.ai account. Plugins installed on your machine, and marketplaces listed in a repository\'s `.claude/settings.json`, do not carry over. The docs list the parts of a synced plugin that load only for terminal sessions, so hooks and MCP here are unclear.',
+          note: 'Cloud sessions get plugins only from the claude.ai account. Plugins installed on your machine, and marketplaces listed in a repository\'s `.claude/settings.json`, do not carry over. The docs say which parts of a synced plugin load only for terminal sessions, not for cloud ones, so hooks and MCP here are unclear.',
         },
         tr: {
           title: 'Web\'de Claude Code',
@@ -201,7 +201,7 @@ export const providers: Provider[] = [
             'In Organization settings > Plugins & skills, choose Add > Add marketplace > Sync from GitHub and pick the new repository. Install the Claude GitHub App on it if asked.',
             'Choose who gets each plugin: `yontu-lite` for chat users, `yontu` for Claude Code users, `yontu-english` for English writers.',
           ],
-          note: 'Organization sync reads only private or internal repositories. The file points at the public plugin folders, so a new yontu release arrives when you choose Re-sync. Instead of syncing, an Owner can also choose Add > Upload a plugin with a plugin zip from the latest release.',
+          note: 'Organization sync reads only private or internal repositories. The file points at the public plugin folders, so a new yontu release arrives when you choose Re-sync. Instead of syncing, an Owner can also choose Add > Upload a plugin with a plugin zip from the latest release; that route was not tested.',
         },
         tr: {
           title: 'Team ve Enterprise organizasyonları',
@@ -211,17 +211,16 @@ export const providers: Provider[] = [
             'Organization settings > Plugins & skills bölümünde Add > Add marketplace > Sync from GitHub seçip yeni depoyu gösterin. İstenirse Claude GitHub uygulamasını bu depoya kurun.',
             'Her eklentinin kime açılacağını seçin: sohbet kullananlara `yontu-lite`, Claude Code kullananlara `yontu`, İngilizce yazanlara `yontu-english`.',
           ],
-          note: 'Organizasyon eşitlemesi yalnız özel (private) ya da kurum içi (internal) depoları okur. Bu dosya açık eklenti klasörlerini gösterir; yeni bir yontu sürümü, Re-sync seçtiğinizde gelir. Owner, eşitleme yerine Add > Upload a plugin ile son sürümdeki bir eklenti zip\'ini de yükleyebilir.',
+          note: 'Organizasyon eşitlemesi yalnız özel (private) ya da kurum içi (internal) depoları okur. Bu dosya açık eklenti klasörlerini gösterir; yeni bir yontu sürümü, Re-sync seçtiğinizde gelir. Owner, eşitleme yerine Add > Upload a plugin ile son sürümdeki bir eklenti zip\'ini de yükleyebilir; bu yol denenmedi.',
         },
       },
       {
         id: 'claude-connector',
         gets: ['no', 'no', 'soon'],
-        code: 'https://yontu.senrecep.com/mcp\nhttps://yontu.senrecep.com/en/mcp',
         links: [{ href: 'privacy/', en: 'Privacy of the hosted server', tr: 'Barındırılan sunucunun gizliliği' }],
         en: {
           title: 'Remote connector (coming soon)',
-          who: 'The MCP server for chat on the web, in Desktop and on mobile, with nothing to install. The first URL checks Turkish, the second English.',
+          who: 'The MCP server for chat on the web, in Desktop and on mobile, with nothing to install. `https://yontu.senrecep.com/mcp` checks Turkish, `https://yontu.senrecep.com/en/mcp` English.',
           steps: [
             'Pro, Max and Ultra: Customize > Connectors > Add custom connector, then paste a URL. A Free account can add one custom connector.',
             'Team and Enterprise: an Owner adds it in Organization settings > Connectors; each member then chooses Connect.',
@@ -230,7 +229,7 @@ export const providers: Provider[] = [
         },
         tr: {
           title: 'Uzak bağlayıcı (yakında)',
-          who: 'Web\'de, Desktop\'ta ve mobilde sohbet için MCP sunucusu; kurulacak bir şey yok. İlk adres Türkçeyi, ikincisi İngilizceyi denetler.',
+          who: 'Web\'de, Desktop\'ta ve mobilde sohbet için MCP sunucusu; kurulacak bir şey yok. `https://yontu.senrecep.com/mcp` Türkçeyi, `https://yontu.senrecep.com/en/mcp` İngilizceyi denetler.',
           steps: [
             'Pro, Max ve Ultra: Customize > Connectors > Add custom connector seçip bir adres yapıştırın. Free hesap bir özel bağlayıcı ekleyebilir.',
             'Team ve Enterprise: bağlayıcıyı Organization settings > Connectors bölümünde bir Owner ekler; her üye sonra Connect seçer.',
@@ -253,17 +252,17 @@ export const providers: Provider[] = [
     routes: [
       {
         id: 'chatgpt',
-        gets: ['no', 'no', 'soon'],
+        gets: ['no', 'no', 'unclear'],
         tested: false,
         en: {
           title: 'ChatGPT on the web, desktop and mobile',
           who: 'Personal plans.',
-          note: 'OpenAI documents the GitHub import and the skill upload below for workspaces only; Plus and Pro are not mentioned. The mobile apps use only plugins already on the account. A custom MCP server must be remote and is added on the web, for Business, Enterprise and Edu; the hosted yontu server fits there once it is live.',
+          note: 'OpenAI documents the GitHub import and the skill upload below for workspaces only; Plus and Pro are not mentioned. The mobile apps use only plugins already on the account. A custom MCP server must be remote and is added on the web; OpenAI documents it for Business, Enterprise and Edu, so the hosted yontu server will fit those plans once it is live.',
         },
         tr: {
           title: 'Web\'de, masaüstünde ve mobilde ChatGPT',
           who: 'Kişisel planlar.',
-          note: 'OpenAI aşağıdaki GitHub içe aktarmasını ve skill yüklemeyi yalnız çalışma alanları (workspace) için anlatır; Plus ve Pro anılmaz. Mobil uygulamalar yalnız hesapta kurulu eklentileri kullanır. Özel bir MCP sunucusu uzak olmalı ve web\'den eklenir; bu Business, Enterprise ve Edu içindir. Barındırılan yontu sunucusu yayına girince buraya uyar.',
+          note: 'OpenAI aşağıdaki GitHub içe aktarmasını ve skill yüklemeyi yalnız çalışma alanları (workspace) için anlatır; Plus ve Pro anılmaz. Mobil uygulamalar yalnız hesapta kurulu eklentileri kullanır. Özel bir MCP sunucusu uzak olmalı ve web\'den eklenir; OpenAI bunu Business, Enterprise ve Edu için anlatır. Barındırılan yontu sunucusu yayına girince bu planlara uyar.',
         },
       },
       {
@@ -313,7 +312,7 @@ export const providers: Provider[] = [
         },
       },
       {
-        id: 'codex-cli',
+        id: 'codex',
         gets: ['yes', 'notyet', 'notyet'],
         code: 'codex plugin marketplace add senrecep/yontu\ncodex plugin add yontu-lite@yontu\ncodex plugin add yontu-english@yontu',
         tested: '2026-12-09',
@@ -409,7 +408,7 @@ export const providers: Provider[] = [
         },
       },
       {
-        id: 'gemini-cli',
+        id: 'gemini',
         gets: ['yes', 'hand', 'yes'],
         code: 'gemini extensions install https://github.com/senrecep/yontu',
         tested: '2026-11-06',
@@ -417,12 +416,12 @@ export const providers: Provider[] = [
         en: {
           title: 'Gemini CLI',
           who: 'Code Assist Standard and Enterprise, and paid API keys.',
-          note: 'The extension is Turkish only: the `yontu` skill and MCP server, without hooks. For English, add the skill with `npx skills add senrecep/yontu -g -a gemini-cli`; the hooks and the English MCP server are set up by hand.',
+          note: 'The extension is Turkish only: the `yontu` skill and MCP server, without hooks. For English, add the skill with `npx skills add senrecep/yontu -g -a gemini-cli` (not tested); the hooks and the English MCP server are set up by hand.',
         },
         tr: {
           title: 'Gemini CLI',
           who: 'Ücretli Code Assist lisansları ve ücretli API anahtarları.',
-          note: 'Uzantı yalnız Türkçedir: `yontu` skill\'i ve MCP sunucusu, kancasız. İngilizce için skill\'i `npx skills add senrecep/yontu -g -a gemini-cli` ile ekleyin; kancalar ve İngilizce MCP sunucusu elle ayarlanır.',
+          note: 'Uzantı yalnız Türkçedir: `yontu` skill\'i ve MCP sunucusu, kancasız. İngilizce için skill\'i `npx skills add senrecep/yontu -g -a gemini-cli` ile ekleyin (denenmedi); kancalar ve İngilizce MCP sunucusu elle ayarlanır.',
         },
       },
     ],
@@ -516,7 +515,7 @@ export const providers: Provider[] = [
         id: 'skill-folders',
         gets: ['yes', 'no', 'hand'],
         code: 'npx skills add senrecep/yontu',
-        tested: '2026-12-09',
+        tested: false,
         links: [{ href: integrations, en: 'Per-agent setup', tr: 'Ajan başına kurulum' }],
         en: {
           title: 'OpenCode, Cline, Zed, Junie, Kiro, Amp and others',
@@ -569,7 +568,7 @@ export const providers: Provider[] = [
     ],
   },
   {
-    id: 'cli',
+    id: 'command-line',
     en: { title: 'Command line and any MCP client' },
     tr: { title: 'Komut satırı ve her MCP istemcisi' },
     routes: [
