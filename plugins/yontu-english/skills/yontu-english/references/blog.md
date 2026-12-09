@@ -10,7 +10,7 @@ The reader chose to read a person, not a manual. The writer's own voice, opinion
 
 - Stock AI vocabulary in clusters (EAI-01): "delve", "tapestry", "intricate", "showcase".
 - Significance tails (EAI-03): ", highlighting its commitment to ...". Say what happened.
-- Vague crowds (EAI-04): "experts say", "many believe". Name the source or own the claim.
+- Vague crowds (EAI-04): "experts say", "some critics argue". The linter does not catch a bare "many believe". Name the source or own the claim.
 - Formula closes (EAI-05): praise followed by "despite these challenges".
 - Repeated "not just X, but Y" (EAI-08) and repeated lists of three (EAI-06).
 - Corrective tails (EAI-12): "a lesson, not a failure". Say what the thing is.
