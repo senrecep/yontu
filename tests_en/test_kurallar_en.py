@@ -49,11 +49,11 @@ class Sema(unittest.TestCase):
         self.raw = load_raw()
 
     def test_count(self):
-        self.assertEqual(len(engine.all_rules()), 30)
+        self.assertEqual(len(engine.all_rules()), 31)
         by = {}
         for d in self.raw:
             by[d["layer"]] = by.get(d["layer"], 0) + 1
-        self.assertEqual(by, {"ai": 18, "style": 7, "density": 5})
+        self.assertEqual(by, {"ai": 19, "style": 7, "density": 5})
 
     def test_required_fields(self):
         for d in self.raw:
