@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "yontu",
   "version": "0.16.0",
-  "description": "Yalnızca Türkçe metin için yazı denetimi: TDK yazım ve noktalama, yapay zekâ ve çeviri izleri, metin türüne göre üslup, yoğunlaştırma. Skill, MCP sunucusu ve kancalar.",
+  "description": "Turkish text only: skill, offline linter, MCP server and hooks. TDK spelling and punctuation, AI and translation tells, genre style, concision.",
   "author": {
     "name": "senrecep"
   },

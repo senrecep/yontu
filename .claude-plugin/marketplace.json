@@ -1,6 +1,6 @@
 {
   "name": "yontu",
-  "description": "Türkçe yazı kalitesi araçları",
+  "description": "Writing checks for Turkish and English text",
   "owner": {
     "name": "senrecep"
   },
@@ -8,7 +8,7 @@
     {
       "name": "yontu",
       "source": "./plugins/yontu",
-      "description": "Yalnızca Türkçe metin için tam paket: skill, çevrim dışı denetleyici, MCP sunucusu ve kancalar. TDK yazımı, yapay zekâ izleri, tür üslubu.",
+      "description": "Turkish text only: skill, offline linter, MCP server and hooks. TDK spelling and punctuation, AI and translation tells, genre style, concision.",
       "version": "0.16.0",
       "author": {
         "name": "senrecep"
@@ -18,7 +18,7 @@
     {
       "name": "yontu-lite",
       "source": "./plugins/yontu-lite",
-      "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
+      "description": "Turkish text only, skill only: no MCP server and no hooks, smallest context. Do not install next to yontu.",
       "version": "0.16.0",
       "author": {
         "name": "senrecep"

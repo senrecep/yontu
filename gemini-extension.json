@@ -1,7 +1,7 @@
 {
   "name": "yontu",
   "version": "0.16.0",
-  "description": "Yalnızca Türkçe metin için yazı denetimi: TDK kuralları, yapay zekâ izleri, metin türüne göre üslup.",
+  "description": "Turkish text only: TDK spelling and punctuation, AI and translation tells, genre style.",
   "mcpServers": {
     "yontu": {
       "command": "python3",
