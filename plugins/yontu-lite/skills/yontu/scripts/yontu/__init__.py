@@ -7,7 +7,7 @@ from . import fidelity as _fidelity
 from . import metrics as _metrics
 from . import profiller as _profiller
 
-__version__ = "0.16.0"  # x-release-please-version
+__version__ = "0.16.1"  # x-release-please-version
 SEAM_API = 1  # names other packages may import: contracts/README.md
 __all__ = ["lint", "fix", "compare", "stats", "profiles", "lang_report", "__version__"]
 

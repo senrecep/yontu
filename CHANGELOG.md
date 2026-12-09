@@ -6,6 +6,15 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.16.1](https://github.com/senrecep/yontu/compare/v0.16.0...v0.16.1) (2026-12-09)
+
+
+### Fixed
+
+* **lint:** çünki is a misspelling of çünkü ([ef38981](https://github.com/senrecep/yontu/commit/ef3898158b79b070be3666abc28e57063c2059fd))
+* **mcp:** answer an oversized request before closing the connection ([f3f8c67](https://github.com/senrecep/yontu/commit/f3f8c6702e8aac3831416d6da1adc90b51191733))
+* **plugin:** English listing text for yontu and yontu-lite ([718ace7](https://github.com/senrecep/yontu/commit/718ace72f593ab2abbeafb621edbaaef5c73c634))
+
 ## [0.16.0](https://github.com/senrecep/yontu/compare/v0.15.0...v0.16.0) (2026-12-09)
 
 

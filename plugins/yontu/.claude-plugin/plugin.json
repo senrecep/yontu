@@ -1,6 +1,6 @@
 {
   "name": "yontu",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Turkish text only: skill, offline linter, MCP server and hooks. TDK spelling and punctuation, AI and translation tells, genre style, concision.",
   "author": {
     "name": "senrecep"
