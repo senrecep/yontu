@@ -426,6 +426,45 @@
    }
   },
   {
+   "id": "YZ-10",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "Gelecek zaman eki söylendiği gibi yazılmış. Söyleyişteki ı, i yazılmaz: \"bekleyecek\", \"söyleyeceğim\".",
+   "kind": "map",
+   "map": {
+    "beklicek": "bekleyecek",
+    "beklicem": "bekleyeceğim",
+    "beklicez": "bekleyeceğiz",
+    "isticek": "isteyecek",
+    "isticem": "isteyeceğim",
+    "isticez": "isteyeceğiz",
+    "başlıcak": "başlayacak",
+    "başlıcam": "başlayacağım",
+    "başlıcaz": "başlayacağız",
+    "söylicek": "söyleyecek",
+    "söylicem": "söyleyeceğim",
+    "söylicez": "söyleyeceğiz"
+   },
+   "suffix": true,
+   "fixable": false,
+   "family": "yazim",
+   "source": "TDK Yazım Kılavuzu, Ünlü Daralması (tdk.gov.tr, 2026-12-09 sorgusu)",
+   "examples": {
+    "pos": [
+     "Seni beklicem.",
+     "Ona söylicek misin?",
+     "Yarın başlıcaz."
+    ],
+    "neg": [
+     "Seni bekleyeceğim.",
+     "Yarın başlayacağız.",
+     "Sıcak bir gün.",
+     "Çabucak geldi."
+    ]
+   }
+  },
+  {
    "id": "SP-01",
    "layer": "tdk",
    "level": "error",
