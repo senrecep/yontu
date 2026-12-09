@@ -554,22 +554,19 @@
    "family": "ys-A",
    "prec": 2,
    "source": "references/yogunlastirma.md",
-   "default": "off",
-   "tags": [
-    "concision-extra"
-   ],
    "registers_off": [
     "hukuk",
     "resmi"
    ],
    "id": "YS-A95",
-   "message": "Hafif fiil kalıbı: \"yapılması gerçekleştirildi\".",
-   "pattern": "%B(?:yapılması|edilmesi)\\s+gerçekleştir[%L]*",
+   "message": "Hafif fiil kalıbı: edilgen ad + \"gerçekleştirmek\" (\"yapılması gerçekleştirildi\").",
+   "pattern": "%B[%L]+(?:[ıiuü]l|[aeıioöuü]n)m[ae]s[ıi](?:n[ıi]n)?\\s+gerçekleştir[%L]*",
    "suggestion": "yapıldı, edildi",
    "examples": {
     "pos": [
      "Toplantının yapılması gerçekleştirildi.",
-     "Ödemenin iade edilmesi gerçekleştirilmiştir."
+     "Ödemenin iade edilmesi gerçekleştirilmiştir.",
+     "Kayıtların silinmesi gerçekleştirildi."
     ],
     "neg": [
      "Toplantı yapıldı.",
@@ -584,26 +581,25 @@
    "family": "ys-A",
    "prec": 2,
    "source": "references/yogunlastirma.md",
-   "default": "off",
-   "tags": [
-    "concision-extra"
-   ],
    "registers_off": [
     "hukuk",
     "resmi"
    ],
    "id": "YS-A96",
-   "message": "Hafif fiil kalıbı: \"... aşamasında bulunmak\".",
-   "pattern": "%Başamas[ıi]nda\\s+bulun(?:makta|uyor)[%L]*",
+   "message": "Hafif fiil kalıbı: \"... aşamasında, sürecinde bulunmak\".",
+   "pattern": "%B(?:(?:aşamas|safhas)[ıi]nda|sürecinde|evresinde)\\s+bulun(?:makta|uyor|ur|du(?!r)|acak|muş)[%L]*",
    "suggestion": "\"bulunmak\"ı atın (\"test aşamasında\") ya da fiili çekin (\"karar veriyoruz\")",
    "examples": {
     "pos": [
      "Karar verme aşamasında bulunmaktayız.",
-     "Proje test aşamasında bulunuyor."
+     "Proje test aşamasında bulunuyor.",
+     "Ürün geliştirme sürecinde bulunmaktadır."
     ],
     "neg": [
      "Karar veriyoruz.",
-     "Proje test aşamasında."
+     "Proje test aşamasında.",
+     "Test aşamasında bulunan ürünler.",
+     "Bu süreçte araç bulundurmak gerekir."
     ]
    }
   },

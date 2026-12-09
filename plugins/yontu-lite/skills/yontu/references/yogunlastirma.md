@@ -60,13 +60,20 @@ L (linter):
   `teşekkür etmek isterim` (A81). "gitmek isterim" gerçek istektir, eşleşmez.
 - `bilgilendirme yapmak` → bilgilendirmek (A93), `paylaşımda bulunmak` → paylaşmak (A94)
 
-L0: `önem arz etmek` → önemli olmak (A89). Hukukta kapalıdır, orada terimdir.
+L0: `önem arz etmek` → önemli olmak (A89). Hukukta kapalıdır, orada terimdir. İnsan
+metninde de geçtiği için kapalı kalır (ölçüm: insan 10/8.776 metin, YZ 0/2.800).
 
-L0: `yapılması gerçekleştirildi`, `edilmesi gerçekleştirildi` → yapıldı, edildi (A95). Yalnız
-bu dar biçim: "saha çalışması gerçekleştirildi" adla kurulur, eşleşmez.
+L: edilgen ad + `gerçekleştirmek` → fiilin kendisi (A95): `yapılması gerçekleştirildi` →
+yapıldı, `kayıtların silinmesi gerçekleştirildi` → kayıtlar silindi. Ad edilgen olmalı:
+"saha çalışması gerçekleştirildi" adla kurulur, eşleşmez.
 
-L0: `... aşamasında bulunmak` → "bulunmak" atılır ("test aşamasında") ya da fiil çekilir
-("karar veriyoruz") (A96). `-mIş bulunmaktayız` AI-A10'dadır.
+L: `... aşamasında`, `sürecinde`, `safhasında`, `evresinde bulunmak` → "bulunmak" atılır
+("test aşamasında") ya da fiil çekilir ("karar veriyoruz") (A96). Sıfat-fiil ("aşamasında
+bulunan") ve "bulundurmak" eşleşmez. `-mIş bulunmaktayız` AI-A10'dadır.
+
+A95 ve A96 insan metninde hiç eşleşmedi (0/8.776 metin), bu yüzden varsayılan açıktır. YZ
+derleminde de eşleşme yok (0/2.800); kural ayırt etmek için değil, özlülük için açıktır.
+Hukuk ve resmî türde kapalıdır. `blog` türünde AI-C1B aynı cümleyi işaretlerse A96 görünmez.
 
 S (yeniden yazımda, bağlama bakarak):
 - `katkı sağlamak`, `katkıda bulunmak` → katkı sunmak. "katkı sunmak" yerleşiktir, işaretlenmez.
