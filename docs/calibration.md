@@ -465,6 +465,18 @@ Four rules remain; the figures are for the narrowed rules:
 
 The counter columns hold the model side out by prompt and are counted by the engine; the human columns are from the measurement file. The human `blog` corpus is small (53 development and 15 held-out texts), so a human rate of 0 there means the pattern is rare in these posts, not that people never write it. All four are `hipotez` at `info`, limited to their register, with `model_era` `2026+` and `fp_risk` `high`. Each separates weakly (AUC 0.52 to 0.61). The scripts and candidate records are published with the corpus in [yontu-derlem](https://github.com/senrecep/yontu-derlem) (`en/kural/`).
 
+### A single negative parallelism (2026-12-09)
+
+EAI-18 catches one "it isn't just X, it's Y" in `blog`, where EAI-08 needs two. It was counted with the linter itself, texts with at least one finding, on the same parts as above:
+
+| Part | Human blog texts | Counter blog texts |
+|---|---|---|
+| Development | 0 of 53 | 15 of 280 (54 per 1,000) |
+| Held-out | 1 of 15 | 3 of 70 (43 per 1,000) |
+| All | 1 of 68 (15 per 1,000) | 18 of 350 (51 per 1,000) |
+
+Three families fired (mistral 9, deepseek 6, gemini 3). The personal blog counter set gave 7 of 350. The one human finding is a real use of the pattern. With 68 human posts one finding is already 15 per 1,000, so the human rate is coarse; the rule is `hipotez` at `info` with `fp_risk` `medium`. Other candidates from the same check were not added. "landscape" is in 3 of 738 human texts and 5 of 1,399 counter texts, so it does not separate. "game-changer" is in no human text but only 3 counter texts, all in the personal blog set. "In conclusion,", "Great question!" and "let me know if you have any questions" are in no text on either side.
+
 ## Turkish rules mined (2026-12-07)
 
 Measurement files: [`tr-20261207-0f22f8c-1.json`](calibration/tr-20261207-0f22f8c-1.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261207-0f22f8c-2.json`](calibration/tr-20261207-0f22f8c-2.json) for the second-round corpus. Both were taken at commit 0f22f8c, so they carry a suffix instead of differing by commit. The counter corpus is the one in [Counter corpus](#counter-corpus), with the regenerated `blog` answers.
