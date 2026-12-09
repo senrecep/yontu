@@ -69,6 +69,15 @@ class TestChanged(unittest.TestCase):
     def test_new_cause(self):
         self.assertIn("SD-11", found("Satışlar düştü.", "Satışlar düştü, çünkü fiyatlar arttı."))
 
+    def test_spelling_fix_adds_no_marker(self):
+        # a misspelling map fix (YZ-03 çünki, YZ-01 diğil, BK-02 hiç bir) is no new cause or negation
+        for old, new in (("Gelmedi çünki hastaydı.", "Gelmedi çünkü hastaydı."),
+                         ("Çünki öyle.", "Çünkü öyle."),
+                         ("Bu doğru diğil.", "Bu doğru değil."),
+                         ("Hiç bir şey yok.", "Hiçbir şey yok.")):
+            self.assertEqual(fidelity.compare(old, new)["findings"], [], new)
+        self.assertIn("SD-11", found("Gelmedi.", "Gelmedi çünkü hastaydı."))
+
     def test_changes_are_warnings(self):
         for old, new in (("Bu yöntem işe yarar.", "Bu yöntem işe yaramaz."),
                          ("Veriler bunu düşündürüyor.", "Veriler bunu kanıtlıyor."),

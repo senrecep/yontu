@@ -286,6 +286,12 @@ class InProcess(unittest.TestCase):
         err = ask({"name": "tighten"})["error"]
         self.assertEqual((err["code"], err["message"]), (-32602, "missing argument: text"))
 
+    def test_compare_tool_spelling_fix_and_negation(self):
+        # çünki -> çünkü (YZ-03 fix) is no new cause; a lost negation is a warning
+        self.assertEqual(mcp.t_compare({"old": "Gelmedi çünki hastaydı.", "new": "Gelmedi çünkü hastaydı."})["findings"], [])
+        res = mcp.t_compare({"old": "Kayıt yok.", "new": "Kayıt var."})
+        self.assertEqual([(f["id"], f["level"]) for f in res["findings"]], [("SD-07", "warning")])
+
     def test_enable_all(self):
         text = "Bu konu önem arz etmektedir."
         ids = lambda en: set(f["id"] for f in mcp.t_lint({"text": text, "enable": en})["findings"])
