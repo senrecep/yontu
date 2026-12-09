@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.5.0...yontu-english-v0.6.0) (2026-12-09)
+
+
+### Added
+
+* **english:** plugin hooks and MCP server that Codex can run, plus Copilot hook files ([821e63d](https://github.com/senrecep/yontu/commit/821e63d1de2c044295716984b2a448e67f486b6a))
+* **english:** yontu-english mcp --http ([98ccd19](https://github.com/senrecep/yontu/commit/98ccd195c5f59431c41f2c99debc95e198e3df00))
+
+
+### Changed
+
+* **english:** linear quote search in mixed_quotes ([8e5b12a](https://github.com/senrecep/yontu/commit/8e5b12a23019e5b1f36bf11c96d20195199520e2))
+
 ## [0.5.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.4.1...yontu-english-v0.5.0) (2026-12-09)
 
 
