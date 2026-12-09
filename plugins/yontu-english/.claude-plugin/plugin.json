@@ -1,0 +1,22 @@
+{
+  "name": "yontu-english",
+  "version": "0.4.1",
+  "description": "English text only: skill, offline linter, MCP server, a post-edit hook and a Stop hook. AI tells, style, wordy phrasing. Can be installed next to yontu or yontu-lite.",
+  "author": {
+    "name": "senrecep"
+  },
+  "homepage": "https://senrecep.github.io/yontu/english/",
+  "repository": "https://github.com/senrecep/yontu",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://senrecep.github.io/yontu/english/",
+  "supportUrl": "https://github.com/senrecep/yontu/issues",
+  "privacyPolicyUrl": "https://senrecep.github.io/yontu/privacy/",
+  "keywords": [
+    "english",
+    "writing",
+    "linter",
+    "humanizer",
+    "mcp"
+  ]
+}

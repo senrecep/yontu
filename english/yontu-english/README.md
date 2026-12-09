@@ -22,6 +22,8 @@ In Claude Code, the plugin brings the skill, the MCP server, the post-edit and S
 
 On Claude Code before 2.1.275, run `/plugin marketplace add senrecep/yontu` first, then `/plugin install yontu-english@yontu`.
 
+The plugin is the folder `plugins/yontu-english` of the repository. It carries its own copy of the yontu engine, so the same folder also works as a zip upload on claude.ai or in an organization's synced marketplace.
+
 Other agents can use it three ways:
 
 - MCP server on stdio: `uvx yontu-english mcp`. Tools: `lint_text`, `compare_texts`, `get_style_guide`; set `YONTU_ENGLISH_MCP_TOOLS=full` for all 9, adding `fix_text`, `text_stats`, `lang_report`, `explain_rule`, `list_profiles` and `get_profile`. Prompts: `humanize` and `tighten`, each with `text` and an optional `register` or `genre`.

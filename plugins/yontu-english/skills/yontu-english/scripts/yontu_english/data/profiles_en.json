@@ -1,0 +1,22 @@
+{
+ "version": 2,
+ "description": "English registers and genres. Band numbers are not measured; the rules that read them are hipotez and stay at info. Genre bands and rule tables are hipotez.",
+ "registers": {
+  "docs": {"name": "Documentation", "sentence_words": [8, 24], "sentence_max": 40, "default_genre": "reference"},
+  "commit": {"name": "Commit message", "default_genre": "commit"},
+  "blog": {"name": "Blog post", "default_genre": "blog"},
+  "neutral": {"name": "Neutral (not detected)", "ai_info": true, "default_genre": null}
+ },
+ "genres": {
+  "reference": {"name": "Reference page", "register": "docs"},
+  "readme": {"name": "README", "register": "docs"},
+  "howto": {"name": "How-to guide", "register": "docs", "sentence_words": [8, 20]},
+  "changelog": {"name": "Changelog", "register": "docs"},
+  "commit": {"name": "Commit message", "register": "commit"},
+  "pr": {"name": "Pull request description", "register": "commit", "rules": {"EAI-10": "on"}},
+  "review": {"name": "Code review comment", "register": "commit", "rules": {"EST-05": "off"}},
+  "blog": {"name": "Blog post", "register": "blog"},
+  "email": {"name": "Email", "register": "neutral", "sentence_words": [6, 20]},
+  "chat": {"name": "Chat message", "register": "neutral", "sentence_words": [3, 16]}
+ }
+}
