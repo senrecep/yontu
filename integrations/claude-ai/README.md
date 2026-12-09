@@ -58,7 +58,7 @@ claude.ai connects only to remote MCP servers, over HTTPS on port 443. yontu has
 | yontu (Turkish) | `https://yontu.senrecep.com/mcp` |
 | yontu-english | `https://yontu.senrecep.com/en/mcp` |
 
-Both have been live since 2026-12-09. On that day the Turkish server was added in a claude.ai organization: the dialog detected No sign-in and the connector connected.
+Both have been live since 2026-12-09. On that day both servers were added in a claude.ai organization: the dialog detected No sign-in, and a chat called all nine Turkish tools and the English `lint_text` and `compare_texts`.
 
 These links open the dialog with the name and the URL filled in; you check them and choose Add:
 

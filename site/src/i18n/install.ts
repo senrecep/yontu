@@ -232,7 +232,7 @@ export const providers: Provider[] = [
             'Pro, Max and Ultra: open one of the Add links below. It fills in the name and the URL; check them and choose Add. By hand: Customize > Connectors > Add custom connector, paste a URL and type the name `yontu`, because claude.ai suggests a name from the domain instead. A Free account can add one custom connector.',
             'Team and Enterprise: an Owner opens one of the Owner links below, or adds it in Organization settings > Connectors. Each member then chooses Connect, or the Owner turns on Auto-connect.',
           ],
-          note: 'Added in a claude.ai organization on 2026-12-09: claude.ai detected No sign-in and connected. It needs no sign-in. A connector added on the web or in Desktop also works in Cowork, in the mobile apps, and in Claude Code when it is signed in with a claude.ai subscription.',
+          note: 'Added in a claude.ai organization on 2026-12-09: claude.ai detected No sign-in, and a chat called all nine Turkish tools and the English `lint_text` and `compare_texts`. It needs no sign-in. A connector added on the web or in Desktop also works in Cowork, in the mobile apps, and in Claude Code when it is signed in with a claude.ai subscription.',
         },
         tr: {
           title: 'Uzak bağlayıcı',
@@ -241,7 +241,7 @@ export const providers: Provider[] = [
             'Pro, Max ve Ultra: aşağıdaki ekleme bağlantılarından birini açın. Bağlantı adı ve adresi doldurur; ikisine bakıp Add seçin. Elle eklemek için Customize > Connectors > Add custom connector seçip adresi yapıştırın ve ad olarak `yontu` yazın; claude.ai adı alan adından türetir. Free hesap bir özel bağlayıcı ekleyebilir.',
             'Team ve Enterprise: bir Owner aşağıdaki Owner bağlantılarından birini açar ya da bağlayıcıyı Organization settings > Connectors bölümünde ekler. Her üye sonra Connect seçer; Owner isterse Auto-connect ayarını açar.',
           ],
-          note: '2026-12-09\'da bir claude.ai organizasyonuna eklendi: claude.ai giriş gerekmediğini (No sign-in) kendisi buldu ve bağlandı. Oturum açma istemez. Web\'de ya da Desktop\'ta eklenen bağlayıcı Cowork\'te, mobil uygulamalarda ve claude.ai aboneliğiyle oturum açmış Claude Code\'da da çalışır.',
+          note: '2026-12-09\'da bir claude.ai organizasyonuna eklendi: claude.ai giriş gerekmediğini (No sign-in) kendisi buldu. Bir sohbette dokuz Türkçe aracın hepsi ile İngilizce `lint_text` ve `compare_texts` çağrıldı. Oturum açma istemez. Web\'de ya da Desktop\'ta eklenen bağlayıcı Cowork\'te, mobil uygulamalarda ve claude.ai aboneliğiyle oturum açmış Claude Code\'da da çalışır.',
         },
       },
     ],
