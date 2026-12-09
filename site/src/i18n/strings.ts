@@ -156,7 +156,7 @@ const tr = {
   zipName: 'claude.ai',
   zipNote: 'Skill’i zip olarak indirin, Customize altında Skills bölümünden yükleyin. Kod çalıştırma açık olmalı.',
   zipLink: 'yontu-skill.zip indir',
-  allRoutes: 'Bütün kurulum yolları: claude.ai, organizasyon, Codex, Gemini CLI',
+  allRoutes: 'Bütün kurulum yolları, sağlayıcıya ve yüzeye göre',
 
   footerLicense: 'MIT lisansı',
   footerCredit: 'Kaynaklar: Türk Dil Kurumu, Yazım Kuralları ve Güncel Türkçe Sözlük.',
@@ -324,7 +324,7 @@ const en: typeof tr = {
   zipName: 'claude.ai',
   zipNote: 'Download the skill as a zip and upload it under Customize, then Skills. Code execution has to be on.',
   zipLink: 'Download yontu-skill.zip',
-  allRoutes: 'Every install route: claude.ai, organizations, Codex, Gemini CLI',
+  allRoutes: 'Every install route, by provider and surface',
 
   footerLicense: 'MIT license',
   footerCredit: 'Sources: Türk Dil Kurumu, Yazım Kuralları and Güncel Türkçe Sözlük.',
