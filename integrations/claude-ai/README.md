@@ -58,15 +58,24 @@ claude.ai connects only to remote MCP servers, over HTTPS on port 443. yontu has
 | yontu (Turkish) | `https://yontu.senrecep.com/mcp` |
 | yontu-english | `https://yontu.senrecep.com/en/mcp` |
 
-Both have been live since 2026-12-09 and answer MCP over HTTPS. No connector has been added to claude.ai with them yet, so the steps below are from Anthropic's docs and were not run.
+Both have been live since 2026-12-09. On that day the Turkish server was added in a claude.ai organization: the dialog detected No sign-in and the connector connected.
+
+These links open the dialog with the name and the URL filled in; you check them and choose Add:
+
+| Server | Pro, Max, Ultra, Free | Team and Enterprise Owner |
+|---|---|---|
+| yontu | [Add yontu](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) | [Add for the organization](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) |
+| yontu-english | [Add yontu-english](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp) | [Add for the organization](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp) |
+
+Added by hand, claude.ai suggests a name from the domain (Senrecep MCP), so type `yontu` or `yontu-english` in the Name field.
 
 To add one on Free, Pro, Max or Ultra:
 
 1. Open Customize > Connectors and choose Add custom connector.
-2. Enter the URL from the table and choose no sign-in. The server has no authentication.
+2. Enter the URL from the table and the name `yontu`. claude.ai detects No sign-in; the server has no authentication.
 3. Turn the connector on in a chat from the `+` menu.
 
-On Team and Enterprise an Owner or Primary Owner adds it once under Organization settings > Connectors (on Enterprise, a custom role that can manage libraries can too). Each member then clicks Connect. The URL of a connector cannot be edited later: you remove it and add it again, and members connect again.
+On Team and Enterprise an Owner or Primary Owner adds it once under Organization settings > Connectors (on Enterprise, a custom role that can manage libraries can too). Each member then clicks Connect, or the Owner turns on Auto-connect so members need no click. The URL of a connector cannot be edited later: you remove it and add it again, and members connect again.
 
 A connector added this way works in claude.ai on the web, in Claude Desktop and in the Claude mobile apps, because Anthropic's cloud makes the connection, not the device. The Free plan allows one custom connector. Claude Code signed in with a claude.ai subscription loads the account's connectors too; with an API key it does not, and `claude mcp add --transport http yontu https://yontu.senrecep.com/mcp` adds the server directly.
 

@@ -105,7 +105,7 @@ Other clients:
 }
 ```
 
-Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy runs at `https://yontu.senrecep.com/mcp` (Turkish) and `https://yontu.senrecep.com/en/mcp` (English), with no sign-in, for a claude.ai custom connector or any remote MCP client. Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
+Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy runs at `https://yontu.senrecep.com/mcp` (Turkish) and `https://yontu.senrecep.com/en/mcp` (English), with no sign-in, for a claude.ai custom connector or any remote MCP client. [Add it to claude.ai](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) in one click (English: [yontu-english](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp)). Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
 
 ### Per provider and surface
 
