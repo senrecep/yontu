@@ -10,11 +10,11 @@ copilot plugin install yontu@yontu
 copilot plugin install yontu-english@yontu
 ```
 
-Each plugin folder has a root `plugin.json` in the Agent Plugins 1.0 format, and Copilot reads that one before `.claude-plugin/plugin.json`. In that format it takes the skill from `skills/` and the MCP servers from `mcp.json`. Hooks and slash commands come only from a `com.github.copilot/` folder, which yontu does not ship, so the plugin brings no hooks here. Use `hooks.json` below for those.
+Each plugin folder has a root `plugin.json` in the Agent Plugins 1.0 format, and Copilot reads that one before `.claude-plugin/plugin.json`. In that format it takes the skill from `skills/` and the MCP servers from `mcp.json`. Hooks and slash commands come only from the `com.github.copilot/` folder. Each plugin with hooks ships the `postToolUse` hook of `hooks.json` below there, as one `command` with `${PLUGIN_ROOT}` set in `env`, and a copy of its commands. No `agentStop` hook, for the reason under Hooks. These were not run in a Copilot session.
 
 On 2026-12-09 (Copilot CLI 1.0.123, a local checkout in place of `senrecep/yontu`): both installs reported one skill, and `copilot mcp get yontu` and `copilot mcp get yontu-english` showed the servers from `mcp.json`. No Copilot session was started, so the servers were not started by Copilot.
 
-VS Code: with `chat.plugins.enabled` on, add `"chat.plugins.marketplaces": ["senrecep/yontu"]` to the settings, or run `npx plugins add senrecep/yontu -t vscode`. VS Code's docs give the same Agent Plugins rule for hooks. Not tested.
+VS Code: with `chat.plugins.enabled` on, add `"chat.plugins.marketplaces": ["senrecep/yontu"]` to the settings, or run `npx plugins add senrecep/yontu -t vscode`. VS Code's docs give the same Agent Plugins rule for hooks, and say VS Code fills in `${PLUGIN_ROOT}` in the hook command. Not tested.
 
 ## Skill
 

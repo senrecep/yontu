@@ -28,8 +28,8 @@ On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install
 Everything runs locally with `python3` (3.9 or later, standard library only). Nothing is downloaded or sent anywhere: the linter makes no network calls, and its rules and word lists ship inside the plugin.
 
 - MCP server `yontu`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu mcp` (`.mcp.json`, for Claude Code; `mcp.json` holds the same server with `${PLUGIN_ROOT}` for Codex and other Agent Plugins clients). Tools `lint_text`, `compare_texts` and `get_style_guide`; set `YONTU_MCP_TOOLS=full` to list all 9.
-- Hooks (`hooks/hooks.json`): after `Write`, `Edit` or `MultiEdit` it lints the edited Turkish file; on `Stop` it lints the last reply; on `SessionEnd` it deletes the session's own record. By default they only report. `YONTU_DISABLE=1` or a `.yontu-ignore` file turns them off.
-- Commands (Claude Code): `/yontu:turkcelestir` and `/yontu:yontu-lint`.
+- Hooks (`hooks/hooks.json`): after `Write`, `Edit` or `MultiEdit` it lints the edited Turkish file; on `Stop` it lints the last reply; on `SessionEnd` it deletes the session's own record. By default they only report. `YONTU_DISABLE=1` or a `.yontu-ignore` file turns them off. With the root `plugin.json`, GitHub Copilot CLI and VS Code read hooks only from `com.github.copilot/hooks/hooks.json`, which holds the post-edit hook in Copilot's format. It has not been run in either of them.
+- Commands (Claude Code): `/yontu:turkcelestir` and `/yontu:yontu-lint`. A copy in `com.github.copilot/commands/` is for Copilot CLI and VS Code, not tested there.
 
 On claude.ai chat, only the skill and the commands load; hooks and local MCP servers do not run there.
 
