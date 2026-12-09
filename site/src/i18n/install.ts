@@ -1,5 +1,5 @@
 // Text for the install pages: /en/install/ (English) and /kurulum/ (Turkish).
-// Every command here was run on 2026-12-09 unless its note says it was not tested.
+// Text between backticks renders as inline code. Every command here was run on 2026-12-09 unless its note says it was not tested.
 
 export type InstallLang = 'en' | 'tr';
 
@@ -27,6 +27,7 @@ export const install: Record<InstallLang, {
   copy: string;
   copied: string;
   home: string;
+  contents: string;
   other: { href: string; label: string };
   path: string;
 }> = {
@@ -52,10 +53,10 @@ export const install: Record<InstallLang, {
         title: 'claude.ai, Claude Desktop and Cowork',
         who: 'For yourself.',
         steps: [
-          'Open Customize > Plugins, choose Add > Add marketplace and enter senrecep/yontu.',
+          'Open Customize > Plugins, choose Add > Add marketplace and enter `senrecep/yontu`.',
           'Install yontu-lite for Turkish and yontu-english for English.',
         ],
-        note: 'In chat, the skills and commands load; hooks and local MCP servers do not run there. Turn on code execution so the linter can run. Without a marketplace, download yontu-lite-plugin.zip or yontu-english-plugin.zip from the latest release and use Add > Upload plugin.',
+        note: 'In chat, the skills and commands load; hooks and local MCP servers do not run there. Turn on code execution so the linter can run. Without a marketplace, download `yontu-lite-plugin.zip` or `yontu-english-plugin.zip` from the latest release and use Add > Upload plugin.',
         link: { href: releases, label: 'Latest release' },
       },
       {
@@ -63,7 +64,7 @@ export const install: Record<InstallLang, {
         title: 'A Claude organization (Team, Enterprise)',
         who: 'For an Owner who sets plugins for everyone.',
         steps: [
-          'Create a private GitHub repository and add the file linked below to it as .claude-plugin/marketplace.json.',
+          'Create a private GitHub repository and add the file linked below to it as `.claude-plugin/marketplace.json`.',
           'In Organization settings > Plugins & skills, choose Add > Add marketplace > Sync from GitHub and pick the new repository. Install the Claude GitHub App on it if asked.',
           'Choose who gets each plugin: yontu-lite for chat users, yontu for Claude Code users, yontu-english for English writers.',
         ],
@@ -88,7 +89,7 @@ export const install: Record<InstallLang, {
         title: 'Cursor, Copilot, Windsurf, OpenCode and other agents',
         who: 'Any agent that reads skill folders.',
         code: 'npx skills add senrecep/yontu',
-        note: 'This copies the two skills only. For an agent\'s MCP server and hooks, use its folder in integrations.',
+        note: 'This copies the two skills only. For an agent\'s MCP server and hooks, use its folder in `integrations/`.',
         link: { href: integrations, label: 'Per-agent setup' },
       },
       {
@@ -96,9 +97,10 @@ export const install: Record<InstallLang, {
         title: 'Command line and any MCP client',
         who: 'The linters on PATH, and the MCP servers.',
         code: 'pipx install yontu yontu-english\nyontu lint metin.md\nyontu-english lint notes.md',
-        note: 'MCP: run "yontu mcp" or "yontu-english mcp" as a stdio server, or "uvx yontu mcp" without an install.',
+        note: 'MCP: run `yontu mcp` or `yontu-english mcp` as a stdio server, or `uvx yontu mcp` without an install.',
       },
     ],
+    contents: 'Routes',
     copy: 'Copy',
     copied: 'Copied',
     home: 'yontu home',
@@ -127,10 +129,10 @@ export const install: Record<InstallLang, {
         title: 'claude.ai, Claude Desktop ve Cowork',
         who: 'Kendiniz için.',
         steps: [
-          'Customize > Plugins bölümünde Add > Add marketplace seçin ve senrecep/yontu yazın.',
+          'Customize > Plugins bölümünde Add > Add marketplace seçin ve `senrecep/yontu` yazın.',
           'Türkçe için yontu-lite, İngilizce için yontu-english kurun.',
         ],
-        note: 'Sohbette skill ve komutlar yüklenir; kancalar ve yerel MCP sunucuları orada çalışmaz. Denetleyicinin çalışması için kod çalıştırmayı açın. Marketplace eklemeden kurmak için son sürümden yontu-lite-plugin.zip ya da yontu-english-plugin.zip dosyasını indirip Add > Upload plugin ile yükleyin.',
+        note: 'Sohbette skill ve komutlar yüklenir; kancalar ve yerel MCP sunucuları orada çalışmaz. Denetleyicinin çalışması için kod çalıştırmayı açın. Marketplace eklemeden kurmak için son sürümden `yontu-lite-plugin.zip` ya da `yontu-english-plugin.zip` dosyasını indirip Add > Upload plugin ile yükleyin.',
         link: { href: releases, label: 'Son sürüm' },
       },
       {
@@ -138,7 +140,7 @@ export const install: Record<InstallLang, {
         title: 'Claude organizasyonu (Team, Enterprise)',
         who: 'Eklentileri herkes için ayarlayan yönetici (Owner) için.',
         steps: [
-          'Özel (private) bir GitHub deposu açın ve aşağıdaki dosyayı .claude-plugin/marketplace.json adıyla ekleyin.',
+          'Özel (private) bir GitHub deposu açın ve aşağıdaki dosyayı `.claude-plugin/marketplace.json` adıyla ekleyin.',
           'Organization settings > Plugins & skills bölümünde Add > Add marketplace > Sync from GitHub seçip yeni depoyu gösterin. İstenirse Claude GitHub uygulamasını bu depoya kurun.',
           'Her eklentinin kime açılacağını seçin: sohbet kullananlara yontu-lite, Claude Code kullananlara yontu, İngilizce yazanlara yontu-english.',
         ],
@@ -163,7 +165,7 @@ export const install: Record<InstallLang, {
         title: 'Cursor, Copilot, Windsurf, OpenCode ve diğer ajanlar',
         who: 'Skill klasörü okuyan her ajan.',
         code: 'npx skills add senrecep/yontu',
-        note: 'Bu komut yalnız iki skill\'i kopyalar. Bir ajanın MCP sunucusu ve kancaları için integrations altındaki klasörüne bakın.',
+        note: 'Bu komut yalnız iki skill\'i kopyalar. Bir ajanın MCP sunucusu ve kancaları için `integrations/` altındaki klasörüne bakın.',
         link: { href: integrations, label: 'Ajan başına kurulum' },
       },
       {
@@ -171,9 +173,10 @@ export const install: Record<InstallLang, {
         title: 'Komut satırı ve her MCP istemcisi',
         who: 'Denetleyiciler ve MCP sunucuları.',
         code: 'pipx install yontu yontu-english\nyontu lint metin.md\nyontu-english lint notes.md',
-        note: 'MCP için "yontu mcp" ya da "yontu-english mcp" komutunu stdio sunucusu olarak çalıştırın; kurmadan denemek için "uvx yontu mcp".',
+        note: 'MCP için `yontu mcp` ya da `yontu-english mcp` komutunu stdio sunucusu olarak çalıştırın; kurmadan denemek için `uvx yontu mcp`.',
       },
     ],
+    contents: 'Kurulum yolları',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
     home: 'yontu ana sayfa',
