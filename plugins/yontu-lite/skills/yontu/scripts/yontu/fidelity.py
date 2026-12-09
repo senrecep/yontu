@@ -2,10 +2,13 @@
 
 New numbers, dates, URLs, code spans and names are errors. Removed items and
 changes in negation, modality, evidence strength, person, cause and quotes are
-warnings. A few over-correction signals are warnings too.
+warnings. A few over-correction signals are warnings too. The marker counts run on
+corrected spelling, so a fix such as çünki -> çünkü or diğil -> değil adds no
+connective or negation.
 """
 import re
 
+from . import profiller
 from . import textutil as tu
 
 L = tu.LETTERS
@@ -87,6 +90,43 @@ def _neg_count(text, low):
             continue
         n += 1
     return n
+
+
+_SPELL = []
+
+
+def _spell_maps():
+    """Regexes for the misspelling maps of the map rules (çünki -> çünkü), built once."""
+    if not _SPELL:
+        table = {False: {}, True: {}}
+        for name in ("rules_tdk.json", "rules_ai.json"):
+            for d in profiller.load_json(name)["rules"]:
+                if d.get("kind") == "map":
+                    for k, v in d["map"].items():
+                        table[bool(d.get("suffix"))].setdefault(tu.tr_lower(k), tu.tr_lower(v))
+        for suffix, m in sorted(table.items()):
+            alt = "|".join(re.escape(k) for k in sorted(m, key=len, reverse=True))
+            tail = "" if suffix else r"(?![" + LOW + r"])"
+            _SPELL.append((re.compile(r"(?<![" + L + r"])(" + alt + r")" + tail), m))
+    return _SPELL
+
+
+def _respell(text, low):
+    """Apply the misspelling maps to text and its lowercase form together, so the marker
+    counts compare corrected forms: a spelling fix (çünki -> çünkü, diğil -> değil) is not a
+    new connective or negation. Keeps the case of the first letter."""
+    for rx, m in _spell_maps():
+        out_t, out_l, i = [], [], 0
+        for hit in rx.finditer(low):
+            a, b = hit.span()
+            v = m[hit.group(1)]
+            out_t.append(text[i:a])
+            out_l.append(low[i:a])
+            out_t.append(v[:1].upper() + v[1:] if text[a] != low[a] else v)
+            out_l.append(v)
+            i = b
+        text, low = "".join(out_t) + text[i:], "".join(out_l) + low[i:]
+    return text, low
 
 
 def _count(pattern, low):
@@ -358,6 +398,8 @@ def compare(old, new):
         if key not in b["alıntı"] and key not in low_new:
             add("SD-06", "warning", "Çıkarılan alıntı: \"%s\"" % shown[:60], shown)
 
+    old, low_old = _respell(old, low_old)
+    new, low_new = _respell(new, low_new)
     no, nn = _neg_count(old, low_old), _neg_count(new, low_new)
     if no != nn:
         add("SD-07", "warning", "Olumsuzluk sayısı değişti: %d → %d." % (no, nn))
