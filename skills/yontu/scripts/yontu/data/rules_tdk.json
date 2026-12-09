@@ -346,6 +346,38 @@
    "exclude": "(?:saat|gece|öğlen)[ \\t]+birde"
   },
   {
+   "id": "DA-01",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "Bağlaç olan \"de/da\" ayrı yazılır: \"ben de geldim\".",
+   "pattern": "%B(?:(ben)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]m|t[ıiuü]m|[ıiuü]yorum|[ae]c[ae]ğ[ıi]m|[ae]r[ıi]m|[ıiuü]r[ıiuü]m|m[ıiuü]ş[ıiuü]m|[ae]bilirim|m[ae]l[ıi]y[ıi]m|y[ıiuü]m)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(biz)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]k|t[ıiuü]k|[ıiuü]yoruz|[ae]c[ae]ğ[ıi]z|m[ıiuü]ş[ıiuü]z|m[ae]l[ıi]y[ıi]z|y[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n|t[ıiuü]n|[ıiuü]yorsun|[ae]c[ae]ks[ıi]n|[ae]rs[ıi]n|[ıiuü]rs[ıiuü]n|m[ıiuü]şs[ıiuü]n|[ae]bilirsin)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(siz)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n[ıiuü]z|t[ıiuü]n[ıiuü]z|[ıiuü]yorsunuz|[ae]c[ae]ks[ıi]n[ıi]z|m[ıiuü]şs[ıiuü]n[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)de(?=[ \\t]+(?:gel|bak|gör|dene|söyle|katıl|sor|anlat|izle|dinle|otur|koş|başla|bekle|düşün|kalk)(?:sene)?%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E))|(siz)de(?=[ \\t]+(?:deneyin|bakın|izleyin|dinleyin|katılın|bekleyin|düşünün|başlayın|söyleyin|anlatın|oturun)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E)))",
+   "suggestion": "$1$2$3$4$5$6 de",
+   "family": "yazim",
+   "source": "TDK Yazım Kılavuzu, Bağlaç Olan de",
+   "examples": {
+    "pos": [
+     "Bende geldim.",
+     "Sende gördün mü?",
+     "Bizde yarın gideceğiz.",
+     "Sizde geldiniz mi?",
+     "Sende gel bizimle.",
+     "Sizde deneyin."
+    ],
+    "neg": [
+     "Ben de geldim.",
+     "Kitap bende kaldı.",
+     "Anahtarı bende tutarım.",
+     "Bende vaktim yok.",
+     "Bizde böyle yaparız.",
+     "Sende de aynı kitap var mı?",
+     "Kitap sende dursun, gel.",
+     "Sende gül var mı?",
+     "Sende git kurulu mu?"
+    ]
+   }
+  },
+  {
    "id": "YZ-08",
    "layer": "tdk",
    "level": "info",
