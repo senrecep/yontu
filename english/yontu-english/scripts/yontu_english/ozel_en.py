@@ -100,8 +100,9 @@ def burstiness(rule, ctx):
 def mixed_quotes(rule, ctx):
     t = ctx.text
     # a pair with no letter inside (“ ”) names the glyphs, it does not quote anything
-    straight = re.search(r"\"[^\"\n]*\w[^\"\n]*\"", t)
-    curly = re.search(r"“[^”\n]*\w[^”\n]*”", t)
+    # the first class excludes \w and the opening mark, so the search stays linear in t
+    straight = re.search(r"\"[^\"\w\n]*\w[^\"\n]*\"", t)
+    curly = re.search(r"“[^“”\w\n]*\w[^“”\n]*”", t)
     apo_s = re.search(r"[" + lang_en.LETTERS + r"0-9]'[" + lang_en.LOWER + r"]", t)
     apo_c = re.search(r"[" + lang_en.LETTERS + r"0-9]’[" + lang_en.LOWER + r"]", t)
     hit = None

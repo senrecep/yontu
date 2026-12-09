@@ -86,5 +86,18 @@ class Cli(unittest.TestCase):
         self.assertEqual(p.returncode, 0)  # SIGTERM ends it cleanly
 
 
+class Speed(unittest.TestCase):
+    def test_mixed_quotes_is_linear(self):
+        """Crafted text the hosted server accepts; before the fix it took minutes."""
+        import time
+        from types import SimpleNamespace
+        from yontu_english import ozel_en
+        for t in ("“a " * 5000 + '"b" “c”', '"' + "word " * 5000 + '"'):
+            t0 = time.monotonic()
+            list(ozel_en.mixed_quotes({}, SimpleNamespace(text=t)))
+            self.assertLess(time.monotonic() - t0, 2.0)
+        self.assertEqual(len(list(ozel_en.mixed_quotes({}, SimpleNamespace(text="“a " * 50 + '"b" “c”')))), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
