@@ -15,7 +15,7 @@ The reader is a maintainer reading the log months later. They want what changed 
 ## Cut
 
 - Chatbot residue (EAI-09): `I hope this helps`. Also at `info` (EAI-19): `Here is the commit message you asked for`.
-- Summary openers (EAI-11): "In conclusion," or "Overall," in a two-line body.
+- Summary openers (EAI-11): "In conclusion," anywhere, "To sum up," or "Overall," at the start of a paragraph.
 - Tacked-on effects (EAI-13): ", causing stale pages". Give the effect its own sentence, or drop it if the subject says it.
 - Purpose on a bare "so" (EAI-14): "Wrap the fields so they stay in one column". Say the reason once, in the body.
 - Wordy phrases (EDN-01 to EDN-05).

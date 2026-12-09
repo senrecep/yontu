@@ -9,7 +9,7 @@ Id: `chat`. Register: `neutral`. Linter: `yontu-english lint --genre chat`. Alia
 - Structure: the answer first, then one line of why if needed.
 - Cut: EAI-09, praise for the question, sign-offs.
 - Keep: links, error text and names exactly.
-- Typical AI errors: `Great question!` at the start, `I hope this helps!` at the end.
+- Typical AI errors: `Great question!` or `Certainly!` at the start, `I hope this helps!` or `Feel free to reach out if you have any questions` at the end (EAI-09, EAI-19).
 - Unmeasured: the 3 to 16 band is a guess; `neutral` keeps chatbot residue at `info`.
 
 <!-- yontu-english-disable-next-line EAI-09 -->

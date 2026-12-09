@@ -8,7 +8,7 @@ The reader chose to read a person, not a manual. The writer's own voice, opinion
 
 ## Cut
 
-- Stock AI vocabulary in clusters (EAI-01): "delve", "tapestry", "intricate", "showcase".
+- Stock AI vocabulary in clusters (EAI-01): "delve", "tapestry", "testament", "quietly", "clearer".
 - Significance tails (EAI-03): ", highlighting its commitment to ...". Say what happened.
 - Vague crowds (EAI-04): "experts say", "some critics argue". The linter does not catch a bare "many believe". Name the source or own the claim.
 - Formula closes (EAI-05): praise followed by "despite these challenges".

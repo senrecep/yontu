@@ -7,26 +7,30 @@
    "kind": "density",
    "level": "info",
    "evidence": "hakem",
-   "model_era": "2023-2025",
+   "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:es|ed|ing)|underscore (?:the|its|their|how|that)|meticulous(?:ly)?|pivotal|testament|interplay)%E",
+   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:ed|ing)|underscores? (?:the|its|their|our|how|that)|meticulous(?:ly)?|pivotal|testament|interplay|garner(?:s|ed|ing)?|bolster(?:s|ed|ing)?|boasts|vibrant|multifaceted|quietly|dependabl[ey]|clearer|game[- ]chang(?:er|ers|ing)|cutting[- ]edge|unlock(?:s|ed|ing)? (?:(?:the|their|your|its|our|his|her) )?(?:full |true )?potential|embark(?:s|ed|ing)? on (?:a|an|this|your|the|our) (?:[%W-]+ )?journey|navigat(?:e|es|ed|ing) the (?:complexities|intricacies))%E",
    "min": 2,
-   "per300": 3,
+   "per300": 1,
    "skip_quotes": true,
    "message": "Several words that chatbots overuse appear close together",
    "suggestion": "say it with the plain word the sentence needs",
-   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); its era list puts most of these words in 2023 to mid-2025 (showcasing also in mid-2025 to mid-2026)",
+   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10); its era list puts most of these words in 2023 to mid-2025 and quietly, dependable, clearer and multifaceted in mid-2026 and on. game-changer, cutting-edge, unlock potential, embark on a journey and navigate the complexities are our extension, not on the page. steady, matters, landscape and deep dive are left out because human blog posts use them as often as model ones, and a plain plural underscores is not counted. Measured on the English calibration corpus on 2026-12-10: 0 of 738 human texts, 8 of 1,049 model texts; on the held-out part 0 of 208 human and 1 of 265 model texts",
    "examples": {
     "pos": [
-     "The report delves into the intricate tapestry of local history."
+     "The report delves into the intricate tapestry of local history.",
+     "The service quietly became more dependable, and that matters."
     ],
     "neg": [
      "The report covers local history in detail.",
-     "Use an underscore in snake_case names, and keep the delve command for later."
+     "Use an underscore in snake_case names, and keep the delve command for later.",
+     "The new error message is clearer than the old one.",
+     "To make matters worse, the landscape photos were not steady.",
+     "Variable names use underscores, and macro names use underscores too."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-02",
@@ -273,24 +277,28 @@
    "evidence": "hipotez",
    "model_era": "2023-2024",
    "fp_risk": "high",
-   "pattern": "^(?![ \\t]*#)[ \\t]*\\S[^\\n]*\\n[ \\t]*\\n[ \\t]*(in conclusion|in summary|to sum up|overall),",
+   "pattern": "(?:^(?![ \\t]*#)[ \\t]*\\S[^\\n]*\\n[ \\t]*\\n[ \\t]*|(?:^|(?<=[.!?]\\s)(?<!\\.[a-z]\\.\\s))[ \\t]*(?=in conclusion))(in conclusion|in summary|to sum up|overall),",
    "group": 1,
-   "message": "Paragraph opens with a summary phrase that restates what came before",
+   "message": "Summary phrase that restates what came before",
    "suggestion": "end on the last real point, or cut the summary",
-   "source": "Wikipedia: Signs of AI writing, \"Section summaries\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) under Historical indicators",
+   "source": "Wikipedia: Signs of AI writing, \"Section summaries\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10) under Historical indicators. In conclusion is caught at any sentence start except after e.g. or i.e.; In summary, To sum up and Overall only where they open a paragraph, because people write In summary mid-paragraph in technical docs. Measured on the English calibration corpus on 2026-12-10: 1 of 738 human texts, 0 of 1,399 model texts",
    "examples": {
     "pos": [
-     "The tests pass.\n\nIn conclusion, the change is safe to merge."
+     "The tests pass.\n\nIn conclusion, the change is safe to merge.",
+     "The tests pass. In conclusion, the change is safe to merge."
     ],
     "neg": [
      "The tests pass, and overall, the change is safe to merge.",
      "The tests pass.\n\nOverall scores went up in May.",
      "Overall, the change is fine.",
-     "# Results\n\nOverall, the change is fine."
+     "# Results\n\nOverall, the change is fine.",
+     "The tests pass, and in conclusion, the change is safe.",
+     "Some rows are empty (e.g. In conclusion, the last one).",
+     "The key is loaded at boot. In summary, the kernel keeps it."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-12",
@@ -509,26 +517,41 @@
    "level": "info",
    "evidence": "hipotez",
    "model_era": "2023+",
-   "fp_risk": "low",
-   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|(?:^|(?<=[.!?]\\s))[ \\t]*(?:what an? )?(?:great|good|excellent|fantastic) question[!.]",
-   "message": "Chatbot sign-off or praise for the question left in the document",
+   "fp_risk": "medium",
+   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|let me know if (?:you need|there%As|there is) anything else|is there anything else (?:i can|you(?:%Ad| would) like|you need)|i hope this (?:answers|clarifies)|i(?:%Ad| would) be (?:more than )?(?:happy|glad) to help|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|%Bfeel free to (?:reach out|ask)%E[^.!?\\n]{0,40}if you have (?:any )?(?:other |more |further |additional )?questions|%Bif you have (?:any )?(?:other |more |further |additional )?questions(?: or [%W ]{1,30}?)?, (?:please )?feel free to (?:ask|reach out)(?=[.!])|%Byou%Are (?:absolutely|totally|completely) right!|^[ \\t]*(?:certainly|of course)!|(?:^|(?<=[.!?]\\s))[ \\t]*(?:certainly|of course), here(?:%As| is| are)%E|(?:^|(?<=[.!?]\\s))[ \\t]*(?:always )?(?:happy|glad) to help%E|(?:^|(?<=[.!?]\\s))[ \\t]*(?:what an? )?(?:great|good|excellent|fantastic) question[!.]",
+   "message": "Chatbot reply text left in the document: a sign-off, an eager opener or praise for the question",
    "suggestion": "delete it; it was written to the person who asked, not to the reader",
-   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), and the project's own chat and review guides (praise for the question). Kept apart from EAI-09 because it is unmeasured: on 2026-12-09 none of these phrases was in the English calibration corpus, 0 of 738 human texts and 0 of 1,399 model texts, so it stays hipotez at info",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (Certainly!, Of course!, You're absolutely right!, is there anything else, let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). I'd be happy to help, Happy to help, feel free to ask, I hope this answers and here is what you asked for are our extension, and praise for the question comes from the project's chat and review guides. Kept apart from EAI-09 because it is unmeasured: on 2026-12-10 none of these phrases was in the English calibration corpus, 0 of 738 human texts and 0 of 1,399 model texts. Forms people write too are left out: Of course, at a sentence start, Sure! and Absolutely! as a reply, I'm or we're happy to help, and feel free to reach out to a named person",
    "examples": {
     "pos": [
      "Let me know if you have any other questions.",
      "Great question! The cache expires after an hour.",
-     "Here is the commit message you asked for."
+     "Here is the commit message you asked for.",
+     "Certainly! Here is the updated config.",
+     "I'd be happy to help with the migration.",
+     "Feel free to reach out if you have any questions.",
+     "You're absolutely right! The flag is unused.",
+     "Is there anything else you'd like me to change?"
     ],
     "neg": [
      "Let me know if you'd like me to send the logs.",
      "That is a good question to ask before a migration.",
      "If you have any questions, open an issue.",
-     "Here is the list of supported formats."
+     "Here is the list of supported formats.",
+     "Of course, no test suite catches everything.",
+     "Was the move worth it? Absolutely!",
+     "If you have questions, feel free to reach out to the team.",
+     "Open an issue, we're happy to help!",
+     "You're absolutely right to worry about cost.",
+     "Is there anything else in the cache?",
+     "Sure! I'll review it tomorrow morning.",
+     "Absolutely! See you at the meetup.",
+     "I am happy to help review patches for the arm64 port."
     ]
    },
    "first_seen": "2026-12-09",
-   "last_verified": "2026-12-09"
+   "last_verified": "2026-12-10",
+   "skip_quotes": true
   },
   {
    "id": "EST-01",
