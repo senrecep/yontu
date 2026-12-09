@@ -1,17 +1,19 @@
 # yontu landing page plan
 
-Working notes for the GitHub Pages site in this folder. Turkish is the primary page (`/yontu/`), English sits at `/yontu/en/`. Every claim below comes from the repository; the page carries no testimonials, user counts, stars or benchmarks.
+Working notes for the GitHub Pages site in this folder. English is the primary page (`/yontu/`), Turkish sits at `/yontu/tr/`. Until 2026-12-09 Turkish was at the root and English at `/yontu/en/`; the old `/en/`, `/en/install/` and `/kurulum/` paths now serve redirect stubs (`src/components/Redirect.astro`). Every claim below comes from the repository; the page carries no testimonials, user counts, stars or benchmarks.
 
 ## Paths
 
-Each path is one product in one language. `/` is the Turkish product in Turkish. `/en/` is the same Turkish product introduced in English; it is a translation of `/`, and the two pages point at each other with `hreflang`. `/english/` is the second product, yontu English, which checks English text. It is not a translation of either page, so it carries its own canonical URL and no `hreflang` links, and the sitemap lists it without alternates.
+Each path is one product in one language. `/` is the Turkish product introduced in English. `/tr/` is the same product in Turkish; it is a translation of `/`, and the two pages point at each other with `hreflang`, with `x-default` on the English page. The install pages `/install/` and `/tr/install/` pair the same way. `/english/` is the second product, yontu English, which checks English text. It is not a translation of either page, so it carries its own canonical URL and no `hreflang` links, and the sitemap lists it without alternates.
 
-The site has three pages:
+The site has these pages:
 
 | Path | Product | Component | Text |
 |---|---|---|---|
-| `/yontu/` | yontu (Turkish) | `Landing.astro` with `lang="tr"` | `src/i18n/strings.ts` |
-| `/yontu/en/` | yontu (Turkish), English intro | `Landing.astro` with `lang="en"` | `src/i18n/strings.ts` |
+| `/yontu/` | yontu (Turkish), English intro | `Landing.astro` with `lang="en"` | `src/i18n/strings.ts` |
+| `/yontu/tr/` | yontu (Turkish) | `Landing.astro` with `lang="tr"` | `src/i18n/strings.ts` |
+| `/yontu/install/`, `/yontu/tr/install/` | every install route, by provider and surface | `InstallPage.astro` | `src/i18n/install.ts` |
+| `/yontu/privacy/` | privacy policy, English then Turkish | `pages/privacy/index.astro` | in the page |
 | `/yontu/english/` | yontu English | `EnglishLanding.astro` | `src/i18n/english.ts` |
 
 The first two pages carry a one-line link to `/english/`, and `/english/` carries one plain link back to `/`. The outline below describes the first two pages.

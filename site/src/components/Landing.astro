@@ -11,9 +11,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = strings[lang];
 const base = import.meta.env.BASE_URL;
-const home = lang === 'tr' ? base : `${base}en/`;
+const home = lang === 'tr' ? `${base}tr/` : base;
 const other: Lang = lang === 'tr' ? 'en' : 'tr';
-const otherHref = other === 'tr' ? base : `${base}en/`;
+const otherHref = other === 'tr' ? `${base}tr/` : base;
 const repo = 'https://github.com/senrecep/yontu';
 const zipUrl = `${repo}/releases/latest/download/yontu-skill.zip`;
 const installCmd = 'pipx install yontu';
@@ -297,7 +297,7 @@ let wordIndex = 0;
             <a class="btn btn--chalk" href={zipUrl}><Icon name="download" size={20} /> {t.zipLink}</a>
           </li>
         </ul>
-        <p class="routes-all"><a class="btn btn--chalk" href={base + (lang === 'tr' ? 'kurulum/' : 'en/install/')}>{t.allRoutes}</a></p>
+        <p class="routes-all"><a class="btn btn--chalk" href={base + (lang === 'tr' ? 'tr/install/' : 'install/')}>{t.allRoutes}</a></p>
       </div>
     </section>
   </main>
