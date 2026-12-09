@@ -6,6 +6,21 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.17.0](https://github.com/senrecep/yontu/compare/v0.16.1...v0.17.0) (2026-12-09)
+
+
+### Added
+
+* **ai-iz:** AI-A1C tek "kritik/hayati önem taşır" kalıbı ([d8ce3b4](https://github.com/senrecep/yontu/commit/d8ce3b45628d954762c7e3eed2785f33fc797301))
+* **tdk:** DA-01 zamire bitişik yazılan "de" bağlacı ([1ec7290](https://github.com/senrecep/yontu/commit/1ec7290b2c866ae48e57f3cd66ab7d1cc3658a24))
+* **tdk:** YZ-10 ve ST-41 söylendiği gibi yazılan gelecek zaman eki ([c3e2ac3](https://github.com/senrecep/yontu/commit/c3e2ac38e0395fb7e62fad244513eac6700fd14b))
+* **yogunluk:** YS-A95 ve YS-A96 varsayılan kapalı hafif fiil kalıpları ([375b783](https://github.com/senrecep/yontu/commit/375b7836617797e3fd673220f1a56a23b9ade5b1))
+
+
+### Fixed
+
+* **ai-iz:** AI-B12 "Bu, ... anlamına gelir" biçimini yakalar ([768ac22](https://github.com/senrecep/yontu/commit/768ac22593bb1740e2effadcfb90001e51f3b962))
+
 ## [0.16.1](https://github.com/senrecep/yontu/compare/v0.16.0...v0.16.1) (2026-12-09)
 
 
