@@ -7,7 +7,7 @@ import Mark from '../../components/Mark.astro';
 const base = import.meta.env.BASE_URL;
 const repo = 'https://github.com/senrecep/yontu';
 ---
-<Base lang="en" title="Privacy · yontu" description="The yontu and yontu-english software collects no data and makes no network calls. What the hosted MCP server keeps, once it is live." canonicalPath="privacy/" alternates={false}>
+<Base lang="en" title="Privacy · yontu" description="The yontu and yontu-english software collects no data and makes no network calls. What the hosted MCP server keeps." canonicalPath="privacy/" alternates={false}>
   <style is:inline>
     .policy { max-width: 680px; padding-block: 48px 64px; }
     .policy h1 { font-size: 32px; line-height: 40px; margin: 24px 0 8px; }
@@ -51,7 +51,7 @@ const repo = 'https://github.com/senrecep/yontu';
     <p>This site is hosted on GitHub Pages. It uses no cookies, no analytics and no third-party scripts, and serves its fonts itself. GitHub may log visits as its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> describes.</p>
 
     <h2>Contact</h2>
-    <p>Questions or problems: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+    <p>Questions or problems: <a href={`${repo}/issues`}>GitHub issues</a>. See also the <a href={`${base}terms/`}>terms of use</a>.</p>
 
     <div lang="tr">
       <h1>Gizlilik</h1>
@@ -66,7 +66,7 @@ const repo = 'https://github.com/senrecep/yontu';
         <li>Sunucu, geliştiricinin yönettiği bir makinede çalışır. Barındırma sağlayıcısı, kendi koşullarıyla bağlanan IP adresini ve istenen yolu kaydedebilir.</li>
         <li>Hassas metinler için yerel sunucuyu (<code>yontu mcp</code>, <code>yontu-english mcp</code>) ya da ağa bağlanmayan eklentileri kullanın.</li>
       </ul>
-      <p>Bu site GitHub Pages üzerindedir; çerez, analiz aracı ya da üçüncü taraf betik kullanmaz. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+      <p>Bu site GitHub Pages üzerindedir; çerez, analiz aracı ya da üçüncü taraf betik kullanmaz. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>. Ayrıca <a href={`${base}terms/`}>kullanım koşulları</a> sayfasına bakın.</p>
     </div>
   </main>
 </Base>
