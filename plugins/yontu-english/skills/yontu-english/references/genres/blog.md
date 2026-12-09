@@ -7,7 +7,7 @@ Id: `blog`. Register: `blog`. Linter: `yontu-english lint --genre blog`. The def
 - Address: "I", and "you" when the writer talks to the reader.
 - Mood and tense: past tense for what happened, present tense for what the writer thinks now.
 - Structure: a concrete start, the writer's own examples, an end that does not sum up.
-- Cut: EAI-01, EAI-03, EAI-05, EAI-12, EAI-15 to EAI-17.
+- Cut: EAI-01, EAI-03, EAI-05, EAI-12, EAI-15 to EAI-18.
 - Keep: the writer's opinions, jokes, hedges and examples.
 - Typical AI errors: stock words in clusters ("delve", "tapestry"), a formula close.
 

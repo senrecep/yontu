@@ -474,6 +474,35 @@
    "last_verified": "2026-12-07"
   },
   {
+   "id": "EAI-18",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2026+",
+   "fp_risk": "medium",
+   "pattern": "%B(?:it%As|it is|this is|that%As|that is) not (?:just|only|merely|simply)%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|they%Are|but)%E",
+   "registers": [
+    "blog"
+   ],
+   "message": "Sentence denies one thing to assert another",
+   "suggestion": "state what the thing is",
+   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); one use is enough here, where EAI-08 needs two. Measured on the English calibration corpus on 2026-12-09: blog texts with a finding, 1 of 68 human, 18 of 350 model",
+   "examples": {
+    "pos": [
+     "It isn't just a comment — it's a contract.",
+     "It's not just a tool, it's a partner."
+    ],
+    "neg": [
+     "It is not ready, but it is close.",
+     "The app isn't fast.",
+     "This is not supported on Windows."
+    ]
+   },
+   "first_seen": "2026-12-09",
+   "last_verified": "2026-12-09"
+  },
+  {
    "id": "EST-01",
    "layer": "style",
    "kind": "builtin",
