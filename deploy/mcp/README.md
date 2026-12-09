@@ -1,0 +1,80 @@
+# Hosted MCP server
+
+One container serves both MCP servers over Streamable HTTP:
+
+| Path | Server |
+|---|---|
+| `/mcp` | yontu (Turkish) |
+| `/en/mcp` | yontu-english |
+| `/healthz` | `200` with `{"status": "ok"}` for the health check |
+
+The planned public URLs are `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp`. They are not deployed yet, and nothing in this folder has been tested against claude.ai or another remote client.
+
+## Build and run
+
+Build from the repository root. The image installs both packages from this checkout, not from PyPI, so it runs the code of the commit it was built from.
+
+```
+docker build -f deploy/mcp/Dockerfile -t yontu-mcp .
+docker run --rm -p 8080:8080 yontu-mcp
+```
+
+The build needs BuildKit (the default builder since Docker 23): the Dockerfile uses `RUN --mount` and `Dockerfile.dockerignore`. The base image is `python:3.12-slim` pinned by digest; the server runs as `nobody` and the image has no compiler. pip fetches setuptools at build time to build the two wheels, and the runtime image installs them with `--no-index`.
+
+Without Docker, from a checkout or a pip install:
+
+```
+yontu mcp --http --host 127.0.0.1 --port 8080           # yontu on /mcp
+yontu-english mcp --http --host 127.0.0.1 --port 8080   # yontu-english on /mcp
+python3 deploy/mcp/serve.py                             # both, as in the image
+```
+
+## Environment
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PORT` | `8080` | Port to listen on |
+| `HOST` | `0.0.0.0` | Address to listen on (`serve.py` only) |
+| `YONTU_HTTP_SLOTS` | `4` | Requests that run at once; a request that finds no free slot within 0.5 s gets `503` with `Retry-After: 1` |
+| `YONTU_HTTP_ORIGINS` | unset | Comma-separated Origin allowlist. Unset: no check, and the log counts the requests that carry an Origin. Set: an Origin outside the list gets `403` |
+| `YONTU_MCP_TOOLS` | `full` | Over HTTP all nine yontu tools are listed. `default` lists three |
+| `YONTU_ENGLISH_MCP_TOOLS` | `full` | The same for yontu-english |
+
+## What the server does
+
+It is stateless. Every POST gets a fresh server object, with no `Mcp-Session-Id`, and the answer is one `application/json` body, never an SSE stream. Notifications and client responses get `202` with no body. An object with no `id` that is not a well-formed notification gets `400`. A request to any other path or method is answered without reading its body, and that connection is then closed (`Connection: close`). GET, DELETE and the other methods on an MCP path get `405`. Every other path gets `404`, including every `/.well-known/*` path, and the server never answers `401`: either one can make claude.ai start an OAuth sign-in against a server that has none.
+
+The protocol version comes from the `MCP-Protocol-Version` header, or `2025-03-26` when the header is missing; `initialize` negotiates as on stdio. Versions 2024-11-05 to 2025-11-25 are served. The 2026-07-28 version (no `initialize`, `server/discover`, `_meta` on every request) is not implemented: a request with that header gets `400`. The spec has clients that speak both versions fall back after a `4xx`; a client that speaks only 2026-07-28 cannot use this server. JSON-RPC batches get `400`.
+
+Limits per request: a `Content-Length` header is required (`411`) and the body may be at most 256 KiB (`413`). Each string argument may be at most 50,000 characters, and may not hold a run of more than 1,000 characters with no whitespace, because many lint patterns slow down with the square of the longest unbroken string (one 50,000-character word took about 160 seconds). Both come back as a tool error that says what to do. `deep` mode is off. The socket times out after 15 seconds without data.
+
+Input inside both limits can still be slow. Crafted `lint_text` input of 49,000 characters (thousands of short lines, or a finding every few characters) took 10 to 18 seconds of CPU in local tests, while 49,000 characters of plain prose took about half a second. A request holds one slot for that time, so a few such requests at once keep other callers at `503`. There is no per-client limit (see Rate limits); the slot count and these limits are the only control.
+
+A 50,000-character Turkish text full of findings gave a `lint_text` result of about 300,000 characters with protocol 2025-06-18 or later, where the result is sent twice (as text and as `structuredContent`), and about 160,000 with 2025-03-26. claude.ai cuts tool results at about 150,000 characters, so long texts with many findings should be sent in parts.
+
+## Logs and privacy
+
+The server writes one line per POST to standard error: the method, the tool name (only a known one), the status and the time taken. A tool that fails in an unexpected way logs its exception type, and a connection that drops logs `connection error` with the exception type. It never logs text, arguments, headers, tracebacks or client addresses. The text a client sends still leaves the user's machine and passes through Cloudflare and the reverse proxy, so those must not log request bodies: keep Traefik access logs off or without bodies, and do not turn on request body logging in Cloudflare. For text that must stay local, use the stdio server (`yontu mcp`).
+
+## Dokploy
+
+Create an application from this repository with build type `dockerfile`, Dockerfile path `deploy/mcp/Dockerfile` and the repository root as the build context. Point the domain `yontu.senrecep.com` at container port 8080 with HTTPS on port 443; claude.ai does not connect to a URL with another port. The image has a `HEALTHCHECK` on `/healthz`.
+
+The server handles SIGTERM, so a redeploy stops it at once instead of waiting for the kill timeout.
+
+## Cloudflare
+
+- Add an `A` record for `yontu.senrecep.com`. Claude's connectors use IPv4 only, and a name that resolves to a private or CGNAT address is refused.
+- Use SSL mode Full (strict) and serve the full certificate chain at the origin (for Let's Encrypt, the fullchain file). A reset TLS handshake or a missing intermediate certificate has been reported to make claude.ai fall back to OAuth discovery.
+- Bot Fight Mode and WAF rules can answer Anthropic's requests with `403` or `429`. Add a skip rule for Anthropic's outbound ranges, `160.79.104.0/21` and `153.61.208.0/20`.
+- Do not redirect `/mcp` to another host.
+
+## Rate limits
+
+Every claude.ai connector call comes from Anthropic's outbound ranges, `160.79.104.0/21` and `153.61.208.0/20`. A per-IP rate limit would therefore throttle all claude.ai users together. The limit here is the concurrency cap (`YONTU_HTTP_SLOTS`) plus the size limits above.
+
+An optional extra step is to allow only those two ranges on `/mcp` and `/en/mcp`. That blocks Claude Code, editors and other clients that connect from the user's own machine; they can run the stdio server instead. If Traefik sits behind the Cloudflare proxy, it sees Cloudflare's addresses, so an allowlist in Traefik must take the client address from the forwarded header and trust only Cloudflare's ranges for it (not tested here).
+
+## Before announcing it
+
+Add the URL as a custom connector in claude.ai with no sign-in and check three things. Does it connect without asking for OAuth? Reports in anthropics/claude-ai-mcp issue 457 describe connectors that forced OAuth on a server with no auth. Does a tool call work? And is an Origin header present (the log counts it)?
