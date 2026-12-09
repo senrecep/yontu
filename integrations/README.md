@@ -12,7 +12,7 @@ Hooks come only with a plugin (see [Plugins](#plugins)) or with a hook file you 
 
 ## Plugins
 
-The three folders in `plugins/` (`yontu`, `yontu-lite`, `yontu-english`) install the skill, the hooks and the MCP server in one step. Each folder carries two manifests: `.claude-plugin/plugin.json` with `.mcp.json` for Claude Code, and a root `plugin.json` with `mcp.json` in the [Agent Plugins 1.0](https://agent-plugins.org) format, which Codex, Copilot CLI and VS Code read. The hooks in `hooks/hooks.json` are one shell command each. Codex reads a copy in `com.openai/hooks/hooks.json` that names `${PLUGIN_ROOT}` in place of `${CLAUDE_PLUGIN_ROOT}`, because `npx plugins -t codex` rewrites `${CLAUDE_PLUGIN_ROOT}` to `${CODEX_PLUGIN_ROOT}`, which Codex does not set.
+The three folders in `plugins/` (`yontu`, `yontu-lite`, `yontu-english`) install the skill, the hooks and the MCP server in one step. Each folder carries two manifests: `.claude-plugin/plugin.json` with `.mcp.json` for Claude Code, and a root `plugin.json` with `mcp.json` in the [Agent Plugins 1.0](https://agent-plugins.org) format, which Codex, Copilot CLI and VS Code read. The hooks in `hooks/hooks.json` are one shell command each. Codex reads a copy in `com.openai/hooks/hooks.json` that names `${PLUGIN_ROOT}` in place of `${CLAUDE_PLUGIN_ROOT}`, because `npx plugins -t codex` rewrites `${CLAUDE_PLUGIN_ROOT}` to `${CODEX_PLUGIN_ROOT}`, which Codex does not set. Copilot CLI and VS Code read a root manifest's hooks and slash commands only from `com.github.copilot/`. There, `hooks/hooks.json` holds the post-edit hook in Copilot's format, and `commands/` holds a copy of the commands.
 
 One command for every agent the installer finds on PATH:
 
@@ -54,8 +54,8 @@ What each route installs. Each row was run on 2026-12-09 in a temporary home, wi
 | `npx plugins` 1.3.10, `-t claude-code` | copied to `~/.claude/plugins/cache` and enabled in `~/.claude/settings.json` | each command names an existing file and exits 0 | each server answers `initialize` |
 | `npx plugins` 1.3.10, `-t cursor` | the same files as `-t claude-code`, under `~/.claude/plugins`; nothing under `~/.cursor` | not tested in Cursor, which uses its own hook event names | not tested in Cursor |
 | `npx plugins` 1.3.10, `-t codex` | copied to `~/.codex/plugins/cache` | listed by Codex 0.175.0 from `com.openai/hooks/hooks.json` with the path filled in; each command, run by hand as Codex runs it, exits 0 | both servers resolved from `mcp.json` |
-| Copilot CLI 1.0.123, native | installed | not loaded: for an Agent Plugins manifest Copilot reads hooks only from `com.github.copilot/hooks/hooks.json`, which yontu does not ship (GitHub's plugin reference); the slash commands likewise | both servers registered from `mcp.json` (`copilot mcp get`), not started |
-| VS Code | not tested | not tested; VS Code's docs give the same `com.github.copilot` rule as Copilot CLI | not tested |
+| Copilot CLI 1.0.123, native | installed | not tested: Copilot has no command that lists hooks, and no session was run. For an Agent Plugins manifest it reads hooks and commands only from `com.github.copilot/` (GitHub's plugin reference), where yontu ships the post-edit hook and a copy of the commands | both servers registered from `mcp.json` (`copilot mcp get`), not started |
+| VS Code | not tested | not tested; VS Code's docs give the same `com.github.copilot` rule as Copilot CLI, and yontu ships the post-edit hook there | not tested |
 | Devin (Windsurf) | not tested | not tested; Devin's docs read `.claude-plugin/plugin.json` before a root `plugin.json` and expect `hooks.json` at the plugin root | not tested |
 
 Hooks need `python3` (3.9 or later) on PATH in every agent; the plugin carries everything else.
@@ -103,7 +103,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 | Hermes | documented | documented | none (no feedback hook) | generic snippet | [hermes](hermes/) |
 | OpenCode | documented | verified (`opencode mcp list`) | none | documented (`opencode.english.json`) | [opencode](opencode/) |
 | Windsurf | documented | path not tested yet | none | generic snippet | [windsurf](windsurf/) |
-| GitHub Copilot | plugin installed by Copilot CLI 1.0.123 | plugin servers registered by Copilot CLI 1.0.123, not started; standard VS Code shape | the plugin brings none; `postToolUse` file documented, not tested | plugin installed by Copilot CLI 1.0.123; `hooks.english.json` documented | [copilot](copilot/) |
+| GitHub Copilot | plugin installed by Copilot CLI 1.0.123 | plugin servers registered by Copilot CLI 1.0.123, not started; standard VS Code shape | the plugin ships `postToolUse` in `com.github.copilot/`, not tested; `postToolUse` file documented, not tested | plugin installed by Copilot CLI 1.0.123; `hooks.english.json` documented | [copilot](copilot/) |
 | Cline | documented | documented | none | generic snippet | [cline](cline/) |
 | Zed | not tested yet | documented | none | generic snippet | [zed](zed/) |
 | claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | remote connector planned, not live | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
