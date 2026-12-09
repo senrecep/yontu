@@ -223,6 +223,19 @@ class SourceRecord(unittest.TestCase):
         self.assertEqual([f for f in engine.lint(text, filename="ai-patterns.md")["findings"]
                           if f["level"] != "info"], [])
 
+    def test_guide_backtick_examples_fire_their_rule(self):
+        # "(EAI-09): `a`, `b`" in a register guide promises the rule catches a and b in that register;
+        # quoted examples are fragments ("serves as", ", causing ...") and are not checked here
+        n = 0
+        for register in ("docs", "commit", "blog"):
+            with io.open(os.path.join(EN, "references", register + ".md"), encoding="utf-8") as fh:
+                text = fh.read()
+            for rid, spans in re.findall(r"\((E[A-Z]{2}-\d\d)\): ((?:`[^`]+`(?:, )?)+)", text):
+                for phrase in re.findall(r"`([^`]+)`", spans):
+                    n += 1
+                    self.assertIn(rid, ids(engine.lint(phrase, register=register)), (register, phrase))
+        self.assertGreaterEqual(n, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
