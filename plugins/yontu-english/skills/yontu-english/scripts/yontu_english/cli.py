@@ -255,6 +255,9 @@ def cmd_profiles(args):
 
 def cmd_mcp(args):
     from . import mcp  # imports yontu.mcp only when the server runs
+    if args.http:
+        from yontu.mcp_http import serve_http
+        return serve_http({"/mcp": mcp.http_server}, args.host, args.port)
     return mcp.main()
 
 
@@ -317,7 +320,11 @@ def build_parser():
     pp.add_argument("--format", **fmt)
     pp.set_defaults(func=cmd_profiles)
 
-    sub.add_parser("mcp", help="run the MCP server on stdio").set_defaults(func=cmd_mcp)
+    mp = sub.add_parser("mcp", help="run the MCP server on stdio (or Streamable HTTP with --http)")
+    mp.add_argument("--http", action="store_true", help="serve over HTTP on /mcp instead of stdio")
+    mp.add_argument("--host", default="127.0.0.1", help="address for --http (default 127.0.0.1)")
+    mp.add_argument("--port", type=int, default=8080, help="port for --http (default 8080)")
+    mp.set_defaults(func=cmd_mcp)
 
     hp = sub.add_parser("hook", help="agent hook: reads the payload JSON from stdin")
     hp.add_argument("--format", required=True, choices=("claude", "codex", "cursor", "gemini",
