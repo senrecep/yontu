@@ -1,6 +1,6 @@
 {
   "name": "yontu-lite",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
   "author": {
     "name": "senrecep"

@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.15.0](https://github.com/senrecep/yontu/compare/v0.14.0...v0.15.0) (2026-12-09)
+
+
+### Added
+
+* **release:** attach one zip per plugin folder for claude.ai's Upload plugin ([ceb2704](https://github.com/senrecep/yontu/commit/ceb2704443d3d17960c09ccd6bfab83f1a801926))
+
 ## [0.14.0](https://github.com/senrecep/yontu/compare/v0.13.0...v0.14.0) (2026-12-09)
 
 
