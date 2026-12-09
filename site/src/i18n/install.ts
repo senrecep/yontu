@@ -313,32 +313,32 @@ export const providers: Provider[] = [
       },
       {
         id: 'codex',
-        gets: ['yes', 'notyet', 'hand'],
-        code: 'codex plugin marketplace add senrecep/yontu\ncodex plugin add yontu-lite@yontu\ncodex plugin add yontu-english@yontu',
+        gets: ['yes', 'yes', 'yes'],
+        code: 'codex plugin marketplace add senrecep/yontu\ncodex plugin add yontu@yontu\ncodex plugin add yontu-english@yontu',
         tested: '2026-12-09',
         links: [{ href: `${integrations}/codex`, en: 'Codex MCP and hooks by hand', tr: 'Codex için elle MCP ve kanca' }],
         en: {
           title: 'Codex CLI',
-          note: 'Run with Codex CLI 0.175.0: the skills load. The plugins\' hooks and MCP servers are written for Claude Code and do not run in Codex yet. Add the MCP server yourself: `codex mcp add yontu -- yontu mcp` after `pipx install yontu`. For the hooks, `integrations/codex/hooks.json` is a Codex-format hook file you can add by hand; its output was checked against Codex\'s schemas but has not run in a Codex session.',
+          note: 'Run with Codex CLI 0.175.0: the plugins list their skills, both MCP servers answer, and all five hooks resolve to real files. Codex asks you to trust new hooks: review them in `/hooks`. The slash commands do not show up in Codex. For a skill without hooks or MCP, add `yontu-lite@yontu` instead of `yontu@yontu`.',
         },
         tr: {
           title: 'Codex CLI',
-          note: 'Codex CLI 0.175.0 ile çalıştırıldı: skill\'ler yükleniyor. Eklentilerin kancaları ve MCP sunucuları Claude Code için yazıldı; Codex\'te henüz çalışmıyor. MCP sunucusunu kendiniz ekleyin: `pipx install yontu` sonrasında `codex mcp add yontu -- yontu mcp`. Kancalar için `integrations/codex/hooks.json` Codex biçiminde bir kanca dosyasıdır, elle eklenebilir. Çıktısı Codex şemalarıyla karşılaştırıldı ama bir Codex oturumunda çalıştırılmadı.',
+          note: 'Codex CLI 0.175.0 ile çalıştırıldı: eklentiler skill\'lerini listeliyor, iki MCP sunucusu da yanıt veriyor ve beş kancanın hepsi gerçek dosyalara çıkıyor. Codex yeni kancalara güvenmenizi ister; onları `/hooks` içinde onaylayın. Komutlar Codex\'te görünmez. Kanca ve MCP olmadan yalnız skill için `yontu@yontu` yerine `yontu-lite@yontu` ekleyin.',
         },
       },
       {
         id: 'codex-desktop',
-        gets: ['yes', 'notyet', 'hand'],
+        gets: ['yes', 'yes', 'yes'],
         tested: false,
         en: {
           title: 'Codex in the ChatGPT desktop app',
           who: 'macOS and Windows; Linux in preview.',
-          note: 'Since July 9, 2026, Codex is a view of the ChatGPT desktop app. It shares `~/.codex/config.toml` with the CLI, so an MCP server added with `codex mcp add` works here too. The app also lists the plugins of a `.claude-plugin/marketplace.json` at the root of an open repository, and loads skills from `~/.agents/skills`. The plugins\' hooks do not run here yet; Codex loads hooks from `~/.codex` in every local runtime, so the by-hand `integrations/codex/hooks.json` file from the CLI route should apply too (not tested).',
+          note: 'Since July 9, 2026, Codex is a view of the ChatGPT desktop app. It shares `~/.codex/config.toml` with the CLI, so an MCP server added with `codex mcp add` works here too. The app also lists the plugins of a `.claude-plugin/marketplace.json` at the root of an open repository, and loads skills from `~/.agents/skills`. Plugins installed with the CLI share the same Codex home, so their hooks and MCP servers should load here too (not tested).',
         },
         tr: {
           title: 'ChatGPT masaüstü uygulamasında Codex',
           who: 'macOS ve Windows; Linux ön izlemede.',
-          note: '9 Temmuz 2026\'dan beri Codex, ChatGPT masaüstü uygulamasının bir görünümü. CLI ile aynı `~/.codex/config.toml` dosyasını kullanır; `codex mcp add` ile eklenen MCP sunucusu burada da çalışır. Uygulama, açık bir deponun kökündeki `.claude-plugin/marketplace.json` dosyasının eklentilerini listeler ve `~/.agents/skills` altındaki skill\'leri yükler. Eklentilerin kancaları burada henüz çalışmıyor; Codex her yerel çalışma ortamında `~/.codex` altındaki kancaları yükler; CLI yolundaki elle eklenen `integrations/codex/hooks.json` dosyası burada da geçerli olmalı (denenmedi).',
+          note: '9 Temmuz 2026\'dan beri Codex, ChatGPT masaüstü uygulamasının bir görünümü. CLI ile aynı `~/.codex/config.toml` dosyasını kullanır; `codex mcp add` ile eklenen MCP sunucusu burada da çalışır. Uygulama, açık bir deponun kökündeki `.claude-plugin/marketplace.json` dosyasının eklentilerini listeler ve `~/.agents/skills` altındaki skill\'leri yükler. CLI ile kurulan eklentiler aynı Codex klasörünü kullanır; kancaları ve MCP sunucuları burada da yüklenmeli (denenmedi).',
         },
       },
       {
@@ -434,17 +434,17 @@ export const providers: Provider[] = [
     routes: [
       {
         id: 'cursor-plugin',
-        gets: ['yes', 'notyet', 'notyet'],
+        gets: ['yes', 'hand', 'unclear'],
         code: 'npx plugins add senrecep/yontu -t cursor',
         tested: false,
         links: [{ href: `${integrations}/cursor`, en: 'Cursor hooks and MCP by hand', tr: 'Cursor için elle kanca ve MCP' }],
         en: {
           title: 'Cursor',
-          note: 'Cursor reads skills from `~/.cursor/skills`, `~/.agents/skills` and `~/.claude/skills`, so a Claude Code install reaches it too, and `npx skills add senrecep/yontu -g -a cursor` copies the skills alone. Cursor uses its own hook event names and a root `mcp.json`, which yontu\'s plugins do not carry yet; until then add the hooks and the MCP server by hand.',
+          note: 'Cursor reads skills from `~/.cursor/skills`, `~/.agents/skills` and `~/.claude/skills`, so a Claude Code install reaches it too, and `npx skills add senrecep/yontu -g -a cursor` copies the skills alone. Cursor uses its own hook event names and a root `mcp.json`, which yontu\'s plugins do not carry for hooks yet. The plugins now have a root Agent Plugins `plugin.json` and `mcp.json`, which Cursor accepts; whether Cursor starts that MCP server was not tested. Until then add the hooks by hand.',
         },
         tr: {
           title: 'Cursor',
-          note: 'Cursor skill\'leri `~/.cursor/skills`, `~/.agents/skills` ve `~/.claude/skills` altından okur; Claude Code kurulumu ona da ulaşır. Yalnız skill\'ler için `npx skills add senrecep/yontu -g -a cursor` yeter. Cursor kendi kanca olay adlarını ve kökte bir `mcp.json` dosyası kullanır; yontu eklentilerinde bunlar henüz yok. O zamana kadar kancaları ve MCP sunucusunu elle ekleyin.',
+          note: 'Cursor skill\'leri `~/.cursor/skills`, `~/.agents/skills` ve `~/.claude/skills` altından okur; Claude Code kurulumu ona da ulaşır. Yalnız skill\'ler için `npx skills add senrecep/yontu -g -a cursor` yeter. Cursor kendi kanca olay adlarını ve kökte bir `mcp.json` dosyası kullanır; yontu eklentilerinde kanca için bunlar henüz yok. Eklentilerde artık Cursor\'ın kabul ettiği kök Agent Plugins `plugin.json` ve `mcp.json` dosyaları var; Cursor\'ın bu MCP sunucusunu başlatıp başlatmadığı denenmedi. O zamana kadar kancaları elle ekleyin.',
         },
       },
     ],
@@ -474,14 +474,14 @@ export const providers: Provider[] = [
         id: 'copilot-cli',
         gets: ['yes', 'unclear', 'unclear'],
         code: 'copilot plugin marketplace add senrecep/yontu\ncopilot plugin install yontu@yontu\ncopilot plugin install yontu-english@yontu',
-        tested: false,
+        tested: '2026-12-09',
         en: {
           title: 'GitHub Copilot CLI',
-          note: 'Copilot CLI reads the marketplace file in `.claude-plugin/`. Whether it runs yontu\'s hooks and MCP servers was not checked.',
+          note: 'Copilot CLI 1.0.123 installed the plugins on 2026-12-09 and registered their MCP servers from `mcp.json`. It reads hooks from `com.github.copilot/hooks/hooks.json`, which carries the post-edit hook; no Copilot session ran it.',
         },
         tr: {
           title: 'GitHub Copilot CLI',
-          note: 'Copilot CLI, `.claude-plugin/` altındaki marketplace dosyasını okur. yontu kancalarını ve MCP sunucularını çalıştırıp çalıştırmadığına bakılmadı.',
+          note: 'Copilot CLI 1.0.123, 2026-12-09\'da eklentileri kurdu ve MCP sunucularını `mcp.json` dosyasından kaydetti. Kancaları `com.github.copilot/hooks/hooks.json` dosyasından okur; bu dosyada düzenleme sonrası kancası var ama bir Copilot oturumunda çalıştırılmadı.',
         },
       },
     ],
@@ -542,12 +542,12 @@ export const providers: Provider[] = [
         en: {
           title: 'npx plugins add',
           who: 'Skills, hooks and MCP servers.',
-          note: 'It installs whole plugins into every agent it finds on your PATH, among them Claude Code, Cursor, Codex, GitHub Copilot CLI and VS Code; `-t <agent>` picks one. Third-party plugins install at user scope only. Choose `yontu` or `yontu-lite` if it asks; both together list the Turkish skill twice. A dry run (`npx plugins discover senrecep/yontu`) on 2026-12-09 found all three plugins with their hooks and MCP servers. In Codex and Cursor the hooks and MCP servers do not run yet.',
+          note: 'It installs whole plugins into every agent it finds on your PATH, among them Claude Code, Cursor, Codex, GitHub Copilot CLI and VS Code; `-t <agent>` picks one. Third-party plugins install at user scope only. Choose `yontu` or `yontu-lite` if it asks; both together list the Turkish skill twice. A dry run (`npx plugins discover senrecep/yontu`) on 2026-12-09 found all three plugins with their hooks and MCP servers. With `-t codex` the hooks and MCP servers resolve and run (tested 2026-12-09); Cursor was not tested.',
         },
         tr: {
           title: 'npx plugins add',
           who: 'Skill\'ler, kancalar ve MCP sunucuları.',
-          note: 'Komut eklentileri bütünüyle PATH üzerinde bulduğu her ajana kurar; bunların arasında Claude Code, Cursor, Codex, GitHub Copilot CLI ve VS Code var. `-t <ajan>` tek birini seçer. Üçüncü taraf eklentiler yalnız kullanıcı kapsamında kurulur. Sorarsa `yontu` ile `yontu-lite` eklentilerinden birini seçin; ikisi birlikte Türkçe skill\'i iki kez listeler. 2026-12-09 tarihli bir deneme çalıştırması (`npx plugins discover senrecep/yontu`) üç eklentiyi kancaları ve MCP sunucularıyla buldu. Codex ve Cursor\'da kancalar ve MCP sunucuları henüz çalışmıyor.',
+          note: 'Komut eklentileri bütünüyle PATH üzerinde bulduğu her ajana kurar; bunların arasında Claude Code, Cursor, Codex, GitHub Copilot CLI ve VS Code var. `-t <ajan>` tek birini seçer. Üçüncü taraf eklentiler yalnız kullanıcı kapsamında kurulur. Sorarsa `yontu` ile `yontu-lite` eklentilerinden birini seçin; ikisi birlikte Türkçe skill\'i iki kez listeler. 2026-12-09 tarihli bir deneme çalıştırması (`npx plugins discover senrecep/yontu`) üç eklentiyi kancaları ve MCP sunucularıyla buldu. `-t codex` ile kancalar ve MCP sunucuları çözülüyor ve çalışıyor (2026-12-09\'da denendi); Cursor denenmedi.',
         },
       },
       {

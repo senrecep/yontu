@@ -122,7 +122,7 @@ What each route gives you. Steps, dates and what was tested: [senrecep.github.io
 | Gemini CLI | yes | by hand | yes | `gemini extensions install https://github.com/senrecep/yontu` |
 | Antigravity | yes | unclear | yes | `agy plugin import claude` |
 | Cursor | yes | not tested | not tested | `npx plugins add senrecep/yontu -t cursor` |
-| VS Code, Copilot CLI | yes | post-edit hook, not tested | yes | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
+| VS Code, Copilot CLI | yes | post-edit hook, not tested | not tested | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
 | Several agents at once | yes | per agent | per agent | `npx plugins add senrecep/yontu` |
 | Other skill-folder agents | yes | no | by hand | `npx skills add senrecep/yontu` |
 
