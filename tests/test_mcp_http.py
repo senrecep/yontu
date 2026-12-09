@@ -4,6 +4,7 @@ import io
 import json
 import os
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -279,6 +280,30 @@ class Sinirlar(unittest.TestCase):
         self.assertEqual(body["result"]["serverInfo"]["name"], "other")
         _, _, body = rpc(srv, 1, "initialize", {"protocolVersion": V})
         self.assertEqual(body["result"]["serverInfo"]["name"], "yontu")
+
+
+class Hiz(unittest.TestCase):
+    """Crafted text the hosted server accepts: each case took seconds or minutes before."""
+
+    def test_mixed_quotes_is_linear(self):
+        from types import SimpleNamespace
+        from yontu import ozel
+        for t in ("“a " * 5000 + '"b" “c”', '"' + "kelime " * 5000 + '"'):
+            t0 = time.monotonic()
+            list(ozel.mixed_quotes({}, SimpleNamespace(text=t)))
+            self.assertLess(time.monotonic() - t0, 2.0)
+        hit = list(ozel.mixed_quotes({}, SimpleNamespace(text="“a " * 50 + '"b" “c”')))
+        self.assertEqual(len(hit), 1)
+
+    def test_masking_is_linear(self):
+        from yontu import textutil
+        for t in ("<a " * 16000, "`a " * 16000, "{{ " * 16000):
+            t0 = time.monotonic()
+            textutil.build_mask(t)
+            textutil.code_spans(t)
+            self.assertLess(time.monotonic() - t0, 2.0, t[:3])
+        self.assertEqual(textutil.code_spans("```\n`a`\n```\n`b` `c`"),
+                         [(0, 11), (12, 15), (16, 19)])
 
 
 if __name__ == "__main__":
