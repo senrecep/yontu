@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.4.1...yontu-english-v0.5.0) (2026-12-09)
+
+
+### Added
+
+* **english:** ship yontu-english as a self-contained plugin folder ([4fb423a](https://github.com/senrecep/yontu/commit/4fb423abf5ffa632daec62d733d53c95259b4929))
+
 ## [0.4.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.4.0...yontu-english-v0.4.1) (2026-12-07)
 
 
