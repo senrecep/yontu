@@ -246,6 +246,10 @@ class Rotalar(unittest.TestCase):
             rpc(self.srv, 1, "tools/call", {"name": "lint_text", "arguments": {"text": TEXT}},
                 headers={"Origin": "https://example.com"})
             rpc(self.srv, 2, "tools/call", {"name": "Herkes birşey", "arguments": {}})
+            # the server thread logs after the reply is sent, so wait for its line
+            end = time.monotonic() + 5
+            while "tools/call other 200" not in err.getvalue() and time.monotonic() < end:
+                time.sleep(0.01)
         log = err.getvalue()
         self.assertIn("tools/call lint_text 200", log)
         self.assertIn("tools/call other 200", log)
