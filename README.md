@@ -110,13 +110,15 @@ Other clients:
 | Agent | Skill | MCP | Hooks |
 |---|---|---|---|
 | Claude Code | plugin | plugin | plugin |
-| Codex CLI | `~/.agents/skills` | `codex mcp add yontu -- yontu mcp` | `hooks.json` |
+| Codex CLI | plugin, or `~/.agents/skills` | plugin, or `codex mcp add yontu -- yontu mcp` | plugin, or `hooks.json` |
 | Gemini CLI | extension | extension | settings file |
 | Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
 | claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned | none |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
 
-For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit and a Stop hook and two slash commands; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
+The Codex plugin: `codex plugin marketplace add senrecep/yontu`, then `codex plugin add yontu@yontu`. `npx plugins add senrecep/yontu` installs the plugins into every agent it finds; [integrations/](integrations/README.md#plugins) says what each agent gets that way.
+
+For yontu-english: Claude Code and Codex have the `yontu-english` plugin with a post-edit and a Stop hook (the two slash commands load in Claude Code only); Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
 
 In claude.ai, add the marketplace `senrecep/yontu` under Customize > Plugins, or upload the skill as a zip; code execution must be on for the linter to run. An organization Owner syncs a one-file private repository instead. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
 

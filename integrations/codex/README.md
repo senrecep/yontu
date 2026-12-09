@@ -1,5 +1,23 @@
 # Codex CLI
 
+## Plugin (skill, hooks and MCP in one step)
+
+Codex reads this repository's `.claude-plugin/marketplace.json`:
+
+```
+codex plugin marketplace add senrecep/yontu
+codex plugin add yontu@yontu
+codex plugin add yontu-english@yontu
+```
+
+Start a new session, then review the hooks in `/hooks`: Codex runs no plugin hook until you trust it, and asks again when a hook command changes. The plugin needs `python3` (3.9 or later) on PATH and nothing else; it does not use the `yontu` command or the files in this folder.
+
+- Skill: `yontu` (or `yontu-english`). The slash commands of the Claude Code plugin do not show up in Codex.
+- Hooks: `PostToolUse` (matcher `Write|Edit|MultiEdit`, which in Codex also matches `apply_patch`), `Stop`, and for `yontu` a `SessionEnd` hook with a 3 s timeout, the most Codex allows for that event. They print the same output as the `hooks.json` below.
+- MCP: the servers `yontu` and `yontu-english`, from the plugin's `mcp.json`.
+
+Do not install the plugin with `npx plugins add ... -t codex`. That installer rewrites `${CLAUDE_PLUGIN_ROOT}` in the hook commands to `${CODEX_PLUGIN_ROOT}`, which Codex neither fills in nor sets, so every hook fails. Its MCP servers do work.
+
 ## Skill
 
 Codex reads `~/.agents/skills/` and `.agents/skills/` in the project.
@@ -31,6 +49,7 @@ Copy `hooks.json` to `~/.codex/hooks.json` (merge with an existing file) or to `
 
 ## Status
 
+- Plugin, on 2026-12-09 with Codex CLI 0.175.0 and a local checkout in place of `senrecep/yontu`: `codex plugin marketplace add` and `codex plugin add` worked for all three plugins. `codex app-server` listed both skills (`skills/list`) and all five hooks with the plugin path filled in (`hooks/list`). `codex mcp list` showed both servers with the path filled in, and each answered `initialize`. Each hook command, run by hand with the environment Codex sets, exited 0. No hook ran inside a Codex session.
 - MCP config: parsed by `codex mcp list` with this file as the only config.
 - `config.english.toml`: documented, not run (Codex was not installed on 2026-12-05).
 - Output fields: checked against the JSON schemas embedded in Codex 0.142.0. `PostToolUse` allows `hookSpecificOutput.additionalContext`, Stop allows `decision`, `reason` and `systemMessage`. Input fields `last_assistant_message`, `stop_hook_active`, `tool_name`, `tool_input` come from the same schemas.

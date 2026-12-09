@@ -12,6 +12,13 @@ In Claude Code:
 /plugin install yontu-lite --marketplace senrecep/yontu
 ```
 
+In Codex CLI:
+
+```
+codex plugin marketplace add senrecep/yontu
+codex plugin add yontu-lite@yontu
+```
+
 On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu-lite`. Other agents: https://github.com/senrecep/yontu/tree/main/integrations
 
 ## What it runs

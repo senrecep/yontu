@@ -12,15 +12,24 @@ In Claude Code:
 /plugin install yontu --marketplace senrecep/yontu
 ```
 
-On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu`. Other agents: https://github.com/senrecep/yontu/tree/main/integrations
+In Codex CLI:
+
+```
+codex plugin marketplace add senrecep/yontu
+codex plugin add yontu@yontu
+```
+
+Codex gets the skill, the hooks (after you trust them in `/hooks`) and the MCP server.
+
+On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu`. `npx plugins add senrecep/yontu` installs all three yontu plugins into the agents it finds. What each agent gets, and the other agents: https://github.com/senrecep/yontu/tree/main/integrations
 
 ## What it runs
 
 Everything runs locally with `python3` (3.9 or later, standard library only). Nothing is downloaded or sent anywhere: the linter makes no network calls, and its rules and word lists ship inside the plugin.
 
-- MCP server `yontu`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu mcp`. Tools `lint_text`, `compare_texts` and `get_style_guide`; set `YONTU_MCP_TOOLS=full` to list all 9.
+- MCP server `yontu`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu mcp` (`.mcp.json`, for Claude Code; `mcp.json` holds the same server with `${PLUGIN_ROOT}` for Codex and other Agent Plugins clients). Tools `lint_text`, `compare_texts` and `get_style_guide`; set `YONTU_MCP_TOOLS=full` to list all 9.
 - Hooks (`hooks/hooks.json`): after `Write`, `Edit` or `MultiEdit` it lints the edited Turkish file; on `Stop` it lints the last reply; on `SessionEnd` it deletes the session's own record. By default they only report. `YONTU_DISABLE=1` or a `.yontu-ignore` file turns them off.
-- Commands: `/yontu:turkcelestir` and `/yontu:yontu-lint`.
+- Commands (Claude Code): `/yontu:turkcelestir` and `/yontu:yontu-lint`.
 
 On claude.ai chat, only the skill and the commands load; hooks and local MCP servers do not run there.
 

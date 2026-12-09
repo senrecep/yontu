@@ -102,13 +102,15 @@ claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i ekleni
 | Ajan | Skill | MCP | Kancalar |
 |---|---|---|---|
 | Claude Code | eklenti | eklenti | eklenti |
-| Codex CLI | `~/.agents/skills` | `codex mcp add yontu -- yontu mcp` | `hooks.json` |
+| Codex CLI | eklenti ya da `~/.agents/skills` | eklenti ya da `codex mcp add yontu -- yontu mcp` | eklenti ya da `hooks.json` |
 | Gemini CLI | uzantı | uzantı | ayar dosyası |
 | Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
 | claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | planlandı | yok |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
 
-yontu-english için Claude Code'da düzenleme sonrası kancası, Stop kancası ve iki komutu olan `yontu-english` eklentisi var. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Codex, Cursor, Gemini CLI, Copilot ve Antigravity için `hooks*.english.json` kanca dosyası var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
+Codex eklentisi: önce `codex plugin marketplace add senrecep/yontu`, sonra `codex plugin add yontu@yontu`. `npx plugins add senrecep/yontu` eklentileri bulduğu her ajana kurar; her ajanın bu yolla ne aldığı [integrations/](integrations/README.md#plugins) sayfasında.
+
+yontu-english için Claude Code'da ve Codex'te düzenleme sonrası kancası ile Stop kancası olan `yontu-english` eklentisi var; iki komutu yalnız Claude Code'da yüklenir. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Codex, Cursor, Gemini CLI, Copilot ve Antigravity için `hooks*.english.json` kanca dosyası var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
 
 ### Kurulum profilleri
 
