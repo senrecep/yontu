@@ -75,10 +75,10 @@ _MASK_PATTERNS = [
     re.compile(r"\]\([^)\s]*\)"),                                     # markdown link target
     re.compile(r"(?:https?|ftp)://[^\s<>()\"'`]+|www\.[^\s<>()\"'`]+"),  # URLs
     re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),                          # e-mail
-    re.compile(r"</?[A-Za-z][^>\n]*>"),                               # HTML tags
+    re.compile(r"</?[A-Za-z][^>\n]{0,400}>"),                          # HTML tags (bounded: linear)
     re.compile(r"(?<![\w/])(?:~|\.{1,2})?/?(?:(?:[\w.*-]|\{[^}\s]*\})+/)+(?:[\w.*-]|\{[^}\s]*\})*"),  # paths a/b/{c,d}
     re.compile(r"(?<![\w.])[\w-]+\.(?:py|js|ts|tsx|jsx|json|ya?ml|toml|md|txt|sh|go|rs|rb|java|kt|swift|c|h|cpp|cs|php|html|css|ini|cfg|lock|xml|csv|sql|env|po)(?![\w])"),
-    re.compile(r"\{\{[^}\n]*\}\}|\{[0-9a-zA-Z_]+\}"),                  # template placeholders
+    re.compile(r"\{\{[^}\n]{0,400}\}\}|\{[0-9a-zA-Z_]+\}"),             # template placeholders
     re.compile(r"(?<!\w)[" + LETTERS + r"0-9]+(?:_+[" + LETTERS + r"0-9]+)+(?:" + APOS + r"[" + LOWER + r"]+)?"),  # snake_case
 ]
 
@@ -117,11 +117,11 @@ _QUOTE_PATTERNS = [
 
 def code_spans(text, inline=True):
     """Spans of fenced code (and inline code when inline=True)."""
-    spans = [m.span() for m in _MASK_PATTERNS[1].finditer(text)]
-    if inline:
-        for m in _MASK_PATTERNS[3].finditer(text):
-            if not any(a <= m.start() < b for a, b in spans):
-                spans.append(m.span())
+    fences = [m.span() for m in _MASK_PATTERNS[1].finditer(text)]
+    spans = list(fences)
+    if inline:  # check fences only: finditer's inline spans never overlap each other
+        spans += [m.span() for m in _MASK_PATTERNS[3].finditer(text)
+                  if not any(a <= m.start() < b for a, b in fences)]
     return spans
 
 
