@@ -117,11 +117,13 @@ class Files(unittest.TestCase):
                          [script, "mcp"])
         hooks = load(os.path.join(plug, "hooks", "hooks.json"))["hooks"]
         self.assertEqual(list(hooks), ["PostToolUse", "Stop"])
+        def line(h):  # an exec form (command + args) as the one shell string it stands for
+            return " ".join([h["command"]] + ['"%s"' % a if "${" in a else a for a in h.get("args", [])])
         hook = hooks["PostToolUse"][0]["hooks"][0]
-        self.assertEqual(hook["args"], [script, "hook", "--format", "claude", "--event", "post-edit"])
+        self.assertEqual(line(hook), 'python3 "%s" hook --format claude --event post-edit' % script)
         stop = hooks["Stop"][0]
         self.assertNotIn("matcher", stop)
-        self.assertEqual(stop["hooks"][0]["args"], [script, "hook", "--format", "claude", "--event", "stop"])
+        self.assertEqual(line(stop["hooks"][0]), 'python3 "%s" hook --format claude --event stop' % script)
         # the plugin carries its own copy of yontu, as real files
         engine = os.path.join(plug, "skills", "yontu-english", "scripts", "yontu")
         self.assertFalse(os.path.islink(engine))
