@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://senrecep.github.io/yontu/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/mark.svg" alt="yontu" width="120" height="120"></a>
+  <a href="https://senrecep.github.io/yontu/tr/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/mark.svg" alt="yontu" width="120" height="120"></a>
 </p>
 
 # yontu
@@ -8,7 +8,7 @@ Türkçe humanizer, TDK denetleyicisi ve tür üslubu rehberi. Türkçe metni yo
 
 yontu, Türkçe metindeki yapay zekâ ve çeviri kalıplarını işaretler ve sadeleştirir. Yazımı ve noktalamayı Türk Dil Kurumunun kurallarına göre denetler. Sözcük seçimini ve cümle yapısını metnin türüne uydurur. Ajan skill'i, çevrim dışı komut satırı aracı ve MCP sunucusu olarak gelir. Claude Code, Codex, Cursor, Gemini CLI ve MCP destekleyen her istemciyle çalışır. İngilizce humanizer araçları Türkçede pek işe yaramaz, bu yüzden buradaki her kural Türkçe için yazıldı.
 
-[English README](README.md) · [Web sitesi](https://senrecep.github.io/yontu/) · [yontu English web sitesi](https://senrecep.github.io/yontu/english/)
+[English README](README.md) · [Web sitesi](https://senrecep.github.io/yontu/tr/) · [yontu English web sitesi](https://senrecep.github.io/yontu/english/)
 
 ## Neden
 
@@ -58,7 +58,7 @@ Korunan: aracın adı, bulduğu üç sorun, komut. Atılan: sıfat üçlüsü, �
 
 ## Kurulum
 
-Bütün kurulum yolları (claude.ai, Claude organizasyonu, Codex, Gemini CLI, öbür ajanlar) adım adım: [senrecep.github.io/yontu/kurulum/](https://senrecep.github.io/yontu/kurulum/).
+Bütün kurulum yolları, sağlayıcıya ve yüzeye göre, adım adım: [senrecep.github.io/yontu/tr/install/](https://senrecep.github.io/yontu/tr/install/). Özeti aşağıdaki [tabloda](#sağlayıcıya-ve-yüzeye-göre).
 
 Claude Code için skill, MCP sunucusu ve kancalar birlikte gelir:
 
@@ -67,7 +67,7 @@ Claude Code için skill, MCP sunucusu ve kancalar birlikte gelir:
 /plugin install yontu@yontu
 ```
 
-Kancaları kuran tek yol budur. Komutlar: `/yontu:turkcelestir`, `/yontu:yontu-lint`.
+Skill, kancalar ve MCP sunucusu tek adımda gelir. Komutlar: `/yontu:turkcelestir`, `/yontu:yontu-lint`.
 
 Skill klasörü okuyan başka ajanlar için:
 
@@ -93,24 +93,30 @@ MCP sunucusu:
 claude mcp add yontu -- uvx yontu mcp
 ```
 
-Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`. Ajan başına ayar dosyaları, yollar ve hangi sürümde neyin denendiği [integrations/](integrations/README.md) klasöründe.
+Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`.
 
 claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu yayına girince özel bağlayıcı (custom connector) olarak eklenebilecek; henüz yayında değil. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
-### Ajan başına
+### Sağlayıcıya ve yüzeye göre
 
-| Ajan | Skill | MCP | Kancalar |
-|---|---|---|---|
-| Claude Code | eklenti | eklenti | eklenti |
-| Codex CLI | eklenti ya da `~/.agents/skills` | eklenti ya da `codex mcp add yontu -- yontu mcp` | eklenti ya da `hooks.json` |
-| Gemini CLI | uzantı | uzantı | ayar dosyası |
-| Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
-| claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | özel bağlayıcı, henüz yayında değil | yok |
-| OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
+Her yolun verdikleri. Adımlar, tarihler ve neyin denendiği: [senrecep.github.io/yontu/tr/install/](https://senrecep.github.io/yontu/tr/install/).
 
-Codex eklentisi: önce `codex plugin marketplace add senrecep/yontu`, sonra `codex plugin add yontu@yontu`. `npx plugins add senrecep/yontu` eklentileri bulduğu her ajana kurar; her ajanın bu yolla ne aldığı [integrations/](integrations/README.md#plugins) sayfasında.
+| Nerede | Skill | Kancalar | MCP | Yol |
+|---|---|---|---|---|
+| Claude Code (terminal, masaüstü uygulaması, IDE) | var | var | var | `/plugin install yontu@yontu` |
+| claude.ai, Claude Desktop ve mobil sohbet | var | yok | uzak bağlayıcı, yakında | Customize > Plugins > Add marketplace `senrecep/yontu` |
+| Cowork | var | var | yerel oturumda | aynı eklenti sayfası |
+| Claude Team ve Enterprise | var | var | var | Owner'ın eşitlediği özel marketplace |
+| ChatGPT çalışma alanı | var | yok | henüz yok | yönetici `senrecep/yontu` deposunu GitHub'dan aktarır |
+| Codex CLI, ChatGPT masaüstü | var | var, `/hooks` içinde onayladıktan sonra | var | `codex plugin marketplace add senrecep/yontu` |
+| Gemini CLI | var | elle | var | `gemini extensions install https://github.com/senrecep/yontu` |
+| Antigravity | var | belirsiz | var | `agy plugin import claude` |
+| Cursor | var | denenmedi | denenmedi | `npx plugins add senrecep/yontu -t cursor` |
+| VS Code, Copilot CLI | var | düzenleme sonrası kancası, denenmedi | var | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
+| Birden çok ajan | var | ajana göre | ajana göre | `npx plugins add senrecep/yontu` |
+| Skill klasörü okuyan öbür ajanlar | var | yok | elle | `npx skills add senrecep/yontu` |
 
-yontu-english için Claude Code'da ve Codex'te düzenleme sonrası kancası ile Stop kancası olan `yontu-english` eklentisi var; iki komutu yalnız Claude Code'da yüklenir. Codex, Gemini CLI ve OpenCode için ayrı `*.english.*` MCP ayarı var. Codex, Cursor, Gemini CLI, Copilot ve Antigravity için `hooks*.english.json` kanca dosyası var. Diğer ajanlar aynı MCP girdisini `yontu-english mcp` komutuyla kullanır. Ayrıntılar [integrations/](integrations/README.md) tablosunun yontu-english sütununda.
+"Henüz yok", yüzeyin o parçayı desteklediğini ama yontu eklenti dosyalarının orada bugün çalışmadığını anlatır. yontu-english için aynı yollarda `yontu` eklentisinin yanına `yontu-english` eklentisi kurulur. Elle ayarlanan ajanlar `yontu-english mcp` komutunu ve [integrations/](integrations/README.md) altındaki `*.english.*` dosyalarını kullanır. Ayar dosyaları, tam yollar ve hangi sürümde neyin denendiği de orada.
 
 ### Kurulum profilleri
 
