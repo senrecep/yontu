@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.6.0...yontu-english-v0.6.1) (2026-12-09)
+
+
+### Fixed
+
+* **english:** negative parallelism with a dash, and the compare_texts description ([fbd11b0](https://github.com/senrecep/yontu/commit/fbd11b03c40858eb23cd98fa98cc6c6341e271d1))
+
 ## [0.6.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.5.0...yontu-english-v0.6.0) (2026-12-09)
 
 

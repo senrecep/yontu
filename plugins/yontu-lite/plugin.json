@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "yontu-lite",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Turkish text only, skill only: no MCP server and no hooks, smallest context. Do not install next to yontu.",
   "author": {
     "name": "senrecep"
