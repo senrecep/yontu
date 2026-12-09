@@ -1,5 +1,15 @@
 # Cursor
 
+## Plugin
+
+```
+npx plugins add senrecep/yontu -t cursor
+```
+
+This installs all three plugins (`yontu`, `yontu-lite`, `yontu-english`); keep `yontu` or `yontu-lite`, not both. On 2026-12-09 (`npx plugins` 1.3.10, a local checkout in place of `senrecep/yontu`, Cursor not installed) it wrote the same files as `-t claude-code`: a copy of each plugin under `~/.claude/plugins/cache`, enabled in `~/.claude/settings.json`, and nothing under `~/.cursor`. In that copy every hook command names an existing file and exits 0, and both MCP servers answer `initialize`.
+
+Not tested: whether Cursor loads these files. The plugin's hooks use Claude Code's event names (`PostToolUse`, `Stop`); Cursor has its own (see Hooks below). Cursor also reads a root `plugin.json` in the Agent Plugins format, which each plugin folder carries, with its `mcp.json`.
+
 ## Skill
 
 Cursor reads `~/.cursor/skills/`, `~/.agents/skills/`, `.agents/skills/`, and for compatibility `~/.claude/skills/`. If the Claude Code skill is installed, Cursor already sees it.
