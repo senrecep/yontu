@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "yontu-english",
+  "version": "0.5.0",
+  "description": "English text only: skill, offline linter, MCP server, a post-edit hook and a Stop hook. AI tells, style, wordy phrasing. Can be installed next to yontu or yontu-lite.",
+  "author": {
+    "name": "senrecep"
+  },
+  "homepage": "https://senrecep.github.io/yontu/english/",
+  "repository": "https://github.com/senrecep/yontu",
+  "license": "MIT",
+  "keywords": [
+    "english",
+    "writing",
+    "linter",
+    "humanizer",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./com.openai/hooks/hooks.json"
+    }
+  }
+}
