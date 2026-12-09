@@ -189,22 +189,24 @@
    "evidence": "hipotez",
    "model_era": "2023+",
    "fp_risk": "high",
-   "pattern": "%Bnot (?:just|only|merely|simply)%E[^.!?\\n]{1,80}?%Bbut%E|%B(?:it%As|it is|this is|that%As|that is) not%E[^.!?\\n]{1,60}?[,;]\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E[^.!?\\n]{1,60}?[,;]\\s*(?:it%As|they%Are|but)%E",
+   "pattern": "%Bnot (?:just|only|merely|simply)%E[^.!?\\n]{1,80}?%Bbut%E|%B(?:it%As|it is|this is|that%As|that is) not%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|they%Are|but)%E",
    "min": 2,
    "message": "Negative parallelism (\"not just X, but Y\") repeats",
    "suggestion": "state what the thing is",
    "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
    "examples": {
     "pos": [
-     "It's not a tool, it's a movement. The app is not just fast but also friendly."
+     "It's not a tool, it's a movement. The app is not just fast but also friendly.",
+     "It's not just an app — it's a revolution. This isn't only fast — it's reliable."
     ],
     "neg": [
      "The app is fast and friendly. It is not ready for production.",
+     "Known issues:\n\n- This is not supported on Windows\n- It is slow\n- That is not documented\n- It is tracked",
      "It's not a tool, it's a movement."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-09"
   },
   {
    "id": "EAI-09",
