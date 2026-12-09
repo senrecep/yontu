@@ -322,7 +322,7 @@ def build_parser():
     lp.add_argument("--min-level", choices=("info", "warning", "error"), default="info")
     lp.add_argument("--fix", action="store_true", help="güvenli tdk düzeltmelerini uygula")
     lp.add_argument("--write", action="store_true", help="--fix sonucunu dosyaya yaz")
-    lp.add_argument("--enable", action="append", help="kapalı kuralı aç (kimlik ya da etiket)")
+    lp.add_argument("--enable", action="append", help="kapalı kuralı aç (kimlik ya da etiket; all hepsini açar)")
     lp.add_argument("--config", help=".yontu.json yolu")
     lp.add_argument("--lang-report", action="store_true",
                     help="JSON çıktıya cümle dili raporunu ekle (docs/lang-report.md)")
