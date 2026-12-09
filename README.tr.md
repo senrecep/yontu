@@ -58,6 +58,8 @@ Korunan: aracın adı, bulduğu üç sorun, komut. Atılan: sıfat üçlüsü, �
 
 ## Kurulum
 
+Bütün kurulum yolları (claude.ai, Claude organizasyonu, Codex, Gemini CLI, öbür ajanlar) adım adım: [senrecep.github.io/yontu/kurulum/](https://senrecep.github.io/yontu/kurulum/).
+
 Claude Code için skill, MCP sunucusu ve kancalar birlikte gelir:
 
 ```
@@ -93,7 +95,7 @@ claude mcp add yontu -- uvx yontu mcp
 
 Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`. Ajan başına ayar dosyaları, yollar ve hangi sürümde neyin denendiği [integrations/](integrations/README.md) klasöründe.
 
-claude.ai web sitesinde skill, zip olarak yüklenir ve kod çalıştırma açık olmalıdır. Uzak MCP bağlayıcısı planlandı. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Uzak MCP bağlayıcısı planlandı. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Ajan başına
 

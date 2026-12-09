@@ -20,6 +20,21 @@ The skill works in claude.ai. The MCP server does not yet: claude.ai connects on
 
 Skills are available on Free, Pro, Max, Ultra, Team and Enterprise plans. A skill uploaded on claude.ai does not appear in Claude Code or the API; install it there separately (see the [main README](../../README.md)).
 
+## Plugins (personal)
+
+Customize > Plugins > Add > Add marketplace takes `senrecep/yontu`. Install `yontu-lite` (Turkish) and `yontu-english` (English); `yontu` also works but its hooks and MCP server do not run in chat. Without a marketplace, each release attaches `yontu-plugin.zip`, `yontu-lite-plugin.zip` and `yontu-english-plugin.zip` for Add > Upload plugin, in releases made after 2026-12-09 (the English zip comes with the next English release).
+
+## Organization (Team, Enterprise)
+
+Organization sync reads only private or internal GitHub repositories, so an Owner keeps a one-file private copy:
+
+1. Create a private repository in your GitHub account or organization.
+2. Add [`org-marketplace/.claude-plugin/marketplace.json`](org-marketplace/.claude-plugin/marketplace.json) to it at the same path. Its entries are `git-subdir` sources that fetch `plugins/<name>` from this public repository.
+3. In Organization settings > Plugins & skills, choose Add > Add marketplace > Sync from GitHub and pick that repository. Install the Claude GitHub App on it if asked.
+4. Set who gets each plugin. A new yontu release arrives when you choose Re-sync, or on the next push to the private repository.
+
+Tested on 2026-12-09 with a private repository holding only this file: all three plugins synced, and in Claude Code the same file installed them with their skills, hooks and MCP servers.
+
 ## yontu-english
 
 The English skill uploads the same way:

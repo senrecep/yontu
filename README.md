@@ -60,6 +60,8 @@ Kept: the name, the three things it finds, the command. Dropped: the adjective t
 
 ## Quick start
 
+Every route (claude.ai, a Claude organization, Codex, Gemini CLI, other agents) with its steps: [senrecep.github.io/yontu/en/install/](https://senrecep.github.io/yontu/en/install/).
+
 ### Claude Code (skill, MCP server, hooks)
 
 ```
@@ -116,7 +118,7 @@ Other clients:
 
 For yontu-english: Claude Code has the `yontu-english` plugin with a post-edit and a Stop hook and two slash commands; Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
 
-In claude.ai on the web, the skill is uploaded as a zip, and code execution must be on for the linter to run. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
+In claude.ai, add the marketplace `senrecep/yontu` under Customize > Plugins, or upload the skill as a zip; code execution must be on for the linter to run. An organization Owner syncs a one-file private repository instead. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 Config files, exact paths and what was tested on which version: [integrations/](integrations/README.md).
 

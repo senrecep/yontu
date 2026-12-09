@@ -1,0 +1,70 @@
+{
+  "name": "yontu",
+  "owner": {
+    "name": "senrecep"
+  },
+  "description": "yontu writing tools for Turkish and English, from the public senrecep/yontu repository",
+  "plugins": [
+    {
+      "name": "yontu",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/senrecep/yontu.git",
+        "path": "plugins/yontu",
+        "ref": "main"
+      },
+      "description": "Yalnızca Türkçe metin için tam paket: skill, çevrim dışı denetleyici, MCP sunucusu ve kancalar. TDK yazımı, yapay zekâ izleri, tür üslubu.",
+      "author": {
+        "name": "senrecep"
+      },
+      "license": "MIT",
+      "homepage": "https://senrecep.github.io/yontu/",
+      "repository": "https://github.com/senrecep/yontu"
+    },
+    {
+      "name": "yontu-lite",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/senrecep/yontu.git",
+        "path": "plugins/yontu-lite",
+        "ref": "main"
+      },
+      "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
+      "author": {
+        "name": "senrecep"
+      },
+      "license": "MIT",
+      "homepage": "https://senrecep.github.io/yontu/",
+      "repository": "https://github.com/senrecep/yontu",
+      "keywords": [
+        "turkish",
+        "türkçe",
+        "tdk",
+        "humanizer"
+      ]
+    },
+    {
+      "name": "yontu-english",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/senrecep/yontu.git",
+        "path": "plugins/yontu-english",
+        "ref": "main"
+      },
+      "description": "English text only: skill, offline linter, MCP server, a post-edit hook and a Stop hook. AI tells, style, wordy phrasing. Can be installed next to yontu or yontu-lite.",
+      "author": {
+        "name": "senrecep"
+      },
+      "license": "MIT",
+      "homepage": "https://senrecep.github.io/yontu/",
+      "repository": "https://github.com/senrecep/yontu",
+      "keywords": [
+        "english",
+        "writing",
+        "linter",
+        "humanizer",
+        "mcp"
+      ]
+    }
+  ]
+}
