@@ -421,8 +421,12 @@ class Shipped(Base):
         self.assertEqual(len(lines), 1, lines)
         return json.loads(lines[0])
 
+    @unittest.skipIf(os.name == "nt", "POSIX shell commands")
     def test_plugin_hooks_json(self):
-        plug = os.path.join(ROOT, "plugins", "yontu")
+        # One command string, no args: Codex drops args and fills ${CLAUDE_PLUGIN_ROOT} into
+        # the string. Run it from a plugin root with a space, as sh -c runs it
+        plug = os.path.join(self.tmp, "plug in")
+        shutil.copytree(os.path.join(ROOT, "plugins", "yontu"), plug)
         with io.open(os.path.join(plug, "hooks", "hooks.json"), encoding="utf-8") as fh:
             spec = json.load(fh)
         doc = self.write("doc.md", TDK_ERR)
@@ -434,14 +438,30 @@ class Shipped(Base):
         keys = {"PostToolUse": "hookSpecificOutput", "Stop": "systemMessage", "SessionEnd": None}
         for event, groups in spec["hooks"].items():
             for h in groups[0]["hooks"]:
-                self.assertEqual(h["command"], "python3")
-                argv = [sys.executable] + [a.replace("${CLAUDE_PLUGIN_ROOT}", plug)
-                                           for a in h["args"]]
-                out = self.proc(argv, payloads[event])
+                self.assertNotIn("args", h)
+                self.assertTrue(h["command"].startswith('python3 "${CLAUDE_PLUGIN_ROOT}/'), h)
+                self.assertLessEqual(h["timeout"], 3 if event == "SessionEnd" else 15)
+                cmd = '"%s"%s' % (sys.executable, h["command"][len("python3"):])
+                out = self.proc(cmd.replace("${CLAUDE_PLUGIN_ROOT}", plug), payloads[event],
+                                shell=True)
                 if keys[event]:
                     self.assertIn(keys[event], out)
                 else:
                     self.assertEqual(out, {})
+
+    @unittest.skipIf(os.name == "nt", "POSIX shell commands")
+    def test_plugin_copilot_hooks_json(self):
+        # Copilot CLI expands ${PLUGIN_ROOT} in env values and runs the command in a shell
+        plug = os.path.join(self.tmp, "plug in")
+        shutil.copytree(os.path.join(ROOT, "plugins", "yontu"), plug)
+        with io.open(os.path.join(plug, "com.github.copilot", "hooks", "hooks.json"), encoding="utf-8") as fh:
+            h = json.load(fh)["hooks"]["postToolUse"][0]
+        env = clean_env(**{k: v.replace("${PLUGIN_ROOT}", plug) for k, v in h["env"].items()})
+        cmd = '"%s"%s' % (sys.executable, h["command"][len("python3"):])
+        doc = self.write("doc.md", TDK_ERR)
+        out = self.proc(cmd, {"cwd": self.tmp, "toolName": "edit",
+                              "toolArgs": json.dumps({"path": doc})}, env=env, shell=True)
+        self.assertIn("BK-01", out["additionalContext"])
 
     @unittest.skipIf(os.name == "nt", "POSIX shell commands")
     def test_integration_hook_commands(self):

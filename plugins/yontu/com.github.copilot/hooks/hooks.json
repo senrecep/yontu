@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "python3 \"${PLUGIN_ROOT}/skills/yontu/scripts/yontu\" hook --format copilot --event post-edit",
+        "env": {
+          "PLUGIN_ROOT": "${PLUGIN_ROOT}"
+        },
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

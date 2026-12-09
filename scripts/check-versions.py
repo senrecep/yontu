@@ -60,8 +60,8 @@ def collect():
          _regex("skills/yontu/scripts/yontu/__init__.py", r'^__version__\s*=\s*"([^"]+)"')),
     ]
     for name in ("yontu", "yontu-lite"):
-        rel = "plugins/%s/.claude-plugin/plugin.json" % name
-        found.append((rel + " version", _json(rel).get("version")))
+        for rel in ("plugins/%s/.claude-plugin/plugin.json" % name, "plugins/%s/plugin.json" % name):
+            found.append((rel + " version", _json(rel).get("version")))
         found += _skill_copy("plugins/%s/skills/yontu" % name, "yontu")
     found.append(_init("plugins/yontu-english/skills/yontu-english/scripts/yontu/__init__.py"))
     if "version" in market.get("metadata", {}):
@@ -100,6 +100,9 @@ def collect():
              _json(EN + "/plugin/.claude-plugin/plugin.json").get("version")),
             ("plugins/yontu-english/.claude-plugin/plugin.json version",
              _json("plugins/yontu-english/.claude-plugin/plugin.json").get("version")),
+            (EN + "/plugin/plugin.json version", _json(EN + "/plugin/plugin.json").get("version")),
+            ("plugins/yontu-english/plugin.json version",
+             _json("plugins/yontu-english/plugin.json").get("version")),
         ] + _skill_copy("plugins/yontu-english/skills/yontu-english", "yontu_english") + english
     if english:
         groups["yontu-english"] = english

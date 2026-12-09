@@ -9,8 +9,8 @@ change skills/yontu or english/yontu-english, then run this script.
     python3 scripts/build-plugins.py           # rewrite the generated paths
     python3 scripts/build-plugins.py --check   # exit 1 if any generated path is stale
 
-Hand-written files in plugins/yontu and plugins/yontu-lite (plugin.json, hooks, .mcp.json,
-commands, README.md) are left alone. plugins/yontu-english is generated whole: its own files
+Hand-written files in plugins/yontu and plugins/yontu-lite (.claude-plugin/plugin.json, the
+Agent Plugins plugin.json and mcp.json, hooks, .mcp.json, commands, README.md) are left alone. plugins/yontu-english is generated whole: its own files
 come from english/yontu-english/plugin/.
 """
 import filecmp
@@ -34,7 +34,8 @@ COPIES = [
 ]
 # The English plugin's own files live in the English package, so a change to them is an
 # English change for release-please; plugins/yontu-english is wholly generated.
-for _rel in (".claude-plugin/plugin.json", ".mcp.json", "hooks", "commands", "README.md"):
+for _rel in (".claude-plugin/plugin.json", "plugin.json", ".mcp.json", "mcp.json", "hooks", "com.openai",
+             "com.github.copilot", "commands", "README.md"):
     COPIES.append((EN + "/plugin/" + _rel, "plugins/yontu-english/" + _rel))
 for _name in ("yontu", "yontu-lite", "yontu-english"):
     COPIES.append(("LICENSE", "plugins/%s/LICENSE" % _name))

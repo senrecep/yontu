@@ -7,8 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu", "hook", "--format", "claude", "--event", "post-edit"],
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu\" hook --format claude --event post-edit",
             "timeout": 15
           }
         ]
@@ -19,8 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu", "hook", "--format", "claude", "--event", "stop"],
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu\" hook --format claude --event stop",
             "timeout": 15
           }
         ]
@@ -31,9 +29,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3",
-            "args": ["${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu", "hook", "--format", "claude", "--event", "session-end"],
-            "timeout": 15
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/yontu/scripts/yontu\" hook --format claude --event session-end",
+            "timeout": 3
           }
         ]
       }
