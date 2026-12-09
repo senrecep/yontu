@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://senrecep.github.io/yontu/en/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/mark.svg" alt="yontu" width="120" height="120"></a>
+  <a href="https://senrecep.github.io/yontu/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/mark.svg" alt="yontu" width="120" height="120"></a>
 </p>
 
 # yontu
@@ -10,7 +10,7 @@
 
 yontu is a Turkish humanizer (Türkçe humanizer) and TDK spelling and punctuation linter, shipped as an agent skill, an offline CLI and an MCP server. It flags AI and translation patterns in Turkish text, checks spelling and punctuation against the Türk Dil Kurumu (TDK) rules, and fits wording to the genre the text is written for. It works with Claude Code, Codex, Cursor, Gemini CLI and any MCP client. English humanizers do little for Turkish, so every rule here was written for Turkish.
 
-[Türkçe README](README.tr.md) · [Website](https://senrecep.github.io/yontu/en/) · [yontu English website](https://senrecep.github.io/yontu/english/)
+[Türkçe README](README.tr.md) · [Website](https://senrecep.github.io/yontu/) · [yontu English website](https://senrecep.github.io/yontu/english/)
 
 ## Why
 
@@ -60,7 +60,7 @@ Kept: the name, the three things it finds, the command. Dropped: the adjective t
 
 ## Quick start
 
-Every route (claude.ai, a Claude organization, Codex, Gemini CLI, other agents) with its steps: [senrecep.github.io/yontu/en/install/](https://senrecep.github.io/yontu/en/install/).
+Every route, by provider and surface, with its steps: [senrecep.github.io/yontu/install/](https://senrecep.github.io/yontu/install/). The table under [Per provider and surface](#per-provider-and-surface) sums it up.
 
 ### Claude Code (skill, MCP server, hooks)
 
@@ -69,7 +69,7 @@ Every route (claude.ai, a Claude organization, Codex, Gemini CLI, other agents) 
 /plugin install yontu@yontu
 ```
 
-This is the only install path that also adds hooks. Commands: `/yontu:turkcelestir`, `/yontu:yontu-lint`.
+Skill, hooks and MCP server in one step. Commands: `/yontu:turkcelestir`, `/yontu:yontu-lint`.
 
 ### Any agent that reads skill folders
 
@@ -107,24 +107,26 @@ Other clients:
 
 Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy at `https://yontu.senrecep.com/mcp` (and `/en/mcp`) is planned as a claude.ai custom connector with no sign-in; it is not live yet. Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
 
-### Per agent
+### Per provider and surface
 
-| Agent | Skill | MCP | Hooks |
-|---|---|---|---|
-| Claude Code | plugin | plugin | plugin |
-| Codex CLI | plugin, or `~/.agents/skills` | plugin, or `codex mcp add yontu -- yontu mcp` | plugin, or `hooks.json` |
-| Gemini CLI | extension | extension | settings file |
-| Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
-| claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | custom connector, not live yet | none |
-| OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
+What each route gives you. Steps, dates and what was tested: [senrecep.github.io/yontu/install/](https://senrecep.github.io/yontu/install/).
 
-The Codex plugin: `codex plugin marketplace add senrecep/yontu`, then `codex plugin add yontu@yontu`. `npx plugins add senrecep/yontu` installs the plugins into every agent it finds; [integrations/](integrations/README.md#plugins) says what each agent gets that way.
+| Where | Skill | Hooks | MCP | Route |
+|---|---|---|---|---|
+| Claude Code (terminal, desktop app, IDE) | yes | yes | yes | `/plugin install yontu@yontu` |
+| claude.ai, Claude Desktop and mobile chat | yes | no | remote connector, coming soon | Customize > Plugins > Add marketplace `senrecep/yontu` |
+| Cowork | yes | yes | local sessions | the same plugin page |
+| Claude Team and Enterprise | yes | yes | yes | private marketplace synced by an Owner |
+| ChatGPT workspace | yes | no | not yet | admin imports `senrecep/yontu` from GitHub |
+| Codex CLI, ChatGPT desktop | yes | yes, after you trust them in `/hooks` | yes | `codex plugin marketplace add senrecep/yontu` |
+| Gemini CLI | yes | by hand | yes | `gemini extensions install https://github.com/senrecep/yontu` |
+| Antigravity | yes | unclear | yes | `agy plugin import claude` |
+| Cursor | yes | not tested | not tested | `npx plugins add senrecep/yontu -t cursor` |
+| VS Code, Copilot CLI | yes | post-edit hook, not tested | yes | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
+| Several agents at once | yes | per agent | per agent | `npx plugins add senrecep/yontu` |
+| Other skill-folder agents | yes | no | by hand | `npx skills add senrecep/yontu` |
 
-For yontu-english: Claude Code and Codex have the `yontu-english` plugin with a post-edit and a Stop hook (the two slash commands load in Claude Code only); Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
-
-In claude.ai, add the marketplace `senrecep/yontu` under Customize > Plugins, or upload the skill as a zip; code execution must be on for the linter to run. An organization Owner syncs a one-file private repository instead. The MCP server can be added as a custom connector once the hosted server is live; it is not live yet. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
-
-Config files, exact paths and what was tested on which version: [integrations/](integrations/README.md).
+"Not yet" means the surface supports the part but yontu's plugin files do not work there today. For yontu-english, the `yontu-english` plugin goes next to `yontu` on the same routes; agents set up by hand use `yontu-english mcp` and the `*.english.*` files in [integrations/](integrations/README.md), which also has the config files, exact paths and the version each was tested on.
 
 ### Install profiles
 

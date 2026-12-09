@@ -19,7 +19,7 @@ codex plugin marketplace add senrecep/yontu
 codex plugin add yontu-lite@yontu
 ```
 
-On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu-lite`. Other agents: https://github.com/senrecep/yontu/tree/main/integrations
+On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu-lite`. Every other route, by provider and surface: https://senrecep.github.io/yontu/install/
 
 ## What it runs
 

@@ -2,6 +2,8 @@
 
 yontu ships three things. Each agent can use any subset.
 
+The install page lists every route by provider and surface (claude.ai, ChatGPT, Codex, Gemini, Cursor, Copilot and others), with what each gives you: [senrecep.github.io/yontu/install/](https://senrecep.github.io/yontu/install/). This folder holds the config files for the routes you set up by hand.
+
 | Part | What it is | How it gets installed |
 |---|---|---|
 | Skill | `skills/yontu/` (SKILL.md, references, offline linter); the English skill is `english/yontu-english/` | `scripts/install.sh` (`--skill yontu-english` for the English one), `npx skills add`, or a copy; for claude.ai, the zip from `scripts/package-skill.sh` (`--skill yontu-english` for the English one) |
