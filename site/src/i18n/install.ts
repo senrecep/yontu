@@ -7,7 +7,7 @@
 export type InstallLang = 'en' | 'tr';
 
 /** What a route gives you for one part (skill, hooks, MCP server). */
-export type Get = 'yes' | 'no' | 'notyet' | 'local' | 'hand' | 'unclear' | 'soon';
+export type Get = 'yes' | 'no' | 'notyet' | 'local' | 'hand' | 'peragent' | 'unclear' | 'soon';
 
 interface RouteText {
   title: string;
@@ -313,16 +313,17 @@ export const providers: Provider[] = [
       },
       {
         id: 'codex',
-        gets: ['yes', 'notyet', 'notyet'],
+        gets: ['yes', 'notyet', 'hand'],
         code: 'codex plugin marketplace add senrecep/yontu\ncodex plugin add yontu-lite@yontu\ncodex plugin add yontu-english@yontu',
         tested: '2026-12-09',
+        links: [{ href: `${integrations}/codex`, en: 'Codex MCP and hooks by hand', tr: 'Codex için elle MCP ve kanca' }],
         en: {
           title: 'Codex CLI',
-          note: 'Run with Codex CLI 0.175.0: the skills load. The plugins\' hooks and MCP servers are written for Claude Code and do not run in Codex yet. Add the MCP server yourself: `codex mcp add yontu -- yontu mcp` after `pipx install yontu`.',
+          note: 'Run with Codex CLI 0.175.0: the skills load. The plugins\' hooks and MCP servers are written for Claude Code and do not run in Codex yet. Add the MCP server yourself: `codex mcp add yontu -- yontu mcp` after `pipx install yontu`. For the hooks, `integrations/codex/hooks.json` is a Codex-format hook file you can add by hand; its output was checked against Codex\'s schemas but has not run in a Codex session.',
         },
         tr: {
           title: 'Codex CLI',
-          note: 'Codex CLI 0.175.0 ile çalıştırıldı: skill\'ler yükleniyor. Eklentilerin kancaları ve MCP sunucuları Claude Code için yazıldı; Codex\'te henüz çalışmıyor. MCP sunucusunu kendiniz ekleyin: `pipx install yontu` sonrasında `codex mcp add yontu -- yontu mcp`.',
+          note: 'Codex CLI 0.175.0 ile çalıştırıldı: skill\'ler yükleniyor. Eklentilerin kancaları ve MCP sunucuları Claude Code için yazıldı; Codex\'te henüz çalışmıyor. MCP sunucusunu kendiniz ekleyin: `pipx install yontu` sonrasında `codex mcp add yontu -- yontu mcp`. Kancalar için `integrations/codex/hooks.json` Codex biçiminde bir kanca dosyasıdır, elle eklenebilir. Çıktısı Codex şemalarıyla karşılaştırıldı ama bir Codex oturumunda çalıştırılmadı.',
         },
       },
       {
@@ -332,12 +333,12 @@ export const providers: Provider[] = [
         en: {
           title: 'Codex in the ChatGPT desktop app',
           who: 'macOS and Windows; Linux in preview.',
-          note: 'Since July 9, 2026, Codex is a view of the ChatGPT desktop app. It shares `~/.codex/config.toml` with the CLI, so an MCP server added with `codex mcp add` works here too. The app also lists the plugins of a `.claude-plugin/marketplace.json` at the root of an open repository, and loads skills from `~/.agents/skills`.',
+          note: 'Since July 9, 2026, Codex is a view of the ChatGPT desktop app. It shares `~/.codex/config.toml` with the CLI, so an MCP server added with `codex mcp add` works here too. The app also lists the plugins of a `.claude-plugin/marketplace.json` at the root of an open repository, and loads skills from `~/.agents/skills`. The plugins\' hooks do not run here yet; Codex loads hooks from `~/.codex` in every local runtime, so the by-hand `integrations/codex/hooks.json` file from the CLI route should apply too (not tested).',
         },
         tr: {
           title: 'ChatGPT masaüstü uygulamasında Codex',
           who: 'macOS ve Windows; Linux ön izlemede.',
-          note: '9 Temmuz 2026\'dan beri Codex, ChatGPT masaüstü uygulamasının bir görünümü. CLI ile aynı `~/.codex/config.toml` dosyasını kullanır; `codex mcp add` ile eklenen MCP sunucusu burada da çalışır. Uygulama, açık bir deponun kökündeki `.claude-plugin/marketplace.json` dosyasının eklentilerini listeler ve `~/.agents/skills` altındaki skill\'leri yükler.',
+          note: '9 Temmuz 2026\'dan beri Codex, ChatGPT masaüstü uygulamasının bir görünümü. CLI ile aynı `~/.codex/config.toml` dosyasını kullanır; `codex mcp add` ile eklenen MCP sunucusu burada da çalışır. Uygulama, açık bir deponun kökündeki `.claude-plugin/marketplace.json` dosyasının eklentilerini listeler ve `~/.agents/skills` altındaki skill\'leri yükler. Eklentilerin kancaları burada henüz çalışmıyor; Codex her yerel çalışma ortamında `~/.codex` altındaki kancaları yükler; CLI yolundaki elle eklenen `integrations/codex/hooks.json` dosyası burada da geçerli olmalı (denenmedi).',
         },
       },
       {
@@ -369,7 +370,7 @@ export const providers: Provider[] = [
     routes: [
       {
         id: 'gemini-app',
-        gets: ['yes', 'no', 'no'],
+        gets: ['yes', 'no', 'soon'],
         tested: false,
         links: [{ href: releases, en: 'Latest release', tr: 'Son sürüm' }],
         en: {
@@ -379,7 +380,7 @@ export const providers: Provider[] = [
             'Download `yontu-skill.zip` from the latest release.',
             'On gemini.google.com or in the Mac app: Customize > Skills > Create > Upload, pick the zip, review it, then choose Create.',
           ],
-          note: 'Upload works on the web and in the Mac app; the mobile apps can use the skill once it exists. Whether the app runs the bundled Python linter is not documented, so the skill may work from its written rules alone.',
+          note: 'Upload works on the web and in the Mac app; the mobile apps can use the skill once it exists. Whether the app runs the bundled Python linter is not documented, so the skill may work from its written rules alone. Once the hosted server is live, users in the US with a personal account can add `https://yontu.senrecep.com/en/mcp` under Settings > Connected Apps > Custom apps. Google lists custom apps as English only. Not tested.',
         },
         tr: {
           title: 'Web\'de, Mac\'te ve mobilde Gemini uygulaması',
@@ -388,7 +389,7 @@ export const providers: Provider[] = [
             'Son sürümden `yontu-skill.zip` dosyasını indirin.',
             'gemini.google.com\'da ya da Mac uygulamasında: Customize > Skills > Create > Upload ile zip\'i seçin, gözden geçirip Create seçin.',
           ],
-          note: 'Yükleme web\'de ve Mac uygulamasında yapılır; skill oluşunca mobil uygulamalar da onu kullanabilir. Uygulamanın skill içindeki Python denetleyicisini çalıştırıp çalıştırmadığı belgelenmemiş; skill yalnız yazılı kurallarıyla çalışabilir.',
+          note: 'Yükleme web\'de ve Mac uygulamasında yapılır; skill oluşunca mobil uygulamalar da onu kullanabilir. Uygulamanın skill içindeki Python denetleyicisini çalıştırıp çalıştırmadığı belgelenmemiş; skill yalnız yazılı kurallarıyla çalışabilir. Barındırılan sunucu yayına girince ABD\'deki kişisel hesaplar `https://yontu.senrecep.com/en/mcp` adresini Settings > Connected Apps > Custom apps altından ekleyebilir. Google özel uygulamaları yalnız İngilizce için sunuyor. Denenmedi.',
         },
       },
       {
@@ -535,7 +536,7 @@ export const providers: Provider[] = [
     routes: [
       {
         id: 'npx-plugins',
-        gets: ['yes', 'yes', 'yes'],
+        gets: ['yes', 'peragent', 'peragent'],
         code: 'npx plugins add senrecep/yontu',
         tested: false,
         en: {
@@ -617,6 +618,7 @@ export const install: Record<InstallLang, {
   legendTitle: string;
   tested: (date: string) => string;
   untested: string;
+  untestedShort: string;
   copy: string;
   copied: string;
   home: string;
@@ -631,23 +633,25 @@ export const install: Record<InstallLang, {
     heading: 'Install yontu',
     intro: [
       'yontu ships as three plugins: `yontu` (Turkish, with the skill, the MCP server and the hooks), `yontu-lite` (Turkish, the skill only) and `yontu-english` (English). Install `yontu` or `yontu-lite`, not both; `yontu-english` sits next to either.',
-      'Everything runs offline with Python 3.9 or later. The table shows what each route gives you; each row links to its steps.',
+      'Everything runs offline with Python 3.9 or later. The table shows what each route gives you; each row links to its steps. Rows marked not tested follow the vendor\'s documentation and were not run.',
     ],
     matrixCaption: 'What each install route gives you',
     cols: ['Route', 'Skill', 'Hooks', 'MCP'],
-    status: { yes: 'Yes', no: 'No', notyet: 'Not yet', local: 'Local', hand: 'By hand', unclear: 'Unclear', soon: 'Soon' },
+    status: { yes: 'Yes', no: 'No', notyet: 'Not yet', local: 'Local', hand: 'By hand', peragent: 'Per agent', unclear: 'Unclear', soon: 'Soon' },
     legend: {
       yes: 'loads with this route.',
       no: 'does not run on this surface.',
       notyet: 'the surface supports it; yontu\'s plugin files do not yet.',
       local: 'only when the session runs on your computer.',
       hand: 'you add it yourself, from `integrations/`.',
+      peragent: 'depends on the agent it installs into; see the route.',
       unclear: 'not documented by the vendor and not tested.',
       soon: 'waits for the hosted server, which is not live yet.',
     },
     legendTitle: 'What the words mean',
     tested: (date) => `Tested on ${date}.`,
     untested: `Not tested. Steps from the vendor's documentation, read on ${DOCS_CHECKED}.`,
+    untestedShort: 'not tested',
     copy: 'Copy',
     copied: 'Copied',
     home: 'yontu home',
@@ -662,23 +666,25 @@ export const install: Record<InstallLang, {
     heading: 'yontu kurulumu',
     intro: [
       'yontu üç eklentidir: `yontu` (Türkçe; skill, MCP sunucusu ve kancalar), `yontu-lite` (Türkçe, yalnız skill) ve `yontu-english` (İngilizce). `yontu` ile `yontu-lite` eklentilerinden yalnız birini kurun; `yontu-english` ikisinin yanına da kurulabilir.',
-      'Hepsi Python 3.9 ve üstüyle çevrim dışı çalışır. Tablo her yolun ne verdiğini gösterir; her satır kendi adımlarına götürür.',
+      'Hepsi Python 3.9 ve üstüyle çevrim dışı çalışır. Tablo her yolun ne verdiğini gösterir; her satır kendi adımlarına götürür. Denenmedi işaretli satırlar üreticinin belgelerine dayanır, çalıştırılmadı.',
     ],
     matrixCaption: 'Her kurulum yolunun verdikleri',
     cols: ['Yol', 'Skill', 'Kanca', 'MCP'],
-    status: { yes: 'Var', no: 'Yok', notyet: 'Henüz yok', local: 'Yerelde', hand: 'Elle', unclear: 'Belirsiz', soon: 'Yakında' },
+    status: { yes: 'Var', no: 'Yok', notyet: 'Henüz yok', local: 'Yerelde', hand: 'Elle', peragent: 'Ajana göre', unclear: 'Belirsiz', soon: 'Yakında' },
     legend: {
       yes: 'bu yolla yüklenir.',
       no: 'bu yüzeyde çalışmaz.',
       notyet: 'yüzey destekliyor, yontu eklenti dosyaları henüz desteklemiyor.',
       local: 'yalnız oturum sizin bilgisayarınızda çalışırken.',
       hand: '`integrations/` altından kendiniz eklersiniz.',
+      peragent: 'kurulduğu ajana bağlı; yolun açıklamasına bakın.',
       unclear: 'üretici belgelememiş, biz de denemedik.',
       soon: 'henüz yayında olmayan barındırılan sunucuyu bekliyor.',
     },
     legendTitle: 'Sözcüklerin anlamı',
     tested: (date) => `${date} tarihinde denendi.`,
     untested: `Denenmedi. Adımlar üreticinin belgelerinden, ${DOCS_CHECKED} tarihinde okundu.`,
+    untestedShort: 'denenmedi',
     copy: 'Kopyala',
     copied: 'Kopyalandı',
     home: 'yontu ana sayfa',
