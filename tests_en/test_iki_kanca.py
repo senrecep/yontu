@@ -35,11 +35,16 @@ def _commands(event="PostToolUse"):
         root = os.path.normpath(os.path.join(ROOT, plugins[name]["source"]))
         with io.open(os.path.join(root, "hooks", "hooks.json"), encoding="utf-8") as fh:
             hooks = json.load(fh)["hooks"]
-        cmd = (hooks.get(event) or hooks["PostToolUse"])[0]["hooks"][0]
-        args = [a.replace("${CLAUDE_PLUGIN_ROOT}", root) for a in cmd["args"]]
+        h = (hooks.get(event) or hooks["PostToolUse"])[0]["hooks"][0]
+        # one shell string (Codex drops args); an exec form (command + args) is joined into one,
+        # so this test runs whichever form each plugin ships. Run it with this interpreter
+        cmd = " ".join([h["command"]] + ['"%s"' % a if "${" in a else a for a in h.get("args", [])])
+        assert cmd.startswith("python3 "), cmd
+        cmd = '"%s" -B%s' % (sys.executable,
+                             cmd[len("python3"):].replace("${CLAUDE_PLUGIN_ROOT}", root))
         if event == "Stop":
-            args[args.index("--event") + 1] = "stop"
-        out[name] = [sys.executable if cmd["command"] == "python3" else cmd["command"], "-B"] + args
+            cmd = cmd.replace("--event post-edit", "--event stop")
+        out[name] = cmd
     return out
 
 
@@ -71,7 +76,7 @@ class IkiKanca(unittest.TestCase):
         out = {}
         for name, cmd in cmds.items():
             # bytes both ways: the hooks print UTF-8, whatever the parent's locale is
-            p = subprocess.run(cmd, input=payload.encode("utf-8"), stdout=subprocess.PIPE,
+            p = subprocess.run(cmd, shell=True, input=payload.encode("utf-8"), stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE, env=self.env, cwd=self.tmp, timeout=60)
             self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
             out[name] = json.loads(p.stdout.decode("utf-8"))
