@@ -21,7 +21,7 @@ codex plugin add yontu-english@yontu
 
 Codex gets the skill, the hooks (after you trust them in `/hooks`) and the MCP server.
 
-On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu-english`. `npx plugins add senrecep/yontu` installs all three yontu plugins into the agents it finds. What each agent gets, and the other agents: https://github.com/senrecep/yontu/tree/main/integrations
+On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install `yontu-english`. `npx plugins add senrecep/yontu` installs all three yontu plugins into the agents it finds. Every other route, by provider and surface: https://senrecep.github.io/yontu/install/
 
 ## What it runs
 
