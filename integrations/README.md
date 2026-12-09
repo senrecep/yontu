@@ -12,7 +12,7 @@ Hooks come only with a plugin (see [Plugins](#plugins)) or with a hook file you 
 
 ## Plugins
 
-The three folders in `plugins/` (`yontu`, `yontu-lite`, `yontu-english`) install the skill, the hooks and the MCP server in one step. Each folder carries two manifests: `.claude-plugin/plugin.json` with `.mcp.json` for Claude Code, and a root `plugin.json` with `mcp.json` in the [Agent Plugins 1.0](https://agent-plugins.org) format, which Codex, Copilot CLI and VS Code read. The hooks in `hooks/hooks.json` are one shell command each, so Claude Code and Codex run the same file.
+The three folders in `plugins/` (`yontu`, `yontu-lite`, `yontu-english`) install the skill, the hooks and the MCP server in one step. Each folder carries two manifests: `.claude-plugin/plugin.json` with `.mcp.json` for Claude Code, and a root `plugin.json` with `mcp.json` in the [Agent Plugins 1.0](https://agent-plugins.org) format, which Codex, Copilot CLI and VS Code read. The hooks in `hooks/hooks.json` are one shell command each. Codex reads a copy in `com.openai/hooks/hooks.json` that names `${PLUGIN_ROOT}` in place of `${CLAUDE_PLUGIN_ROOT}`, because `npx plugins -t codex` rewrites `${CLAUDE_PLUGIN_ROOT}` to `${CODEX_PLUGIN_ROOT}`, which Codex does not set.
 
 One command for every agent the installer finds on PATH:
 
@@ -20,7 +20,7 @@ One command for every agent the installer finds on PATH:
 npx plugins add senrecep/yontu
 ```
 
-It installs all three plugins. Keep `yontu` or `yontu-lite`, not both, or the Turkish skill is listed twice (in Claude Code: `claude plugin uninstall yontu-lite@yontu`). Add `-t claude-code`, `-t codex` or `-t cursor` to pick one agent. For Codex, use the native commands below instead: `npx plugins` breaks the hooks there.
+It installs all three plugins. Keep `yontu` or `yontu-lite`, not both, or the Turkish skill is listed twice (in Claude Code: `claude plugin uninstall yontu-lite@yontu`). Add `-t claude-code`, `-t codex` or `-t cursor` to pick one agent.
 
 Native commands per agent:
 
@@ -53,7 +53,7 @@ What each route installs. Each row was run on 2026-12-09 in a temporary home, wi
 | Codex CLI 0.175.0, native | listed by `codex app-server` (`skills/list`); the commands are not | listed by `hooks/list` with the plugin path filled in, `SessionEnd` timeout 3 s; untrusted until you review them in `/hooks`; each command, run by hand as Codex runs it, exits 0 | both servers listed by `codex mcp list` with the path filled in; each answers `initialize` |
 | `npx plugins` 1.3.10, `-t claude-code` | copied to `~/.claude/plugins/cache` and enabled in `~/.claude/settings.json` | each command names an existing file and exits 0 | each server answers `initialize` |
 | `npx plugins` 1.3.10, `-t cursor` | the same files as `-t claude-code`, under `~/.claude/plugins`; nothing under `~/.cursor` | not tested in Cursor, which uses its own hook event names | not tested in Cursor |
-| `npx plugins` 1.3.10, `-t codex` | copied to `~/.codex/plugins/cache` | broken: the installer rewrites `${CLAUDE_PLUGIN_ROOT}` to `${CODEX_PLUGIN_ROOT}`, which Codex 0.175.0 neither fills in nor sets, so the hook runs `python3 /skills/...` and fails | both servers resolved from `mcp.json` |
+| `npx plugins` 1.3.10, `-t codex` | copied to `~/.codex/plugins/cache` | listed by Codex 0.175.0 from `com.openai/hooks/hooks.json` with the path filled in; each command, run by hand as Codex runs it, exits 0 | both servers resolved from `mcp.json` |
 | Copilot CLI 1.0.123, native | installed | not loaded: for an Agent Plugins manifest Copilot reads hooks only from `com.github.copilot/hooks/hooks.json`, which yontu does not ship (GitHub's plugin reference); the slash commands likewise | both servers registered from `mcp.json` (`copilot mcp get`), not started |
 | VS Code | not tested | not tested; VS Code's docs give the same `com.github.copilot` rule as Copilot CLI | not tested |
 | Devin (Windsurf) | not tested | not tested; Devin's docs read `.claude-plugin/plugin.json` before a root `plugin.json` and expect `hooks.json` at the plugin root | not tested |
