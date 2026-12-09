@@ -1,37 +1,74 @@
 ---
-// One install page per language: every way to add yontu, each with its command or steps.
+// One install page per language: every route by provider and surface, with what it
+// gives you (skill, hooks, MCP server) in a table up top and the steps below.
 import Base from '../layouts/Base.astro';
 import Mark from './Mark.astro';
 import CodeBlock from './CodeBlock.astro';
-import { install, type InstallLang } from '../i18n/install';
+import { install, providers, type InstallLang, type Get } from '../i18n/install';
 
 interface Props { lang: InstallLang }
 const { lang } = Astro.props;
 const t = install[lang];
 const base = import.meta.env.BASE_URL;
+const other: InstallLang = lang === 'tr' ? 'en' : 'tr';
 // Odd parts of a backtick-split string are inline code.
 const parts = (s: string) => s.split('`').map((x, i) => ({ code: i % 2 === 1, x }));
+const href = (h: string) => (/^https?:/.test(h) ? h : base + h);
+const parts3 = (gets: [Get, Get, Get]) => gets.map((g, i) => ({ g, part: t.cols[i + 1] }));
+const legendOrder: Get[] = ['yes', 'no', 'notyet', 'local', 'hand', 'unclear', 'soon'];
 ---
-<Base lang={lang} title={t.title} description={t.description} canonicalPath={t.path} alternates={{ en: 'install/', tr: 'tr/install/' }}>
+<Base lang={lang} title={t.title} description={t.description} canonicalPath={t.path} alternates={t.alternates}>
   <style is:inline>
-    .install { max-width: 760px; padding-block: 48px 96px; }
+    .install { max-width: 800px; padding-block: 48px 96px; }
     .install .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .install .top a:last-child { font-size: 14px; line-height: 20px; font-weight: 600; }
+    .install .top .btn-head { border: 1px solid var(--rule); }
     .install h1 { margin: 40px 0 16px; font-family: var(--serif); font-weight: 600; font-size: 36px; line-height: 40px; letter-spacing: -0.015em; }
     @media (min-width: 640px) { .install h1 { font-size: 48px; line-height: 1; } }
     .install .intro p { margin: 8px 0; font-size: 18px; line-height: 28px; max-width: 680px; }
-    .install .toc { margin: 40px 0 0; padding-top: 24px; }
-    .install .toc h2 { margin: 0 0 12px; font-family: var(--sans); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink-2); }
-    .install .toc ol { display: grid; gap: 8px 32px; margin: 0; padding-left: 20px; font-size: 16px; line-height: 24px; }
-    @media (min-width: 640px) { .install .toc ol { grid-template-columns: 1fr 1fr; } }
-    .install .step-route { margin-top: 48px; padding-top: 32px; scroll-margin-top: 24px; }
-    .install .step-route h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 24px; line-height: 32px; }
-    .install .step-route p, .install .step-route li { margin: 8px 0; font-size: 16px; line-height: 24px; }
-    .install .step-route ol { padding-left: 20px; margin: 16px 0; }
-    .install .step-route .code { margin: 16px 0; }
-    .install .who, .install .note { color: var(--ink-2); }
-    .install .who { margin-top: 4px; }
-    .install p code, .install li code { font-size: 14px; padding: 1px 4px; border-radius: 2px; background: var(--ground-2); color: var(--ink); overflow-wrap: anywhere; }
+
+    .install .matrix-wrap { margin-top: 40px; padding-top: 24px; }
+    .install .matrix { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
+    .install .matrix caption { text-align: left; font-weight: 600; color: var(--ink-2); padding-bottom: 12px; }
+    .install .matrix th, .install .matrix td { padding: 8px 4px; text-align: left; vertical-align: middle; }
+    .install .matrix thead th { font-weight: 600; color: var(--ink-2); border-bottom: 2px solid var(--rule); }
+    .install .matrix td { width: 1%; white-space: nowrap; }
+    .install .matrix tbody tr + tr th, .install .matrix tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); }
+    .install .matrix .group th { padding-top: 24px; font-family: var(--serif); font-size: 18px; line-height: 28px; font-weight: 600; color: var(--ink); }
+    .install .matrix tbody:first-of-type .group th { padding-top: 16px; }
+    .install .matrix th[scope='row'] { font-weight: 400; padding-right: 12px; }
+    .install .matrix th[scope='row'] a { text-underline-offset: 3px; }
+    @media (min-width: 640px) { .install .matrix th, .install .matrix td { padding: 8px 12px 8px 0; } }
+
+    .install .get { display: inline-block; padding: 2px 8px; border-radius: 2px; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+    .install .get--yes { background: var(--slate); color: var(--chalk); }
+    .install .get--local, .install .get--hand { background: var(--ground-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+    .install .get--notyet, .install .get--soon { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-2); }
+    .install .get--no, .install .get--unclear { color: var(--ink-2); }
+    @media (prefers-color-scheme: dark) {
+      .install .get--yes { background: var(--chalk); color: var(--slate); }
+      .install .get--local, .install .get--hand { background: var(--ground-hi); box-shadow: none; }
+    }
+
+    .install .key { margin: 24px 0 0; display: grid; gap: 4px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+    .install .key h2 { margin: 0 0 8px; font-family: var(--sans); font-size: 14px; line-height: 20px; font-weight: 600; }
+    .install .key div { display: flex; gap: 8px; align-items: baseline; }
+    .install .key dt { flex: 0 0 auto; min-width: 88px; }
+    .install .key dd { margin: 0; }
+
+    .install .provider { margin-top: 64px; padding-top: 32px; }
+    .install .provider > h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 36px; letter-spacing: -0.01em; }
+    .install .provider > p { margin: 12px 0 0; font-size: 16px; line-height: 24px; max-width: 680px; color: var(--ink-2); }
+    .install .way { margin-top: 40px; scroll-margin-top: 24px; }
+    .install .way h3 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 28px; }
+    .install .way .gets { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 20px; }
+    .install .way .gets li { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); }
+    .install .way p, .install .way li { margin: 8px 0; font-size: 16px; line-height: 24px; }
+    .install .way ol { padding-left: 20px; margin: 16px 0; }
+    .install .way .code { margin: 16px 0; }
+    .install .who, .install .note, .install .checked { color: var(--ink-2); }
+    .install .checked { font-size: 14px; line-height: 20px; }
+    .install .links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+    .install p code, .install li code, .install dd code { font-size: 14px; padding: 1px 4px; border-radius: 2px; background: var(--ground-2); color: var(--ink); overflow-wrap: anywhere; }
   </style>
   <main id="main" class="wrap install">
     <div class="top">
@@ -39,25 +76,64 @@ const parts = (s: string) => s.split('`').map((x, i) => ({ code: i % 2 === 1, x 
         <Mark size={28} />
         <span class="brand-word" aria-hidden="true">yontu</span>
       </a>
-      <a href={base + t.other.href} hreflang={lang === 'tr' ? 'en' : 'tr'} lang={lang === 'tr' ? 'en' : 'tr'}>{t.other.label}</a>
+      <a class="btn-head" href={base + t.other.href} hreflang={other} lang={other}>{t.other.label}</a>
     </div>
 
     <h1 class="grad">{t.heading}</h1>
-    <div class="intro">{t.intro.map((p) => <p>{p}</p>)}</div>
+    <div class="intro">{t.intro.map((p) => <p>{parts(p).map((x) => x.code ? <code>{x.x}</code> : x.x)}</p>)}</div>
 
-    <nav class="toc groove" aria-labelledby="toc-h">
-      <h2 id="toc-h">{t.contents}</h2>
-      <ol>{t.routes.map((r) => <li><a href={`#${r.id}`}>{r.title}</a></li>)}</ol>
-    </nav>
+    <div class="matrix-wrap groove">
+      <table class="matrix">
+        <caption>{t.matrixCaption}</caption>
+        <thead>
+          <tr>{t.cols.map((c) => <th scope="col">{c}</th>)}</tr>
+        </thead>
+        {providers.map((p) => (
+          <tbody>
+            <tr class="group"><th scope="colgroup" colspan="4">{p[lang].title}</th></tr>
+            {p.routes.map((r) => (
+              <tr>
+                <th scope="row"><a href={`#${r.id}`}>{r[lang].title}</a></th>
+                {r.gets.map((g) => <td><span class={`get get--${g}`}>{t.status[g]}</span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <section class="key" aria-labelledby="legend-h">
+        <h2 id="legend-h">{t.legendTitle}</h2>
+        <dl>
+          {legendOrder.map((g) => (
+            <div>
+              <dt><span class={`get get--${g}`}>{t.status[g]}</span></dt>
+              <dd>{parts(t.legend[g]).map((x) => x.code ? <code>{x.x}</code> : x.x)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
 
-    {t.routes.map((r) => (
-      <section id={r.id} class="step-route groove" aria-labelledby={`${r.id}-h`}>
-        <h2 id={`${r.id}-h`}>{r.title}</h2>
-        <p class="who">{r.who}</p>
-        {r.steps && <ol>{r.steps.map((s) => <li>{parts(s).map((p) => p.code ? <code>{p.x}</code> : p.x)}</li>)}</ol>}
-        {r.code && <CodeBlock code={r.code} copy={t.copy} copied={t.copied} />}
-        {r.note && <p class="note">{parts(r.note).map((p) => p.code ? <code>{p.x}</code> : p.x)}</p>}
-        {r.link && <p><a href={r.link.href}>{r.link.label}</a></p>}
+    {providers.map((p) => (
+      <section id={p.id} class="provider groove" aria-labelledby={`${p.id}-h`}>
+        <h2 id={`${p.id}-h`}>{p[lang].title}</h2>
+        {p[lang].intro && <p>{p[lang].intro}</p>}
+        {p.routes.map((r) => {
+          const x = r[lang];
+          return (
+            <article id={r.id} class="way" aria-labelledby={`${r.id}-h`}>
+              <h3 id={`${r.id}-h`}>{x.title}</h3>
+              <ul class="gets" role="list">
+                {parts3(r.gets).map(({ g, part }) => <li>{part} <span class={`get get--${g}`}>{t.status[g]}</span></li>)}
+              </ul>
+              {x.who && <p class="who">{x.who}</p>}
+              {x.steps && <ol>{x.steps.map((s) => <li>{parts(s).map((y) => y.code ? <code>{y.x}</code> : y.x)}</li>)}</ol>}
+              {r.code && <CodeBlock code={r.code} copy={t.copy} copied={t.copied} />}
+              {x.note && <p class="note">{parts(x.note).map((y) => y.code ? <code>{y.x}</code> : y.x)}</p>}
+              {r.tested !== undefined && <p class="checked">{r.tested ? t.tested(r.tested) : t.untested}</p>}
+              {r.links && <p class="links">{r.links.map((l) => <a href={href(l.href)}>{l[lang]}</a>)}</p>}
+            </article>
+          );
+        })}
       </section>
     ))}
   </main>
