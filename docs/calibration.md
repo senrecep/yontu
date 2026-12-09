@@ -477,6 +477,51 @@ EAI-18 catches one "it isn't just X, it's Y" in `blog`, where EAI-08 needs two. 
 
 Three families fired (mistral 9, deepseek 6, gemini 3). The personal blog counter set gave 7 of 350. The one human finding is a real use of the pattern. With 68 human posts one finding is already 15 per 1,000, so the human rate is coarse; the rule is `hipotez` at `info` with `fp_risk` `medium`. Other candidates from the same check were not added. "landscape" is in 3 of 738 human texts and 5 of 1,399 counter texts, so it does not separate. "game-changer" is in no human text but only 3 counter texts, all in the personal blog set. "In conclusion,", "Great question!" and "let me know if you have any questions" are in no text on either side.
 
+### AI vocabulary and chatbot replies (2026-12-10)
+
+A tester of yontu English 0.7.0 named AI words and chatbot phrases the linter missed. Each candidate was counted with the linter on the whole English corpus: texts with at least one finding, of 738 human texts, 1,049 counter texts and the 350 personal blog counter texts. No part was held out, so these are development figures.
+
+Single words, texts with a match (human, counter, personal blog):
+
+| Words | Human | Counter | Personal blog |
+|---|---|---|---|
+| quietly | 0 | 35 | 18 |
+| matters | 4 | 32 | 5 |
+| clearer | 2 | 22 | 2 |
+| steady, steadily | 2 | 12 | 14 |
+| dependable | 0 | 2 | 0 |
+| landscape | 2 | 2 | 3 |
+| deep dive | 1 | 2 | 1 |
+| game-changer | 0 | 0 | 3 |
+| crucial | 7 | 12 | 1 |
+| robust | 9 | 12 | 0 |
+| seamless | 6 | 9 | 1 |
+| leverage | 6 | 5 | 0 |
+| enhance | 7 | 3 | 0 |
+| empower | 8 | 0 | 0 |
+| valuable | 14 | 11 | 0 |
+| challenge | 20 | 11 | 2 |
+| sentence-initial Additionally, | 10 | 7 | 0 |
+
+The other words of the old EAI-01 list, and unlock the potential, embark on a journey, cutting-edge, navigate the complexities, multifaceted, garner, bolster, enduring, boasts and emphasizing, are in at most 3 texts on either side. The 2023 to 2025 words are close to absent from 2026 model text; the words the Wikipedia page dates to mid-2026 and on are not.
+
+EAI-01 with each list and threshold (human, counter, personal blog):
+
+| List | min 2, 3 per 300 words | min 2, 1 per 300 | min 2 | min 3 | min 2 per paragraph |
+|---|---|---|---|---|---|
+| Old list | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| Old list, the clean tester and page words | 0, 0, 1 | 0, 0, 2 | 0, 0, 2 | 0, 0, 0 | 0, 0, 0 |
+| The same with quietly, steady, dependable, clearer, matters | 0, 0, 1 | 0, 12, 5 | 0, 12, 5 | 0, 1, 0 | 0, 2, 1 |
+| Old list, the clean words and crucial, robust, seamless, leverage, empower, enhance | 2, 0, 1 | 4, 4, 2 | 13, 4, 2 | 6, 0, 0 | 3, 1, 0 |
+
+The third list gave 12 counter texts, but its hits came from everyday words. In `blog`, the only register where it fires, steady is in 2 of 68 human posts and 10 of 350 counter posts, matters in 4 and 32, landscape in 1 and 2, deep dive in 1 and 2: no separation. A review also found that two of these words in a short human paragraph fire the rule, and that the plain plural underscores ("names use underscores") fired on 3 of 866 human files in /usr/share/doc.
+
+EAI-01 now uses the third list without steady, matters, landscape, deep dive and enduring (in no text on either side), and counts underscores only as a verb before the, its, their, our, how or that. At min 2 and 1 per 300 words it fires in 0 human texts, 8 counter texts from 4 families and 1 personal blog text; 0 of the 866 /usr/share/doc files. On the held-out part (human texts outside `gelistirme`, counter prompts with hash % 10 < 3) it fires in 0 of 208 human, 1 of 265 counter and 1 of 70 personal blog texts. Six of the 8 counter hits are clearer used twice. The rule stays `hakem` at `info` with `fp_risk` `medium`; two kept words, such as clearer and dependable, can still meet by chance in a short human text. Its `model_era` is now `2023+`.
+
+EAI-11 now also catches "In conclusion," at any sentence start, except after e.g. or i.e. It fires in 1 human text, a real "To sum up," that the paragraph form already caught, and in no counter text. "In summary," and "To sum up," at a sentence start were tried and left out: neither is in any counter text, and "In summary," starts a sentence mid-paragraph in a human file of /usr/share/doc (cryptsetup). One man-db file there has "In summary," at a paragraph start, which the rule already caught before this change.
+
+EAI-19 was widened to the chatbot reply family. No new phrase is in the corpus on either side, so the rule is still unmeasured, `hipotez` at `info`. Forms that matched human text were left out: "Of course," and "Sure," at a sentence start (6 human texts), "we're happy to help" (1, project docs) and "feel free to reach out" to a named person (1). By the same reasoning "Sure!" and "Absolutely!" as a reply and "I'm happy to help" are out too: people write them in mail and maintainer notes. A review wrote 10 new chatbot phrases for the rule; 1 fired. The rule covers the listed phrases, not the family.
+
 ## Turkish rules mined (2026-12-07)
 
 Measurement files: [`tr-20261207-0f22f8c-1.json`](calibration/tr-20261207-0f22f8c-1.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261207-0f22f8c-2.json`](calibration/tr-20261207-0f22f8c-2.json) for the second-round corpus. Both were taken at commit 0f22f8c, so they carry a suffix instead of differing by commit. The counter corpus is the one in [Counter corpus](#counter-corpus), with the regenerated `blog` answers.
