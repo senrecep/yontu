@@ -15,6 +15,7 @@ All facts below were checked on 2026-12-09, from the official page named in each
 | Homepage | https://senrecep.github.io/yontu/ (English package: https://senrecep.github.io/yontu/english/) |
 | Support URL | https://github.com/senrecep/yontu/issues |
 | Privacy URL | https://senrecep.github.io/yontu/privacy/ |
+| Terms of service URL | https://senrecep.github.io/yontu/terms/ |
 | License | MIT |
 | Author or publisher | senrecep |
 | Icon | `plugins/<name>/.claude-plugin/icon.png`, 1024 x 1024 PNG |

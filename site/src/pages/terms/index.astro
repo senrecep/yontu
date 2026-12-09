@@ -1,0 +1,70 @@
+---
+// Terms of use for the yontu and yontu-english software and the hosted MCP server, linked
+// as the termsOfServiceURL in directory submissions. English first, then Turkish.
+import Base from '../../layouts/Base.astro';
+import Mark from '../../components/Mark.astro';
+
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/senrecep/yontu';
+---
+<Base lang="en" title="Terms · yontu" description="Terms of use for the yontu and yontu-english software and the free hosted MCP server." canonicalPath="terms/" alternates={false}>
+  <style is:inline>
+    .policy { max-width: 680px; padding-block: 48px 64px; }
+    .policy h1 { font-size: 32px; line-height: 40px; margin: 24px 0 8px; }
+    .policy h2 { font-size: 20px; line-height: 28px; margin: 32px 0 8px; }
+    .policy p, .policy li { margin: 8px 0; }
+    .policy ul { padding-left: 20px; }
+    .policy .date { color: var(--ink-2, inherit); }
+  </style>
+  <main id="main" class="wrap policy">
+    <a class="brand" href={base} aria-label="yontu home">
+      <Mark size={28} />
+      <span class="brand-word" aria-hidden="true">yontu</span>
+    </a>
+
+    <h1>Terms</h1>
+    <p class="date">Last updated: 9 December 2026</p>
+    <p>These terms cover the yontu and yontu-english software and the hosted MCP server.</p>
+
+    <h2>The software</h2>
+    <p>The software is open source under the <a href={`${repo}/blob/main/LICENSE`}>MIT license</a>. It is provided as is, without warranty of any kind. The license text sets out your rights and its limits.</p>
+
+    <h2>The hosted MCP server</h2>
+    <p>The server at <code>https://yontu.senrecep.com/mcp</code> (Turkish) and <code>https://yontu.senrecep.com/en/mcp</code> (English) is a free service run on a best-effort basis. There is no uptime guarantee. It may change, be rate limited or shut down at any time, with or without notice.</p>
+    <ul>
+      <li>Each text argument may be at most 50,000 characters, and a run of more than 1,000 characters with no whitespace is refused.</li>
+      <li>Only a few requests run at once. When all slots are busy, the server answers <code>503</code>; try again a moment later.</li>
+    </ul>
+
+    <h2>Fair use</h2>
+    <ul>
+      <li>Do not abuse the server or try to disrupt it.</li>
+      <li>Do not run automated load tests or benchmarks against it. Run the local server (<code>yontu mcp</code>, <code>yontu-english mcp</code>) for that.</li>
+      <li>Do not send text that you have no right to send.</li>
+    </ul>
+
+    <h2>Findings</h2>
+    <p>The findings are suggestions. They can be wrong or miss problems. You decide what to change, and you remain responsible for your text.</p>
+
+    <h2>Privacy</h2>
+    <p>What the software and the server keep is described on the <a href={`${base}privacy/`}>privacy page</a>.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or problems: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+
+    <div lang="tr">
+      <h1>Kullanım koşulları</h1>
+      <p>Bu koşullar yontu ve yontu-english yazılımlarını ve barındırılan MCP sunucusunu kapsar.</p>
+      <p>Yazılım <a href={`${repo}/blob/main/LICENSE`}>MIT lisansıyla</a> açık kaynaktır ve olduğu gibi, hiçbir güvence verilmeden sunulur.</p>
+      <h2>Barındırılan MCP sunucusu</h2>
+      <p><code>https://yontu.senrecep.com/mcp</code> (Türkçe) ve <code>https://yontu.senrecep.com/en/mcp</code> (İngilizce) adreslerindeki sunucu ücretsizdir ve elden geldiğince çalıştırılır. Kesintisiz çalışacağı güvencesi yoktur. Haber verilerek ya da verilmeden değişebilir, sınırlanabilir ya da kapatılabilir.</p>
+      <ul>
+        <li>Her metin bağımsız değişkeni en çok 50.000 karakter olabilir. Boşluksuz 1.000 karakteri aşan bir dizi kabul edilmez.</li>
+        <li>Aynı anda yalnız birkaç istek çalışır. Boş yer yoksa sunucu <code>503</code> döner; biraz sonra yeniden deneyin.</li>
+      </ul>
+      <p>Sunucuyu kötüye kullanmayın, otomatik yük testi çalıştırmayın, göndermeye hakkınız olmayan metni göndermeyin. Yük testi için yerel sunucuyu (<code>yontu mcp</code>, <code>yontu-english mcp</code>) kullanın.</p>
+      <p>Bulgular öneridir; yanlış olabilir ya da bir sorunu atlayabilir. Neyin değişeceğine siz karar verirsiniz, metninizin sorumluluğu sizdedir.</p>
+      <p>Neyin saklandığı <a href={`${base}privacy/`}>gizlilik sayfasında</a> anlatılır. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+    </div>
+  </main>
+</Base>

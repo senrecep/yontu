@@ -224,6 +224,7 @@ export const providers: Provider[] = [
           { href: 'https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp', en: 'Owner: add yontu for the organization', tr: 'Owner: yontu\'yu organizasyona ekle' },
           { href: 'https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp', en: 'Owner: add yontu-english for the organization', tr: 'Owner: yontu-english\'i organizasyona ekle' },
           { href: 'privacy/', en: 'Privacy of the hosted server', tr: 'Barındırılan sunucunun gizliliği' },
+          { href: 'terms/', en: 'Terms of the hosted server', tr: 'Barındırılan sunucunun kullanım koşulları' },
         ],
         en: {
           title: 'Remote connector',
