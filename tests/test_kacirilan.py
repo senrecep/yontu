@@ -31,6 +31,13 @@ class TestKacirilan(unittest.TestCase):
         for t in ("Kitap sende dursun, gel.", "Sende gül var mı?", "Sende git kurulu mu?", "Sende bak mı var?"):
             self.assertEqual(hits(t, "DA-01"), [], t)
 
+    def test_a1c_single_and_yield(self):
+        self.assertTrue(hits("Yedek almak hayati önem taşır.", "AI-A1C"))
+        # once AI-A1 counts the repeat, the single-use rule steps back
+        text = "Yedek almak hayati önem taşır. Test de kritik bir rol oynar."
+        self.assertTrue(hits(text, "AI-A1"))
+        self.assertEqual(hits(text, "AI-A1C"), [])
+
     def test_yz10_spoken_future(self):
         # YZ-10 keeps the a/e stems the Kılavuz names; ST-41 takes the rest at info
         text = "Seni beklicem. Onu çok sevicek. Yarın gelicem. Sıcak bir gün, çabucak geçti."

@@ -14,6 +14,8 @@ yüksektir.
 A1 Önem şişirme. `kilit rol`, `kritik öneme sahip`, `hayati önem taşır`,
 `vazgeçilmez bir hâle gelmiştir`, `çığır açan`, `devrim niteliğinde`. Önemi gösteren bilgi
 varsa onu bırak, şişirmeyi sil. Bilgi yoksa düz "önemli" yeter.
+İstisna: `kritik/hayati önem taşır`, `kritik öneme sahip` ve `kritik bir rol oynar` tek
+geçişte de bilgi notu alır (A1C, A1B). A1C kalıbı ölçümde insan metninde seyrek, YZ metninde sık çıktı.
 
 A2 Hafif fiil. `gerçekleştirmek`, `sağlamak`, `yapmak`, `bulunmak`, `etmek` ile kurulan
 adlaştırma. "Kurulum işlemini gerçekleştirmek" yerine "kurmak". Ayrıntı `yogunlastirma.md`.
