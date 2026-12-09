@@ -283,7 +283,7 @@ def build_parser():
     lp.add_argument("--genre", help="genre id or alias, e.g. howto, pr, email (default: from the register)")
     lp.add_argument("--layer", action="append", help="ai, style, density (comma-separated for more)")
     lp.add_argument("--min-level", choices=LEVELS, default="info")
-    lp.add_argument("--enable", action="append", help="turn on an off-by-default rule (id or tag)")
+    lp.add_argument("--enable", action="append", help="turn on an off-by-default rule (id or tag; all turns on every one)")
     lp.add_argument("--config", help="path of " + engine.CONFIG_NAME)
     lp.add_argument("--fix", action="store_true",
                     help="print the text with the safe density fixes applied (see SKILL.md)")

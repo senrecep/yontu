@@ -118,7 +118,7 @@ def check_config(cfg):
     enable = cfg.get("enable") or []
     if not isinstance(enable, list) or not all(isinstance(x, str) for x in enable):
         raise ValueError('"enable" in the config must be a list of strings')
-    bad = [x for x in enable if x not in ids and x not in tags]
+    bad = [x for x in enable if x not in ids and x not in tags and x != "all"]
     table = cfg.get("rules") or {}
     if not isinstance(table, dict):
         raise ValueError('"rules" in the config must be an object')
@@ -151,7 +151,7 @@ def resolve_level(rule, reg, config, genre=None):
     reg None means no register data: only the rule and the config count."""
     config = config or {}
     enabled = set(config.get("enable") or [])
-    on = rule.default_on or rule.id in enabled or bool(enabled & set(rule.get("tags") or []))
+    on = rule.default_on or "all" in enabled or rule.id in enabled or bool(enabled & set(rule.get("tags") or []))
     level = LEVELS.get(rule.level, 1) if on else 0
     allowed = rule.get("registers")
     if allowed and reg not in allowed:
