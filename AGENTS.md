@@ -8,7 +8,7 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 |---|---|
 | `skills/yontu/SKILL.md` | The skill: checklist, hard rules, output format |
 | `skills/yontu/references/` | Reference files read on demand; `turler/` holds one guide per genre (tür) |
-| `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
+| `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `mcp_http.py` (`yontu mcp --http`), `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
 | `english/yontu-english/` | The English package `yontu-english` (the source of the `yontu-english` plugin): `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `plugin/` (the hand-written files of the `yontu-english` plugin: `.claude-plugin/plugin.json`, the Agent Plugins `plugin.json` and `mcp.json`, hooks, the Codex copy of the hooks in `com.openai/hooks/`, the Copilot copy of the post-edit hook and the commands in `com.github.copilot/`, `.mcp.json`, the slash commands, its README), `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`; `genres.md` and one guide per genre in `genres/`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |

@@ -1,0 +1,260 @@
+"""MCP over Streamable HTTP: stateless, JSON responses only, stdlib only.
+
+    yontu mcp --http [--host 127.0.0.1] [--port 8080]
+
+POST on an MCP path answers with application/json (no SSE stream). Notifications and client
+responses get 202 with no body. GET, DELETE and the other methods on an MCP path get 405;
+GET /healthz gets 200; every other path, /.well-known/* included, gets 404. The server never
+answers 401: a 401 or an OAuth metadata document makes claude.ai start a sign-in flow.
+
+Each POST gets a fresh Server, so one client's initialize never decides another client's
+output. The protocol version comes from the MCP-Protocol-Version header (2025-03-26 when it is
+absent), except on initialize, which negotiates as on stdio. A version outside PROTOCOLS
+gets 400. JSON-RPC batches get 400 (removed from the spec in 2025-06-18).
+
+Limits: Content-Length is required (411) and capped at MAX_BODY (413); each string argument
+is capped at MAX_TEXT characters, and at MAX_RUN characters without whitespace; at most YONTU_HTTP_SLOTS requests (default 4) run at once
+and the rest get 503. deep mode is off. The log holds the method, the tool name, the status
+and the time taken; never text, arguments, headers or client addresses. A dropped connection
+logs only the exception type. An object with no id that is not a well-formed notification
+gets 400.
+
+Origin: claude.ai's backend Origin is not documented, so the check is off by default and only
+counts requests that carry an Origin. YONTU_HTTP_ORIGINS (comma-separated) turns on the check:
+then an Origin outside the list gets 403.
+"""
+import json
+import os
+import signal
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+from . import mcp
+
+MAX_BODY = 256 * 1024
+MAX_TEXT = 50000
+# shortcut: many lint regexes (rule patterns, apostrophe suffixes, sen_siz) take time that grows
+# with the square of the longest unbroken string (one 50,000-character word: about 160 s, holding
+# the GIL), so the transport refuses long runs; raise this once those regexes are linear.
+MAX_RUN = 1000
+SLOT_WAIT = 0.5  # seconds a request waits for a free slot before 503
+DEFAULT_PROTOCOL = "2025-03-26"  # the spec's value when MCP-Protocol-Version is absent
+HEALTH = "/healthz"
+_METHODS = ("initialize", "ping", "tools/list", "tools/call", "prompts/list", "prompts/get")
+
+
+def yontu_server():
+    """yontu's Server for HTTP. A connector user cannot set YONTU_MCP_TOOLS, so all nine tools
+    are listed unless it is set to something other than full. lint_text loses its deep
+    argument: zeyrek is slow and not part of the hosted service."""
+    full = os.environ.get("YONTU_MCP_TOOLS", "full").strip().lower() == "full"
+
+    def tools(mode=None):
+        out = mcp.tools(mode or ("full" if full else None))
+        for t in out:
+            if t["name"] == "lint_text":
+                t["inputSchema"]["properties"].pop("deep", None)
+        return out
+    return mcp.Server(tools=tools)
+
+
+def _guard(msg):
+    """Error text for a tools/call or prompts/get the hosted server refuses, else None."""
+    params = msg.get("params")
+    args = params.get("arguments") if isinstance(params, dict) else None
+    if not isinstance(args, dict):
+        return None
+    if msg.get("method") == "tools/call" and "deep" in args:
+        return ("deep is not available on the HTTP server. Install yontu[deep] and run "
+                "'yontu lint --deep' locally.")
+    for key, value in sorted(args.items()):
+        if isinstance(value, str) and len(value) > MAX_TEXT:
+            return ("argument %s has %d characters; the HTTP server takes at most %d. Split the "
+                    "text into parts, or run yontu locally (pip install yontu) for longer texts."
+                    % (key, len(value), MAX_TEXT))
+        if isinstance(value, str) and max(map(len, value.split()), default=0) > MAX_RUN:
+            return ("argument %s has a string of more than %d characters with no space (a data "
+                    "blob or minified code?). Remove it, or run yontu locally." % (key, MAX_RUN))
+    return None
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    server_version = "yontu"
+    sys_version = ""
+    timeout = 15  # socket read timeout against slow clients
+
+    def log_message(self, *args):  # the default logs the client address and path
+        pass
+
+    def _send(self, code, body=None, headers=()):
+        data = b"" if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        for k, v in headers:
+            self.send_header(k, v)
+        if self.close_connection:  # tell a pooling proxy not to reuse this socket
+            self.send_header("Connection", "close")
+        if data:
+            self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if data and self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _path(self):
+        return urlsplit(self.path).path
+
+    def _not_post(self):
+        if self.headers.get("Content-Length", "0") != "0" or self.headers.get("Transfer-Encoding"):
+            self.close_connection = True  # the body is not read: it must not become the next request
+        path = self._path()
+        if path == HEALTH and self.command in ("GET", "HEAD"):
+            return self._send(200, {"status": "ok"})
+        if path in self.server.routes or path == HEALTH:
+            return self._send(405, headers=[("Allow", "GET" if path == HEALTH else "POST")])
+        return self._send(404)
+
+    do_GET = do_HEAD = do_DELETE = do_PUT = do_PATCH = do_OPTIONS = _not_post
+
+    def do_POST(self):
+        t0 = time.monotonic()
+        method, tool, status = "-", "-", self._post()
+        if isinstance(status, tuple):
+            status, method, tool = status
+        if status != 404:
+            sys.stderr.write("%s %s %d %dms\n" % (method, tool, status,
+                                                  (time.monotonic() - t0) * 1000))
+            sys.stderr.flush()
+
+    def _post(self):
+        """Answer one POST. Returns the status, or (status, method, tool) once known."""
+        keep = self.close_connection
+        self.close_connection = True  # until the body is read, an unread body ends the connection
+        factory = self.server.routes.get(self._path())
+        if factory is None:
+            code = 405 if self._path() == HEALTH else 404
+            self._send(code, headers=[("Allow", "GET")] if code == 405 else ())
+            return 404  # not logged
+        origin = self.headers.get("Origin")
+        if origin is not None:
+            allowed = self.server.origins
+            if allowed is not None and origin not in allowed:
+                self._send(403, mcp._error(None, -32600, "origin not allowed"))
+                return 403
+            if allowed is None:
+                self.server.count_origin()
+        if self.headers.get("Transfer-Encoding"):
+            self._send(411)
+            return 411
+        try:
+            n = int(self.headers.get("Content-Length", ""))
+        except ValueError:
+            self._send(411)
+            return 411
+        if n < 0:
+            self._send(400, mcp._error(None, -32700, "parse error"))
+            return 400
+        if n > MAX_BODY:
+            self._send(413, mcp._error(None, -32600, "request body over %d bytes" % MAX_BODY))
+            return 413
+        try:
+            raw = self.rfile.read(n)
+            self.close_connection = keep
+            msg = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            self._send(400, mcp._error(None, -32700, "parse error"))
+            return 400
+        if isinstance(msg, list):
+            self._send(400, mcp._error(None, -32600, "batch requests are not supported"))
+            return 400
+        if not isinstance(msg, dict):
+            self._send(400, mcp._error(None, -32600, "invalid request"))
+            return 400
+        if "id" not in msg and not (msg.get("jsonrpc") == "2.0" and isinstance(msg.get("method"), str)):
+            self._send(400, mcp._error(None, -32600, "invalid request"))
+            return 400
+        method = msg.get("method") if msg.get("method") in _METHODS else "other"
+        params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
+        tool = params.get("name") if method == "tools/call" else "-"
+        if method == "tools/call" and not (isinstance(tool, str) and tool in mcp.HANDLERS):
+            tool = "other"  # client-controlled: only a known tool name reaches the log
+        version = self.headers.get("MCP-Protocol-Version")
+        if method != "initialize":
+            version = version or DEFAULT_PROTOCOL
+            if version not in mcp.PROTOCOLS:
+                self._send(400, mcp._error(None, -32600, "unsupported MCP-Protocol-Version"))
+                return 400, method, tool
+        refused = _guard(msg) if "id" in msg else None
+        if refused and method == "tools/call":
+            self._send(200, {"jsonrpc": "2.0", "id": msg.get("id"), "result": {
+                "content": [{"type": "text", "text": refused}], "isError": True}})
+            return 200, method, tool
+        if refused:
+            self._send(200, mcp._error(msg.get("id"), -32602, refused))
+            return 200, method, tool
+        if not self.server.slots.acquire(timeout=SLOT_WAIT):
+            self._send(503, headers=[("Retry-After", "1")])
+            return 503, method, tool
+        try:
+            srv = factory()
+            srv.quiet = True
+            if method != "initialize":
+                srv.protocol = version
+            resp = srv.handle(msg)
+        finally:
+            self.server.slots.release()
+        if resp is None:
+            self._send(202)
+            return 202, method, tool
+        self._send(200, resp)
+        return 200, method, tool
+
+
+class HTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        """The default prints the client address and a traceback; log the exception type only."""
+        sys.stderr.write("connection error: %s\n" % sys.exc_info()[0].__name__)
+        sys.stderr.flush()
+
+    def count_origin(self):
+        with self._lock:
+            self.origin_count += 1
+            n = self.origin_count
+        if n == 1 or n % 100 == 0:
+            sys.stderr.write("requests with an Origin header (not checked): %d\n" % n)
+
+
+def make_server(routes, host="127.0.0.1", port=8080, slots=None, origins=None):
+    """A bound server, not yet serving. routes maps a path such as /mcp to a function that
+    returns a new mcp.Server. slots and origins default to YONTU_HTTP_SLOTS (4) and
+    YONTU_HTTP_ORIGINS (unset: no Origin check)."""
+    srv = HTTPServer((host, port), Handler)
+    srv.routes = dict(routes)
+    srv.slots = threading.BoundedSemaphore(slots or int(os.environ.get("YONTU_HTTP_SLOTS") or 4))
+    if origins is None:
+        origins = [o.strip() for o in os.environ.get("YONTU_HTTP_ORIGINS", "").split(",") if o.strip()]
+    srv.origins = frozenset(origins) or None
+    srv.origin_count = 0
+    srv._lock = threading.Lock()
+    return srv
+
+
+def serve_http(routes, host="127.0.0.1", port=8080):
+    """Serve routes ({path: server factory}) until SIGTERM or Ctrl-C."""
+    srv = make_server(routes, host, port)
+    signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))  # PID 1 in a container ignores it otherwise
+    sys.stderr.write("MCP over HTTP on http://%s:%d %s\n" % (host, srv.server_address[1],
+                                                           " ".join(sorted(srv.routes))))
+    sys.stderr.flush()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+    return 0
