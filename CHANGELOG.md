@@ -6,6 +6,20 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.18.0](https://github.com/senrecep/yontu/compare/v0.17.0...v0.18.0) (2026-12-09)
+
+
+### Added
+
+* **tdk:** KS-12 zamire ve cins ada gelen ekte kesme ([15ae6f5](https://github.com/senrecep/yontu/commit/15ae6f53cc1d1fce42bcdf7be70c935fac87ce8f))
+* **yogunluk:** YS-A95 ve YS-A96 genişler, varsayılan açık ([a2343af](https://github.com/senrecep/yontu/commit/a2343af9e770a54f82103032a4354f3411f42f1f))
+
+
+### Fixed
+
+* **mcp:** enable içinde "all" her kapalı kuralı açar ([0461a6d](https://github.com/senrecep/yontu/commit/0461a6d4c67a930e812f3d766109b203ebf5ecea))
+* **sadakat:** yazım düzeltmesi yeni bağ ya da olumsuzluk sayılmaz ([82da292](https://github.com/senrecep/yontu/commit/82da292f4d69f57634c7c69fce953f97a93dd33f))
+
 ## [0.17.0](https://github.com/senrecep/yontu/compare/v0.16.1...v0.17.0) (2026-12-09)
 
 
