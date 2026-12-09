@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.6.1...yontu-english-v0.7.0) (2026-12-09)
+
+
+### Added
+
+* **english:** EAI-18 flags a single "isn't just X, it's Y" in blog posts ([572420d](https://github.com/senrecep/yontu/commit/572420dbd7ea91a0427c02837d814d2615fc6a35))
+* **english:** EAI-19 marks a chatbot sign-off or praise for the question ([952aa07](https://github.com/senrecep/yontu/commit/952aa07dccdcfebcd873392cc34da848d96b641b))
+
+
+### Fixed
+
+* **english:** docs and commit guides no longer promise EAI-09 catches "let me know" ([636329c](https://github.com/senrecep/yontu/commit/636329cdab3e3120d54b360982b3fb8a249a5339))
+
 ## [0.6.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.6.0...yontu-english-v0.6.1) (2026-12-09)
 
 
