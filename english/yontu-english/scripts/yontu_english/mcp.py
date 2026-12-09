@@ -90,8 +90,8 @@ def all_tools():
               ["text"]),
         _tool("compare_texts", "Fidelity gate",
               "Compare an original and a rewrite. error: a number, date, URL, code or name "
-              "appears that the original lacks. warning: removed item, changed negation or "
-              "modality. Revert edits that cause errors.",
+              "appears that the original lacks, or the number of negations changed. warning: "
+              "removed item or changed modality. Revert edits that cause errors.",
               {"old": _s("Original text."), "new": _s("Rewritten text.")}, ["old", "new"]),
         _tool("text_stats", "Text statistics",
               "Sentence length and wordy-phrase density of the English sentences, with the band "
