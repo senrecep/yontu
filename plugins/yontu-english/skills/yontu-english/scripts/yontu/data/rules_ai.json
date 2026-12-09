@@ -434,10 +434,11 @@
    "family": "ai-B",
    "kind": "count",
    "min": 2,
-   "pattern": "%Bbu(?:\\s+da)?\\s+[^.!?\\n]{0,30}?anlamına\\s+gel",
+   "pattern": "%Bbu(?:\\s+da)?,?\\s+[^.!?\\n]{0,60}?anlamına\\s+gel",
    "examples": {
     "pos": [
-     "Bu daha az hata anlamına gelir. Bu da daha hızlı teslim anlamına geliyor."
+     "Bu daha az hata anlamına gelir. Bu da daha hızlı teslim anlamına geliyor.",
+     "Bu, eğitimin geleceğinin yeniden şekilleneceği anlamına gelir. Bu, öğretmenlerin yeni araçlara alışması gerektiği anlamına gelir."
     ],
     "neg": [
      "Bu daha az hata anlamına gelir."
