@@ -286,6 +286,20 @@ class InProcess(unittest.TestCase):
         err = ask({"name": "tighten"})["error"]
         self.assertEqual((err["code"], err["message"]), (-32602, "missing argument: text"))
 
+    def test_enable_all(self):
+        text = "Bu konu önem arz etmektedir."
+        ids = lambda en: set(f["id"] for f in mcp.t_lint({"text": text, "enable": en})["findings"])
+        self.assertNotIn("YS-A89", ids([]))
+        self.assertIn("YS-A89", ids(["all"]))
+        self.assertIn("YS-A89", ids(["concision-extra"]))
+        # tür-only rules stay off outside their tür
+        opening = "Günümüzde teknoloji hızla gelişmektedir. Bu çalışma veriyi inceler."
+        st17 = lambda tur: "ST-17" in [f["id"] for f in mcp.t_lint({"text": opening, "enable": ["all"], "tur": tur})["findings"]]
+        self.assertFalse(st17(None))
+        self.assertTrue(st17("akademik-ozet"))
+        with self.assertRaises(ValueError):
+            mcp.t_lint({"text": text, "enable": ["hepsi"]})
+
     def test_internal_error(self):
         s = mcp.Server()
         with mock.patch.object(s, "dispatch", side_effect=RuntimeError("x")), \

@@ -175,7 +175,7 @@ def check_config(cfg):
     enable = cfg.get("enable") or []
     if not isinstance(enable, list) or not all(isinstance(x, str) for x in enable):
         raise ValueError("ayar dosyasında \"enable\" bir metin listesi olmalı")
-    bad = [x for x in enable if x not in ids and x not in tags]
+    bad = [x for x in enable if x not in ids and x not in tags and x != "all"]
     table = cfg.get("rules") or {}
     if not isinstance(table, dict):
         raise ValueError("ayar dosyasında \"rules\" bir nesne olmalı")
@@ -236,7 +236,7 @@ def _enabled(rule, config):
     if not keys:
         return False
     tags = set(rule.get("tags") or [])
-    return rule.id in keys or bool(tags & keys)
+    return "all" in keys or rule.id in keys or bool(tags & keys)
 
 
 def resolve_level(rule, reg, tur, config):
