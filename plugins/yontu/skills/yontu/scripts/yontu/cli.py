@@ -292,6 +292,9 @@ def cmd_profiles(args):
 
 
 def cmd_mcp(args):
+    if args.http:
+        from . import mcp_http
+        return mcp_http.serve_http({"/mcp": mcp_http.yontu_server}, args.host, args.port)
     from . import mcp
     return mcp.serve()
 
@@ -355,7 +358,10 @@ def build_parser():
     pp.add_argument("--format", choices=("text", "json"), default="text")
     pp.set_defaults(func=cmd_profiles)
 
-    mp = sub.add_parser("mcp", help="MCP sunucusu (stdio)")
+    mp = sub.add_parser("mcp", help="MCP sunucusu (stdio; --http ile Streamable HTTP)")
+    mp.add_argument("--http", action="store_true", help="stdio yerine HTTP üzerinden, /mcp yolunda")
+    mp.add_argument("--host", default="127.0.0.1", help="--http adresi (varsayılan 127.0.0.1)")
+    mp.add_argument("--port", type=int, default=8080, help="--http portu (varsayılan 8080)")
     mp.set_defaults(func=cmd_mcp)
 
     hp = sub.add_parser("hook", help="ajan kancası: standart girdiden JSON okur")

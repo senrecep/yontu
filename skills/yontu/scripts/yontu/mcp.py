@@ -445,6 +445,8 @@ class Server(object):
     whose ValueError becomes -32602 (None: this module's prompt_text when prompts is None too,
     else none, so a server with its own prompts and no prompt_text answers -32602)."""
 
+    quiet = False  # True: an unexpected exception logs its type only (its repr may hold user text)
+
     def __init__(self, handlers=None, tools=None, prompts=None, info=None, prompt_text=None):
         self.protocol = PROTOCOLS[0]
         self._handlers, self._tools, self._prompts, self._info = handlers, tools, prompts, info
@@ -555,7 +557,8 @@ class Server(object):
         except RpcError as exc:
             return _error(mid, exc.code, exc.message)
         except Exception as exc:
-            sys.stderr.write("%s mcp: %s failed: %r\n" % (self._get()[3]["name"], method, exc))
+            sys.stderr.write("%s mcp: %s failed: %s\n" % (self._get()[3]["name"], method,
+                             type(exc).__name__ if self.quiet else repr(exc)))
             return _error(mid, -32603, "internal error")
 
 

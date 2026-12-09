@@ -594,6 +594,8 @@ class AgYok(unittest.TestCase):
 
     def test_runtime_imports_no_network(self):
         banned = ("urllib", "http", "socket")
+        # yontu mcp --http listens for requests; it opens no outgoing connection
+        allowed = {"mcp_http.py": ("http.server", "urllib.parse")}
         for path in glob.glob(os.path.join(PKG, "*.py")):
             with io.open(path, encoding="utf-8") as fh:
                 tree = ast.parse(fh.read())
@@ -605,6 +607,8 @@ class AgYok(unittest.TestCase):
                 else:
                     continue
                 for name in names:
+                    if name in allowed.get(os.path.basename(path), ()):
+                        continue
                     self.assertNotIn(name.split(".")[0], banned,
                                      "%s imports %s" % (os.path.basename(path), name))
 
