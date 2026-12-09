@@ -1,0 +1,44 @@
+{
+  "description": "yontu-english: English text checks. Chatbot residue only by default.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/yontu-english/scripts/yontu_english",
+              "hook",
+              "--format",
+              "claude",
+              "--event",
+              "post-edit"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/skills/yontu-english/scripts/yontu_english",
+              "hook",
+              "--format",
+              "claude",
+              "--event",
+              "stop"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

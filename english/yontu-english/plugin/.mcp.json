@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "yontu-english": {
+      "command": "python3",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/skills/yontu-english/scripts/yontu_english",
+        "mcp"
+      ]
+    }
+  }
+}

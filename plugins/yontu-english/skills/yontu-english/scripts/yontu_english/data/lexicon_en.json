@@ -1,0 +1,132 @@
+{
+ "description": "English density rules: wordy phrases with a shorter equivalent. Always info. Only the phrases in a rule's fixes table are fixed, and only by --fix or fix_text; \"in order to\" only where it opens a clause (fix_clause_start).",
+ "rules": [
+  {
+   "id": "EDN-01",
+   "layer": "density",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "low",
+   "pattern": "%B(?:in order to|at this point in time|in the event that|for the purpose of)%E",
+   "message": "Wordy phrase: a shorter one says the same",
+   "suggestion": "to / now / if / for",
+   "fixes": {"in order to": "to", "at this point in time": "at this point", "for the purpose of": "for"},
+   "fix_clause_start": ["in order to"],
+   "source": "digital.gov plain language guide, Style, \"Check your prepositions\", https://digital.gov/guides/plain-language/writing/style (read 2026-12-05) (in order to, at this point in time); GOV.UK style guide A to Z, \"Words to avoid\", https://www.gov.uk/guidance/style-guide/a-to-z (read 2026-12-05) (in order to); Plain English Campaign, \"The A to Z of alternative words\" (2024), https://www.plainenglish.co.uk/free-guides (read 2026-12-05) (in the event of/that, for the purpose of)",
+   "examples": {
+    "pos": [
+     "We cache the result in order to save time.",
+     "In the event that the build fails, retry once."
+    ],
+    "neg": [
+     "We cache the result to save time.",
+     "The order to ship came late."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EDN-02",
+   "layer": "density",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "low",
+   "pattern": "%Bdue to the fact that%E",
+   "message": "\"due to the fact that\" can be \"because\"",
+   "suggestion": "because",
+   "fixes": {"due to the fact that": "because"},
+   "source": "Wikipedia: Writing better articles, https://en.wikipedia.org/w/index.php?title=Wikipedia:Writing_better_articles&oldid=1389444110 (read 2026-12-05); Plain English Campaign, \"The A to Z of alternative words\" (2024), https://www.plainenglish.co.uk/free-guides (read 2026-12-05) (due to the fact of)",
+   "examples": {
+    "pos": [
+     "The job failed due to the fact that the disk was full."
+    ],
+    "neg": [
+     "The job failed because the disk was full.",
+     "The delay was due to a full disk."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EDN-03",
+   "layer": "density",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "pattern": "%Ba (?:wide range|variety) of%E",
+   "message": "\"a wide range of\" and \"a variety of\" often add nothing",
+   "suggestion": "many, or name the items",
+   "source": "no style guide checked on 2026-12-05 lists this phrase; project hypothesis",
+   "examples": {
+    "pos": [
+     "The tool supports a wide range of formats.",
+     "We tested a variety of inputs."
+    ],
+    "neg": [
+     "The tool supports CSV, JSON and YAML.",
+     "The range of the sensor is ten metres."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EDN-04",
+   "layer": "density",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "pattern": "%B(?:with regards? to|in terms of)%E",
+   "message": "\"with regard to\" and \"in terms of\" can usually be \"about\" or cut",
+   "suggestion": "about / for",
+   "source": "Plain English Campaign, \"The A to Z of alternative words\" (2024), https://www.plainenglish.co.uk/free-guides (read 2026-12-05) (with regard to); \"in terms of\": no style guide checked on 2026-12-05 lists this phrase; project hypothesis",
+   "examples": {
+    "pos": [
+     "With regard to the budget, we are on track.",
+     "The app is fast in terms of startup time."
+    ],
+    "neg": [
+     "The budget is on track.",
+     "We regard the budget as final."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  },
+  {
+   "id": "EDN-05",
+   "layer": "density",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": null,
+   "fp_risk": "medium",
+   "pattern": "%B(?:is|are|was|were) able to%E|%Bha(?:s|ve|d) the ability to%E",
+   "message": "\"is able to\" and \"has the ability to\" can be \"can\"",
+   "suggestion": "can / could",
+   "source": "digital.gov plain language guide, Style, \"Check your prepositions\", https://digital.gov/guides/plain-language/writing/style (read 2026-12-05) (is able to); \"has the ability to\": no style guide checked on 2026-12-05 lists this phrase; project hypothesis",
+   "examples": {
+    "pos": [
+     "The server is able to restart itself.",
+     "The tool has the ability to read stdin."
+    ],
+    "neg": [
+     "The server can restart itself.",
+     "Ability to read stdin is planned."
+    ]
+   },
+   "first_seen": "2026-12-04",
+   "last_verified": "2026-12-05"
+  }
+ ]
+}

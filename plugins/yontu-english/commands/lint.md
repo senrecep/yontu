@@ -8,7 +8,7 @@ Lint the English text named below with yontu-english and report the findings.
 
 Input: $ARGUMENTS
 
-Run `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english" lint <file> [--genre ID] [--layer ai,style,density]`,
+Run `python3 "${CLAUDE_PLUGIN_ROOT}/skills/yontu-english/scripts/yontu_english" lint <file> [--genre ID] [--layer ai,style,density]`,
 or call the yontu-english MCP tool `lint_text` with the file's text.
 
 Report:
