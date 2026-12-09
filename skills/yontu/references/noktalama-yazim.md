@@ -99,6 +99,8 @@ Konmaz:
 - Bağlaç olan "de" sözcüğüne: "Ayşe de geldi" (`Ayşe'de geldi` değil).
 - Cins isme gelen ek fiile: linterdir, arayüzdür (`linter'dır` değil). Yabancı cins isim de
   Türkçe ek alır ve ünlü uyumuna uyar.
+- Zamire ve cins ada, cümle başında büyük harfle yazılsa da: herkese, bugünün, yarına
+  (`Herkes'e`, `bugün'ün` değil). KS-12 sık yanlış yazılan kapalı bir listeyi uyarır.
 - Noktalı kısaltmalara: vb.leri, Dr.a.
 
 Yabancı cins isim: okunuşu yazılışından farklıysa teknik metinde ek kesmeyle ayrılabilir
