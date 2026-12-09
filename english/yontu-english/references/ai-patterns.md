@@ -32,6 +32,7 @@ All Wikipedia rules point to one revision of the project page Signs of AI writin
 | EAI-16 | Points laid out as `Second, ...`, `Third, ...` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; no human held-out text fired |
 | EAI-17 | A verdict that opens with `None of this`, `Nobody`, `Nothing` (`blog` only) | none | 2026-12-07 | hipotez | `2026+`: mined from the 2026 English calibration answers; no human held-out text fired |
 | EAI-18 | One negative parallelism, such as `It isn't just a tool, it's a partner` (`blog` only) | Negative parallelisms | 2026-12-05 | hipotez | `2026+`: in the 2026 English calibration answers it fired in 18 of 350 model blog texts and 1 of 68 human ones. After `it's not` it needs `just`, `only`, `merely` or `simply`, so a bare `It's not a tool, it's a movement` is left alone. A post with two of them also gets one EAI-08 finding |
+| EAI-19 | A chatbot sign-off or praise for the question: `Let me know if you have any other questions`, `Great question!`, `Here is the commit message you asked for` | Collaborative communication | 2026-12-05 | hipotez | `2023+`: none of these phrases is in the 2026 calibration corpus on either side, so the rule is unmeasured and stays at `info`. A bare `Let me know if you'd like the logs` is left alone |
 
 The `style` and `density` rules (EST, EDN) have no model era and no Wikipedia source; they are plain writing advice and stay at `info`.
 

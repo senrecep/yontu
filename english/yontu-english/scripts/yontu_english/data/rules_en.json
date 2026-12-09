@@ -503,6 +503,34 @@
    "last_verified": "2026-12-09"
   },
   {
+   "id": "EAI-19",
+   "layer": "ai",
+   "kind": "regex",
+   "level": "info",
+   "evidence": "hipotez",
+   "model_era": "2023+",
+   "fp_risk": "low",
+   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|(?:^|(?<=[.!?]\\s))[ \\t]*(?:what an? )?(?:great|good|excellent|fantastic) question[!.]",
+   "message": "Chatbot sign-off or praise for the question left in the document",
+   "suggestion": "delete it; it was written to the person who asked, not to the reader",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), and the project's own chat and review guides (praise for the question). Kept apart from EAI-09 because it is unmeasured: on 2026-12-09 none of these phrases was in the English calibration corpus, 0 of 738 human texts and 0 of 1,399 model texts, so it stays hipotez at info",
+   "examples": {
+    "pos": [
+     "Let me know if you have any other questions.",
+     "Great question! The cache expires after an hour.",
+     "Here is the commit message you asked for."
+    ],
+    "neg": [
+     "Let me know if you'd like me to send the logs.",
+     "That is a good question to ask before a migration.",
+     "If you have any questions, open an issue.",
+     "Here is the list of supported formats."
+    ]
+   },
+   "first_seen": "2026-12-09",
+   "last_verified": "2026-12-09"
+  },
+  {
    "id": "EST-01",
    "layer": "style",
    "kind": "builtin",

@@ -12,7 +12,7 @@ The band is 8 to 24 words on average, at most 40 in one sentence (EST-01, EST-07
 
 ## Cut
 
-- Chatbot residue (EAI-09): `I hope this helps`. It is a `warning` here. The linter leaves `Let me know if you have questions` alone because people write it too; cut it by hand.
+- Chatbot residue (EAI-09): `I hope this helps`. It is a `warning` here. Also at `info` (EAI-19): `Let me know if you have any questions`. A bare "Let me know if" is left alone because people write it too.
 - Didactic asides (EAI-07): "It's important to note that". State the fact.
 - Inflated verbs (EAI-02, from two in a text): "serves as", "stands as". Write "is".
 - Wordy phrases (EDN-01 to EDN-05): "in order to", "due to the fact that", "is able to".
