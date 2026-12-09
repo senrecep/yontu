@@ -12,7 +12,7 @@ The reader chose to read a person, not a manual. The writer's own voice, opinion
 - Significance tails (EAI-03): ", highlighting its commitment to ...". Say what happened.
 - Vague crowds (EAI-04): "experts say", "some critics argue". The linter does not catch a bare "many believe". Name the source or own the claim.
 - Formula closes (EAI-05): praise followed by "despite these challenges".
-- Repeated "not just X, but Y" (EAI-08) and repeated lists of three (EAI-06).
+- "Not just X, but Y" (EAI-08 when it repeats, EAI-18 for one "It isn't just a tool, it's a partner"), and repeated lists of three (EAI-06).
 - Corrective tails (EAI-12): "a lesson, not a failure". Say what the thing is.
 - Sweeping openers (EAI-15, EAI-17): "Every engineer ...", "None of this was hard." Say how many, or what did happen.
 - Numbered prose (EAI-16): "Second, ...", "Third, ...". Let each point follow from the last, or use a list.
