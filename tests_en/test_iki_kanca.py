@@ -30,11 +30,11 @@ def _commands(event="PostToolUse"):
     A plugin with no entry for the event gets its PostToolUse command with --event stop."""
     with io.open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as fh:
         plugins = dict((p["name"], p) for p in json.load(fh)["plugins"])
-    with io.open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as fh:
-        tr = json.load(fh)["hooks"]
     out = {}
-    for name, hooks in (("yontu", tr), ("yontu-english", plugins["yontu-english"]["hooks"])):
+    for name in ("yontu", "yontu-english"):
         root = os.path.normpath(os.path.join(ROOT, plugins[name]["source"]))
+        with io.open(os.path.join(root, "hooks", "hooks.json"), encoding="utf-8") as fh:
+            hooks = json.load(fh)["hooks"]
         cmd = (hooks.get(event) or hooks["PostToolUse"])[0]["hooks"][0]
         args = [a.replace("${CLAUDE_PLUGIN_ROOT}", root) for a in cmd["args"]]
         if event == "Stop":

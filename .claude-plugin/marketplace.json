@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "yontu",
-      "source": "./",
+      "source": "./plugins/yontu",
       "description": "Yalnızca Türkçe metin için tam paket: skill, çevrim dışı denetleyici, MCP sunucusu ve kancalar. TDK yazımı, yapay zekâ izleri, tür üslubu.",
       "version": "0.13.0",
       "author": {
@@ -17,8 +17,7 @@
     },
     {
       "name": "yontu-lite",
-      "source": "./skills/yontu",
-      "strict": false,
+      "source": "./plugins/yontu-lite",
       "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
       "version": "0.13.0",
       "author": {
@@ -36,8 +35,7 @@
     },
     {
       "name": "yontu-english",
-      "source": "./english/yontu-english",
-      "strict": false,
+      "source": "./plugins/yontu-english",
       "description": "English text only: skill, offline linter, MCP server, a post-edit hook and a Stop hook. AI tells, style, wordy phrasing. Can be installed next to yontu or yontu-lite.",
       "version": "0.4.1",
       "author": {
@@ -52,57 +50,7 @@
         "linter",
         "humanizer",
         "mcp"
-      ],
-      "mcpServers": {
-        "yontu-english": {
-          "command": "python3",
-          "args": [
-            "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english",
-            "mcp"
-          ]
-        }
-      },
-      "hooks": {
-        "PostToolUse": [
-          {
-            "matcher": "Write|Edit|MultiEdit",
-            "hooks": [
-              {
-                "type": "command",
-                "command": "python3",
-                "args": [
-                  "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english",
-                  "hook",
-                  "--format",
-                  "claude",
-                  "--event",
-                  "post-edit"
-                ],
-                "timeout": 15
-              }
-            ]
-          }
-        ],
-        "Stop": [
-          {
-            "hooks": [
-              {
-                "type": "command",
-                "command": "python3",
-                "args": [
-                  "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english",
-                  "hook",
-                  "--format",
-                  "claude",
-                  "--event",
-                  "stop"
-                ],
-                "timeout": 15
-              }
-            ]
-          }
-        ]
-      }
+      ]
     }
   ]
 }
