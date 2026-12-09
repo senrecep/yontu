@@ -1208,6 +1208,37 @@
    "suggestion": "$1$2"
   },
   {
+   "id": "KS-12",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "Kesme işareti yalnız özel adlara gelen ekleri ayırır. Bu sözcük özel ad değil: herkese, bugünün.",
+   "pattern": "(?:%B(?=[%L])|(?:^|(?<=[.!?…:]\\s)|(?<=^[-*+>#]\\s)))([Hh]erkes|[Kk]imse|[Hh]epsi|[Bb]irisi|[Bb]iri|[Hh]içbiri|[Bb]ugün|[Yy]arın|[Dd]ün)%A([%L]+)%E",
+   "exclude": "(?<![%W0-9])['‘][^'‘’\"\\n]{1,60}?['’][%L]+",
+   "case": "exact",
+   "family": "kesme",
+   "source": "TDK Yazım Kılavuzu, Kesme İşareti",
+   "note": "Kapalı liste: kesmeyle sık yazılan zamir ve cins adlar. Büyük harfli biçim yalnız cümle başında aranır; cümle içinde büyük harfle yazılan biçim bir ad olabilir (Bugün gazetesi). Ünsüz yumuşaması isteyen sözcükler (ekip) listede yok. \"şirket\" de yok: sözleşmede tanımlı terim olarak \"Şirket'in\" diye yazılır. Derlemde insan ve YZ metninde eşleşme çıkmadı; doğruluk ölçülemediği için uyarıdır ve otomatik düzeltilmez.",
+   "fixable": false,
+   "suggestion": "$1$2",
+   "examples": {
+    "pos": [
+     "Herkes'e teşekkür ederim.",
+     "Toplantı yarın'a kaldı.",
+     "Gece. Bugün'ün işi bitti.",
+     "Hepsi'ni aldım."
+    ],
+    "neg": [
+     "Herkese teşekkür ederim.",
+     "Bugünün işi bitti.",
+     "Ankara'ya gittim.",
+     "Sabah Bugün'ün manşetini okudum.",
+     "'herkes'e kelimesi yanlış.",
+     "Şirket'in merkezi İstanbul'dadır."
+    ]
+   }
+  },
+  {
    "id": "KY-01",
    "skip_acronyms": [
     "RAM",
