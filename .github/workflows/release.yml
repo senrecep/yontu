@@ -81,6 +81,9 @@ jobs:
             (cd "plugins/$p" && zip -rq "../../$p-plugin.zip" . -x '*/__pycache__/*' '*.pyc' '*.egg-info/*')
             unzip -Z1 "$p-plugin.zip" | grep -qx '.claude-plugin/plugin.json'
           done
+          # yontu-lite for the OpenAI skills-only track (docs/PUBLISHING.md)
+          python scripts/build-openai-zip.py yontu-lite-openai.zip
+          unzip -Z1 yontu-lite-openai.zip | grep -qx '.claude-plugin/plugin.json'
 
       - name: Build wheel and sdist
         run: |
@@ -100,7 +103,7 @@ jobs:
       - name: Checksums
         run: |
           (cd dist && sha256sum *) > SHA256SUMS
-          sha256sum yontu-skill.zip yontu-plugin.zip yontu-lite-plugin.zip >> SHA256SUMS
+          sha256sum yontu-skill.zip yontu-plugin.zip yontu-lite-plugin.zip yontu-lite-openai.zip >> SHA256SUMS
           cat SHA256SUMS
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -110,6 +113,7 @@ jobs:
             yontu-skill.zip
             yontu-plugin.zip
             yontu-lite-plugin.zip
+            yontu-lite-openai.zip
 
       - uses: actions/upload-artifact@v7
         with:
@@ -119,6 +123,7 @@ jobs:
             yontu-skill.zip
             yontu-plugin.zip
             yontu-lite-plugin.zip
+            yontu-lite-openai.zip
             SHA256SUMS
           if-no-files-found: error
 
@@ -157,7 +162,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
-        run: gh release upload "$TAG" out/dist/* out/yontu-skill.zip out/yontu-plugin.zip out/yontu-lite-plugin.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" out/dist/* out/yontu-skill.zip out/yontu-plugin.zip out/yontu-lite-plugin.zip out/yontu-lite-openai.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
 
   publish-mcp-registry:
     needs: [release-please, publish-pypi]
