@@ -112,6 +112,15 @@ class Ayar(_Rules):
             engine.check_config({"enable": ["NOPE-01"]})
         engine.check_config({"rules": {"ETEST-01": "off", "layer:density": "info", "family:filler": "on"}})
 
+    def test_enable_all_turns_on_every_rule(self):
+        engine.check_config({"enable": ["all"]})
+        rule = engine.Rule({"id": "X", "layer": "ai", "evidence": "hakem", "level": "warning",
+                            "default": "off", "registers": ["docs"]})
+        self.assertEqual(engine.resolve_level(rule, "docs", {}), 0)
+        self.assertEqual(engine.resolve_level(rule, "docs", {"enable": ["all"]}), 2)
+        # a register-bound rule stays off outside its register
+        self.assertEqual(engine.resolve_level(rule, "blog", {"enable": ["all"]}), 0)
+
     def test_config_turns_a_rule_off_or_down(self):
         self.assertEqual(ids(engine.lint(EN_TEXT, config={"rules": {"ETEST-01": "off"}})), [])
         self.assertEqual(ids(engine.lint(EN_TEXT, config={"rules": {"layer:ai": "info"}}), "info"),
