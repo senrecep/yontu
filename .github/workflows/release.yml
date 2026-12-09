@@ -72,6 +72,16 @@ jobs:
           unzip -Z1 yontu-skill.zip | grep -qx 'yontu/SKILL.md'
           if unzip -Z1 yontu-skill.zip | grep -qE 'egg-info|__pycache__|\.pyc$'; then echo "unexpected files in skill zip"; exit 1; fi
 
+      # One zip per plugin folder, with .claude-plugin/plugin.json at its root, for
+      # claude.ai's "Upload plugin". The folders hold real files only (build-plugins.py --check).
+      - name: Build plugin zips
+        run: |
+          python scripts/build-plugins.py --check
+          for p in yontu yontu-lite; do
+            (cd "plugins/$p" && zip -rq "../../$p-plugin.zip" . -x '*/__pycache__/*' '*.pyc' '*.egg-info/*')
+            unzip -Z1 "$p-plugin.zip" | grep -qx '.claude-plugin/plugin.json'
+          done
+
       - name: Build wheel and sdist
         run: |
           python -m pip install "build==1.6.1" "twine==7.0.0"
@@ -90,7 +100,7 @@ jobs:
       - name: Checksums
         run: |
           (cd dist && sha256sum *) > SHA256SUMS
-          sha256sum yontu-skill.zip >> SHA256SUMS
+          sha256sum yontu-skill.zip yontu-plugin.zip yontu-lite-plugin.zip >> SHA256SUMS
           cat SHA256SUMS
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -98,6 +108,8 @@ jobs:
           subject-path: |
             dist/*
             yontu-skill.zip
+            yontu-plugin.zip
+            yontu-lite-plugin.zip
 
       - uses: actions/upload-artifact@v7
         with:
@@ -105,6 +117,8 @@ jobs:
           path: |
             dist/*
             yontu-skill.zip
+            yontu-plugin.zip
+            yontu-lite-plugin.zip
             SHA256SUMS
           if-no-files-found: error
 
@@ -143,7 +157,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
-        run: gh release upload "$TAG" out/dist/* out/yontu-skill.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" out/dist/* out/yontu-skill.zip out/yontu-plugin.zip out/yontu-lite-plugin.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
 
   publish-mcp-registry:
     needs: [release-please, publish-pypi]
@@ -264,6 +278,13 @@ jobs:
           python -m build english/yontu-english --outdir dist-en
           python -m twine check dist-en/*
 
+      - name: Build plugin zip
+        run: |
+          python scripts/build-plugins.py --check
+          (cd plugins/yontu-english && zip -rq ../../yontu-english-plugin.zip . -x '*/__pycache__/*' '*.pyc' '*.egg-info/*')
+          unzip -Z1 yontu-english-plugin.zip | grep -qx '.claude-plugin/plugin.json'
+          unzip -Z1 yontu-english-plugin.zip | grep -qx 'skills/yontu-english/scripts/yontu/__init__.py'
+
       - name: Smoke-test the wheel in a clean venv
         run: |
           python -m venv "$RUNNER_TEMP/venv"
@@ -276,7 +297,7 @@ jobs:
       - name: Checksums
         run: |
           (cd dist-en && sha256sum -- *) > SHA256SUMS
-          sha256sum yontu-english-skill.zip >> SHA256SUMS
+          sha256sum yontu-english-skill.zip yontu-english-plugin.zip >> SHA256SUMS
           cat SHA256SUMS
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
@@ -284,6 +305,7 @@ jobs:
           subject-path: |
             dist-en/*
             yontu-english-skill.zip
+            yontu-english-plugin.zip
 
       - uses: actions/upload-artifact@v7
         with:
@@ -291,6 +313,7 @@ jobs:
           path: |
             dist-en/*
             yontu-english-skill.zip
+            yontu-english-plugin.zip
             SHA256SUMS
           if-no-files-found: error
 
@@ -345,7 +368,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EN_TAG: ${{ needs.release-please.outputs.en_tag_name }}
-        run: gh release upload "$EN_TAG" out/dist-en/* out/yontu-english-skill.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$EN_TAG" out/dist-en/* out/yontu-english-skill.zip out/yontu-english-plugin.zip out/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
 
       # The site links releases/latest/download/yontu-skill.zip, so "Latest" stays on the newest yontu (vX.Y.Z) release.
       - name: Keep the newest yontu release marked Latest
