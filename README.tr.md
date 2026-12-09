@@ -112,7 +112,7 @@ Her yolun verdikleri. Adımlar, tarihler ve neyin denendiği: [senrecep.github.i
 | Gemini CLI | var | elle | var | `gemini extensions install https://github.com/senrecep/yontu` |
 | Antigravity | var | belirsiz | var | `agy plugin import claude` |
 | Cursor | var | denenmedi | denenmedi | `npx plugins add senrecep/yontu -t cursor` |
-| VS Code, Copilot CLI | var | düzenleme sonrası kancası, denenmedi | var | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
+| VS Code, Copilot CLI | var | düzenleme sonrası kancası, denenmedi | denenmedi | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
 | Birden çok ajan | var | ajana göre | ajana göre | `npx plugins add senrecep/yontu` |
 | Skill klasörü okuyan öbür ajanlar | var | yok | elle | `npx skills add senrecep/yontu` |
 
