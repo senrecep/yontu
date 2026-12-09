@@ -18,6 +18,19 @@ class TestKacirilan(unittest.TestCase):
         # one use stays silent: the rule counts, min 2
         self.assertEqual(hits(with_comma.split(". ")[0] + ".", "AI-B12"), [])
 
+    def test_da01_pronoun_conjunction(self):
+        text = "Bende geldim. Sizde geldiniz mi?"
+        found = hits(text, "DA-01")
+        self.assertEqual([f["match"] for f in found], ["Bende", "Sizde"])
+        self.assertEqual([f["suggestion"] for f in found], ["Ben de", "Siz de"])
+        # a suggestion, not an autofix: the locative reading cannot be ruled out
+        self.assertEqual(engine.fix(text), text)
+        # imperatives come from a closed verb list; "sende dursun" stays a locative
+        self.assertEqual([f["suggestion"] for f in hits("Sende gel bizimle. Sizde deneyin.", "DA-01")],
+                         ["Sen de", "Siz de"])
+        for t in ("Kitap sende dursun, gel.", "Sende gül var mı?", "Sende git kurulu mu?", "Sende bak mı var?"):
+            self.assertEqual(hits(t, "DA-01"), [], t)
+
 
 if __name__ == "__main__":
     unittest.main()
