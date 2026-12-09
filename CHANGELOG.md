@@ -6,6 +6,20 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.16.0](https://github.com/senrecep/yontu/compare/v0.15.0...v0.16.0) (2026-12-09)
+
+
+### Added
+
+* **deploy:** container for the hosted MCP server ([126a5c7](https://github.com/senrecep/yontu/commit/126a5c7f46ad027daf65fb2ef11c8ed7c2708dca))
+* **mcp:** Streamable HTTP transport (yontu mcp --http) ([9629dbf](https://github.com/senrecep/yontu/commit/9629dbfb2a8ce48e57e7643260f4d754125a5631))
+* **plugin:** hooks and MCP server that Codex can run, Agent Plugins manifests, Copilot hook files ([35d20f4](https://github.com/senrecep/yontu/commit/35d20f48b90cc62be1dbad9c547da334568c1409))
+
+
+### Changed
+
+* **lint:** linear masking and quote search on crafted text ([39a773f](https://github.com/senrecep/yontu/commit/39a773fa9b880c86ce21a0ad694d2f4151f1f427))
+
 ## [0.15.0](https://github.com/senrecep/yontu/compare/v0.14.0...v0.15.0) (2026-12-09)
 
 
