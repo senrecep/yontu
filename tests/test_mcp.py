@@ -205,10 +205,11 @@ class Versions(unittest.TestCase):
         self.assertEqual(r[0]["result"]["protocolVersion"], mcp.PROTOCOLS[0])
 
     def test_plugin_mcp_json(self):
-        with io.open(os.path.join(ROOT, ".mcp.json"), encoding="utf-8") as fh:
+        plug = os.path.join(ROOT, "plugins", "yontu")
+        with io.open(os.path.join(plug, ".mcp.json"), encoding="utf-8") as fh:
             spec = json.load(fh)["mcpServers"]["yontu"]
         self.assertEqual(spec["command"], "python3")
-        argv = [sys.executable] + [a.replace("${CLAUDE_PLUGIN_ROOT}", ROOT) for a in spec["args"]]
+        argv = [sys.executable] + [a.replace("${CLAUDE_PLUGIN_ROOT}", plug) for a in spec["args"]]
         r = session(init() + [req(1, "tools/list")], argv=argv)
         self.assertEqual({t["name"] for t in r[1]["result"]["tools"]}, TOOLS)
 

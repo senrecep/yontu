@@ -1,0 +1,21 @@
+{
+  "name": "yontu-lite",
+  "version": "0.13.0",
+  "description": "Yalnızca Türkçe metin için, yalnız skill: MCP sunucusu ve kanca yok, en az bağlam. yontu ile birlikte kurma.",
+  "author": {
+    "name": "senrecep"
+  },
+  "homepage": "https://senrecep.github.io/yontu/",
+  "repository": "https://github.com/senrecep/yontu",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://senrecep.github.io/yontu/",
+  "supportUrl": "https://github.com/senrecep/yontu/issues",
+  "privacyPolicyUrl": "https://senrecep.github.io/yontu/privacy/",
+  "keywords": [
+    "turkish",
+    "türkçe",
+    "tdk",
+    "humanizer"
+  ]
+}

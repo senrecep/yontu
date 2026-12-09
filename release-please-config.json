@@ -7,11 +7,12 @@
   "initial-version": "0.1.0",
   "packages": {
     ".": {
-      "exclude-paths": ["english/yontu-english", "tests_en"],
+      "exclude-paths": ["english/yontu-english", "tests_en", "plugins/yontu-english"],
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         { "type": "toml", "path": "pyproject.toml", "jsonpath": "$.project.version" },
-        { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "plugins/yontu/.claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "plugins/yontu-lite/.claude-plugin/plugin.json", "jsonpath": "$.version" },
         { "type": "json", "path": ".claude-plugin/marketplace.json", "jsonpath": "$.plugins[0].version" },
         { "type": "json", "path": ".claude-plugin/marketplace.json", "jsonpath": "$.plugins[1].version" },
         { "type": "json", "path": "server.json", "jsonpath": "$.version" },
@@ -19,6 +20,11 @@
         { "type": "json", "path": "gemini-extension.json", "jsonpath": "$.version" },
         { "type": "generic", "path": "skills/yontu/scripts/yontu/__init__.py" },
         { "type": "generic", "path": "skills/yontu/SKILL.md" },
+        { "type": "generic", "path": "plugins/yontu/skills/yontu/scripts/yontu/__init__.py" },
+        { "type": "generic", "path": "plugins/yontu/skills/yontu/SKILL.md" },
+        { "type": "generic", "path": "plugins/yontu-lite/skills/yontu/scripts/yontu/__init__.py" },
+        { "type": "generic", "path": "plugins/yontu-lite/skills/yontu/SKILL.md" },
+        { "type": "generic", "path": "plugins/yontu-english/skills/yontu-english/scripts/yontu/__init__.py" },
         { "type": "generic", "path": "site/src/i18n/strings.ts" },
         { "type": "generic", "path": "site/src/components/Landing.astro" }
       ]
@@ -35,7 +41,11 @@
         { "type": "generic", "path": "SKILL.md" },
         { "type": "json", "path": "server.json", "jsonpath": "$.version" },
         { "type": "json", "path": "server.json", "jsonpath": "$.packages[0].version" },
-        { "type": "json", "path": "/.claude-plugin/marketplace.json", "jsonpath": "$.plugins[2].version" }
+        { "type": "json", "path": "/.claude-plugin/marketplace.json", "jsonpath": "$.plugins[2].version" },
+        { "type": "json", "path": "plugin/.claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "/plugins/yontu-english/.claude-plugin/plugin.json", "jsonpath": "$.version" },
+        { "type": "generic", "path": "/plugins/yontu-english/skills/yontu-english/scripts/yontu_english/__init__.py" },
+        { "type": "generic", "path": "/plugins/yontu-english/skills/yontu-english/SKILL.md" }
       ]
     }
   },

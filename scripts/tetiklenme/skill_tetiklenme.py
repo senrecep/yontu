@@ -24,13 +24,13 @@ other skills, and MCP servers from plugins or stdio, pass. The --plugin-dir plug
 own MCP servers (lint_text, get_style_guide, compare_texts); the model can call those without a
 Skill load, and they are not counted here.
 
-yontu-english has no .claude-plugin/plugin.json of its own (its plugin entry lives in the
-marketplace). --make-english-plugin OUT --repo REPO writes a loadable copy to OUT.
+The plugins are the folders under plugins/. --make-english-plugin OUT --repo REPO copies
+plugins/yontu-english to OUT, for a run that should not read the checkout.
 
 Usage:
   python3 scripts/tetiklenme/skill_tetiklenme.py --make-english-plugin DIR --repo .
   python3 scripts/tetiklenme/skill_tetiklenme.py --agent claude --prompts scripts/tetiklenme/istemler.json \\
-      --runs 3 --model claude-opus-5-5 --plugin-dir . --plugin-dir DIR --cwd /tmp/x --out /tmp/out
+      --runs 3 --model claude-opus-5-5 --plugin-dir plugins/yontu --plugin-dir DIR --cwd /tmp/x --out /tmp/out
   python3 scripts/tetiklenme/skill_tetiklenme.py --self-check
 
 stdlib only, Python 3.9+. Not part of the package; no unittest reads it.
@@ -215,17 +215,10 @@ def summarize(records, groups):
 
 
 def make_english_plugin(repo, out):
-    """Copy english/yontu-english (links resolved) and write its plugin.json from the marketplace."""
-    with open(os.path.join(repo, ".claude-plugin", "marketplace.json"), encoding="utf-8") as fh:
-        entry = [p for p in json.load(fh)["plugins"] if p["name"] == "yontu-english"][0]
-    entry.pop("source", None)
+    """Copy plugins/yontu-english, a self-contained plugin folder, to out."""
     if os.path.exists(out):
         raise SystemExit("%s exists; pick a new directory" % out)
-    shutil.copytree(os.path.join(repo, "english", "yontu-english"), out, symlinks=False)
-    os.makedirs(os.path.join(out, ".claude-plugin"))
-    with open(os.path.join(out, ".claude-plugin", "plugin.json"), "w", encoding="utf-8") as fh:
-        json.dump(entry, fh, indent=2, ensure_ascii=False)
-        fh.write("\n")
+    shutil.copytree(os.path.join(repo, "plugins", "yontu-english"), out, symlinks=False)
 
 
 def self_check():

@@ -422,7 +422,8 @@ class Shipped(Base):
         return json.loads(lines[0])
 
     def test_plugin_hooks_json(self):
-        with io.open(os.path.join(ROOT, "hooks", "hooks.json"), encoding="utf-8") as fh:
+        plug = os.path.join(ROOT, "plugins", "yontu")
+        with io.open(os.path.join(plug, "hooks", "hooks.json"), encoding="utf-8") as fh:
             spec = json.load(fh)
         doc = self.write("doc.md", TDK_ERR)
         payloads = {"PostToolUse": {"cwd": self.tmp, "tool_name": "Write",
@@ -434,7 +435,7 @@ class Shipped(Base):
         for event, groups in spec["hooks"].items():
             for h in groups[0]["hooks"]:
                 self.assertEqual(h["command"], "python3")
-                argv = [sys.executable] + [a.replace("${CLAUDE_PLUGIN_ROOT}", ROOT)
+                argv = [sys.executable] + [a.replace("${CLAUDE_PLUGIN_ROOT}", plug)
                                            for a in h["args"]]
                 out = self.proc(argv, payloads[event])
                 if keys[event]:

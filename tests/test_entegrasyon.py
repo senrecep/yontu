@@ -42,10 +42,12 @@ def description(path):
 def shipped_json():
     files = glob.glob(os.path.join(ROOT, "integrations", "*", "*.json"))
     files += [os.path.join(ROOT, p) for p in (
-        "gemini-extension.json", "server.json", ".mcp.json", os.path.join("hooks", "hooks.json"),
-        os.path.join(".claude-plugin", "plugin.json"),
+        "gemini-extension.json", "server.json",
         os.path.join(".claude-plugin", "marketplace.json"),
         os.path.join(".well-known", "agent-skills", "index.json"))]
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", ".claude-plugin", "plugin.json"))
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", ".mcp.json"))
+    files += glob.glob(os.path.join(ROOT, "plugins", "*", "hooks", "hooks.json"))
     if os.path.isdir(EN):
         files.append(os.path.join(EN, "server.json"))
     return sorted(files)
@@ -61,7 +63,8 @@ class Files(unittest.TestCase):
 
     def test_versions_match(self):
         v = yontu.__version__
-        self.assertEqual(load(os.path.join(ROOT, ".claude-plugin", "plugin.json"))["version"], v)
+        for name in ("yontu", "yontu-lite"):
+            self.assertEqual(load(os.path.join(ROOT, "plugins", name, ".claude-plugin", "plugin.json"))["version"], v)
         self.assertEqual(load(os.path.join(ROOT, "gemini-extension.json"))["version"], v)
         server = load(os.path.join(ROOT, "server.json"))
         self.assertEqual(server["version"], v)
@@ -101,21 +104,45 @@ class Files(unittest.TestCase):
     def test_english_plugin_entry(self):
         plugins = load(os.path.join(ROOT, ".claude-plugin", "marketplace.json"))["plugins"]
         entry = next(p for p in plugins if p["name"] == "yontu-english")
-        self.assertEqual(entry["source"], "./english/yontu-english")
+        self.assertEqual(entry["source"], "./plugins/yontu-english")
         self.assertEqual(entry["version"], yontu_english.__version__)
-        self.assertNotIn("skills", entry)
-        script = "${CLAUDE_PLUGIN_ROOT}/scripts/yontu_english"
-        self.assertEqual(entry["mcpServers"]["yontu-english"]["args"], [script, "mcp"])
-        # an entry without plugin.json is the manifest: a hooks file path validates but never runs
-        self.assertIsInstance(entry["hooks"], dict)
-        self.assertEqual(list(entry["hooks"]), ["PostToolUse", "Stop"])
-        hook = entry["hooks"]["PostToolUse"][0]["hooks"][0]
+        # plugin.json is the manifest: components in the entry would be ignored or conflict
+        for key in ("skills", "mcpServers", "hooks", "strict"):
+            self.assertNotIn(key, entry)
+        plug = os.path.join(ROOT, "plugins", "yontu-english")
+        self.assertEqual(load(os.path.join(plug, ".claude-plugin", "plugin.json"))["version"],
+                         yontu_english.__version__)
+        script = "${CLAUDE_PLUGIN_ROOT}/skills/yontu-english/scripts/yontu_english"
+        self.assertEqual(load(os.path.join(plug, ".mcp.json"))["mcpServers"]["yontu-english"]["args"],
+                         [script, "mcp"])
+        hooks = load(os.path.join(plug, "hooks", "hooks.json"))["hooks"]
+        self.assertEqual(list(hooks), ["PostToolUse", "Stop"])
+        hook = hooks["PostToolUse"][0]["hooks"][0]
         self.assertEqual(hook["args"], [script, "hook", "--format", "claude", "--event", "post-edit"])
-        stop = entry["hooks"]["Stop"][0]
+        stop = hooks["Stop"][0]
         self.assertNotIn("matcher", stop)
         self.assertEqual(stop["hooks"][0]["args"], [script, "hook", "--format", "claude", "--event", "stop"])
-        # the cached copy of the plugin finds yontu through this link
-        self.assertTrue(os.path.isfile(os.path.join(EN, "scripts", "yontu", "__init__.py")))
+        # the plugin carries its own copy of yontu, as real files
+        engine = os.path.join(plug, "skills", "yontu-english", "scripts", "yontu")
+        self.assertFalse(os.path.islink(engine))
+        self.assertTrue(os.path.isfile(os.path.join(engine, "__init__.py")))
+
+    def test_every_marketplace_entry_is_a_plugin_folder(self):
+        for entry in load(os.path.join(ROOT, ".claude-plugin", "marketplace.json"))["plugins"]:
+            with self.subTest(name=entry["name"]):
+                self.assertEqual(entry["source"], "./plugins/" + entry["name"])
+                manifest = load(os.path.join(ROOT, "plugins", entry["name"], ".claude-plugin", "plugin.json"))
+                self.assertEqual(manifest["name"], entry["name"])
+                self.assertEqual(manifest["version"], entry["version"])
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, "plugins", entry["name"], "README.md")))
+
+    def test_plugin_folders_are_current_and_hold_no_links(self):
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "build-plugins.py"), "--check"],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        self.assertEqual(out.returncode, 0, out.stdout.decode("utf-8"))
+        links = [os.path.join(cur, n) for cur, dirs, files in os.walk(os.path.join(ROOT, "plugins"))
+                 for n in dirs + files if os.path.islink(os.path.join(cur, n))]
+        self.assertEqual(links, [])
 
     def test_english_hook_files(self):
         # each agent's English twin runs yontu-english only, so both can be merged side by side
@@ -216,7 +243,7 @@ class EnglishSkillZip(unittest.TestCase):
         self.assertIn("yontu-english/scripts/yontu/__init__.py", names)
         for bad in ("pyproject.toml", "CHANGELOG.md", "README.md", "server.json", "egg-info",
                     "__pycache__", ".pyc",
-                    "/dist/", "/build/", "/commands/"):
+                    "/dist/", "/build/", "/plugin/"):
             self.assertFalse([n for n in names if bad in n], bad)
         env = dict(os.environ)
         env.pop("PYTHONPATH", None)

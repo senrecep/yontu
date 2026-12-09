@@ -10,7 +10,7 @@ gemini extensions install https://github.com/senrecep/yontu
 
 Local checkout: `gemini extensions link /path/to/yontu`. The extension loads `skills/yontu` and starts the MCP server with `python3`, so nothing else needs to be on PATH.
 
-The extension also contains the Claude Code `hooks/hooks.json`. Gemini CLI skips its `PostToolUse` and `Stop` entries as unknown event names. `SessionEnd` is a Gemini event name too, so that entry may load, but its arguments use `${CLAUDE_PLUGIN_ROOT}`, which Gemini CLI is not known to expand; this was not tested. The install prompt still says the extension has hooks.
+The extension does not contain the Claude Code hooks: those live in `plugins/yontu/hooks/`, outside the folders Gemini CLI loads. The install prompt still says the extension has hooks.
 
 ## Skill only
 

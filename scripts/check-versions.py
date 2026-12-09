@@ -36,21 +36,34 @@ def _regex(rel, pattern):
     return m.group(1)
 
 
+def _init(rel):
+    return (rel + " __version__", _regex(rel, r'^__version__\s*=\s*"([^"]+)"'))
+
+
+def _skill_copy(skill, package):
+    """The generated copy of a skill under plugins/: its SKILL.md and its package's __init__.py."""
+    return [_init("%s/scripts/%s/__init__.py" % (skill, package)),
+            (skill + "/SKILL.md metadata.version", _regex(skill + "/SKILL.md", r'^  version:\s*"([^"]+)"'))]
+
+
 EN = "english/yontu-english"
 PREFIXES = (("yontu-english-v", "yontu-english"), ("v", "yontu"))
 
 
 def collect():
     """Return {group: [(location, version)]} for every place a version is written."""
-    plugin = _json(".claude-plugin/plugin.json")
     market = _json(".claude-plugin/marketplace.json")
     server = _json("server.json")
     found = [
         ("pyproject.toml [project].version", _regex("pyproject.toml", r'^version\s*=\s*"([^"]+)"')),
         ("skills/yontu/scripts/yontu/__init__.py __version__",
          _regex("skills/yontu/scripts/yontu/__init__.py", r'^__version__\s*=\s*"([^"]+)"')),
-        (".claude-plugin/plugin.json version", plugin.get("version")),
     ]
+    for name in ("yontu", "yontu-lite"):
+        rel = "plugins/%s/.claude-plugin/plugin.json" % name
+        found.append((rel + " version", _json(rel).get("version")))
+        found += _skill_copy("plugins/%s/skills/yontu" % name, "yontu")
+    found.append(_init("plugins/yontu-english/skills/yontu-english/scripts/yontu/__init__.py"))
     if "version" in market.get("metadata", {}):
         found.append((".claude-plugin/marketplace.json metadata.version", market["metadata"]["version"]))
     english = []
@@ -83,7 +96,11 @@ def collect():
         ] + [(EN + "/server.json packages[%d].version" % i, p.get("version"))
              for i, p in enumerate(en_server.get("packages", []))] + [
             (EN + "/SKILL.md metadata.version", _regex(EN + "/SKILL.md", r'^  version:\s*"([^"]+)"')),
-        ] + english
+            (EN + "/plugin/.claude-plugin/plugin.json version",
+             _json(EN + "/plugin/.claude-plugin/plugin.json").get("version")),
+            ("plugins/yontu-english/.claude-plugin/plugin.json version",
+             _json("plugins/yontu-english/.claude-plugin/plugin.json").get("version")),
+        ] + _skill_copy("plugins/yontu-english/skills/yontu-english", "yontu_english") + english
     if english:
         groups["yontu-english"] = english
     return groups

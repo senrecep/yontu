@@ -11,16 +11,19 @@ Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`
 | `skills/yontu/scripts/yontu/` | The package: `engine.py`, `cli.py`, `mcp.py`, `hook.py`, `fidelity.py`, `metrics.py`, `profiller.py`, `textutil.py`, `paths.py` |
 | `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json`, `profiles.json`, `ozel_adlar.json` |
 | `contracts/` | Seams for packages built on yontu: import allowlist, `SEAM_API`, finding and compare schemas, level policy (`contracts/README.md`) |
-| `english/yontu-english/` | The English package `yontu-english`, also the `yontu-english` Claude Code plugin: `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`; `genres.md` and one guide per genre in `genres/`), `commands/` (the slash commands `humanize.md` and `lint.md`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
+| `english/yontu-english/` | The English package `yontu-english` (the source of the `yontu-english` plugin): `pyproject.toml`, `README.md` (the PyPI page), `SKILL.md`, `server.json`, `plugin/` (the hand-written files of the `yontu-english` plugin: `plugin.json`, hooks, `.mcp.json`, the slash commands, its README), `references/` (`ai-patterns.md`, the source record of the `ai` rules, and one guide per register: `docs.md`, `commit.md`, `blog.md`; `genres.md` and one guide per genre in `genres/`), `scripts/yontu_english/`. It imports from `yontu` only the names in `contracts/README.md` |
 | `english/yontu-english/scripts/yontu_english/` | `engine.py`, `cli.py`, `mcp.py` (on `yontu.mcp.Server`), `hook.py` (post-edit and Stop, on `yontu.hook` helpers), `fidelity_en.py`, `stats_en.py`, `profiles_en.py`, `ozel_en.py`, `lang_en.py`, `paths.py`; `data/` holds `rules_en.json`, `lexicon_en.json`, `profiles_en.json` |
 | `tests/` | unittest suite; `tests/ortak.py` holds shared paths and loaders |
 | `tests/fixtures/` | `insan/` (human-register reference texts per genre), `sadakat/` (before and after pairs), `karisik/` (mixed Turkish and English texts, also read by the English suite), plus `tdk-ornekler.txt`, `yanlis-bicimler.txt`, `maskeleme.md`, AI-style samples |
 | `tests_en/` | English suite; `tests_en/ortak_en.py` holds shared paths and loaders; `tests_en/fixtures/README.md` lists the English fixtures |
 | `integrations/<agent>/` | Config and hook files per agent; status table in `integrations/README.md` |
-| `.claude-plugin/`, `hooks/`, `commands/` | Claude Code plugin, hooks and slash commands |
+| `.claude-plugin/marketplace.json` | The marketplace: one entry per folder in `plugins/` |
+| `plugins/<name>/` | One self-contained plugin per folder (`yontu`, `yontu-lite`, `yontu-english`). In `yontu` and `yontu-lite` the hand-written files are `.claude-plugin/plugin.json`, `README.md`, `hooks/`, `.mcp.json` and `commands/`; `scripts/build-plugins.py` writes `skills/`, `LICENSE` and `.claude-plugin/icon.png`. `plugins/yontu-english` is generated whole; its own files come from `english/yontu-english/plugin/`, so a change to them is an English change |
 | `docs/research/` | Dated background notes, not rule sources. Fix spelling only; keep the findings as dated |
 
-There is one copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` and ships `SKILL.md` and `references/` inside the wheel. `english/yontu-english/scripts/yontu` is a link to that folder, so copies of the English package (plugin cache, skill zip, `install.sh --copy`) carry yontu; the English wheel lists its packages and leaves it out. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill or plugin needs `pip install yontu`.
+There is one hand-written copy of the code. `pyproject.toml` packages `skills/yontu/scripts/yontu` and ships `SKILL.md` and `references/` inside the wheel. `english/yontu-english/scripts/yontu` is a link to that folder, so copies of the English package (skill zip, `install.sh --copy`) carry yontu; the English wheel lists its packages and leaves it out. On a clone made without symlinks (`core.symlinks=false`, the Windows default) `scripts/yontu` is a plain text file: a repository checkout then falls back to `skills/yontu/scripts`, but a copied skill needs `pip install yontu`.
+
+The plugin directory, claude.ai sync and `git-subdir` sources ship only a plugin's own folder and refuse links that leave it. So each folder under `plugins/` holds real copies of its skill and of the yontu engine, written by `python3 scripts/build-plugins.py`. Never edit those copies: change `skills/yontu` or `english/yontu-english`, then run the script and commit its output in the same commit. `tests/test_entegrasyon.py` runs `build-plugins.py --check` and fails on a stale copy. release-please bumps the version lines in the copies too (`release-please-config.json`).
 
 ## Commands
 
@@ -32,7 +35,7 @@ python3 -m unittest discover -s tests_en
 docker run --rm -v "$PWD":/w -w /w python:3.9-slim python -m unittest discover -s tests      # and -s tests_en
 ```
 
-All must stay green (Turkish suite 416 tests, English suite 213 tests today). Run the CLI from the checkout without installing:
+All must stay green (Turkish suite 418 tests, English suite 213 tests today). Run the CLI from the checkout without installing:
 
 ```
 python3 skills/yontu/scripts/yontu lint FILE [--tur ID] [--layer tdk] [--format json]
@@ -41,7 +44,7 @@ python3 english/yontu-english/scripts/yontu_english lint FILE [--register docs] 
 python3 english/yontu-english/scripts/yontu_english compare OLD NEW
 ```
 
-Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md`, `skills/yontu/SKILL.md` and `docs/ENGLISH.tr.md`. English text in `english/yontu-english/` must pass `yontu-english lint` with no warnings or errors; CI runs it on that package's `SKILL.md`, `README.md` and `references/*.md`, and on `docs/ENGLISH.md`. Run `claude plugin validate . --strict` after changing `.claude-plugin/`.
+Turkish text you write (docs, rule messages, fixtures) must pass `lint` with no errors. CI runs it on `README.tr.md`, `skills/yontu/SKILL.md` and `docs/ENGLISH.tr.md`. English text in `english/yontu-english/` must pass `yontu-english lint` with no warnings or errors; CI runs it on that package's `SKILL.md`, `README.md`, `references/*.md`, `plugin/README.md` and `plugin/commands/*.md`, and on `docs/ENGLISH.md`. After changing `.claude-plugin/` or `plugins/`, run `claude plugin validate . --strict` and, for each plugin, `claude plugin validate plugins/<name> --strict --profile directory`.
 
 ## Rule layers and limits
 

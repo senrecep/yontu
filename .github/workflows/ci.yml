@@ -46,7 +46,7 @@ jobs:
       - name: Lint own English docs
         # No English rule is an error, so fail on warnings: the exit code alone checks nothing.
         run: |
-          for f in english/yontu-english/SKILL.md english/yontu-english/README.md english/yontu-english/references/*.md english/yontu-english/references/genres/*.md english/yontu-english/commands/*.md docs/ENGLISH.md; do
+          for f in english/yontu-english/SKILL.md english/yontu-english/README.md english/yontu-english/references/*.md english/yontu-english/references/genres/*.md english/yontu-english/plugin/README.md english/yontu-english/plugin/commands/*.md docs/ENGLISH.md; do
             out=$(python english/yontu-english/scripts/yontu_english lint "$f" --min-level warning) || exit 1
             echo "$out"
             echo "$out" | grep -q ': 0 errors, 0 warnings' || { echo "::error file=$f::yontu-english warnings"; exit 1; }
