@@ -1,6 +1,6 @@
 # claude.ai (web) and Claude mobile apps
 
-The skill works in claude.ai. The MCP server reaches claude.ai only as a remote server, added as a custom connector; the hosted one is not live yet (see [MCP server](#mcp-server)).
+The skill works in claude.ai. The MCP server reaches claude.ai only as a remote server, added as a custom connector; the hosted one runs at `https://yontu.senrecep.com/mcp` (see [MCP server](#mcp-server)).
 
 ## Skill
 
@@ -58,7 +58,7 @@ claude.ai connects only to remote MCP servers, over HTTPS on port 443. yontu has
 | yontu (Turkish) | `https://yontu.senrecep.com/mcp` |
 | yontu-english | `https://yontu.senrecep.com/en/mcp` |
 
-They are not live yet, and no connector has been added to claude.ai with them, so the steps below are from Anthropic's docs and were not run. Until the server is live, the MCP server runs only in clients that start a local process, such as Claude Desktop ([claude-desktop](../claude-desktop/)) and Claude Code.
+Both have been live since 2026-12-09 and answer MCP over HTTPS. No connector has been added to claude.ai with them yet, so the steps below are from Anthropic's docs and were not run.
 
 To add one on Free, Pro, Max or Ultra:
 
@@ -72,7 +72,7 @@ A connector added this way works in claude.ai on the web, in Claude Desktop and 
 
 Over HTTP all nine tools are listed, since a connector user cannot set `YONTU_MCP_TOOLS`. Every tool is read-only and carries a title and `readOnlyHint`. `deep` mode is off. One argument may hold at most 50,000 characters, with no run of more than 1,000 characters without whitespace, so a long URL or a data URI in the text is refused; remove it or run yontu locally.
 
-Text you send to a remote connector leaves your device and reaches the server through Anthropic's cloud, Cloudflare and the reverse proxy. The server keeps no text. It logs the method, the tool name, the status and the time taken, and for an error only the exception type, never the text or your address. For text that must stay on your machine, use the skill with code execution, or the stdio server in Claude Desktop or Claude Code.
+Text you send to a remote connector leaves your device and reaches the server through Anthropic's cloud and the reverse proxy. The server keeps no text. It logs the method, the tool name, the status and the time taken, and for an error only the exception type, never the text or your address. For text that must stay on your machine, use the skill with code execution, or the stdio server in Claude Desktop or Claude Code.
 
 ## Hooks
 

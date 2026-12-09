@@ -95,7 +95,7 @@ claude mcp add yontu -- uvx yontu mcp
 
 Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`.
 
-claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu yayına girince özel bağlayıcı (custom connector) olarak eklenebilecek; henüz yayında değil. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu `https://yontu.senrecep.com/mcp` adresinde çalışıyor ve oturum açmadan özel bağlayıcı (custom connector) olarak eklenebiliyor. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Sağlayıcıya ve yüzeye göre
 
@@ -104,7 +104,7 @@ Her yolun verdikleri. Adımlar, tarihler ve neyin denendiği: [senrecep.github.i
 | Nerede | Skill | Kancalar | MCP | Yol |
 |---|---|---|---|---|
 | Claude Code (terminal, masaüstü uygulaması, IDE) | var | var | var | `/plugin install yontu@yontu` |
-| claude.ai, Claude Desktop ve mobil sohbet | var | yok | uzak bağlayıcı, yakında | Customize > Plugins > Add marketplace `senrecep/yontu` |
+| claude.ai, Claude Desktop ve mobil sohbet | var | yok | uzak bağlayıcı | Customize > Plugins > Add marketplace `senrecep/yontu` |
 | Cowork | var | var | yerel oturumda | aynı eklenti sayfası |
 | Claude Team ve Enterprise | var | var | var | Owner'ın eşitlediği özel marketplace |
 | ChatGPT çalışma alanı | var | yok | henüz yok | yönetici `senrecep/yontu` deposunu GitHub'dan aktarır |

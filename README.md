@@ -105,7 +105,7 @@ Other clients:
 }
 ```
 
-Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy at `https://yontu.senrecep.com/mcp` (and `/en/mcp`) is planned as a claude.ai custom connector with no sign-in; it is not live yet. Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
+Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy runs at `https://yontu.senrecep.com/mcp` (Turkish) and `https://yontu.senrecep.com/en/mcp` (English), with no sign-in, for a claude.ai custom connector or any remote MCP client. Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
 
 ### Per provider and surface
 
@@ -114,7 +114,7 @@ What each route gives you. Steps, dates and what was tested: [senrecep.github.io
 | Where | Skill | Hooks | MCP | Route |
 |---|---|---|---|---|
 | Claude Code (terminal, desktop app, IDE) | yes | yes | yes | `/plugin install yontu@yontu` |
-| claude.ai, Claude Desktop and mobile chat | yes | no | remote connector, coming soon | Customize > Plugins > Add marketplace `senrecep/yontu` |
+| claude.ai, Claude Desktop and mobile chat | yes | no | remote connector | Customize > Plugins > Add marketplace `senrecep/yontu` |
 | Cowork | yes | yes | local sessions | the same plugin page |
 | Claude Team and Enterprise | yes | yes | yes | private marketplace synced by an Owner |
 | ChatGPT workspace | yes | no | not yet | admin imports `senrecep/yontu` from GitHub |

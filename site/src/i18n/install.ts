@@ -7,7 +7,7 @@
 export type InstallLang = 'en' | 'tr';
 
 /** What a route gives you for one part (skill, hooks, MCP server). */
-export type Get = 'yes' | 'no' | 'notyet' | 'local' | 'hand' | 'peragent' | 'unclear' | 'soon';
+export type Get = 'yes' | 'no' | 'notyet' | 'local' | 'hand' | 'peragent' | 'unclear';
 
 interface RouteText {
   title: string;
@@ -216,25 +216,26 @@ export const providers: Provider[] = [
       },
       {
         id: 'claude-connector',
-        gets: ['no', 'no', 'soon'],
+        gets: ['no', 'no', 'yes'],
+        tested: false,
         links: [{ href: 'privacy/', en: 'Privacy of the hosted server', tr: 'Barındırılan sunucunun gizliliği' }],
         en: {
-          title: 'Remote connector (coming soon)',
+          title: 'Remote connector',
           who: 'The MCP server for chat on the web, in Desktop and on mobile, with nothing to install. `https://yontu.senrecep.com/mcp` checks Turkish, `https://yontu.senrecep.com/en/mcp` English.',
           steps: [
             'Pro, Max and Ultra: Customize > Connectors > Add custom connector, then paste a URL. A Free account can add one custom connector.',
             'Team and Enterprise: an Owner adds it in Organization settings > Connectors; each member then chooses Connect.',
           ],
-          note: 'The server is not live yet. It needs no sign-in. A connector added on the web or in Desktop also works in Cowork, in the mobile apps, and in Claude Code when it is signed in with a claude.ai subscription.',
+          note: 'The server has been live since 2026-12-09 and answers over HTTPS; adding it in claude.ai has not been tried yet. It needs no sign-in. A connector added on the web or in Desktop also works in Cowork, in the mobile apps, and in Claude Code when it is signed in with a claude.ai subscription.',
         },
         tr: {
-          title: 'Uzak bağlayıcı (yakında)',
+          title: 'Uzak bağlayıcı',
           who: 'Web\'de, Desktop\'ta ve mobilde sohbet için MCP sunucusu; kurulacak bir şey yok. `https://yontu.senrecep.com/mcp` Türkçeyi, `https://yontu.senrecep.com/en/mcp` İngilizceyi denetler.',
           steps: [
             'Pro, Max ve Ultra: Customize > Connectors > Add custom connector seçip bir adres yapıştırın. Free hesap bir özel bağlayıcı ekleyebilir.',
             'Team ve Enterprise: bağlayıcıyı Organization settings > Connectors bölümünde bir Owner ekler; her üye sonra Connect seçer.',
           ],
-          note: 'Sunucu henüz yayında değil. Oturum açma istemez. Web\'de ya da Desktop\'ta eklenen bağlayıcı Cowork\'te, mobil uygulamalarda ve claude.ai aboneliğiyle oturum açmış Claude Code\'da da çalışır.',
+          note: 'Sunucu 2026-12-09\'dan beri yayında ve HTTPS üzerinden yanıt veriyor; claude.ai\'da eklenmesi henüz denenmedi. Oturum açma istemez. Web\'de ya da Desktop\'ta eklenen bağlayıcı Cowork\'te, mobil uygulamalarda ve claude.ai aboneliğiyle oturum açmış Claude Code\'da da çalışır.',
         },
       },
     ],
@@ -370,7 +371,7 @@ export const providers: Provider[] = [
     routes: [
       {
         id: 'gemini-app',
-        gets: ['yes', 'no', 'soon'],
+        gets: ['yes', 'no', 'unclear'],
         tested: false,
         links: [{ href: releases, en: 'Latest release', tr: 'Son sürüm' }],
         en: {
@@ -380,7 +381,7 @@ export const providers: Provider[] = [
             'Download `yontu-skill.zip` from the latest release.',
             'On gemini.google.com or in the Mac app: Customize > Skills > Create > Upload, pick the zip, review it, then choose Create.',
           ],
-          note: 'Upload works on the web and in the Mac app; the mobile apps can use the skill once it exists. Whether the app runs the bundled Python linter is not documented, so the skill may work from its written rules alone. Once the hosted server is live, users in the US with a personal account can add `https://yontu.senrecep.com/en/mcp` under Settings > Connected Apps > Custom apps. Google lists custom apps as English only. Not tested.',
+          note: 'Upload works on the web and in the Mac app; the mobile apps can use the skill once it exists. Whether the app runs the bundled Python linter is not documented, so the skill may work from its written rules alone. Users in the US with a personal account can add `https://yontu.senrecep.com/en/mcp` under Settings > Connected Apps > Custom apps. Google lists custom apps as English only. Not tested.',
         },
         tr: {
           title: 'Web\'de, Mac\'te ve mobilde Gemini uygulaması',
@@ -389,7 +390,7 @@ export const providers: Provider[] = [
             'Son sürümden `yontu-skill.zip` dosyasını indirin.',
             'gemini.google.com\'da ya da Mac uygulamasında: Customize > Skills > Create > Upload ile zip\'i seçin, gözden geçirip Create seçin.',
           ],
-          note: 'Yükleme web\'de ve Mac uygulamasında yapılır; skill oluşunca mobil uygulamalar da onu kullanabilir. Uygulamanın skill içindeki Python denetleyicisini çalıştırıp çalıştırmadığı belgelenmemiş; skill yalnız yazılı kurallarıyla çalışabilir. Barındırılan sunucu yayına girince ABD\'deki kişisel hesaplar `https://yontu.senrecep.com/en/mcp` adresini Settings > Connected Apps > Custom apps altından ekleyebilir. Google özel uygulamaları yalnız İngilizce için sunuyor. Denenmedi.',
+          note: 'Yükleme web\'de ve Mac uygulamasında yapılır; skill oluşunca mobil uygulamalar da onu kullanabilir. Uygulamanın skill içindeki Python denetleyicisini çalıştırıp çalıştırmadığı belgelenmemiş; skill yalnız yazılı kurallarıyla çalışabilir. ABD\'deki kişisel hesaplar `https://yontu.senrecep.com/en/mcp` adresini Settings > Connected Apps > Custom apps altından ekleyebilir. Google özel uygulamaları yalnız İngilizce için sunuyor. Denenmedi.',
         },
       },
       {
@@ -637,7 +638,7 @@ export const install: Record<InstallLang, {
     ],
     matrixCaption: 'What each install route gives you',
     cols: ['Route', 'Skill', 'Hooks', 'MCP'],
-    status: { yes: 'Yes', no: 'No', notyet: 'Not yet', local: 'Local', hand: 'By hand', peragent: 'Per agent', unclear: 'Unclear', soon: 'Soon' },
+    status: { yes: 'Yes', no: 'No', notyet: 'Not yet', local: 'Local', hand: 'By hand', peragent: 'Per agent', unclear: 'Unclear' },
     legend: {
       yes: 'loads with this route.',
       no: 'does not run on this surface.',
@@ -646,7 +647,6 @@ export const install: Record<InstallLang, {
       hand: 'you add it yourself, from `integrations/`.',
       peragent: 'depends on the agent it installs into; see the route.',
       unclear: 'not documented by the vendor and not tested.',
-      soon: 'waits for the hosted server, which is not live yet.',
     },
     legendTitle: 'What the words mean',
     tested: (date) => `Tested on ${date}.`,
@@ -670,7 +670,7 @@ export const install: Record<InstallLang, {
     ],
     matrixCaption: 'Her kurulum yolunun verdikleri',
     cols: ['Yol', 'Skill', 'Kanca', 'MCP'],
-    status: { yes: 'Var', no: 'Yok', notyet: 'Henüz yok', local: 'Yerelde', hand: 'Elle', peragent: 'Ajana göre', unclear: 'Belirsiz', soon: 'Yakında' },
+    status: { yes: 'Var', no: 'Yok', notyet: 'Henüz yok', local: 'Yerelde', hand: 'Elle', peragent: 'Ajana göre', unclear: 'Belirsiz' },
     legend: {
       yes: 'bu yolla yüklenir.',
       no: 'bu yüzeyde çalışmaz.',
@@ -679,7 +679,6 @@ export const install: Record<InstallLang, {
       hand: '`integrations/` altından kendiniz eklersiniz.',
       peragent: 'kurulduğu ajana bağlı; yolun açıklamasına bakın.',
       unclear: 'üretici belgelememiş, biz de denemedik.',
-      soon: 'henüz yayında olmayan barındırılan sunucuyu bekliyor.',
     },
     legendTitle: 'Sözcüklerin anlamı',
     tested: (date) => `${date} tarihinde denendi.`,

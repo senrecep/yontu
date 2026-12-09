@@ -108,7 +108,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 | GitHub Copilot | plugin installed by Copilot CLI 1.0.123 | plugin servers registered by Copilot CLI 1.0.123, not started; standard VS Code shape | the plugin ships `postToolUse` in `com.github.copilot/`, not tested; `postToolUse` file documented, not tested | plugin installed by Copilot CLI 1.0.123; `hooks.english.json` documented | [copilot](copilot/) |
 | Cline | documented | documented | none | generic snippet | [cline](cline/) |
 | Zed | not tested yet | documented | none | generic snippet | [zed](zed/) |
-| claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | custom connector at `https://yontu.senrecep.com/mcp`, not live yet | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
+| claude.ai web and mobile | zip upload, code execution needed; mobile not tested yet | custom connector at `https://yontu.senrecep.com/mcp`, live, not tested in claude.ai yet | none | zip upload, not tested yet | [claude-ai](claude-ai/) |
 | Claude Desktop | zip upload | documented | none | zip upload, not tested yet | [claude-desktop](claude-desktop/) |
 | Any other agent | `AGENTS.md` snippet | any stdio MCP client | none | generic snippet | [generic](generic/) |
 
