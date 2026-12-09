@@ -11,7 +11,8 @@ interface Props {
   description?: string;
   noindex?: boolean;
   canonicalPath?: string;
-  alternates?: boolean;
+  // Paths (under base) of the English and Turkish versions of this page; false for a page with no translation.
+  alternates?: false | { en: string; tr: string };
   ogImage?: string;
   ogImageAlt?: string;
 }
@@ -22,7 +23,7 @@ const {
   description,
   noindex = false,
   canonicalPath,
-  alternates = true,
+  alternates = { en: '', tr: 'tr/' },
   ogImage: ogImagePath = 'og.png',
   ogImageAlt = 'yontu: Turkish humanizer and TDK linter for AI agents',
 } = Astro.props;
@@ -30,8 +31,8 @@ const t = strings[lang];
 const base = import.meta.env.BASE_URL; // '/yontu/'
 const site = Astro.site!;
 const abs = (path: string) => new URL(base + path, site).href;
-const trUrl = abs('');
-const enUrl = abs('en/');
+const enUrl = alternates ? abs(alternates.en) : '';
+const trUrl = alternates ? abs(alternates.tr) : '';
 const canonical = canonicalPath !== undefined ? abs(canonicalPath) : lang === 'tr' ? trUrl : enUrl;
 const pageTitle = title ?? t.title;
 const pageDesc = description ?? t.description;
@@ -49,9 +50,9 @@ const ogImage = abs(ogImagePath);
     <meta name="theme-color" content="#141C2E" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
-    {!noindex && alternates && <link rel="alternate" hreflang="tr" href={trUrl} />}
     {!noindex && alternates && <link rel="alternate" hreflang="en" href={enUrl} />}
-    {!noindex && alternates && <link rel="alternate" hreflang="x-default" href={trUrl} />}
+    {!noindex && alternates && <link rel="alternate" hreflang="tr" href={trUrl} />}
+    {!noindex && alternates && <link rel="alternate" hreflang="x-default" href={enUrl} />}
     <link rel="icon" href={`${base}mark.svg`} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="sitemap" href={`${base}sitemap-index.xml`} />

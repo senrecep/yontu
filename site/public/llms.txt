@@ -28,8 +28,10 @@ Install yontu-english:
 
 ## Pages
 
-- [yontu, Turkish page](https://senrecep.github.io/yontu/)
-- [yontu, English page](https://senrecep.github.io/yontu/en/)
+- [yontu, English page](https://senrecep.github.io/yontu/)
+- [yontu, Turkish page](https://senrecep.github.io/yontu/tr/)
+- [Install yontu: every route by provider and surface](https://senrecep.github.io/yontu/install/)
+- [yontu kurulumu (Turkish install page)](https://senrecep.github.io/yontu/tr/install/)
 - [yontu-english page](https://senrecep.github.io/yontu/english/)
 
 ## Packages

@@ -1,4 +1,4 @@
-// Text for the install pages: /en/install/ (English) and /kurulum/ (Turkish).
+// Text for the install pages: /install/ (English) and /tr/install/ (Turkish).
 // Text between backticks renders as inline code. Every command here was run on 2026-12-09 unless its note says it was not tested.
 
 export type InstallLang = 'en' | 'tr';
@@ -104,8 +104,8 @@ export const install: Record<InstallLang, {
     copy: 'Copy',
     copied: 'Copied',
     home: 'yontu home',
-    other: { href: 'kurulum/', label: 'Türkçe' },
-    path: 'en/install/',
+    other: { href: 'tr/install/', label: 'Türkçe' },
+    path: 'install/',
   },
   tr: {
     htmlLang: 'tr',
@@ -180,7 +180,7 @@ export const install: Record<InstallLang, {
     copy: 'Kopyala',
     copied: 'Kopyalandı',
     home: 'yontu ana sayfa',
-    other: { href: 'en/install/', label: 'English' },
-    path: 'kurulum/',
+    other: { href: 'install/', label: 'English' },
+    path: 'tr/install/',
   },
 };

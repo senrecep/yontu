@@ -866,16 +866,16 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .lost-slab > p { margin-top: 12px; color: var(--chalk-2); }
 .lost-slab > p:has(.btn) { margin-top: 24px; }
-.lost-en { position: relative; margin-top: 32px; padding-top: 24px; color: var(--chalk-2); }
-.lost-en::before {
+.lost-other { position: relative; margin-top: 32px; padding-top: 24px; color: var(--chalk-2); }
+.lost-other::before {
   content: '';
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
   background: var(--slate-raw);
 }
-.lost-en h2 { font-size: 20px; line-height: 28px; color: var(--chalk); }
-.lost-en p { margin-top: 8px; }
+.lost-other h2 { font-size: 20px; line-height: 28px; color: var(--chalk); }
+.lost-other p { margin-top: 8px; }
 
 /* Scroll reveals, set up only when motion is allowed and JS runs */
 .reveals [data-reveal] {
