@@ -41,6 +41,29 @@
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme"
   },
   {
+   "id": "AI-A1C",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Abartılı önem kalıbı. Neden önemli olduğunu somut söyleyin ya da \"önemli\" yeter.",
+   "family": "ai-A",
+   "pattern": "%B(?:kritik|hayati)\\s+(?:bir\\s+)?(?:önem\\s+taşı|öneme\\s+sahip)[%L]*",
+   "yields_to": [
+    "AI-A1"
+   ],
+   "examples": {
+    "pos": [
+     "Yedek almak hayati önem taşır.",
+     "Bu adım kritik bir öneme sahiptir."
+    ],
+    "neg": [
+     "Bu adım önemli.",
+     "Bu karar büyük önem taşıyor."
+    ]
+   },
+   "source": "references/ai-oruntuleri.md (A1); yontu-derlem ölçümü, 2026-12-09"
+  },
+  {
    "id": "AI-A3",
    "layer": "ai-iz",
    "level": "info",
