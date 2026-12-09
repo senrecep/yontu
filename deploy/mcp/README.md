@@ -8,7 +8,7 @@ One container serves both MCP servers over Streamable HTTP:
 | `/en/mcp` | yontu-english |
 | `/healthz` | `200` with `{"status": "ok"}` for the health check |
 
-The planned public URLs are `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp`. They are not deployed yet, and nothing in this folder has been tested against claude.ai or another remote client.
+The public URLs are `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp`, deployed with Dokploy on 2026-12-09. Both answered `initialize`, `tools/list` (9 tools) and `lint_text` over HTTPS that day. No claude.ai connector has been added with them yet.
 
 ## Build and run
 
