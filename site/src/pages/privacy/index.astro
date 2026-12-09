@@ -1,0 +1,54 @@
+---
+// Privacy policy for the yontu and yontu-english packages and plugins, linked from each
+// plugin's privacyPolicyUrl. English first, then Turkish.
+import Base from '../../layouts/Base.astro';
+import Mark from '../../components/Mark.astro';
+
+const base = import.meta.env.BASE_URL;
+const repo = 'https://github.com/senrecep/yontu';
+---
+<Base lang="en" title="Privacy · yontu" description="yontu and yontu-english collect no data, make no network calls and keep nothing." canonicalPath="privacy/" alternates={false}>
+  <style is:inline>
+    .policy { max-width: 680px; padding-block: 48px 64px; }
+    .policy h1 { font-size: 32px; line-height: 40px; margin: 24px 0 8px; }
+    .policy h2 { font-size: 20px; line-height: 28px; margin: 32px 0 8px; }
+    .policy p, .policy li { margin: 8px 0; }
+    .policy ul { padding-left: 20px; }
+    .policy .date { color: var(--ink-2, inherit); }
+  </style>
+  <main id="main" class="wrap policy">
+    <a class="brand" href={base} aria-label="yontu home">
+      <Mark size={28} />
+      <span class="brand-word" aria-hidden="true">yontu</span>
+    </a>
+
+    <h1>Privacy</h1>
+    <p class="date">Last updated: 9 December 2026</p>
+    <p>This policy covers the yontu and yontu-english software: the Python packages, the Agent Skills, the MCP servers, the hooks and the Claude Code plugins <code>yontu</code>, <code>yontu-lite</code> and <code>yontu-english</code>.</p>
+
+    <h2>What the software collects</h2>
+    <p>Nothing. The linters run on your own computer, or in the code sandbox of the assistant that runs the skill. They read the text you give them and print findings. They make no network calls, send no telemetry and store no personal data. Their rules and word lists ship with the package.</p>
+
+    <h2>What it writes to disk</h2>
+    <ul>
+      <li>Files you ask it to write, such as <code>lint --fix --write</code>.</li>
+      <li>Only when you set <code>YONTU_HOOK_LEVEL=info</code>, the Stop hook of <code>yontu</code> keeps one small file per session in the system temporary folder, to spot replies that open or close the same way. For each reply it holds the first two or three words of the first and the last sentence, lowercased, with numbers and names masked, and a short hash. The <code>SessionEnd</code> hook deletes it, and files older than a day are removed the next time the hook writes one.</li>
+    </ul>
+
+    <h2>Your assistant</h2>
+    <p>The text you work on is sent to your AI assistant, such as Claude or ChatGPT, under that provider's own terms. yontu adds no other recipient.</p>
+
+    <h2>This website</h2>
+    <p>This site is hosted on GitHub Pages. It uses no cookies, no analytics and no third-party scripts, and serves its fonts itself. GitHub may log visits as its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> describes.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or problems: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+
+    <div lang="tr">
+      <h1>Gizlilik</h1>
+      <p>Bu metin yontu ve yontu-english yazılımlarını kapsar: Python paketleri, Agent Skills biçimindeki beceriler, MCP sunucuları, kancalar ve <code>yontu</code>, <code>yontu-lite</code>, <code>yontu-english</code> eklentileri.</p>
+      <p>Yazılım hiçbir veri toplamaz. Denetleyiciler sizin bilgisayarınızda ya da asistanın kod ortamında çalışır, ağa bağlanmaz, telemetri göndermez, kişisel veri saklamaz. Yalnızca sizin istediğiniz dosyaları yazar. Yalnız <code>YONTU_HOOK_LEVEL=info</code> ayarlandığında yontu'nun Stop kancası, yanıtların aynı biçimde açılıp kapandığını görmek için geçici klasörde oturum başına küçük bir dosya tutar. Bu dosyada her yanıtın ilk ve son cümlesinin ilk iki üç sözcüğü (küçük harfle, sayılar ve adlar gizlenmiş) ile kısa bir özet değeri bulunur. Dosyayı oturum kapanınca SessionEnd kancası siler; bir günden eski dosyalar da kancanın bir sonraki yazışında silinir.</p>
+      <p>Üzerinde çalıştığınız metin, kullandığınız asistana (Claude, ChatGPT gibi) o sağlayıcının kendi koşullarıyla gider; yontu başka bir alıcı eklemez. Bu site GitHub Pages üzerindedir; çerez, analiz aracı ya da üçüncü taraf betik kullanmaz. Sorular için: <a href={`${repo}/issues`}>GitHub issues</a>.</p>
+    </div>
+  </main>
+</Base>
