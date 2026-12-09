@@ -95,7 +95,7 @@ claude mcp add yontu -- uvx yontu mcp
 
 Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`. Ajan başına ayar dosyaları, yollar ve hangi sürümde neyin denendiği [integrations/](integrations/README.md) klasöründe.
 
-claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Uzak MCP bağlayıcısı planlandı. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu yayına girince özel bağlayıcı (custom connector) olarak eklenebilecek; henüz yayında değil. Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Ajan başına
 
@@ -105,7 +105,7 @@ claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i ekleni
 | Codex CLI | eklenti ya da `~/.agents/skills` | eklenti ya da `codex mcp add yontu -- yontu mcp` | eklenti ya da `hooks.json` |
 | Gemini CLI | uzantı | uzantı | ayar dosyası |
 | Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
-| claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | planlandı | yok |
+| claude.ai (web, mobil) | zip yükleme, bkz. [klasör](integrations/claude-ai/README.md) | özel bağlayıcı, henüz yayında değil | yok |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | klasöre bakın | klasöre bakın | kısmen |
 
 Codex eklentisi: önce `codex plugin marketplace add senrecep/yontu`, sonra `codex plugin add yontu@yontu`. `npx plugins add senrecep/yontu` eklentileri bulduğu her ajana kurar; her ajanın bu yolla ne aldığı [integrations/](integrations/README.md#plugins) sayfasında.

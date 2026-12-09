@@ -105,6 +105,8 @@ Other clients:
 }
 ```
 
+Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy at `https://yontu.senrecep.com/mcp` (and `/en/mcp`) is planned as a claude.ai custom connector with no sign-in; it is not live yet. Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
+
 ### Per agent
 
 | Agent | Skill | MCP | Hooks |
@@ -113,14 +115,14 @@ Other clients:
 | Codex CLI | plugin, or `~/.agents/skills` | plugin, or `codex mcp add yontu -- yontu mcp` | plugin, or `hooks.json` |
 | Gemini CLI | extension | extension | settings file |
 | Cursor | `~/.cursor/skills` | `mcp.json` | `hooks.json` |
-| claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | planned | none |
+| claude.ai (web, mobile) | zip upload, see [folder](integrations/claude-ai/README.md) | custom connector, not live yet | none |
 | OpenCode, Hermes, Windsurf, Copilot, Cline, Zed, Claude Desktop, Antigravity | see folder | see folder | partial |
 
 The Codex plugin: `codex plugin marketplace add senrecep/yontu`, then `codex plugin add yontu@yontu`. `npx plugins add senrecep/yontu` installs the plugins into every agent it finds; [integrations/](integrations/README.md#plugins) says what each agent gets that way.
 
 For yontu-english: Claude Code and Codex have the `yontu-english` plugin with a post-edit and a Stop hook (the two slash commands load in Claude Code only); Codex, Gemini CLI and OpenCode have a `*.english.*` MCP config; Codex, Cursor, Gemini CLI, Copilot and Antigravity have a `hooks*.english.json` file; other agents use the same MCP entry with `yontu-english mcp`. Details in the yontu-english column of [integrations/](integrations/README.md).
 
-In claude.ai, add the marketplace `senrecep/yontu` under Customize > Plugins, or upload the skill as a zip; code execution must be on for the linter to run. An organization Owner syncs a one-file private repository instead. A remote MCP connector is planned. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
+In claude.ai, add the marketplace `senrecep/yontu` under Customize > Plugins, or upload the skill as a zip; code execution must be on for the linter to run. An organization Owner syncs a one-file private repository instead. The MCP server can be added as a custom connector once the hosted server is live; it is not live yet. The mobile apps are not tested. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 Config files, exact paths and what was tested on which version: [integrations/](integrations/README.md).
 
