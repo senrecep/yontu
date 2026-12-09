@@ -174,12 +174,12 @@ Prerequisites for the skills-only track, starting with `yontu-lite`.
 - Call bundled scripts with package-relative paths. Neither SKILL.md uses the word Claude, but line 39 of `plugins/yontu-lite/skills/yontu/SKILL.md` and line 37 of `plugins/yontu-english/skills/yontu-english/SKILL.md` run the linter through `${CLAUDE_SKILL_DIR}`, a Claude variable that claude.ai chat already leaves unfilled. Whether ChatGPT or Codex fills it is not tested. In the OpenAI build, change that to a path relative to SKILL.md, such as `python3 scripts/yontu` (or `python3 scripts/yontu_english`). Do not count on the `PATH` fallback in the same line: a fresh ChatGPT or Codex install has no `yontu` command. Then run the clean-environment test in step 4.
 - No symlinks in the ZIP (`archive_member_type_unsupported`, `skill_symlink_ignored`). The `plugins/` folders hold real copies, but a ZIP built from `english/yontu-english` must follow its `scripts/yontu` link.
 - The `requires_local_executor` caveat. The skill runs the Python linter. A skills-only plugin that needs local execution sets `requires_local_executor: true` under `extensions.com.openai`, which makes it desktop-only. The guide asks plugins that need local execution to contact OpenAI first, so the flag may be refused without that contact. Whether the skill can run its scripts on ChatGPT web without the flag is not tested.
-- The OpenAI version of the package is a separate build, not a change to `plugins/`. Keep it outside the repository or in a build step, so the Claude plugins keep their hooks and wording.
+- The OpenAI version of the package is a separate build, not a change to `plugins/`, so the Claude plugins keep their hooks and wording. For `yontu-lite`, `scripts/build-openai-zip.py` makes it: it keeps `.claude-plugin/plugin.json`, the icon, `LICENSE` and `skills/`, rewrites the linter line in SKILL.md to `python3 scripts/yontu`, and writes real files only. `tests/test_openai_zip.py` checks the result.
 
 Steps.
 
 1. On platform.openai.com, choose the organization and finish identity verification (Settings, Organization).
-2. Build the ZIP from `plugins/yontu-lite` with the changes above.
+2. Download `yontu-lite-openai.zip` from the GitHub release; each `yontu` release from the next one on attaches it. To build it locally, run `python3 scripts/build-openai-zip.py` (it writes `dist/yontu-lite-openai.zip`).
 3. At https://platform.openai.com/plugins choose Create plugin (or Upload new or existing plugin), then Skills only, pick the verified identity and upload the ZIP.
 4. Check the generated `.codex-plugin/plugin.json`. Test the skill in a clean environment: paths, the `python3` dependency, no symlinks.
 5. Fill in the listing from the [answer sheet](#openai-skills-only-listing), fix every scan finding, accept the attestations and submit.
