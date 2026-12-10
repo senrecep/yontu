@@ -6,6 +6,30 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.20.0](https://github.com/senrecep/yontu/compare/v0.19.0...v0.20.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tdk:** rule id ST-41 is gone. A config that names it in enable or rules now exits 2 (bilinmeyen kural); name YZ-10 instead. The post-edit hook drops such a config whole and runs with none, so every other override in it is ignored until ST-41 is taken out. An inline <!-- yontu-disable ST-41 --> no longer silences anything; write YZ-10 there. The forms ST-41 reported (paylaşıcaz, gelicem) now come as tdk warnings, not stil notes, so --layer, --min-level and the hook's level setting see them differently.
+
+### Added
+
+* **ai-iz:** announcement, demonstration and padding families after the 0.19.0 report ([feaa807](https://github.com/senrecep/yontu/commit/feaa8074c8859a07feb4abcfeaf02e85d7b3953c))
+* **tdk:** DA-01 reads pronoun + de by verb agreement ([a4a338b](https://github.com/senrecep/yontu/commit/a4a338b12ad284ab8351836f6e280632de508dd3))
+* **tdk:** YZ-10 carries the whole spoken-future family; ST-41 retired ([deea6b8](https://github.com/senrecep/yontu/commit/deea6b84895fff9773319afb089e62e6e5f3fd60))
+
+
+### Fixed
+
+* **ai-iz:** AI-C16 starts its match at a word boundary ([648f308](https://github.com/senrecep/yontu/commit/648f308263527b860529beda3fe0efdf538349b2))
+* **sadakat:** SD-07 iletisi neden uyarı olduğunu söyler; KS-12 rehberi şirket istisnasını yazar ([172af32](https://github.com/senrecep/yontu/commit/172af32d507b3545ed3d6c21e175672ebe524ad5))
+
+
+### Changed
+
+* the e-mail mask starts at the start of its run ([4d1e58f](https://github.com/senrecep/yontu/commit/4d1e58fe52b0fb903fac9c98949e43045f3afe78))
+
 ## [0.19.0](https://github.com/senrecep/yontu/compare/v0.18.0...v0.19.0) (2026-12-10)
 
 
