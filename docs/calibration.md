@@ -627,7 +627,7 @@ The one human text left is a 2022 blog post with leverages, valuable, milestone 
 
 ### Families keyed on the head (2026-12-10, 0.9.0 report)
 
-A tester of yontu English 0.9.0 found that neighbours of caught phrases still missed: "Hope this clarifies" fired, "Hope you find this useful!" did not. This round rebuilds EAI-19 around the stable head of each family (the opener, the verb, the head noun) with slots after it, and adds the tester's vocabulary to EAI-01 by the 0.9.0 rule. Before any pattern was written, 52 test sentences were fixed from the family definitions, not from the tester's strings; 0.9.0 got 29 of them right, this version 49. The 3 left are the "It's worth noting" sentences, left out below.
+A tester of yontu English 0.9.0 found that neighbours of caught phrases still missed: "Hope this clarifies" fired, "Hope you find this useful!" did not. This round rebuilds EAI-19 around the stable head of each family (the opener, the verb, the head noun) with slots after it, and adds the tester's vocabulary to EAI-01 by the 0.9.0 rule. Before any pattern was written, 52 test sentences were fixed from the family definitions, not from the tester's strings; 0.9.0 got 29 of them right. A first version got 49; its 3 misses were the "It's worth noting" sentences, which EAI-07 now takes (below). A second batch of 25 then varied the slot words of that version ("Hope this information helps!", "Should you need any further assistance", "As an AI assistant,", "Feel free to ask me anything.", "within the realm of", "synergize", "Ultimately" without a comma): 9 were right. The slots were widened and measured again, and now 52 of the first batch and 24 of the second are right. The one left, "I hope these tips help.", was a language gate miss: yontu's lang_report counts "I" as Turkish, so a sentence with no other evidence was labelled Turkish with confidence 0.2 and blanked, even inside an English paragraph. The English runner now scores a sentence whose only Turkish evidence is the pronoun I as a tie (confidence 0), the way it already read "I hope this helps.".
 
 The /usr/share/doc set is now 697 README, NEWS, .txt and .md files of 50 bytes to 300 KB that read as UTF-8; the 771 of the last round could not be rebuilt on this machine, so its figures are not comparable with the earlier tables. Both rows of every table below were measured on the same 697 files. Counts are texts with at least one match, development figures; nothing was held out.
 
@@ -638,6 +638,8 @@ EAI-19 families (human of 738, /usr/share/doc of 697, counter of 1,049, personal
 | Certainly, Absolutely, Of course, Sure, Sure thing, Got it, Great or Good question, Happy to help with "!" at a line start | 0 | 0 | 0 | 0 |
 | The same anywhere in a sentence | 0 | 1 | 0 | 0 |
 | hope this or it helps, clarifies, answers, makes sense, is or was helpful or useful; with or without I or we | 0 | 0 | 0 | 0 |
+| the same with hopefully, these and up to two words before the verb (this information helps) | 0 | 1 | 0 | 0 |
+| the same, help only where the sentence ends, you or with your follows | 0 | 0 | 0 | 0 |
 | hope that helps and the like | 0 | 1 | 0 | 0 |
 | hope you find this or it helpful or useful | 0 | 0 | 0 | 0 |
 | don't hesitate to, any verb | 1 | 6 | 0 | 0 |
@@ -645,12 +647,13 @@ EAI-19 families (human of 738, /usr/share/doc of 697, counter of 1,049, personal
 | feel free to reach out, ask, contact, get in touch or let me know, any continuation | 2 | 0 | 0 | 0 |
 | the same, the sentence ends, an if-clause or "with any" closes it | 0 | 0 | 0 | 0 |
 | should you have any questions or concerns, anywhere | 1 | 0 | 0 | 0 |
-| I'm or I am here to help or assist; As an AI, with a comma or I | 0 | 0 | 0 | 0 |
+| should you have, need or require any questions, help, assistance or support, at a sentence start | 0 | 0 | 0 | 0 |
+| I'm or I am here to help or assist; As an AI, or As an AI assistant, model or chatbot, with a comma or I | 0 | 0 | 0 | 0 |
 | The whole rule, 0.9.0 and now | 0 | 0 | 0 | 0 |
 
-The openers fire at a line start whatever follows, since none of them starts a line on either side, but not before a social reply (see you, thanks, I'll, will do, sounds good): "Sure! See you on Friday." and "Got it! Thanks." are what people write. Certainly! and Of course! still also fire after another sentence on the line; the others do not, so "Was it worth it? Absolutely!" stays silent. The /usr/share/doc match anywhere in a sentence is "then sure!" in a contributing guide. "Hope that helps." is a mailing list reply in /usr/share/doc, so the slot after hope takes this and it, not that. The don't hesitate hits are "open an Issue", "report them", "take a look at it", "provide the list" and "contact\nus at" an address: the tail now ends the sentence after the verb and us, me or out, and it reads across a line break, so the wrapped "contact\nus at" no longer passes as a sentence end. "should you have any questions" in mid-sentence is a human blog line, so the rule takes it only at a sentence start. No counter text holds any family, because the prompts ask for documents, so EAI-19 stays `hipotez` at `info`.
+The openers fire at a line start whatever follows, since none of them starts a line on either side, but not before a social reply (see you, thanks, I'll, will do, sounds good): "Sure! See you on Friday." and "Got it! Thanks." are what people write. Certainly! and Of course! still also fire after another sentence on the line; the others do not, so "Was it worth it? Absolutely!" stays silent. The /usr/share/doc match anywhere in a sentence is "then sure!" in a contributing guide. "Hope that helps." is a mailing list reply in /usr/share/doc, so the slot after hope takes this, these and it, not that. The /usr/share/doc hit of the widened hope family is "I hope these notes help folks who" in a NEWS file: help now counts only where the sentence ends or you or with your follows. The don't hesitate hits are "open an Issue", "report them", "take a look at it", "provide the list" and "contact\nus at" an address: the tail now ends the sentence after the verb and us, me or out, and it reads across a line break, so the wrapped "contact\nus at" no longer passes as a sentence end. "should you have any questions" in mid-sentence is a human blog line, so the rule takes it only at a sentence start. No counter text holds any family, because the prompts ask for documents, so EAI-19 stays `hipotez` at `info`.
 
-"It's worth noting" was in no rule: EAI-07's slot takes important, crucial and essential. "it's or it is worth noting, mentioning or pointing out" is in 1 human text, 4 /usr/share/doc files and no model text; "worth noting" anywhere in 2, 5 and 1 personal blog text. It is left out, and the review genre guide now says the linter does not check it. The same sweep of the genre guides found three more named tells that no rule checks: "I hope this email finds you well" and "I wanted to reach out" (0 texts on every side, but a common human mail opener) and "enhance the overall experience" (enhance was dropped from EAI-01 in 0.9.0). The guides now say so.
+"It's worth noting" was in no rule: EAI-07's slot takes important, crucial and essential. "it's or it is worth noting, mentioning or pointing out" is in 1 human text, 4 /usr/share/doc files and no model text; "worth noting" anywhere in 2, 5 and 1 personal blog text. EAI-07's own phrase has the same shape: 1 human text, 7 /usr/share/doc files, no model text. So the worth branch goes into EAI-07 on the same terms, at `info` with `fp_risk` now `medium`: the rule fires in 2 of 738 human texts and 10 of 697 /usr/share/doc files, against 1 and 7 before, and in no model text. "It may be worth pointing out" (2 /usr/share/doc files) is not taken. The same sweep of the genre guides found three more named tells that no rule checks: "I hope this email finds you well" and "I wanted to reach out" (0 texts on every side, but a common human mail opener) and "enhance the overall experience" (enhance was dropped from EAI-01 in 0.9.0). The guides now say so.
 
 EAI-01: vibrant was already a full word. In the tester's text it was counted; the finding points at the first match only and named no other word, so it read as missed. The message now lists every word that counted.
 
@@ -658,11 +661,11 @@ Candidate words, texts with a match (human, /usr/share/doc, counter, personal bl
 
 | Word | Human | /usr/share/doc | Counter | Personal blog | EAI-01 |
 |---|---|---|---|---|---|
-| in the realm of | 0 | 0 | 0 | 0 | full (bare realm is in 3 /usr/share/doc files: Kerberos) |
+| in or within the realm of | 0 | 0 | 0 | 0 | full (bare realm is in 3 /usr/share/doc files: Kerberos) |
 | beacon of | 0 | 0 | 0 | 0 | full (bare beacon: 1 file) |
-| to, reach or soar to new heights | 0 | 0 | 0 | 0 | full; bare elevate is out (elevated privileges, 4 files) |
-| harnessed, harnessing, harness the or its | 0 | 0 | 0 | 0 | full; the noun (test harness, 8 files) is out |
-| synergy, synergies, synergistic | 0 | 0 | 0 | 0 | full |
+| to new heights | 0 | 0 | 0 | 0 | full; bare elevate is out (elevated privileges, 4 files); reached new heights is literal, so the rule takes only to new heights |
+| harnessing, harness, harnesses or harnessed with the, its, their, our or your after it | 0 | 0 | 0 | 0 | full; the noun (test harness, 8 files) and the harnessed horses are out |
+| synergy, synergies, synergistic, synergize | 0 | 0 | 0 | 0 | full |
 | invaluable | 2 | 1 | 9 | 0 | full |
 | vibrant | 0 | 0 | 0 | 1 | full (already) |
 | nestled | 0 | 0 | 0 | 1 | full |
@@ -670,24 +673,178 @@ Candidate words, texts with a match (human, /usr/share/doc, counter, personal bl
 | renowned | 0 | 0 | 0 | 0 | full |
 | exemplify and its forms | 0 | 1 | 0 | 0 | full |
 | diverse array or range | 0 | 0 | 0 | 0 | full |
-| commitment to | 2 | 0 | 4 | 0 | full |
-| profound, profoundly | 1 | 0 | 2 | 3 | full |
+| commitment to | 2 | 0 | 4 | 0 | weak |
+| profound, profoundly | 1 | 0 | 2 | 3 | weak |
 | groundbreaking | 1 | 0 | 0 | 0 | out |
 | Furthermore, at a sentence start | 3 | 12 | 4 | 0 | weak (already) |
-| Ultimately, at a sentence start | 3 | 0 | 1 | 0 | weak |
+| Ultimately at a sentence start, with or without a comma | 3 | 0 | 1 | 0 | weak |
 | Moreover, at a sentence start | 6 | 11 | 0 | 0 | weak |
 
-The 0.9.0 rule sorts them: a word is weak when it is in at least 3 human texts (the 738 plus /usr/share/doc) and its human rate is at least half its model rate; invaluable (3 human, 9 model) and commitment to (2 human) stay full words. A word goes in when, added alone to the rule, it adds no human or /usr/share/doc text. Most of the tester's words are in no text on either side, because the 2026 counter prompts ask for engineering posts and docs, not promotional prose; they go in on the page and the report. groundbreaking, from the page's promotional list, adds a human text and no model text, so it is out; holistic stays out for the same reason. Moreover and Ultimately as weak words add no human text and no model text; they count only beside a full word. Of the page's promotional list, rich, featuring and natural beauty were not tried, enhancing stays out as in 0.9.0, and boasts and showcasing were already in.
+The 0.9.0 rule sorts them: a word is weak when it is in at least 3 human texts (the 738 plus /usr/share/doc) and its human rate is at least half its model rate; invaluable (3 human, 9 model) and commitment to (2 human) stay full words. A word goes in when, added alone to the rule, it adds no human or /usr/share/doc text. Most of the tester's words are in no text on either side, because the 2026 counter prompts ask for engineering posts and docs, not promotional prose; they go in on the tester's report, except the page's promotional words. groundbreaking, from the page's promotional list, adds a human text and no model text, so it is out; holistic stays out for the same reason. Moreover and Ultimately as weak words add no human text and no model text; they count only beside a full word. Of the page's promotional list, rich, featuring and natural beauty were not tried, enhancing stays out as in 0.9.0, and boasts and showcasing were already in.
 
 EAI-01 (texts with a finding, `lint()` with each text's register):
 
 | | Human | /usr/share/doc | Counter | Personal blog |
 |---|---|---|---|---|
 | 0.9.0 | 1 of 738 (1.4 per 1,000) | 0 of 697 | 29 of 1,049 (27.6 per 1,000) | 3 of 350 (8.6 per 1,000) |
-| Now | 1 of 738 (1.4 per 1,000) | 0 of 697 | 32 of 1,049 (30.5 per 1,000) | 4 of 350 (11.4 per 1,000) |
+| Now | 1 of 738 (1.4 per 1,000) | 0 of 711 | 31 of 1,049 (29.6 per 1,000) | 3 of 350 (8.6 per 1,000) |
+| commitment to and profound as full words | 1 of 738 | 0 of 697 | 32 of 1,049 | 4 of 350 |
 | With groundbreaking | 2 of 738 | 0 of 697 | 32 of 1,049 | 4 of 350 |
 
-The human text is the 2022 blog post of the last round. The new counter and personal blog texts come from invaluable, commitment to and profound. The rule stays `hakem` at `info` with `fp_risk` `medium`.
+The human text is the 2022 blog post of the last round. The new counter texts come from invaluable, commitment to and profound. commitment to and profound are below the bar of 3 human texts, but their human rate is at least half their model rate, and a review probe ("the council restated its commitment to profound reform") fired with them as full words, so they are weak: that costs 1 counter and 1 personal blog text and no human text. The rule stays `hakem` at `info` with `fp_risk` `medium`.
+
+#### After review (2026-12-10)
+
+The final figures were measured with a /usr/share/doc selector that finds 711 files, not 697; the 14 extra files add no finding for any of the four rules. Texts with a finding, branch against 0.9.0 (human of 738, /usr/share/doc of 711, counter of 1,049, personal blog of 350):
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-01, 0.9.0 | 1 (1.4 per 1,000) | 0 | 29 (27.6 per 1,000) | 3 (8.6 per 1,000) |
+| EAI-01, now | 1 (1.4 per 1,000) | 0 | 31 (29.6 per 1,000) | 3 (8.6 per 1,000) |
+| EAI-07, 0.9.0 | 1 (1.4 per 1,000) | 7 (9.8 per 1,000) | 0 | 0 |
+| EAI-07, now | 2 (2.7 per 1,000) | 10 (14.1 per 1,000) | 0 | 0 |
+| EAI-19, 0.9.0 and now | 0 | 0 | 0 | 0 |
+| EAI-09, 0.9.0 and now | 0 | 0 | 0 | 0 |
+
+- Sentence-opening transitions. Furthermore, Moreover, Additionally and Ultimately stay weak words, so a text whose only listed words are transitions never fires; the EAI-01 row of ai-patterns.md now says so in plain words. As full words they would add human and /usr/share/doc texts (Moreover: 6 and 11) and almost no model text (Moreover: 0).
+- EAI-07 worth branch. Its new hits are all human: 1 human docs text and 3 /usr/share/doc files (Linux-PAM, libjpeg, gperftools). It stays at `info` with `fp_risk` `medium` because the tester and the review guide name the phrase, and the rule and guide now call it a style note, not a sign of AI text. worth highlighting, stressing and emphasizing and a point, thing or detail worth noting were added: 0 texts on every side. "It should be noted" is left out: 1 human text, 10 /usr/share/doc files, no model text.
+- EAI-19. I'm here to also takes support, answer and guide; the contact tail also accepts whenever, anytime and at any time; feel free to ask (me or us) (about) anything fires whatever follows. Each is in 0 texts on every side. The 0 human texts of every family is weak evidence: the human corpus has blog posts, commits and docs, but no chat, forum or mail replies, and a human reply such as "Sure! The build takes ten minutes." or "Questions? Feel free to ask." fires the rule. That is why EAI-19 stays `hipotez` at `info`.
+- Still not taken: "I hope that clarifies" (the slot after hope leaves out that, since "Hope that helps" is a human mail reply); "get in touch with" or "reach out to" a named desk or person; an opener followed by I'll (the social-reply carve-out); Absolutely! after another sentence on the line ("Was it worth it? Absolutely!" is human).
+
+#### Tester report on the branch (2026-12-10)
+
+A tester ran the branch on five texts and named shapes the rules missed, three false alarms and some inconsistencies. Each change below widens a family at its head or its slot, not by the tester's strings. The bar: on an `ai` rule a new human hit is a false alarm, and a change that adds more than about 2 per 1,000 human texts is rejected; on a `density` rule a human hit where the advice applies is a true hit. Texts with a finding, the branch before and after the change (human of 738, /usr/share/doc of 697, counter of 1,049, personal blog of 350):
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-04, before | 0 | 0 | 0 | 0 |
+| EAI-04, now | 0 | 1 (1.4 per 1,000) | 0 | 0 |
+| EAI-05, before | 0 | 0 | 0 | 0 |
+| EAI-05, now | 0 | 0 | 1 (1.0 per 1,000) | 0 |
+| EAI-11, before | 1 (1.4 per 1,000) | 1 (1.4 per 1,000) | 0 | 0 |
+| EAI-11, now | 2 (2.7 per 1,000) | 1 (1.4 per 1,000) | 0 | 0 |
+| EAI-14, before | 5 (6.8 per 1,000) | 0 | 33 (31.5 per 1,000) | 0 |
+| EAI-14, now | 5 (6.8 per 1,000) | 0 | 55 (52.4 per 1,000) | 0 |
+| EDN-05, before | 12 (16.3 per 1,000) | 23 (33.0 per 1,000) | 0 | 0 |
+| EDN-05, now | 12 (16.3 per 1,000) | 38 (54.5 per 1,000) | 0 | 0 |
+| EAI-01, EAI-06, EAI-17, EAI-19, before and now | unchanged | unchanged | unchanged | unchanged |
+
+- EAI-04 reads a family: an unnamed group (experts, critics, observers, analysts, scholars, researchers, scientists, commentators, historians, economists, or some, many or most people) with a reporting verb, now with recommend, warn, claim, contend, maintain and point out, plus "studies show", "suggest" or "indicate". The new hit was "Some people say PBKDF2 is insecure?", a numbered FAQ title (5.11) that the answer below it takes up; the question exclude of a later round did not read past the dot in 5.11, and since the review before release (below) the rule leaves it alone. "Studies have shown" and "research shows" are left out: each is in a human text (2 in all) and in no model text.
+- EAI-05 takes setbacks, obstacles, hurdles, difficulties, headwinds, limitations, drawbacks and shortcomings beside challenges after despite and a determiner.
+- EAI-11 takes "To summarize,", "In closing," and "All in all," where they open a paragraph. "All in all," is in one human blog post and no model text; it goes in on the same terms as "Some people say" above, one text under the bar.
+- EAI-14 takes "so the". The first round left "so the" out because people write it as a result clause. A "so" after a negation on the same line ("does not receive the tag so the default is used") is that result clause, and the rule now leaves it alone. With that exclude, one human commit text is gained ("adds safe navigation operator so the method is falsy") and one is lost (a "so it doesn't" after a negation), while model texts go from 33 to 55. The exclude reads one line, so a negation on the line before a wrapped "so" is not seen. "so we" is still left out: it adds 4 human texts and no model text.
+- EDN-05 takes "is not able to" and "isn't able to", which read as "cannot". All 15 new /usr/share/doc hits are of that kind ("the module was not able to retrieve the user name"), so they are true hits for a plain-language rule. The one-word "unable to" is left alone: it is not a wordy phrase, and it would add 3 human texts and 9 more /usr/share/doc files.
+- EAI-19: "hope this clears things up" (or clears it up, or clears up the confusion), "You're absolutely right that" and praise for the question as a full sentence ("That's an insightful question about X.") join their families. A sentence that opens with "Should you have any questions" and then sends the reader to a person or desk after a comma ("ask Ana in the platform channel") is left alone, as feel free to reach out to a named person already was. 0 texts on every side, before and after.
+- SD-16 in compare no longer counts the free of "feel free": cutting the sign-off "Feel free to ask." removes no offer.
+- Left out, with the guide changed to say so: EAI-06 without the serial comma ("speed, memory and accuracy") adds 12 human texts and 34 /usr/share/doc files, so only serial-comma lists count. "harnesses" or "harnessed" before a word other than a determiner or possessive cannot be told from the noun plural ("the integration harnesses run nightly"), so harness counts only as harnessing or before the, its, their, our or your. EAI-17 reads the opener, not the meaning: most of its model hits are plain reports ("Nobody complained", "Nothing worked"), so narrowing it to verdicts would leave little; its message and guide row now say that a plain report fires too.
+- Register: content cues pick docs, commit, blog or neutral, never email or chat, and "I" or "my" pull a text toward blog. SKILL.md and the email and chat guides now say to pass `--genre`. `--enable all` changes nothing today because no English rule is off by default, and it does not lift a register limit; the CLI help and the MCP description now say so.
+- The held-out sets of the last two tester rounds score the same as before this change: 15 of 24 caught with no false alarm in 16, and 58 of 84 with no false alarm in 56.
+
+#### Second tester report on the branch (2026-12-10)
+
+A second tester run named eight missed shapes, six false alarms and nine places where a guide said more than the linter does. Each change keys a family on its head and a slot, or makes the guide say what the rule reads; the tester's sentences are test examples only. The /usr/share/doc selector now finds 767 files. Texts with a finding, the branch before and after (human of 738, /usr/share/doc of 767, counter of 1,049, personal blog of 350):
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-03, before | 0 | 1 (1.3 per 1,000) | 1 (1.0 per 1,000) | 0 |
+| EAI-03, now | 0 | 1 (1.3 per 1,000) | 0 | 0 |
+| EAI-08, before | 0 | 1 (1.3 per 1,000) | 5 (4.8 per 1,000) | 0 |
+| EAI-08, now | 0 | 1 (1.3 per 1,000) | 5 (4.8 per 1,000) | 1 (2.9 per 1,000) |
+| EAI-12, before | 4 (5.4 per 1,000) | 0 | 81 (77.2 per 1,000) | 15 (42.9 per 1,000) |
+| EAI-12, now | 4 (5.4 per 1,000) | 0 | 80 (76.3 per 1,000) | 15 (42.9 per 1,000) |
+| EAI-13, before | 6 (8.1 per 1,000) | 0 | 54 (51.5 per 1,000) | 0 |
+| EAI-13, now | 6 (8.1 per 1,000) | 0 | 51 (48.6 per 1,000) | 0 |
+| EAI-14, before | 5 (6.8 per 1,000) | 0 | 55 (52.4 per 1,000) | 0 |
+| EAI-14, now | 6 (8.1 per 1,000) | 0 | 59 (56.2 per 1,000) | 0 |
+| EAI-18, before | 1 (1.4 per 1,000) | 0 | 18 (17.2 per 1,000) | 7 (20.0 per 1,000) |
+| EAI-18, now | 1 (1.4 per 1,000) | 0 | 33 (31.5 per 1,000) | 12 (34.3 per 1,000) |
+| EAI-04, EAI-05, EAI-09, EAI-19, EDN-01, before and now | unchanged | unchanged | unchanged | unchanged |
+
+- EAI-18 and EAI-08 take the past tense and a full verb. The copula family is wasn't or weren't with just, only, merely, simply or about, or was or were not or never with just, only, merely or simply; the restart agrees in tense (it was, they were, this was, that was, or but). The full verb is didn't, don't or doesn't just with a verb, then a pronoun and a verb after the comma or dash. No human text is added.
+- EAI-14 takes a digit or a closing parenthesis before so, and the finding now starts at so, so a code span or a snake_case name before it no longer makes the match touch masked text. The one new human text is "Renamed BRANCH_TAG to GIT_BRANCH so the branch name can be reused", a purpose clause of the kind the rule reads, one text under the bar.
+- EAI-04 takes finding and forecast verbs (found, showed, expect, predict, estimate, have found, have shown) and an adverb after have (have long warned), and leaves out a group after the, these, those, our, their, its, his, her, two or three, which points back to a group the text has named. EAI-05 takes in spite of and notwithstanding. EAI-09 takes the knowledge-cutoff note from its head ("as of my last update", "my training data goes up to", "my knowledge cutoff is") and a refusal only with request ("I can't help with that request", "I cannot fulfill this request"), and skips quoted text; its new phrases are said to the user, so the stop hook lists them as advisory. EAI-19 takes an offer of more output ("let me know if you'd like me to", "would you like me to" or "do you want me to", then a verb of writing or explaining), "I'd be happy to walk you through" or "explain", "I apologize for the confusion" or "oversight", and "Glad you asked!". All of these are in 0 texts on every side, so the rows are unchanged; the human corpus has no mail or chat, so for EAI-19 that is no evidence of safety. "Sorry for the confusion", "Apologies for the confusion" and offers to do something other than write (send the logs, call first) are left out: people write them in mail.
+- EAI-03 takes cementing, demonstrating and marking before a turning point, milestone, chapter, era, shift or moment. After the significance verbs the next word must be a determiner, a possessive or how, that, what or why, so a literal "highlighting each broken post with paint" is left alone; the one counter text lost had a bare adjective there. ", reminding me that" is left out: people write it in personal posts.
+- False alarms. EAI-12 leaves out a correction set off by commas inside a clause that goes on ("not the south one, after 6pm"); before and, but, because and the like it still counts. EAI-13 counts keeping only with from after it: ", keeping the old name as an alias" says how. EDN-01 leaves out in order to right after a form of be, stay or remain, and after put, keep, sort or arrange with a short object, where in order is a state ("must be in order to pass"); some real purpose uses after those verbs are lost too. Text in single quotes, straight or curly, is now masked like double quotes for the rules that skip quotations (EAI-01, EAI-09, EAI-19, EST-04); an apostrophe between letters does not end the quote.
+- Left out, with the guide changed to say so: EAI-06 items of three words ("shorter close cycles") add 2 human texts and 8 /usr/share/doc files, so items stay at one or two words. EST-07 with one long sentence adds 13 human texts and 105 /usr/share/doc files, so it still needs two. EST-03 is a share over the whole text, kept in step with the Turkish rule, not a run. EAI-15 and EAI-17 read the opener: a habit such as "Every Tuesday" fires because 26 of 1,399 model texts and no human text open a sentence with Every and a time word, and "No amount" is in 1 counter text and no human text, so both stay and the guides list them. "**Sure!**" after another sentence stays silent: only Certainly! and Of course! fire there, bold or not.
+- The held-out sets of the last two tester rounds score the same as before this change: 15 of 24 caught with no false alarm in 16, and 58 of 84 with no false alarm in 56.
+
+#### Third tester report on the branch (2026-12-10)
+
+A third tester run named four missed shapes, four false alarms and seven places where a guide and the linter disagreed. Texts with a finding, the branch before and after (human of 738, /usr/share/doc of 767, counter of 1,049, personal blog of 350):
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-03, before | 0 | 1 (1.3 per 1,000) | 0 | 0 |
+| EAI-03, now | 0 | 1 (1.3 per 1,000) | 1 (1.0 per 1,000) | 0 |
+| EAI-04, EAI-09, EAI-14, EAI-19 and the language change, before and now | unchanged | unchanged | unchanged | unchanged |
+
+- Language. yontu's lang_report counts the pronoun I as Turkish, and the last round only handled a sentence with one I. A sentence with two ("I think I broke the build.") was still blanked, and a text made of such sentences was not linted at all. The English runner now takes every I out of the Turkish evidence: a sentence left with English evidence is English, one left with none is a tie that drops its findings to `info`. Only one personal blog text changed, by one EAI-16 match.
+- EAI-03 takes a possessive my or your after its verbs, and signalling or illustrating before a noun of significance (a shift, a change, the end, the importance, the limits, the value). The bare verbs, and signifying, took 5 /usr/share/doc files ("illustrating the usage of the SDK", "signaling the deprecated code"), 6.5 per 1,000 over the bar, so the noun is required.
+- EAI-04 takes discover, caution and think as verbs and doctors and physicians as groups, and leaves out some people say grace, hello, thanks or a prayer, which report no claim. EAI-09 reads I'm unable to as written (the pattern had a space before the apostrophe) and takes "I don't have access to real-time data" with the cutoff note. EAI-14 leaves out Do so at a sentence start, as it already left out do so, and does so and did so anywhere. EAI-19 applies the social-reply exception to Certainly! and Of course! after another sentence too, and the exception now takes happy with anything but to after it, no problem, enjoy and good luck. None of these moved a corpus text.
+- compare. The not of the EAI-18 form with a comma or dash and a new subject ("isn't just a repair, it's a rebuild") is no longer counted, as the not of "not just X but Y" was not. A negation inside chatbot residue that lint says to delete (EAI-09, EAI-19) is not counted either, so cutting "don't hesitate to contact us" passes. A bare "It's not X, it's Y" still counts: it denies X.
+- Guides changed to say what the rules read: EAI-08 counts the bare "It's not X, it's Y" that EAI-18 leaves alone, so two of them give an EAI-08 finding; EAI-11 skips a text's first paragraph; EST-05 needs three emoji in a text.
+- The held-out sets of the last two tester rounds score the same as before: 15 of 24 caught with no false alarm in 16, and 58 of 84 with no false alarm in 56.
+
+#### Fourth tester report on the branch (2026-12-10)
+
+A fourth tester run named ten missed shapes, five false alarms and eight places where a guide and the linter disagreed. Each change keys a family on its head and a slot, or makes the guide say what the rule reads; the tester's sentences are test examples only. Texts with a finding, the branch before and after (human of 738, /usr/share/doc of 767, counter of 1,049, personal blog of 350):
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-08, before | 0 | 1 (1.3 per 1,000) | 5 (4.8 per 1,000) | 1 (2.9 per 1,000) |
+| EAI-08, now | 0 | 1 (1.3 per 1,000) | 6 (5.7 per 1,000) | 1 (2.9 per 1,000) |
+| EAI-18, before | 1 (1.4 per 1,000) | 0 | 33 (31.5 per 1,000) | 12 (34.3 per 1,000) |
+| EAI-18, now | 1 (1.4 per 1,000) | 0 | 43 (41.0 per 1,000) | 17 (48.6 per 1,000) |
+| EDN-01, before | 44 (59.6 per 1,000) | 143 (186.4 per 1,000) | 0 | 0 |
+| EDN-01, now | 45 (61.0 per 1,000) | 144 (187.7 per 1,000) | 0 | 0 |
+| EDN-03, before | 14 (19.0 per 1,000) | 26 (33.9 per 1,000) | 0 | 0 |
+| EDN-03, now | 15 (20.3 per 1,000) | 27 (35.2 per 1,000) | 0 | 0 |
+| EAI-02, EAI-04, EAI-06, EAI-09, EAI-14, EAI-19, EDN-05, before and now | unchanged | unchanged | unchanged | unchanged |
+
+- EAI-18 and EAI-08 take the restart after a full stop on the same line ("This isn't about bread. It's about the people who bake it."), for the forms with just, only, merely, simply or about; a restart with But and the bare "It's not X. It's Y." are left out. Before But was left out, a /usr/share/doc file ("it's not recommended on highly loaded systems. But can be") fired EAI-08.
+- EDN-01 reads in the event of with in the event that, as its source line names both, and EDN-03 reads a wide variety of. The new human texts are the phrase itself, 1 each. A broad, broader or wider range of added 2 more human texts, over the bar, so it is left out and the rule says so.
+- EAI-02 reads stand and serve in every form before a, an, the, proof, testament, evidence or a bare plural (stand as symbols, serve as landmarks). EDN-05 reads am and I'm. EAI-09 reads "as of my knowledge cutoff" without last, and "I can't browse the internet" or the web where the clause ends. EAI-19 takes I trust with the hope slot (I trust this explanation is useful), praise for a point (That's a great point, You raise an excellent point; good, fair and valid point are left out), and a delivery line before a colon or with of your (Here is a revised version of your paragraph:, Here's a breakdown of the costs:). A bare "Here is a revised version of the paragraph" is left out because people send it in mail. EAI-14 reads a subject with a capital letter (so CI passes). None of these moved a corpus text.
+- False alarms. EAI-09 reads I hope this helps only where the clause ends within two words; with a longer clause ("I hope this helps explain why the delivery was late") it is an EAI-19 info finding. The two cannot be told apart by form: the AI fixture's "I hope this helps reviewers understand the change" and a held-out "helps you decide between the two frameworks" have the shape of the tester's human "helps you decide before the meeting", so the human sentence drops from warning to info rather than to silence. EAI-04 leaves out a question, a group after if, whether, unless, what, how, why, do, does or did, and a group after both. EAI-06 leaves out a list made only of weekdays or months. EAI-19 reads I'd be happy to help only at the clause end or before you or with that, this, any or your, and never before an if-clause; I will, we will and I'd or we'd love joined the social replies after an opener.
+- EAI-12 is unchanged. Requiring the word after not to repeat before the comma (a lesson, not a failure) took human texts from 4 to 2 of 738 but counter texts from 80 to 59 of 1,049 and personal blog texts from 15 to 9 of 350, and it lost the model form itself ("an afternoon, not a rewrite", "genuine demand, not an attack"). "I wanted bread, not a project" stays a known false alarm, and the guide says a bare noun ("tea, not coffee") is what the rule leaves out.
+- compare. SD-07 counts a closed list of words that negate by a prefix or by degree: unable, unlikely, impossible, improbable, incapable, unwilling, unnecessary, rarely, seldom, hardly and scarcely. So "unable" to "able" is an error and "unable" to "cannot" is not. A prefix rule was not taken: it would read unit, under and important. SD-08 has an advice group (should, ought to), so dropping should is a warning and should to must names both groups. The about form of EAI-18 is rhetorical only when the restart repeats about, so "This isn't about bread. It's about the people." to "This is about the people." passes, while "The outage was not about the cache. We checked the logs." keeps its not. After a full stop only a copula restart on the same line (it's, this is, they're) makes a not rhetorical.
+- Left out, with the guide changed to say so: lists of people or things in EAI-06 (my grandmother, my aunt, and my uncle; bread, cheese, and olives) cannot be told from a rhetorical triad without a noun lexicon. A comma before so stops EAI-14, because after a comma so most often gives a result. The EAI-01 row of ai-patterns.md now names every counted word.
+- The held-out sets of the last two tester rounds score the same as before: 15 of 24 caught with no false alarm in 16, and 58 of 84 with no false alarm in 56.
+
+#### Fifth tester report on the branch (2026-12-10)
+
+A fifth tester run named seven missed shapes, one false alarm and four places where a guide and the linter disagreed. Each change keys a family on its head and a slot, or makes the guide say what the rule reads; the tester's sentences are test examples only. Texts with a finding, the branch before and after (human of 738, /usr/share/doc of 767, counter of 1,049, personal blog of 350):
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-14, before | 6 (8.1 per 1,000) | 0 | 59 (56.2 per 1,000) | 0 |
+| EAI-14, now | 6 (8.1 per 1,000) | 0 | 61 (58.2 per 1,000) | 0 |
+| EAI-02, EAI-03, EAI-08, EAI-09, EAI-17, EAI-18, before and now | unchanged | unchanged | unchanged | unchanged |
+
+- EAI-14 reads a plural subject and a bare verb after so (so callers get, so clients refetch, so users see) without its verb list: the verb must not end in s or ed and must not be a common past form (saw, left, got), a preposition or a function word, so a result such as "Tests failed so users left the page" is left alone. An adverb in -ly before so no longer stops the rule (Return early so). The two new counter texts are the plural form; no human text was added. A singular subject still needs a verb from the list or one ending in s.
+- EAI-02 takes one of and both after serve as and stand as. EAI-03 takes ", paving the way for"; paving the way to is left out, as it is often a real path. EAI-09 takes "my knowledge was last updated" and "I was last trained on data from" with the cutoff note, and the stop hook lists both as advisory; last is required after updated, and data must come right before from, so "My knowledge base is updated every night" and "trained on data entry" are left alone. EAI-17 takes Not a single. EAI-18 and EAI-08 take the progressive with a restart that agrees (aren't simply fixing a wall, we're rebuilding trust). None of these moved a corpus text.
+- False alarm. EAI-18 paired "was not merely good but the best I have made" with the It was of the next sentence. A bare but between the head and the restart now ends the span in EAI-18 and EAI-08, so the sentence is read only as the not merely X but Y form.
+- compare. SD-07 still counts negations over the whole text, and when the totals agree it now matches sentences by their content words (each the other's closest, Dice 0.5 or more, a tie going to the nearer sentence, unchanged sentences set aside, and only the total read past about 500 changed sentences a side) and reports an error when one sentence lost a negation and another gained one. "The gate does not open on Sunday. The ramp is closed." to "The gate opens on Sunday. The ramp is not open." is now two errors; a reordered, merged or restated text keeps its count. Two opposite changes inside one sentence still cancel, and the guide says so. compare reads I'm as a restart of the EAI-18 form. SD-05 no longer reads a word in a square-bracket placeholder ("[Source] predicts") as a new name, as SKILL.md asks for [placeholder]; link text before a URL is still read.
+- Guides changed to say what the rules read: the EAI-02 slot in docs.md, the subject and verb of EAI-14 in commit.md and ai-patterns.md, and the sentence-level negation count and the placeholder in ai-patterns.md.
+- The held-out sets of the last two tester rounds score the same as before: 15 of 24 caught with no false alarm in 16, and 58 of 84 with no false alarm in 56.
+
+#### Review before release (2026-12-11)
+
+A review of the branch found two compare holes, a lint mask that hid findings and two slow paths. Texts with a finding, before and after the fixes (human of 738, /usr/share/doc of 771, counter of 1,049, personal blog of 350). The /usr/share/doc count here comes from a 771-file selection, not the 767 of the fifth round, so its EST-07 figures do not compare with that table:
+
+| Rule | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| EAI-04, before | 0 | 1 (1.3 per 1,000) | 0 | 0 |
+| EAI-04, now | 0 | 0 | 0 | 0 |
+| EST-07, before | unchanged | 172 (223.1 per 1,000) | unchanged | unchanged |
+| EST-07, now | unchanged | 171 (221.8 per 1,000) | unchanged | unchanged |
+
+- EAI-04. The question exclude now reads past a dot inside a token, so a numbered question (5.11 Some people say ...?) is left alone like any other question.
+- EST-07. The runner no longer reads the -I of a compiler flag as the pronoun I, so a shell block in an INSTALL file is blanked as before instead of linted.
+- Single quotes. The mask for quoted text no longer runs across a sentence end and no longer opens at a digit, so an elision ('90s, 'em) cannot pair with a later plural possessive (players') and hide a finding. No corpus text moved.
+- compare. The rhetorical not of the EAI-18 restart is left out only when the rewrite also drops its head, the restrictor and the next words: "can't just delete the file, it breaks the build" to "can just delete the file, ..." is an SD-07 error again, as on main. Two sentences that swapped a negation are a warning, not an error, since a lexical rewrite (handled tabs fine to never had trouble with tabs) matches the same way. SD-08 counts "unable to" as possibility and skips the chatbot residue, so "unable to" to "cannot" and deleting "I cannot fulfill this request." give no finding.
+- Speed. The exclude of a rule is read once per line, not once per match, and compare counts negations per sentence by bisection; a 50,000-character line no longer takes seconds.
+- EAI-07 keeps the worth forms. They match no model text, but neither does "it's important to note": the base phrase has 1 human text, 7 /usr/share/doc files and no model text, so the worth forms are true matches of the same style note, at info. Without them heldout4 would catch 9 fewer of 84.
+- The held-out sets score the same as before: 15 of 24 caught with no false alarm in 16, and 58 of 84 with no false alarm in 56.
 
 ## Turkish rules mined (2026-12-07)
 
