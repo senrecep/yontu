@@ -6,6 +6,18 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.19.0](https://github.com/senrecep/yontu/compare/v0.18.0...v0.19.0) (2026-12-10)
+
+
+### Added
+
+* **tdk:** spoken future by verb stem, more pronouns in DA-01, DD-08 after an apostrophe ([678ede3](https://github.com/senrecep/yontu/commit/678ede36f2fc9f0747c32891e57be7d810423b31))
+
+
+### Fixed
+
+* **tdk:** read a long digit run before an apostrophe without crashing ([4885563](https://github.com/senrecep/yontu/commit/48855633184be02ae83bf732065431d95063ff35))
+
 ## [0.18.0](https://github.com/senrecep/yontu/compare/v0.17.0...v0.18.0) (2026-12-09)
 
 
