@@ -3126,43 +3126,6 @@
     ]
    },
    "source": "ROADMAP terim tutarlılığı"
-  },
-  {
-   "id": "ST-41",
-   "layer": "stil",
-   "level": "info",
-   "evidence": "hipotez",
-   "message": "Gelecek zaman eki söylendiği gibi yazılmış. Yazıda \"-AcAk\" kullanılır: \"sevecek\", \"geleceğim\".",
-   "kind": "builtin",
-   "builtin": "future_as_said",
-   "sinif": "ST",
-   "family": "yazim",
-   "examples": {
-    "pos": [
-     "Onu çok sevicek.",
-     "Yarın gelicem.",
-     "Biz bakıcaz.",
-     "Yarın görüşücez.",
-     "Eski kod kaldırılıcak.",
-     "Kitabı okuyucam.",
-     "Gidicekler mi?",
-     "Bu sınavı kazanıcaz."
-    ],
-    "neg": [
-     "Onu çok sevecek.",
-     "Yarın geleceğim.",
-     "Sıcak bir gün.",
-     "Çabucak geldi.",
-     "Kucak açtı.",
-     "Kuzucak uyudu.",
-     "Alıcı geldi.",
-     "Okuyucu mektubu yazdı.",
-     "Yeni bir düşüncem var.",
-     "Dün Kuyucak yolunda yürüdük.",
-     "Büyücek bir ev aldık."
-    ]
-   },
-   "source": "YZ-10'un a/e ile bitmeyen fiillerdeki karşılığı; Yazım Kılavuzu bu biçimi adıyla anmaz. yontu-derlem ölçümü, 2026-12-09; fiil kökleri data/fiiller.json (gts, 2026-12-06 dizini)"
   }
  ]
 }

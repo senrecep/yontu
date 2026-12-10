@@ -916,7 +916,7 @@ def first_sentence(rule, ctx):
         yield {"start": m.start(), "end": m.end()}
 
 
-# --- spoken future (YZ-10, ST-41) ----------------------------------------------
+# --- spoken future (YZ-10) ----------------------------------------------
 
 _verbs = None
 _FUTURE_WORD = re.compile(r"(?<![" + tu.LETTERS + r"0-9'’_-])[" + tu.LETTERS + r"]{5,40}(?![" + tu.LETTERS + r"0-9'’_-])")
@@ -983,7 +983,7 @@ _CLAUSE_END = re.compile(r"[ \t]*(?:[.!?…]|$|m[ıiuü](?![" + tu.LETTERS + r"]
 
 
 def future_as_said(rule, ctx):
-    """YZ-10 and ST-41: one pass, the rule's "sinif" picks the class it reports."""
+    """YZ-10: both classes of spoken_future; a "sinif" on the rule keeps only that class."""
     want = rule.get("sinif")
     for m in _FUTURE_WORD.finditer(ctx.text):
         orig = m.group()
@@ -991,7 +991,7 @@ def future_as_said(rule, ctx):
                                               and _CLAUSE_END.match(ctx.low, m.end())):
             continue  # Kuyucak, "Arıcak, T. (2005)", "Ulucak Höyük": a name; a verb here is a whole clause
         res = spoken_future(ctx.low[m.start():m.end()])
-        if res and res[0] == want and not ctx.masked_near(m.start(), m.end()):
+        if res and want in (None, res[0]) and not ctx.masked_near(m.start(), m.end()):
             good = res[1]
             if orig.isupper():
                 good = tu.tr_upper(good)

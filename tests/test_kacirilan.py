@@ -39,25 +39,29 @@ class TestKacirilan(unittest.TestCase):
         self.assertEqual(hits(text, "AI-A1C"), [])
 
     def test_yz10_spoken_future(self):
-        # YZ-10 keeps the a/e stems the Kılavuz names; ST-41 takes the rest at info
+        # one rule, one level for the whole family: a/e stems and consonant stems alike
         text = "Seni beklicem. Onu çok sevicek. Yarın gelicem. Sıcak bir gün, çabucak geçti."
-        self.assertEqual([f["suggestion"] for f in hits(text, "YZ-10")], ["bekleyeceğim"])
-        found = hits(text, "ST-41")
-        self.assertEqual([f["suggestion"] for f in found], ["sevecek", "geleceğim"])
-        self.assertEqual([f["level"] for f in found], ["info", "info"])
+        found = hits(text, "YZ-10")
+        self.assertEqual([f["suggestion"] for f in found], ["bekleyeceğim", "sevecek", "geleceğim"])
+        self.assertEqual(set(f["level"] for f in found), {"warning"})
         self.assertEqual(engine.fix(text), text)
+        # the 0.19.0 split: başlıycaz was a warning and paylaşıcaz only a note
+        same = hits("Haftaya başlıycaz, sonuçları da paylaşıcaz. Kazanıcaz.", "YZ-10")
+        self.assertEqual([(f["suggestion"], f["level"]) for f in same],
+                         [("başlayacağız", "warning"), ("paylaşacağız", "warning"), ("Kazanacağız", "warning")])
+        self.assertIsNone(engine.rule_by_id("ST-41"))  # retired, not an alias
 
     def test_future_morphology(self):
         # verbs no word list named: the stem is looked up in data/fiiller.json
         st = "Akşam görüşücez. Dosya yarın silinicek. Bu kitabı okuyucam. Onlar gidicekler mi?"
-        self.assertEqual([f["suggestion"] for f in hits(st, "ST-41")],
+        self.assertEqual([f["suggestion"] for f in hits(st, "YZ-10")],
                          ["görüşeceğiz", "silinecek", "okuyacağım", "gidecekler"])
         yz = "Raporu temizlicem. Bunu kimseye anlatmıcam. Masayı hazırlıcaz."
         self.assertEqual([f["suggestion"] for f in hits(yz, "YZ-10")],
                          ["temizleyeceğim", "anlatmayacağım", "hazırlayacağız"])
         clean = ("Sıcak çorbayı kucak dolusu ekmekle çabucak içtik. Islak bıçak, kuzucak, alıcı, "
                  "okuyucu, solucan ve patlıcan. Yeni bir düşüncem var. Dün Kuyucak yolundaydık.")
-        self.assertEqual(hits(clean, "ST-41") + hits(clean, "YZ-10"), [])
+        self.assertEqual(hits(clean, "YZ-10"), [])
 
     def test_future_y_form(self):
         # a vowel stem keeps its y and drops the -A- of -AcAk
@@ -65,15 +69,15 @@ class TestKacirilan(unittest.TestCase):
         self.assertEqual([f["suggestion"] for f in hits(yz, "YZ-10")],
                          ["kollayacağım", "izleyeceğiz", "yapmayacak"])
         st = "Kitabı okuycam. Akşam ne yiycez?"
-        self.assertEqual([f["suggestion"] for f in hits(st, "ST-41")], ["okuyacağım", "yiyeceğiz"])
+        self.assertEqual([f["suggestion"] for f in hits(st, "YZ-10")], ["okuyacağım", "yiyeceğiz"])
 
     def test_future_capitals(self):
         # a capital word is a verb only when it is the whole clause; else a name
         for t in ("Kalıcak, M. (2010). Bir kitap.", "Bölüm 2. Gelicek Köyü kazısı.", "Dilicek geldi."):
-            self.assertEqual(hits(t, "ST-41") + hits(t, "YZ-10"), [], t)
-        self.assertEqual([f["suggestion"] for f in hits("Gelicem. Gidicekler mi?", "ST-41")],
+            self.assertEqual(hits(t, "YZ-10"), [], t)
+        self.assertEqual([f["suggestion"] for f in hits("Gelicem. Gidicekler mi?", "YZ-10")],
                          ["Geleceğim", "Gidecekler"])
-        self.assertEqual([f["suggestion"] for f in hits("TAMAM. GELİCEZ!", "ST-41")], ["GELECEĞİZ"])
+        self.assertEqual([f["suggestion"] for f in hits("TAMAM. GELİCEZ!", "YZ-10")], ["GELECEĞİZ"])
 
     def test_da01_more_pronouns(self):
         text = "İkimizde aynı fikirdeydik ama üçümüzde yorulduk. Hepinizde biliyorsunuz. Onlarda sustu."
