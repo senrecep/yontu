@@ -98,7 +98,7 @@ const tr = {
     ['MCP', 'elle yazılmış JSON-RPC, SDK yok'],
     ['test', 'Türkçe ve İngilizce birim testleri, her değişiklikte CI’da'],
     ['Python', '3.9, 3.10, 3.11, 3.12, 3.13, 3.14 ve macOS'],
-    ['sürüm', '0.19.0, PyPI ve MCP Registry’de'], // x-release-please-version
+    ['sürüm', '0.20.0, PyPI ve MCP Registry’de'], // x-release-please-version
     ['yayın', 'GitHub Releases, SHA256 özetleriyle'],
   ] as [string, string][],
   gateTitle: 'Kapı, eklenen tarihi yakalar',
@@ -266,7 +266,7 @@ const en: typeof tr = {
     ['MCP', 'hand written JSON-RPC, no SDK'],
     ['tests', 'Turkish and English unit tests, run in CI on every change'],
     ['Python', '3.9, 3.10, 3.11, 3.12, 3.13, 3.14 and macOS'],
-    ['version', '0.19.0, on PyPI and the MCP Registry'], // x-release-please-version
+    ['version', '0.20.0, on PyPI and the MCP Registry'], // x-release-please-version
     ['release', 'GitHub Releases with SHA256 checksums'],
   ] as [string, string][],
   gateTitle: 'The gate catches an added date',

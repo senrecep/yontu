@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.9.0...yontu-english-v0.10.0) (2026-12-10)
+
+
+### Added
+
+* **english:** key EAI-19 families on their head and widen EAI-01 after the 0.9.0 report ([c7c1dfd](https://github.com/senrecep/yontu/commit/c7c1dfd2c84fbf40516bc8e9effaf072f9255105))
+* **english:** widen EAI-19 and EAI-07; compare reads negation by sentence and prefix ([c3ea84c](https://github.com/senrecep/yontu/commit/c3ea84cd75d78dfc5fa49e81a3ffb92f396a63b8))
+
+
+### Fixed
+
+* **english:** take the pronoun "I" out of the Turkish evidence of a sentence ([2d40e39](https://github.com/senrecep/yontu/commit/2d40e3951d350b5ba07e419cc5eacbf31466e29c))
+
 ## [0.9.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.8.0...yontu-english-v0.9.0) (2026-12-10)
 
 
