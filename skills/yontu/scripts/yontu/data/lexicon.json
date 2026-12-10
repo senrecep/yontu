@@ -604,6 +604,38 @@
    }
   },
   {
+   "layer": "yogunluk",
+   "level": "info",
+   "evidence": "hipotez",
+   "family": "ys-A",
+   "prec": 2,
+   "source": "references/yogunlastirma.md; yontu-derlem ölçümü, 2026-12-10",
+   "registers_off": [
+    "akademik",
+    "hukuk",
+    "resmi"
+   ],
+   "id": "YS-A97",
+   "message": "Dolgu kalıbı: \"meydana gelmiştir\", \"söz konusu olmaktadır\", \"... açısından değerlendirildiğinde\".",
+   "pattern": "%Bmeydana\\s+gel(?:miştir|mektedir|mekteydi)%E|%Bsöz\\s+konusu\\s+ol(?:maktadır|muştur|acaktır)%E|%Baçısından\\s+(?:değerlendirildiğinde|ele\\s+alındığında|incelendiğinde|irdelendiğinde)%E",
+   "suggestion": "\"oldu\", \"var\", \"... için\" ya da \"... bakımından\"",
+   "note": "Yalnız çekimli, kalıplaşmış biçimler: \"meydana gel-\", \"söz konusu ol-\" ve \"açısından bakıldığında\" insan metninde de sık. Derlemde bu biçimler insan metninin 5/10219'unda, akademik ve haber dışında hiç çıkmadı; akademik, hukuk ve resmi kapalı, haberde \"meydana gel-\" beyaz listede. Gelecek zaman (meydana gelecektir) çoğu kez düz anlamda olduğu için alınmadı.",
+   "examples": {
+    "pos": [
+     "Depremde büyük hasar meydana gelmiştir.",
+     "Bu sorun sık sık söz konusu olmaktadır.",
+     "Konu maliyet açısından değerlendirildiğinde pahalıdır.",
+     "Mesele hız açısından ele alındığında açıktır."
+    ],
+    "neg": [
+     "Depremde büyük hasar oldu.",
+     "Yağmurdan sonra sel meydana geldi.",
+     "Söz konusu karar iptal edildi.",
+     "Konuya maliyet açısından bakıldığında pahalı."
+    ]
+   }
+  },
+  {
    "id": "YS-B01",
    "layer": "yogunluk",
    "level": "info",

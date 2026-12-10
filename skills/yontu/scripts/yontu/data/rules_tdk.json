@@ -351,8 +351,8 @@
    "level": "warning",
    "evidence": "kaynak",
    "message": "Bağlaç olan \"de/da\" ayrı yazılır: \"ben de geldim\".",
-   "pattern": "%B(?:(ben)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]m|t[ıiuü]m|[ıiuü]yorum|[ae]c[ae]ğ[ıi]m|[ae]r[ıi]m|[ıiuü]r[ıiuü]m|m[ıiuü]ş[ıiuü]m|[ae]bilirim|m[ae]l[ıi]y[ıi]m|y[ıiuü]m)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(biz)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]k|t[ıiuü]k|[ıiuü]yoruz|[ae]c[ae]ğ[ıi]z|m[ıiuü]ş[ıiuü]z|m[ae]l[ıi]y[ıi]z|y[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n|t[ıiuü]n|[ıiuü]yorsun|[ae]c[ae]ks[ıi]n|[ae]rs[ıi]n|[ıiuü]rs[ıiuü]n|m[ıiuü]şs[ıiuü]n|[ae]bilirsin)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(siz)de(?=\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n[ıiuü]z|t[ıiuü]n[ıiuü]z|[ıiuü]yorsunuz|[ae]c[ae]ks[ıi]n[ıi]z|m[ıiuü]şs[ıiuü]n[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)de(?=[ \\t]+(?:gel|bak|gör|dene|söyle|katıl|sor|anlat|izle|dinle|otur|koş|başla|bekle|düşün|kalk)(?:sene)?%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E))|(siz)de(?=[ \\t]+(?:deneyin|bakın|izleyin|dinleyin|katılın|bekleyin|düşünün|başlayın|söyleyin|anlatın|oturun)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E)))",
-   "suggestion": "$1$2$3$4$5$6 de",
+   "pattern": "%B(?:(ben)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]m|t[ıiuü]m|[ıiuü]yorum|[ae]c[ae]ğ[ıi]m|[ae]r[ıi]m|[ıiuü]r[ıiuü]m|m[ıiuü]ş[ıiuü]m|[ae]bilirim|m[ae]l[ıi]y[ıi]m|y[ıiuü]m)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(biz|hepimiz|ikimiz|üçümüz)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]k|t[ıiuü]k|[ıiuü]yoruz|[ae]c[ae]ğ[ıi]z|m[ıiuü]ş[ıiuü]z|m[ae]l[ıi]y[ıi]z|y[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n|t[ıiuü]n|[ıiuü]yorsun|[ae]c[ae]ks[ıi]n|[ae]rs[ıi]n|[ıiuü]rs[ıiuü]n|m[ıiuü]şs[ıiuü]n|[ae]bilirsin)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(siz|hepiniz|ikiniz)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n[ıiuü]z|t[ıiuü]n[ıiuü]z|[ıiuü]yorsunuz|[ae]c[ae]ks[ıi]n[ıi]z|m[ıiuü]şs[ıiuü]n[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)(?=de[ \\t]+(?:gel|bak|gör|dene|söyle|katıl|sor|anlat|izle|dinle|otur|koş|başla|bekle|düşün|kalk)(?:sene)?%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E))|(siz)(?=de[ \\t]+(?:deneyin|bakın|izleyin|dinleyin|katılın|bekleyin|düşünün|başlayın|söyleyin|anlatın|oturun)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E))|(?:^|(?<=[.!?…:]\\s)|(?<=umarım\\s)|(?<=belki\\s)|(?<=sanırım\\s)|(?<=galiba\\s)|(?<=herhalde\\s))(onlar)(?=da\\s+(?:(?!(?:ama|fakat|ve|ancak|ki|ise)%E)(?!(?:tut|sakla|bırak|kal|dur|bulun|ol|var|yok|yaşa|otur|başla|gör|rastla|yer)[%L]*%E)(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s|l[ae]r|[ıiuü]p|ken|[ae]r[ae]k|[ıiuü]nc[ae]|m[ıiuü]ş|yor)%E)[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulun|ol|var|yok|yaşa|otur|başla|gör|rastla|yer)[%L]*%E)[%L]{2,}(?:d[ıiuü]|t[ıiuü]|[ıiuü]yor|[ae]c[ae]k|m[ıiuü]ş|[ae]r|[ıiuü]r|m[ae]l[ıi]|[ae]bilir|m[ae]z)l[ae]r(?:d[ıi]r)?%E(?=[ \\t]*(?:[.!?,;…]|$)))|(?:^|(?<=[.!?…:]\\s)|(?<=umarım\\s)|(?<=belki\\s)|(?<=sanırım\\s)|(?<=galiba\\s)|(?<=herhalde\\s))(onlar)(?=da[ \\t]+(?!(?:tut|sakla|bırak|kal|dur|bulun|ol|var|yok|yaşa|otur|başla|gör|rastla|yer)[%L]*%E)[%L]{2,}(?:d[ıiuü]|t[ıiuü]|[ıiuü]yor|[ae]c[ae]k|m[ıiuü]ş|[ae]r|[ıiuü]r|m[ae]l[ıi]|[ae]bilir|m[ae]z)(?:d[ıi]r)?%E(?=[ \\t]*(?:[.!?,;…]|$))))d([ae])",
+   "suggestion": "$1$2$3$4$5$6$7$8 d$9",
    "family": "yazim",
    "source": "TDK Yazım Kılavuzu, Bağlaç Olan de",
    "examples": {
@@ -362,7 +362,11 @@
      "Bizde yarın gideceğiz.",
      "Sizde geldiniz mi?",
      "Sende gel bizimle.",
-     "Sizde deneyin."
+     "Sizde deneyin.",
+     "İkimizde biliyoruz bunu.",
+     "Hepinizde geldiniz mi?",
+     "Umarım onlarda yarın gelirler.",
+     "Onlarda geldi."
     ],
     "neg": [
      "Ben de geldim.",
@@ -373,7 +377,16 @@
      "Sende de aynı kitap var mı?",
      "Kitap sende dursun, gel.",
      "Sende gül var mı?",
-     "Sende git kurulu mu?"
+     "Sende git kurulu mu?",
+     "Sorun onlarda başladı.",
+     "Bu hatayı onlarda gördük.",
+     "Kitaplar onlarda duruyor.",
+     "Onlarda bir terslik vardı.",
+     "Bunlarda yazanları okudum.",
+     "Onlarda kalan kitaplar geldi.",
+     "Hepimizde aynı duygu oluştu.",
+     "Çocuklar bütün gün onlarda oynadılar.",
+     "Onlarda çocuklar erken yatarlar."
     ]
    }
   },
@@ -431,36 +444,27 @@
    "level": "warning",
    "evidence": "kaynak",
    "message": "Gelecek zaman eki söylendiği gibi yazılmış. Söyleyişteki ı, i yazılmaz: \"bekleyecek\", \"söyleyeceğim\".",
-   "kind": "map",
-   "map": {
-    "beklicek": "bekleyecek",
-    "beklicem": "bekleyeceğim",
-    "beklicez": "bekleyeceğiz",
-    "isticek": "isteyecek",
-    "isticem": "isteyeceğim",
-    "isticez": "isteyeceğiz",
-    "başlıcak": "başlayacak",
-    "başlıcam": "başlayacağım",
-    "başlıcaz": "başlayacağız",
-    "söylicek": "söyleyecek",
-    "söylicem": "söyleyeceğim",
-    "söylicez": "söyleyeceğiz"
-   },
-   "suffix": true,
+   "kind": "builtin",
+   "builtin": "future_as_said",
+   "sinif": "YZ",
    "fixable": false,
    "family": "yazim",
-   "source": "TDK Yazım Kılavuzu, Ünlü Daralması (tdk.gov.tr, 2026-12-09 sorgusu)",
+   "source": "TDK Yazım Kılavuzu, Ünlü Daralması (tdk.gov.tr, 2026-12-09 sorgusu); fiil kökleri data/fiiller.json (gts, 2026-12-06 dizini)",
    "examples": {
     "pos": [
      "Seni beklicem.",
      "Ona söylicek misin?",
-     "Yarın başlıcaz."
+     "Yarın başlıcaz.",
+     "İşi yarın hazırlıcaz.",
+     "Bunu ona anlatmıcak mısın?"
     ],
     "neg": [
      "Seni bekleyeceğim.",
      "Yarın başlayacağız.",
      "Sıcak bir gün.",
-     "Çabucak geldi."
+     "Çabucak geldi.",
+     "Patlıcan kızarttık.",
+     "Sağlıcakla kalın."
     ]
    }
   },
@@ -1756,6 +1760,38 @@
     "neg": [
      "Kitap da aldım.",
      "Bu pipeline da çalıştı."
+    ]
+   },
+   "source": "TDK Yazım Kılavuzu, Bağlaç Olan de"
+  },
+  {
+   "id": "DD-08",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "Kesmeyle ayrılan ekten sonra bağlaç olan \"de\" bitişik yazılmış. Bağlaç ayrı yazılır: \"İstanbul'da da\", \"Ali'yi de\".",
+   "pattern": "%B([%W0-9]+%A(?:[dt][ae]n?|y?[ae]|y?[ıiuü]))(d[ae])%E",
+   "case": "exact",
+   "suggestion": "$1 $2",
+   "fixable": false,
+   "family": "de-da",
+   "note": "Kesmeden sonra bulunma, yönelme, belirtme ya da ayrılma eki ve hemen ardından bitişik de/da: iki durum eki arka arkaya gelmez, bu yüzden ikinci de/da bağlaçtır. İyelikten sonraki bulunma eki (Twitter'ında) n aldığı için eşleşmez. Ek küçük harfle aranır: yabancı ad kısaltması (l'Ade) eşleşmez. Derlemde insan metninin 1/10219'unda (gerçek bir yanlış), YZ metninde hiç çıkmadı; doğruluk az veriyle ölçüldüğü için uyarıdır ve otomatik düzeltilmez.",
+   "examples": {
+    "pos": [
+     "İstanbul'dada kaldık.",
+     "Ankara'yada uğradık.",
+     "Ali'yide çağırdım.",
+     "Paris'tende döndü.",
+     "2020'dede böyleydi."
+    ],
+    "neg": [
+     "İstanbul'da da kaldık.",
+     "Ali'yi de çağırdım.",
+     "Şirketin Twitter'ında duyurdu.",
+     "Kanada'da yaşıyor.",
+     "Annesi Dada'yı aradı.",
+     "O'Doherty geldi.",
+     "Dante l'Ade ile başlar."
     ]
    },
    "source": "TDK Yazım Kılavuzu, Bağlaç Olan de"

@@ -47,6 +47,21 @@ class TdkSozluk(unittest.TestCase):
         self.assertEqual(dropped["prefix"], ["önizleme"])  # önizlemeci starts with it
         self.assertEqual(dropped["taken"], ["hergün", "yadataşı"])  # DD-02 would rewrite yada
 
+    def test_verb_stems(self):
+        index = [{"madde": w} for w in (
+            "gelmek", "beklemek", "görüşmek", "patlamak", "sağlamak", "sağlıcakla", "patlıcan",
+            "kucak", "Kemal", "ağır başlı")]
+        stems, skip = ts.verb_stems(index)
+        self.assertEqual(stems, ["bekle", "gel", "görüş", "patla", "sağla"])
+        self.assertEqual(skip, ["sağlıcakla"])  # sağla-y-acak-la read as a verb form
+        # the committed list carries the same shape
+        with io.open(os.path.join(PKG, "data", "fiiller.json"), encoding="utf-8") as fh:
+            data = json.load(fh)
+        kokler = data["kokler"].split()
+        self.assertEqual(kokler, sorted(set(kokler)))
+        self.assertTrue(set(["gel", "et", "bekle", "kaldırıl"]) <= set(kokler))
+        self.assertIn("2026-12-06", data["source"])
+
     def test_attested(self):
         pairs = {"veritabanı": "veri tabanı", "önizleme": "ön izleme", "abuksabuk": "abuk sabuk"}
         texts = [["bu", "veritabanında"], ["ön", "izlemeyi", "aç"]]
