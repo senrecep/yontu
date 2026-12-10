@@ -271,7 +271,8 @@
     "evidence": "hipotez",
     "message": "Son paragraf \"Sonuç olarak\" ile özet açıyor. Yeni bir şey söylemiyorsa silin.",
     "family": "ai-A",
-    "pattern": "%Bsonuç\\s+olarak(?=[^\\n]*(?:\\n[^\\n]+)*\\s*\\Z)",
+    "pattern": "%Bsonuç\\s+olarak",
+    "last_paragraph": true,
     "examples": {
       "pos": [
         "Kurulum kolay.\n\nSonuç olarak bu araç işe yarıyor."
@@ -398,7 +399,8 @@
    "evidence": "hipotez",
    "message": "Son paragrafta hazır vecize. Olgu taşımıyorsa silin.",
    "family": "ai-A",
-   "pattern": "%B(?:küçük\\s+adımlar[%L]*\\s+büyük\\s+fark[%L]*|başarı\\s+bir\\s+yolculuktur)(?=[^\\n]*(?:\\n[^\\n]+)*\\s*\\Z)",
+   "pattern": "%B(?:küçük\\s+adımlar[%L]*\\s+büyük\\s+fark[%L]*|başarı\\s+bir\\s+yolculuktur)",
+   "last_paragraph": true,
    "examples": {
     "pos": [
      "Mola verin.\n\nKüçük adımlar büyük farklar yaratır!"
@@ -1266,7 +1268,7 @@
     "commit"
    ],
    "min": 3,
-   "pattern": "^\\s*(?:[-*+]|\\d+[.)]|[✅✔☑➡]️?|\\d️?⃣)\\s+\\*\\*[^*\\n]{1,50}(?::\\*\\*|\\*\\*\\s*:)",
+   "pattern": "^[^\\S\\n]*(?:[-*+]|\\d+[.)]|[✅✔☑➡]️?|\\d️?⃣)\\s+\\*\\*[^*\\n]{1,50}(?::\\*\\*|\\*\\*\\s*:)",
    "examples": {
     "pos": [
      "- **Hız:** iyi\n- **Güven:** iyi\n- **Fiyat:** uygun",

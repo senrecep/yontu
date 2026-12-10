@@ -1,4 +1,5 @@
 """Rule runner: masking, rule execution, level resolution, dedup, disables."""
+import bisect
 import math
 import re
 
@@ -365,9 +366,12 @@ def _run_regex(rule, ctx):
     out = []
     src = _source_text(ctx, rule)
     grp = rule.get("group", 0)
+    # last_paragraph: no blank line after the match but trailing ones; a lookahead to the end
+    # of the text cost the square of a paragraph full of matches
+    last = src.rfind("\n\n", 0, len(src.rstrip())) if rule.get("last_paragraph") else -1
     for m in (_lookup_hits(rule, src) if rule.lookup else rule.regex.finditer(src)):
         start, end = m.span(grp)
-        if start == end or ctx.masked_near(start, end):
+        if start == end or ctx.masked_near(start, end) or end <= last:
             continue
         ws = max(0, start - 80)
         if any(any(a < end and start < b for a, b in
@@ -425,14 +429,19 @@ def _groups(ctx, per):
     return [(0, len(ctx.text))]
 
 
-def _excluded(rule, src, start, end):
-    """True when the rule's exclude pattern overlaps the match: the exclude marks a
-    construction that looks like the hit but is not one."""
+def _excluded(rule, src, start, end, cache):
+    """True when the rule's exclude pattern overlaps the match on its line: the exclude marks
+    a construction that looks like the hit but is not one. cache keeps each line's exclude
+    spans, so a long line with many matches is scanned once."""
     ls = src.rfind("\n", 0, start) + 1
     le = src.find("\n", end)
     le = len(src) if le < 0 else le
-    return any(a < end and start < b for a, b in
-               (x.span() for x in rule.excl.finditer(src, max(0, ls - 1), le)))
+    if (ls, le) not in cache:
+        spans = [x.span() for x in rule.excl.finditer(src, max(0, ls - 1), le)]
+        cache[(ls, le)] = ([a for a, _ in spans], [b for _, b in spans])
+    starts, ends = cache[(ls, le)]
+    i = bisect.bisect_right(ends, start)  # the first span ending after start; spans do not overlap
+    return i < len(starts) and starts[i] < end
 
 
 _GENRES = ("mektup öykü roman şiir makale dilekçe readme e-posta eposta tutanak rapor "
@@ -455,11 +464,12 @@ def _run_count(rule, ctx):
     per = rule.get("per", "doc")
     if rule.kind == "density" and ctx.nwords < 1:
         return out
+    cache = {}  # exclude spans per line, shared by the groups on it
     for gs, ge in _groups(ctx, per):
         hits = [m for m in rule.regex.finditer(src, gs, ge)
                 if not ctx.masked_near(m.start(), m.end())]
         if rule.excl is not None:
-            hits = [m for m in hits if not _excluded(rule, src, m.start(), m.end())]
+            hits = [m for m in hits if not _excluded(rule, src, m.start(), m.end(), cache)]
         if rule.get("skip_names"):
             hits = [m for m in hits if not _names_list(m.group())]
         if rule.get("distinct"):
@@ -537,21 +547,32 @@ def _run_rule(rule, ctx):
     raise ValueError("bilinmeyen kural türü: %s" % rule.kind)
 
 
+_WIDE = 200  # a kept finding longer than this is checked against every other one
+
+
 def _dedup(findings):
     span = [f for f in findings if f["scope"] == "span"]
     other = [f for f in findings if f["scope"] != "span"]
     span.sort(key=lambda f: (f["prec"], -(f["end"] - f["start"]), f["start"]))
-    kept = []
+    kept, starts, near, wide = [], [], [], []  # near: short kept findings sorted by start
     for f in span:
+        # only kept findings that can overlap f: short ones starting within _WIDE before it
+        lo, hi = bisect.bisect_left(starts, f["start"] - _WIDE), bisect.bisect_left(starts, f["end"])
         # a lower-level finding never hides a higher-level one, and a word-level note of
         # another layer never hides the longer pattern around it (DZ-02 zeka in AI-E6)
         if any(f["start"] < k["end"] and k["start"] < f["end"]
                and LEVELS.get(k.get("level"), 3) >= LEVELS.get(f.get("level"), 3)
                and not (k["layer"] != f["layer"] and f["start"] <= k["start"] and k["end"] <= f["end"]
                         and (f["start"], f["end"]) != (k["start"], k["end"]))
-               for k in kept):
+               for k in near[lo:hi] + wide):
             continue
         kept.append(f)
+        if f["end"] - f["start"] > _WIDE:
+            wide.append(f)
+        else:
+            i = bisect.bisect_right(starts, f["start"])
+            starts.insert(i, f["start"])
+            near.insert(i, f)
     return kept + other
 
 
@@ -644,6 +665,7 @@ def lang_units(ctx):
     text, noq = ctx.text, ctx.noquote
     # hard evidence skips quoted words: "herşey" cited in English docs is an example
     sents = [(s, e, tu.share(text[s:e]), tu.hard_evidence(noq[s:e])) for s, e in ctx.sentences]
+    starts = [x[0] for x in sents]  # sentences are sorted: a paragraph's ones are a slice
 
     def turkish(x):  # a sentence that keeps its paragraph out of English
         return _tr_unit(x[2]) or x[3][0] > 0 and not _en_unit(x[2])
@@ -655,7 +677,7 @@ def lang_units(ctx):
         spans = [(0, len(text) + 1)]
     else:
         for ps, pe in tu.split_paragraphs(text):
-            inside = [x for x in sents if ps <= x[0] < pe]
+            inside = sents[bisect.bisect_left(starts, ps):bisect.bisect_left(starts, pe)]
             if tu.english(tu.share(text[ps:pe]), min_words=6) and not any(
                     turkish(x) for x in inside):
                 spans.append((ps, pe))
@@ -663,6 +685,8 @@ def lang_units(ctx):
                 spans.extend((x[0], x[1]) for x in inside if _en_unit(x[2]) and not mixed(x))
     spans = _carve(spans, [(x[0], x[1]) for x in sents if mixed(x)])
     paras = tu.split_paragraphs(text)
+    para_starts = [a for a, _ in paras]
+    in_spans = _covers(spans)
     para_lean = {}
     whole = _lean(tu.share(text), tu.hard_evidence(noq))
     units = []
@@ -670,7 +694,7 @@ def lang_units(ctx):
         lean, conf = _lean((n, tr, en), (htr, hen))
         if mixed((s, e, (n, tr, en), (htr, hen))):
             lang = "mixed"
-        elif any(a <= s < b for a, b in spans):
+        elif in_spans(s):
             lang = "en"
         elif _tr_unit((n, tr, en)) or htr or lean != "en":
             # no English evidence: Turkish, as before ("Kodu test ettik.")
@@ -678,7 +702,8 @@ def lang_units(ctx):
         else:
             # leans English but is not clearly English ("Fix it now."): take the paragraph's
             # or the text's language when that one is clearly Turkish, else UNKNOWN
-            pa = next(((a, b) for a, b in paras if a <= s < b), (0, len(text)))
+            k = bisect.bisect_right(para_starts, s) - 1
+            pa = paras[k] if k >= 0 and s < paras[k][1] else (0, len(text))
             if pa not in para_lean:
                 para_lean[pa] = _lean(tu.share(text[pa[0]:pa[1]]), tu.hard_evidence(noq[pa[0]:pa[1]]))
             lang, conf = next(((g, c) for g, c in (para_lean[pa], whole)
@@ -709,19 +734,34 @@ def _lean(counts, hard):
 
 
 def _carve(spans, holes):
-    """spans minus holes; both are (start, end) lists."""
-    for hs, he in holes:
-        out = []
-        for s, e in spans:
-            if he <= s or e <= hs:
-                out.append((s, e))
-                continue
+    """spans minus holes; both are (start, end) lists, holes sorted and disjoint (sentences)."""
+    ends = [he for _, he in holes]
+    out = []
+    for s, e in spans:
+        k = bisect.bisect_right(ends, s)  # the first hole that ends after s
+        while k < len(holes) and holes[k][0] < e:
+            hs, he = holes[k]
             if s < hs:
                 out.append((s, hs))
-            if he < e:
-                out.append((he, e))
-        spans = out
-    return spans
+            s = max(s, he)
+            k += 1
+        if s < e:
+            out.append((s, e))
+    return out
+
+
+def _covers(spans):
+    """A function pos -> any(a <= pos < b for a, b in spans), in log time."""
+    spans = sorted(spans)
+    starts, reach, top = [a for a, _ in spans], [], None
+    for _, b in spans:
+        top = b if top is None else max(top, b)
+        reach.append(top)
+
+    def inside(pos):
+        k = bisect.bisect_right(starts, pos) - 1
+        return k >= 0 and reach[k] > pos
+    return inside
 
 
 def _cap_unknown(findings, ctx):
@@ -730,8 +770,9 @@ def _cap_unknown(findings, ctx):
     unknown = [(u["start"], u["end"]) for u in lang_units(ctx)["units"] if u["lang"] == "unknown"]
     if not unknown:
         return findings
+    inside = _covers(unknown)
     for f in findings:
-        if f["layer"] in ("ai-iz", "stil") and any(s <= f["start"] < e for s, e in unknown):
+        if f["layer"] in ("ai-iz", "stil") and inside(f["start"]):
             f["level"] = "info"
     return findings
 
@@ -740,7 +781,8 @@ def _turkish_only(findings, ctx):
     spans = _english_spans(ctx)
     if not spans:
         return findings
-    return [f for f in findings if not any(s <= f["start"] < e for s, e in spans)]
+    inside = _covers(spans)
+    return [f for f in findings if not inside(f["start"])]
 
 
 LANG_REPORT_CONTRACT = 1
@@ -758,12 +800,12 @@ def _lang_report(ctx, crs):
 
 
 def _lf(text):
-    """(LF text, CR offsets) so CRLF input is read as LF and reported in the original."""
+    """(LF text, CR offsets in the LF text): CRLF input is read as LF, reported in the original."""
     text = tu.nfc(text)
     if "\r" not in text:
         return text, None
     crs = [i for i, ch in enumerate(text) if ch == "\r" and text[i + 1:i + 2] == "\n"]
-    return text.replace("\r\n", "\n"), crs
+    return text.replace("\r\n", "\n"), [i - k for k, i in enumerate(crs)]
 
 
 def lang_report(text):
@@ -830,14 +872,9 @@ def lint(text, register=None, tur=None, config=None, filename=None, layers=None,
 
 
 def _orig_offset(pos, crs):
-    """Map an offset in CRLF-normalized text back to the original text."""
-    n = 0
-    for k, i in enumerate(crs):
-        if i - k < pos:
-            n += 1
-        else:
-            break
-    return pos + n
+    """Map an offset in CRLF-normalized text back to the original text. crs holds each
+    removed CR's offset in the LF text (sorted)."""
+    return pos + bisect.bisect_left(crs, pos)
 
 
 def fix(text, register=None, tur=None, config=None):

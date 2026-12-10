@@ -647,7 +647,7 @@ _PLUR = re.compile(r"(?<![" + tu.LETTERS + r"])(?:siz|sizi|size|sizin|sizde|sizd
 
 _SEN_SIZ_SKIP = re.compile(
     r"(?<![" + tu.LETTERS + r"])(?:sen|siz)\s*(?:ve|ya da|veya|/|,)\s*(?:sen|siz)(?![" + tu.LETTERS + r"])"
-    r"|^\s*\|.*$"
+    r"|^[^\S\n]*\|.*$"
     r"|(?:^|\n)[ \t]*(?:[-*]\s*)?\**(?:önce|sonra|doğrusu|yanlış|doğru|örnek)\**\s*:\**[^\n]*(?:\n(?![ \t]*\n)[^\n]*)*",
     re.M)
 
@@ -785,7 +785,7 @@ def qa_pairs(rule, ctx):
 
 def synonym_rotation(rule, ctx):
     # a table row or the right side of "→" lists alternatives, it does not rotate them
-    low = re.sub(r"(?m)^\s*\|.*$|→.*$", lambda m: " " * len(m.group()), ctx.low)
+    low = re.sub(r"(?m)^[^\S\n]*\|.*$|→.*$", lambda m: " " * len(m.group()), ctx.low)
     for cluster in rule.get("clusters"):
         found = []
         for w in cluster:
@@ -801,15 +801,19 @@ def synonym_rotation(rule, ctx):
 def _without_english(ctx, text):
     """text with the English spans blanked, so a variant's first use is a Turkish one
     (lint drops findings in English spans afterwards)."""
-    for s, e in (getattr(ctx, "_lang", None) or {}).get("en_spans") or []:
-        text = text[:s] + " " * (e - s) + text[e:]
-    return text
+    spans = (getattr(ctx, "_lang", None) or {}).get("en_spans") or []
+    if not spans:
+        return text
+    chars = list(text)  # one copy, not one per span
+    for s, e in spans:
+        chars[s:e] = " " * (e - s)
+    return "".join(chars)
 
 
 def _glossary_text(ctx):
     # a table row, the right side of "→" and a gloss in parentheses, dağıtım (deployment),
     # name the other terms on purpose
-    return re.sub(r"(?m)^\s*\|.*$|→.*$|\([^()\n]{0,80}\)", lambda m: " " * len(m.group()),
+    return re.sub(r"(?m)^[^\S\n]*\|.*$|→.*$|\([^()\n]{0,80}\)", lambda m: " " * len(m.group()),
                   _without_english(ctx, ctx.noquote_low))
 
 
