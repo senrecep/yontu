@@ -19,6 +19,15 @@ class TestYanlisAlarm(unittest.TestCase):
         self.assertTrue(hits(opener, "AI-A5B", tur="akademik-giris"))
         self.assertTrue(hits(text, "AI-A5B", tur="blog"))
 
+    def test_a7b_blank_lines_with_spaces_stay_fast(self):
+        # a line of spaces once read both as a continuation line and as a paragraph break:
+        # 1.4 KB took 25 s
+        import time
+        text = "Sonuç olarak iyi." + "\n \n Not: a" * 140 + "\nx\n\nzz yy xx ww vv"
+        t = time.time()
+        engine.lint(text)
+        self.assertLess(time.time() - t, 5)
+
     def test_a9_news_past_tense(self):
         text = "Bakanlığın verileri, ihracatın düştüğünü açıkça ortaya koydu."
         self.assertEqual(hits(text, "AI-A9"), [])

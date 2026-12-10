@@ -106,8 +106,9 @@ def _aralik(x):
 def _finding_line(name, f):
     lvl = LEVEL_TR.get(f["level"], f["level"])
     line = "%s:%d:%d: %s %s [%s] %s" % (name, f["line"], f["col"], lvl, f["id"], f["layer"], f["message"])
-    if f.get("match") and f.get("scope") != "doc" and len(f["match"]) <= 60:
-        line += " “%s”" % f["match"].replace("\n", " ")
+    if f.get("match") and f.get("scope") != "doc":
+        q = f["match"].replace("\n", " ")
+        line += " “%s”" % (q if len(q) <= 60 else q[:59].rstrip() + "…")
     hint = f.get("fix") if f.get("fix") is not None else f.get("suggestion")
     if hint:
         line += " → %s" % hint

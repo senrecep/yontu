@@ -280,12 +280,6 @@
    "prec": 2,
    "source": "references/yogunlastirma.md; Akboğa (2026)",
    "suggestion": "kurmak, yüklemek",
-   "registers": [
-    "notr",
-    "teknik",
-    "commit",
-    "ui"
-   ],
    "examples": {
     "pos": [
      "Kurulum işlemini gerçekleştirdikten sonra devam edin."
@@ -490,6 +484,7 @@
    "prec": 2,
    "source": "references/yogunlastirma.md; Akboğa (2026)",
    "suggestion": "önemli olmak",
+   "note": "Varsayılan kapalı, yalnız haber, commit ve ui türünde açık (profiles.json): derlemde insan metninde bu üç türde 0/5.861 metinde geçti, akademik (5/105), blog (6/2.645) ve teknik (1/60) metinde geçti. YZ metninde yalnız 2/2.800 (hukuk). Bir yazar kalıbı da olduğu için tür belirtilmeyen metinde (notr) kapalıdır.",
    "default": "off",
    "tags": [
     "concision-extra"
@@ -634,6 +629,38 @@
      "Konuya maliyet açısından bakıldığında pahalı."
     ]
    }
+  },
+  {
+   "id": "YS-A98",
+   "layer": "yogunluk",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Dolgu kalıbı: \"artış kaydedildi\", \"iyileşme kaydedilmiştir\". Fiilin kendisi yeter.",
+   "family": "ys-A",
+   "pattern": "%B(?:artış|düşüş|ilerleme|gelişme|iyileşme|azalma|büyüme|gerileme|yükseliş|toparlanma|daralma|genişleme|değişim)\\s+kaydedil(?:di|miştir|mektedir|mekte|ecektir)%E",
+   "prec": 2,
+   "suggestion": "\"arttı\", \"azaldı\", \"iyileşti\", \"ilerledi\"",
+   "registers_off": [
+    "hukuk",
+    "resmi"
+   ],
+   "note": "Yalnız edilgen ve çekimli biçim: olumsuz (kaydedilemedi, kaydedilmediğini) ve sıfat-fiil (kaydedileceğini) haber dilinde düz anlamdadır, insan metnindeki üç eşleşme bunlardı. Edilgen çekimli biçim derlemde insan 0/8.776, YZ 1/2.800 metinde geçti; etken \"kaydetti\" haber dilidir, alınmadı. \"değişiklik\" listede yok: arayüz metninde \"Değişiklik kaydedildi\" düz anlamıyla \"saklandı\" demektir (YZ arayüz metninde \"değişiklikler kaydedildi\" 20'den çok geçti).",
+   "examples": {
+    "pos": [
+     "Hastanın durumunda iyileşme kaydedilmiştir.",
+     "Satışlarda yüzde beş artış kaydedildi.",
+     "Görüşmelerde önemli ilerleme kaydedilmektedir.",
+     "Fiyatlarda belirgin bir değişim kaydedildi."
+    ],
+    "neg": [
+     "Kar nedeniyle ilerleme kaydedilemedi.",
+     "Herhangi bir gelişme kaydedilmediğini söyledi.",
+     "Görüşmeler kaydedilmiştir.",
+     "Satışlar yüzde beş arttı.",
+     "Değişiklik kaydedildi."
+    ]
+   },
+   "source": "references/yogunlastirma.md; yontu-derlem ölçümü, 2026-12-10"
   },
   {
    "id": "YS-B01",

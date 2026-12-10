@@ -29,6 +29,13 @@ Her satırın bir modu vardır:
 | L0 | linter `info` verir, varsayılan kapalı (`--enable concision-extra` ya da profil açar) |
 | S | linterde yoktur, yalnız bu dosyada ve yeniden yazımda kullanılır |
 
+`--enable all` varsayılan kapalı kuralların hepsini açar. Bunlar 26 L0 satırı
+(`concision-extra` etiketi) ve dört `stil` kuralıdır: ST-15 (metin uzunluğu), ST-16 (satır
+uzunluğu), ST-16S (cümle sayısı) ve ST-18 (birinci tekil kişi). İlk üçü türün aralığına göre
+ölçer, bu yüzden tür verilmeyen metinde bulgu vermez; ST-18 yalnız akademik türde çalışır.
+Yalnız bir türe bağlı kurallar (`yontu explain KİMLİK` gösterir) `--enable all` ile de
+yalnız o türde çalışır. Metinde L0 kalıbı yoksa çıktı değişmez.
+
 Özlülük kuralları hiçbir zaman `warning` olmaz, otomatik düzeltilmez. Linter bulguda kural
 kimliğini (`YS-A57`), aileyi, kanıt düzeyini ve en çok üç karşılık adayını gösterir. Aday
 öneridir, seçim bağlama bakılarak yapılır.
@@ -60,8 +67,14 @@ L (linter):
   `teşekkür etmek isterim` (A81). "gitmek isterim" gerçek istektir, eşleşmez.
 - `bilgilendirme yapmak` → bilgilendirmek (A93), `paylaşımda bulunmak` → paylaşmak (A94)
 
-L0: `önem arz etmek` → önemli olmak (A89). Hukukta kapalıdır, orada terimdir. İnsan
-metninde de geçtiği için kapalı kalır (ölçüm: insan 10/8.776 metin, YZ 0/2.800).
+L0: `önem arz etmek` → önemli olmak (A89). Hukukta kapalıdır, orada terimdir. Yalnız haber,
+commit ve ui türünde açıktır: bu türlerde insan metninde hiç geçmedi. Akademik, blog ve teknik
+insan metninde geçtiği için başka türde ve tür belirtilmeyen metinde kapalıdır (ölçüm: insan
+12/8.776 metin, YZ 2/2.800).
+
+L: `artış`, `iyileşme`, `ilerleme` gibi bir ad + `kaydedildi`, `kaydedilmiştir` → fiilin
+kendisi (A98): `iyileşme kaydedilmiştir` → iyileşti. Olumsuz (`kaydedilemedi`) ve sıfat-fiil
+(`kaydedildiğini`) eşleşmez, etken `artış kaydetti` de eşleşmez.
 
 L: edilgen ad + `gerçekleştirmek` → fiilin kendisi (A95): `yapılması gerçekleştirildi` →
 yapıldı, `kayıtların silinmesi gerçekleştirildi` → kayıtlar silindi. Ad edilgen olmalı:

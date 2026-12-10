@@ -10,10 +10,11 @@
    "family": "ai-A",
    "kind": "count",
    "min": 2,
-   "pattern": "%B(?:büyük|kritik|hayati|önemli|kilit|belirleyici|merkezi)\\s+(?:bir\\s+)?(?:önem\\s+taşı|rol\\s+oyn|öneme\\s+sahip|role\\s+sahip)|%B(?:vazgeçilmez|ayrılmaz)\\s+bir\\s+parças|%Bgiderek\\s+artan%E",
+   "pattern": "%B(?:büyük|kritik|hayati|önemli|kilit|belirleyici|merkezi)\\s+(?:bir\\s+)?(?:önem\\s+taşı|rol\\s+oyn|rol(?:ü)?\\s+üstlen|öneme\\s+sahip|role\\s+sahip)|%B(?:vazgeçilmez|ayrılmaz)\\s+bir\\s+parças|%Bvazgeçilmez\\s+(?:bir\\s+)?h[aâ]le\\s+gel|%Bgiderek\\s+artan%E",
    "examples": {
     "pos": [
-     "Eğitim kritik bir rol oynar. Teknoloji de hayati önem taşır."
+     "Eğitim kritik bir rol oynar. Teknoloji de hayati önem taşır.",
+     "Soğuk depolama kilit rol üstleniyor, üreticiler için vazgeçilmez bir hâle gelmiştir."
     ],
     "neg": [
      "Bu karar büyük önem taşıyor."
@@ -28,17 +29,21 @@
    "evidence": "hipotez",
    "message": "Abartılı önem kalıbı. Eş anlamlısıyla değiştirmek izi silmez; rolün ne olduğunu somut söyleyin ya da cümleyi silin.",
    "family": "ai-A",
-   "pattern": "%B(?:kritik|hayati|belirleyici|kilit)\\s+(?:bir\\s+)?rol\\s+oyn",
+   "pattern": "%B(?:kritik|hayati|belirleyici)\\s+(?:bir\\s+)?rol\\s+oyn",
    "examples": {
     "pos": [
      "Bu ekip projede kritik bir rol oynuyor.",
      "Önbellek hızda belirleyici rol oynar."
     ],
     "neg": [
-     "Bu ekip projede test işini yürütüyor."
+     "Bu ekip projede test işini yürütüyor.",
+     "Maçta kaleci kilit rol oynadı."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme",
+   "yields_to": [
+    "AI-A1"
+   ]
   },
   {
    "id": "AI-A1C",
@@ -74,7 +79,7 @@
    "per300": 2,
    "min": 3,
    "scaled": true,
-   "pattern": "%B(?:kapsamlı|benzersiz|eşsiz|çığır\\s+açan|muazzam|paha\\s+biçilmez|kusursuz|olağanüstü|devrim\\s+niteliğinde|büyüleyici|son\\s+derece)[%L]*",
+   "pattern": "%B(?:kapsamlı|benzersiz|eşsiz|çığır\\s+açan|muazzam|paha\\s+biçilmez|kusursuz|olağanüstü|devrim\\s+niteliğinde|büyüleyici|son\\s+derece|yenilikçi|bütüncül|sorunsuz)[%L]*",
    "examples": {
     "pos": [
      "Bu kapsamlı rehber eşsiz bir deneyim sunar ve çığır açan fikirler içerir."
@@ -110,20 +115,25 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "Yolculuk ve keşif mecazları birikmiş. Doğrudan anlatın.",
+   "message": "Moda mecazlar birikmiş (yolculuk, ekosistem, sinerji, yol haritası). Doğrudan anlatın.",
    "family": "ai-A",
    "kind": "count",
    "min": 2,
-   "pattern": "%Byolculu[ğk][%L]*\\s+(?:çık|davet)|%Bserüven[%L]*|%Bdünyasına\\s+(?:adım|yolculuk|dalış)|%Bkapılarını\\s+aç|%Bderinliklerine\\s+dal|%Bgeniş\\s+bir\\s+yelpaze|%Bzengin\\s+(?:bir\\s+)?(?:doku|mozaik)",
+   "pattern": "%B(yolculu(?=[ğk])|ekosistem|sinerji|yol\\s+harita|dinamik\\s+dünyası|goblen|senfoni|serüven|dünyasına\\s+(?:adım|yolculuk|dalış)|kapılarını\\s+aç|derinliklerine\\s+dal|geniş\\s+bir\\s+yelpaze|zengin\\s+(?:bir\\s+)?(?:doku|mozaik))[%L]*",
    "examples": {
     "pos": [
-     "Kodlama dünyasına adım atın. Bu serüvende geniş bir yelpaze sizi bekliyor."
+     "Kodlama dünyasına adım atın. Bu serüvende geniş bir yelpaze sizi bekliyor.",
+     "Bu, büyüme yolculuğumuzun yeni adımı. Herkes bu sinerjiden yararlanacak."
     ],
     "neg": [
-     "Geniş bir yelpaze sunuyoruz."
+     "Geniş bir yelpaze sunuyoruz.",
+     "Metro yolculuğu kısa sürdü. Dönüş yolculuğu da öyle."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "distinct": true,
+   "distinct_group": 1,
+   "note": "Aynı mecazın tekrarı (bir gezi yazısında yolculuk, bir yazılım yazısında ekosistem) sayılmaz: en az iki ayrı mecaz gerekir. \"manzara\" alınmadı, insan metninde çoğu düz anlamdadır (96/8.776 metin, YZ 12/2.800)."
   },
   {
    "id": "AI-A5",
@@ -193,18 +203,25 @@
     "resmi",
     "hukuk"
    ],
-   "pattern": "\\A\\s*(?:#[^\\n]*\\n\\s*)?(?:günümüzde|günümüzün|günümüz\\s+dünyasında|(?:hızla|giderek)\\s+(?:gelişen|değişen)|teknolojinin\\s+hızla|dijital\\s+çağda)",
+   "pattern": "\\A\\s*(?:#[^\\n]*\\n\\s*)?(günümüzde|günümüzün|günümüz\\s+dünyasında|(?:hızla|giderek)\\s+(?:gelişen|değişen)|teknolojinin\\s+hızla|dijital\\s+çağda|(?:hepimizin|herkesin)\\s+bildiği\\s+gibi|[%L]+%A?n?[ıiuü]n\\s+(?:(?:sürekli|hızla|giderek|her\\s+geçen\\s+gün)\\s+(?:değişen|gelişen|büyüyen)|dinamik|karmaşık|rekabetçi)\\s+dünyasında)",
    "examples": {
     "pos": [
      "Günümüzde yapay zekâ her yerde.",
      "# Başlık\n\nHızla gelişen dünyada her şey değişiyor.",
-     "Günümüzün rekabetçi ortamında her şirket hız arıyor."
+     "Günümüzün rekabetçi ortamında her şirket hız arıyor.",
+     "Hepimizin bildiği gibi süre kısa.",
+     "Finansın sürekli değişen dünyasında bilgi güçtür.",
+     "Pazarlamanın dinamik dünyasında rekabet artıyor.",
+     "Bugünün hızla değişen dünyasında herkes acele ediyor."
     ],
     "neg": [
-     "Yapay zekâ bugün her yerde. Günümüzde de öyle."
+     "Yapay zekâ bugün her yerde. Günümüzde de öyle.",
+     "Kitap yayıncılığın dünyasında geçiyor.",
+     "Ali, finansın sürekli değişen dünyasında çalışıyor."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "group": 1
   },
   {
    "id": "AI-A6B",
@@ -232,36 +249,38 @@
    "evidence": "hakem",
    "message": "Hazır kapanış kalıbı. Son cümle yeni bir şey söylemiyorsa silin.",
    "family": "ai-A",
-   "pattern": "%B(?:tüm\\s+bunlar[ıi]?\\s+göz\\s+önünde\\s+bulundur|özetlemek\\s+gerekirse|toparlamak\\s+gerekirse|sonuç\\s+itibarıyla|son\\s+tahlilde|tüm\\s+bu\\s+bilgiler\\s+ışığında)",
+   "pattern": "%B(?:tüm\\s+bunlar[ıi]?\\s+göz\\s+önünde\\s+bulundur|tüm\\s+bunlar\\s+göz\\s+önüne\\s+alın|özetlemek\\s+gerekirse|toparlamak\\s+gerekirse|sonuç\\s+itibarıyla|son\\s+tahlilde|tüm\\s+bu\\s+bilgiler\\s+ışığında)",
    "examples": {
     "pos": [
      "Özetlemek gerekirse, plan işe yaradı.",
-     "Tüm bunlar göz önünde bulundurulduğunda karar doğru."
+     "Tüm bunlar göz önünde bulundurulduğunda karar doğru.",
+     "Tüm bunlar göz önüne alındığında karar doğru."
     ],
     "neg": [
      "Sonuç olarak plan işe yaradı.",
-     "Kısacası plan işe yaradı."
+     "Kısacası plan işe yaradı.",
+     "Bu yanıtlar göz önüne alındığında yöntem değişti."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
   },
   {
-   "id": "AI-A7B",
-   "layer": "ai-iz",
-   "level": "info",
-   "evidence": "hipotez",
-   "message": "Son paragraf \"Sonuç olarak\" ile özet açıyor. Yeni bir şey söylemiyorsa silin.",
-   "family": "ai-A",
-   "pattern": "%Bsonuç\\s+olarak(?=[^\\n]*(?:\\n[^\\n]+)*\\s*\\Z)",
-   "examples": {
-    "pos": [
-     "Kurulum kolay.\n\nSonuç olarak bu araç işe yarıyor."
-    ],
-    "neg": [
-     "Sonuç olarak plan işe yaradı ama bitmedi.\n\nYarın ikinci aşama başlıyor."
-    ]
-   },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme"
+    "id": "AI-A7B",
+    "layer": "ai-iz",
+    "level": "info",
+    "evidence": "hipotez",
+    "message": "Son paragraf \"Sonuç olarak\" ile özet açıyor. Yeni bir şey söylemiyorsa silin.",
+    "family": "ai-A",
+    "pattern": "%Bsonuç\\s+olarak(?=[^\\n]*(?:\\n[^\\n]+)*\\s*\\Z)",
+    "examples": {
+      "pos": [
+        "Kurulum kolay.\n\nSonuç olarak bu araç işe yarıyor."
+      ],
+      "neg": [
+        "Sonuç olarak plan işe yaradı ama bitmedi.\n\nYarın ikinci aşama başlıyor."
+      ]
+    },
+    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme"
   },
   {
    "id": "AI-A8",
@@ -270,14 +289,16 @@
    "evidence": "hipotez",
    "message": "Vurgu kalıbı. Söylenecek şeyi doğrudan söyleyin.",
    "family": "ai-A",
-   "pattern": "%B(?:unutulmamalıdır\\s+ki|şunu\\s+(?:belirtmek|vurgulamak|eklemek)\\s+gerek(?:ir|mektedir)|altını\\s+çizmek\\s+gerek|belirtmekte\\s+fayda\\s+var|önemle\\s+vurgulamak\\s+gerek)",
+   "pattern": "%B(?:unutulmamalıdır\\s+ki|şunu\\s+(?:belirtmek|vurgulamak|eklemek)\\s+gerek(?:ir|mektedir)|altını\\s+çizmek\\s+gerek|belirtmekte\\s+fayda\\s+var|önemle\\s+vurgulamak\\s+gerek|(?:önemle\\s+)?(?:belirtmek|vurgulamak|eklemek|hatırlatmak)\\s+gerek(?:ir|mektedir)\\s+ki%E)",
    "examples": {
     "pos": [
      "Unutulmamalıdır ki süre kısa.",
-     "Şunu belirtmek gerekir ki bütçe sınırlı."
+     "Şunu belirtmek gerekir ki bütçe sınırlı.",
+     "Önemle belirtmek gerekir ki sistem Python'una paket kurmak başka araçları bozabilir."
     ],
     "neg": [
-     "Süre kısa; bunu unutmayalım."
+     "Süre kısa; bunu unutmayalım.",
+     "Dosyaya bir satır daha eklemek gerekiyor."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -395,14 +416,16 @@
    "evidence": "hipotez",
    "message": "Çeviri kalıbı (\"at the end of the day\"). \"Sonuçta\" yeter.",
    "family": "ai-B",
-   "pattern": "(?:^|(?<=[.!?]\\s))günün\\s+sonunda,",
+   "pattern": "(?:^|(?<=[.!?]\\s))günün\\s+sonunda(?=,|\\s+(?:hepimiz|herkes|önemli\\s+olan|asıl|her\\s+şey|mesele|hepsi)%E)",
    "suggestion": "Sonuçta",
    "examples": {
     "pos": [
-     "Günün sonunda, önemli olan sonuç."
+     "Günün sonunda, önemli olan sonuç.",
+     "Günün sonunda hepimiz aynı gemideyiz."
     ],
     "neg": [
-     "Günün sonunda eve döndük."
+     "Günün sonunda eve döndük.",
+     "Günün sonunda yorgun düştük."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -474,22 +497,24 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "\"sadece ... değil, aynı zamanda\" ya da \"-mAklA kalmaz, ... de\" kalıbı tekrarlanıyor.",
+   "message": "\"sadece ... değil (ya da -mIyor), aynı zamanda\" ya da \"-mAklA kalmaz, ... de\" kalıbı. Düz söyleyin: \"hem X hem Y\".",
    "family": "ai-B",
    "kind": "count",
    "min": 1,
-   "pattern": "%B(?:sadece|yalnızca)\\s+[^.!?\\n]{1,60}?\\s+değil,?\\s+(?:aynı\\s+zamanda|ayrıca)|%B[%L]*(?:la|le|ile)\\s+kalma(?:z|dı|mış[%L]*|yıp),?\\s+aynı\\s+zamanda|%B[%L]*m[ae]kl[ae]\\s+kalma(?:z|dı|mış[%L]*|yıp),?\\s+(?:[%L]+\\s+){1,8}?d[ae]%E",
+   "pattern": "%B(?:sadece|yalnızca)\\s+[^.!?\\n]{1,60}?\\s+değil,?\\s+(?:aynı\\s+zamanda|ayrıca)|%B[%L]*(?:la|le|ile)\\s+kalma(?:z|dı|mış[%L]*|yıp),?\\s+aynı\\s+zamanda|%B[%L]*m[ae]kl[ae]\\s+kalma(?:z|dı|mış[%L]*|yıp),?\\s+(?:[%L]+\\s+){1,8}?d[ae]%E|%B(?:sadece|yalnızca)\\s+[^.!?\\n]{1,80}?[%L]{2,}m(?:[ıiuü]yor|[ae]z|[ae]d[ıi])[%L]*,?\\s+aynı\\s+zamanda",
    "examples": {
     "pos": [
      "Sadece hızlı değil, aynı zamanda ucuz.",
      "Bu araç kod yazmakla kalmaz, aynı zamanda test de eder.",
      "Stresi azaltmakla kalmaz, verimliliğinizi de artırır.",
-     "Bu proje becerilerimi geliştirmekle kalmadı, ekip çalışmasının ne kadar önemli olduğunu da gösterdi."
+     "Bu proje becerilerimi geliştirmekle kalmadı, ekip çalışmasının ne kadar önemli olduğunu da gösterdi.",
+     "Sistem sadece kayıtları hızlandırmıyor, aynı zamanda iadeleri de topluyor."
     ],
     "neg": [
      "Sadece hızlı değil.",
      "Yalnızca ben geldim.",
-     "Stresi azaltır ve verimliliği artırır."
+     "Stresi azaltır ve verimliliği artırır.",
+     "Sadece kayıtları hızlandırmıyor, iadeleri de bozuyor."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -501,13 +526,18 @@
    "evidence": "hakem",
    "message": "Çeviri e-posta açılışı.",
    "family": "ai-B",
-   "pattern": "%Bsizi\\s+iyi\\s+bul",
+   "pattern": "%Bs(?:iz|en)i\\s+iyi\\s+bul|%B(?:s(?:iz|en)i|sizleri|hepinizi)\\s+(?:iyi|sağlıklı|huzurlu|mutlu|esen|sağlıkla)\\s+bul(?:ur|sun|muştur|masını)%E",
    "examples": {
     "pos": [
-     "Umarım bu e-posta sizi iyi bulur."
+     "Umarım bu e-posta sizi iyi bulur.",
+     "Selam Deniz, umarım bu mesaj seni iyi bulur.",
+     "Umarız bu e-posta hepinizi iyi bulur.",
+     "Umarım bu mesaj sizleri sağlıklı bulur."
     ],
     "neg": [
-     "Sizi iyi tanırım."
+     "Sizi iyi tanırım.",
+     "Seni iyi tanırım.",
+     "Doktor hepinizi sağlıklı buldu."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -519,14 +549,22 @@
    "evidence": "hakem",
    "message": "Çeviri kapanış kalıbı (\"don't hesitate to\").",
    "family": "ai-B",
-   "pattern": "%B(?:sormaktan|ulaşmaktan|iletişime\\s+geçmekten|yazmaktan)\\s+çekinmeyin",
+   "pattern": "%B[%L]{2,}m[ae]kt[ae]n\\s+çekinmey(?:in|iniz)%E|%Bçekinmeden\\s+(?:[%L]+\\s+){0,2}?[%L]{2,}(?:[ae]bilirsiniz|[ıiuü]n(?:[ıiuü]z)?)(?=[ \\t]*(?:[.!,;:]|$))",
    "suggestion": "Sorunuz olursa yazın.",
    "examples": {
     "pos": [
-     "Sormaktan çekinmeyin."
+     "Sormaktan çekinmeyin.",
+     "Bize çekinmeden yazın.",
+     "Çekinmeden sorabilirsiniz.",
+     "Bizi aramaktan çekinmeyin.",
+     "Çekinmeden arayın.",
+     "Denemekten çekinmeyiniz."
     ],
     "neg": [
-     "Sorunuz olursa yazın."
+     "Sorunuz olursa yazın.",
+     "Çekinmeden konuştu.",
+     "Çekinmeden onun evine gitti.",
+     "Hata yapmaktan çekinmeyen biri."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -560,18 +598,56 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "\"canlı bir kanıtı\" türü kalıp.",
+   "message": "\"canlı bir kanıtı\", \"Bu, X'in bir göstergesidir\" türü kalıp. Neyi gösterdiğini doğrudan yazın.",
    "family": "ai-B",
-   "pattern": "%B(?:canlı|açık|güçlü|somut)\\s+(?:bir\\s+)?(?:kanıtı|göstergesi)(?:dır)?%E",
+   "pattern": "%B(?:canlı|açık|güçlü|somut)\\s+(?:bir\\s+)?(?:kanıtı|göstergesi)(?:dır)?%E|(?:^|(?<=[.!?…]\\s))bu(?:\\s+durum|\\s+da)?,?\\s+[^.!?…\\n]{0,80}?%Bbir\\s+(?:kanıtı|göstergesi)d[ıi]r(?=[ \\t]*[.!…])",
+   "note": "Sıfatsız biçim yalnız \"Bu\", \"Bu durum\" ya da \"Bu da\" ile açılıp \"bir kanıtıdır\", \"bir göstergesidir\" ile biten cümlede: insan metninde \"bir göstergesidir\" cümle içinde de geçer (6/8.776 metin, YZ 3/2.800). Bu dar biçim derlemde insan 0/8.776, YZ 0/2.800 metinde geçti; ayrım ölçülemedi, kalıp rehberden.",
    "examples": {
     "pos": [
-     "Bu, başarının canlı bir kanıtıdır."
+     "Bu, başarının canlı bir kanıtıdır.",
+     "Bu, ekibin ne kadar özverili çalıştığının bir kanıtıdır.",
+     "Bu durum, pazarın hâlâ büyüdüğünün bir göstergesidir.",
+     "Müdür şunları söyledi: “Açılışı bekliyorduk.” Bu durum, bölgeye duyulan güvenin bir göstergesidir."
     ],
     "neg": [
-     "Kanıt açık."
+     "Kanıt açık.",
+     "Yemin töreni bir süreklilik göstergesidir.",
+     "Bu, bir kanıtın parçasıdır.",
+     "Bu bir kanıtıdır diyen yoktu."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing; yontu-derlem ölçümü, 2026-12-10"
+  },
+  {
+   "id": "AI-B31",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "\"ortaya koymaktadır\" kalıbı. Ne gösterdiğini düz fiille yazın: \"gösteriyor\", \"gösterdi\".",
+   "family": "ai-B",
+   "pattern": "%Bortaya\\s+koymaktadır%E",
+   "registers_off": [
+    "akademik",
+    "hukuk",
+    "resmi"
+   ],
+   "yields_to": [
+    "AI-A9"
+   ],
+   "note": "Yalnız -mAktAdIr biçimi. Akademik türde kapalı: orada terimdir ve insan özetlerinin 5/105'inde geçer (YZ 68/350). Akademik ve hukuk dışında derlemde insan ve YZ metninde hiç geçmedi; ayrım ölçülemedi. \"ortaya koymuştur\" insan metninde düz anlamda da geçer (bu romanı ortaya koymuştur), \"ortaya koydu\" haber dilidir; ikisi alınmadı.",
+   "examples": {
+    "pos": [
+     "Bu sonuçlar yeni yaklaşımın gücünü ortaya koymaktadır.",
+     "Rapor, sektördeki dönüşümü açık biçimde ortaya koymaktadır."
+    ],
+    "neg": [
+     "Bakanlık yeni verileri ortaya koydu.",
+     "Yazar bu romanı iki yılda ortaya koymuştur.",
+     "Sonuçlar yeni yaklaşımın işe yaradığını gösteriyor.",
+     "Bulgular bu etkiyi açıkça ortaya koymaktadır."
+    ]
+   },
+   "source": "Wikipedia: Signs of AI writing (\"showcases\", \"highlights\"); yontu-derlem ölçümü, 2026-12-10"
   },
   {
    "id": "AI-B18",
@@ -1079,7 +1155,9 @@
      "Vurgulanan konular toplantıda ele alındı."
     ]
    },
-   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\""
+   "source": "yontu-derlem geliştirme bölümlerinden çıkarıldı (2026-12-07); ölçüm: docs/calibration.md, \"Turkish rules mined\"",
+   "kind": "count",
+   "min": 1
   },
   {
    "id": "AI-C10",
@@ -1372,10 +1450,12 @@
      "Hız önemli. Güven şart. Kalite her şey. Biz buradayız. Köprüde trafik vardı ve yarım saat bekledik. Ahmet raporu masaya bıraktı, sonra kahve almaya gitti. Ertesi gün planı yeniden konuştuk ve iki maddeyi çıkardık. Sonunda işi cuma günü teslim ettik. Hemen başla."
     ],
     "neg": [
-     "Sabah erkenden yola çıktık. Köprüde trafik vardı ve yarım saat bekledik. Toplantı öğleden sonra başladı. Ahmet raporu masaya bıraktı, sonra kahve almaya gitti. Akşam yağmur yağdı. Ertesi gün planı yeniden konuştuk ve iki maddeyi çıkardık. Bütçe yine yetmedi. Sonunda işi cuma günü teslim ettik. Sabah erkenden yola çıktık. Köprüde trafik vardı ve yarım saat bekledik. Toplantı öğleden sonra başladı. Ahmet raporu masaya bıraktı, sonra kahve almaya gitti. Akşam yağmur yağdı. Ertesi gün planı yeniden konuştuk ve iki maddeyi çıkardık. Bütçe yine yetmedi. Sonunda işi cuma günü teslim ettik."
+     "Sabah erkenden yola çıktık. Köprüde trafik vardı ve yarım saat bekledik. Toplantı öğleden sonra başladı. Ahmet raporu masaya bıraktı, sonra kahve almaya gitti. Akşam yağmur yağdı. Ertesi gün planı yeniden konuştuk ve iki maddeyi çıkardık. Bütçe yine yetmedi. Sonunda işi cuma günü teslim ettik. Sabah erkenden yola çıktık. Köprüde trafik vardı ve yarım saat bekledik. Toplantı öğleden sonra başladı. Ahmet raporu masaya bıraktı, sonra kahve almaya gitti. Akşam yağmur yağdı. Ertesi gün planı yeniden konuştuk ve iki maddeyi çıkardık. Bütçe yine yetmedi. Sonunda işi cuma günü teslim ettik.",
+     "Selam Ayşe,\nDün gelemedim. Sen geldin mi? Paketi bıraktım. Cumartesi buluşuyoruz. Ne dersin? Kitabı getirdim. Yarın ararım. Görüşürüz."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "note": "Soru, hitap satırı (\"Selam Burak,\") ve birinci ya da ikinci kişi eylemli kısa cümle (\"Paketi bıraktım.\", \"Cumartesi buluşuyoruz.\") sayılmaz: bunlar mesaj dilidir. Sayılan, eylemsiz ya da kişisiz kesik cümledir (\"Hız önemli.\")."
   },
   {
    "id": "AI-D1",
@@ -1384,13 +1464,20 @@
    "evidence": "hakem",
    "message": "Övgüyle açılan yanıt.",
    "family": "ai-D",
-   "pattern": "%B(?:harika|güzel|mükemmel|çok\\s+iyi|ilginç)\\s+(?:bir\\s+)?soru%E|%Bkesinlikle\\s+haklısınız",
+   "pattern": "%B(?:harika|güzel|mükemmel|çok\\s+iyi|ilginç)\\s+(?:bir\\s+)?soru%E|%Bkesinlikle\\s+haklısınız|(?:^|(?<=[.!?…]\\s))(?:çok|tamamen|son\\s+derece)\\s+haklısın(?:ız)?(?=\\s*(?:[!.,]|$))|(?:^|(?<=[.!?…]\\s))(?:(?:çok|gerçekten|son\\s+derece)\\s+)?(?:yerinde|harika|güzel|mükemmel|iyi|ilginç|isabetli|akıllıca|düşündürücü|muhteşem|şahane|zekice)\\s+bir\\s+(?:soru|gözlem|tespit|nokta)(?=\\s*[!.])|%B[%L]+\\s+bir\\s+noktaya\\s+(?:değindin(?:iz)?|parmak\\s+bastın(?:ız)?|dikkat\\s+çektin(?:iz)?)%E|%B(?:yerinde|harika|güzel|mükemmel|iyi|ilginç|isabetli|akıllıca|düşündürücü|muhteşem|şahane|zekice)\\s+bir\\s+(?:soru|gözlem|tespit)\\s+(?:sordunuz|sordun|yaptınız|yaptın)%E",
    "examples": {
     "pos": [
-     "Harika bir soru! Şöyle açıklayayım."
+     "Harika bir soru! Şöyle açıklayayım.",
+     "Çok haklısınız! Süre gerçekten kısa.",
+     "Çok yerinde bir soru! Şöyle açıklayayım.",
+     "Mükemmel bir gözlem! Haklısınız.",
+     "Çok iyi bir noktaya değindiniz."
     ],
     "neg": [
-     "Soru şu: ne zaman?"
+     "Soru şu: ne zaman?",
+     "Bu konuda çok haklısınız ama süre kısa.",
+     "Burada önemli bir nokta var: modül eklenmeli.",
+     "Önemli bir soru da maliyetti."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1402,13 +1489,24 @@
    "evidence": "hipotez",
    "message": "Terapist dili.",
    "family": "ai-D",
-   "pattern": "%B(?:duygularınız\\s+(?:çok\\s+)?(?:geçerli|anlaşılır)|bunu\\s+hissetmeniz\\s+(?:çok\\s+)?(?:normal|doğal)|kendinize\\s+karşı\\s+nazik\\s+olun)",
+   "pattern": "%B(?:(?:bu\\s+)?(?:duyguların|duygularınız|hislerin|hisleriniz|hissettiklerin|hissettikleriniz)\\s+(?:çok\\s+|tamamen\\s+|son\\s+derece\\s+)?(?:normal|doğal|geçerli|anlaşılır)|(?:(?:böyle|öyle|bunu|bunları|bu\\s+şekilde)\\s+)?hissetmen(?:iz)?\\s+(?:çok\\s+|tamamen\\s+|son\\s+derece\\s+|gayet\\s+)?(?:normal|doğal|anlaşılır)|kendin(?:iz)?e\\s+(?:karşı\\s+)?(?:nazik|şefkatli|anlayışlı)\\s+ol|kendin(?:iz)?e\\s+(?:karşı\\s+)?(?:şefkat|anlayış)\\s+(?:göster|duy)|kendin(?:iz)?e\\s+şefkatle\\s+yaklaş|(?:bu|böyle|öyle|bunu|bunları|bu\\s+şekilde)\\s+[%L]{2,}m[ae]n(?:[ıi]z)?\\s+(?:çok\\s+|tamamen\\s+|son\\s+derece\\s+|gayet\\s+)?(?:normal|doğal|anlaşılır)|(?:bu\\s+)?(?:duyguların|duygularınız|hislerin|hisleriniz)\\s+gayet\\s+(?:normal|doğal|anlaşılır)|kendin(?:iz)?e\\s+(?:biraz\\s+)?zaman\\s+tanı(?:y[ıi]n(?:[ıi]z)?)?%E|kendin(?:iz)?e\\s+karşı\\s+sabırlı\\s+ol(?:un(?:uz)?)?%E)",
    "examples": {
     "pos": [
-     "Bunu hissetmeniz çok normal."
+     "Bunu hissetmeniz çok normal.",
+     "Bu duyguların çok normal.",
+     "Kendine nazik ol, acele etme.",
+     "Kendinize karşı nazik olun.",
+     "Böyle hissetmeniz çok doğal, kendinize şefkat gösterin.",
+     "Böyle kaygılanmanız çok anlaşılır, kendinize biraz zaman tanıyın.",
+     "Bu hislerin gayet doğal, kendine karşı sabırlı ol.",
+     "Böyle düşünmen çok normal."
     ],
     "neg": [
-     "Bunu hissetmedim."
+     "Bunu hissetmedim.",
+     "Bu duygular yazarın kendi hayatından geliyor.",
+     "Hastaya şefkat gösterin.",
+     "Bu durumda yeniden başlaman normal bir süreç değil.",
+     "Kendine zaman tanıdı ve dinlendi."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1423,13 +1521,15 @@
    "kind": "count",
    "per": "sentence",
    "min": 3,
-   "pattern": "%B(?:belki|muhtemelen|olasılıkla|bir\\s+ihtimal|sanki|bir\\s+ölçüde|kısmen|görece|bir\\s+nebze)%E|gibi\\s+görün",
+   "pattern": "%B(?:belki|muhtemelen|olasılıkla|bir\\s+ihtimal|sanki|bir\\s+ölçüde|kısmen|görece|bir\\s+nebze)%E|%Bbelli\\s+bir\\s+(?:düzeyde|ölçüde|oranda|dereceye\\s+kadar)|%Bbir\\s+dereceye\\s+kadar|%Bdüşünülebilir%E|gibi\\s+görün",
    "examples": {
     "pos": [
-     "Belki de bu sonuç muhtemelen bir ölçüde doğrudur."
+     "Belki de bu sonuç muhtemelen bir ölçüde doğrudur.",
+     "Bunun bir ölçüde, belli bir düzeyde etkili olabileceği düşünülebilir."
     ],
     "neg": [
-     "Muhtemelen yarın gelir. Belki de gelmez."
+     "Muhtemelen yarın gelir. Belki de gelmez.",
+     "Bu yöntem belli bir düzeyde etkili."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1441,14 +1541,20 @@
    "evidence": "hakem",
    "message": "Kaynaksız \"uzmanlar/araştırmalar gösteriyor\" iddiası.",
    "family": "ai-D",
-   "pattern": "%B(?:uzmanlar|araştırmalar|çalışmalar|bilim\\s+insanları)\\s+(?:[%L]+\\s+){0,4}?(?:göstermektedir|gösteriyor|belirtiyor|vurguluyor|öneriyor|belirtmektedir|vurgulamaktadır|ortaya\\s+koyuyor)",
-   "exclude": "%B(?:uzmanlar|araştırmalar|çalışmalar|bilim\\s+insanları)[^.!?\\n]{0,80}?(?:\\([^)\\n]*\\d{4}|\\[\\d+\\])",
+   "pattern": "%B(?:uzmanlar|araştırmalar|çalışmalar|bilim\\s+insanları)\\s+(?:[%L]+\\s+){0,4}?(?:göstermektedir|gösteriyor|belirtiyor|vurguluyor|öneriyor|belirtmektedir|vurgulamaktadır|ortaya\\s+koyuyor|diyor(?:lar)?|söylüyor(?:lar)?)|(?:^|(?<=[.!?…]\\s))(?:istatistikler|veriler|anketler|rakamlar)\\s+(?:açıkça\\s+)?(?:gösteriyor|göstermektedir|ortaya\\s+koyuyor|ortaya\\s+koymaktadır|kanıtlıyor)\\s+ki%E",
+   "exclude": "%B(?:uzmanlar|araştırmalar|çalışmalar|bilim\\s+insanları)[^.!?\\n]{0,80}?(?:\\([^)\\n]*\\d{4}|\\[\\d+\\])|%B(?:[%L]+['’]?[%L]*\\s+)(?:verilerine|raporuna|araştırmasına|çalışmasına|anketine|açıklamasına|istatistiklerine)\\s+göre[^.!?\\n]{0,60}?(?:uzmanlar|araştırmalar|çalışmalar|bilim\\s+insanları)",
    "examples": {
     "pos": [
-     "Araştırmalar bunun işe yaradığını gösteriyor."
+     "Araştırmalar bunun işe yaradığını gösteriyor.",
+     "Uzmanlar diyor ki bu iş zor.",
+     "İstatistikler gösteriyor ki erken kalkanlar daha üretken.",
+     "Veriler ortaya koyuyor ki kullanıcılar hızlı sayfayı seviyor."
     ],
     "neg": [
-     "Araştırmalar (Yılmaz, 2021) bunun işe yaradığını gösteriyor."
+     "Araştırmalar (Yılmaz, 2021) bunun işe yaradığını gösteriyor.",
+     "TÜİK verilerine göre araştırmalar gösteriyor ki işsizlik %9'a geriledi.",
+     "TÜİK verileri gösteriyor ki işsizlik geriledi.",
+     "Bu veriler gösteriyor ki işsizlik geriledi."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1458,18 +1564,24 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "Cümle başında \"Unutmayın\" öğüdü.",
+   "message": "Cümle başında \"Unutma\", \"Unutmayın\" öğüdü.",
    "family": "ai-D",
-   "pattern": "(?:^|(?<=[.!?]\\s))unutmayın[,:!]",
+   "pattern": "(?:^|(?<=[.!?]\\s))unutma(?:yın)?[,:!]",
    "examples": {
     "pos": [
-     "Unutmayın, her adım önemli."
+     "Unutmayın, her adım önemli.",
+     "Unutma, başarı bir yolculuktur!"
     ],
     "neg": [
-     "Şifrenizi unutmayın."
+     "Şifrenizi unutmayın.",
+     "Bunu unutma, dedi.",
+     "Unutmayın, toplantı yarın saat 10.00'da başlıyor.",
+     "Unutma, elektrik aboneliği için kimlik fotokopisi gerekiyor.",
+     "Unutmayın, başvuru için nüfus cüzdanı şart."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "exclude": "(?:^|(?<=[.!?]\\s))unutma(?:yın)?[,:!]\\s*[^.!?\\n]{0,80}?(?:\\d|%Byarın|%Bbugün|%Bsaat%E|%Bpazartesi|%Bsalı|%Bçarşamba|%Bperşembe|%Bcuma|%Bpazar%E)|(?:^|(?<=[.!?]\\s))unutma(?:yın)?[,:!]\\s*(?:[^.!?;\\n]|\\n(?![ \\t]*\\n)){0,160}?(?:%Bgerek(?:ir|iyor|li|lidir|mektedir)?%E|%Bşart(?:tır)?%E|%Blazım%E)"
   },
   {
    "id": "AI-D7",
@@ -1494,15 +1606,18 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "\"Dürüst olmak gerekirse\" dolgu kalıbı.",
+   "message": "Sahte samimiyet kalıbı (\"dürüst olmak gerekirse\", \"açık konuşayım\"). Söyleyeceğinizi doğrudan söyleyin.",
    "family": "ai-D",
-   "pattern": "%Bdürüst\\s+olmak\\s+gerekirse",
+   "pattern": "%B(?:dürüst\\s+olmak\\s+gerekirse|(?:açık|dürüst|samimi)\\s+(?:konuşayım|olayım)|(?:sana|size)\\s+bir\\s+sır\\s+vereyim)",
    "examples": {
     "pos": [
-     "Dürüst olmak gerekirse, plan zayıf."
+     "Dürüst olmak gerekirse, plan zayıf.",
+     "Açık konuşayım, yeni proje beni biraz yordu.",
+     "Sana bir sır vereyim, bu iş zor."
     ],
     "neg": [
-     "Dürüst bir plan."
+     "Dürüst bir plan.",
+     "Açık konuşmak gerekirse yeni bir şey yoktu."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1514,13 +1629,15 @@
    "evidence": "hipotez",
    "message": "Basmakalıp özdeyiş.",
    "family": "ai-D",
-   "pattern": "%B(?:her\\s+şeyin\\s+bir\\s+zamanı\\s+var|değişim\\s+kaçınılmazdır|önemli\\s+olan\\s+(?:yolculuk|süreç)tur)",
+   "pattern": "%B(?:her\\s+şeyin\\s+bir\\s+(?:zamanı|dengesi|sırası)\\s+var|değişim\\s+kaçınılmazdır|önemli\\s+olan\\s+(?:yolculuk|süreç)tur)",
    "examples": {
     "pos": [
-     "Unutmayalım, değişim kaçınılmazdır."
+     "Unutmayalım, değişim kaçınılmazdır.",
+     "Her şeyin bir dengesi vardır."
     ],
     "neg": [
-     "Değişim yavaş oldu."
+     "Değişim yavaş oldu.",
+     "Her şeyin bir bedeli var."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1537,13 +1654,15 @@
    "registers_off": [
     "pazarlama"
    ],
-   "pattern": "%B(?:sizi\\s+bekliyor|kaçırmayın|hayalinizdeki|bir\\s+tık\\s+uza[kğ]|kaçırılmayacak)",
+   "pattern": "%B(?:sizi\\s+bekliyor|kaçırmayın|hayal(?:ler)?inizdeki|bir\\s+tık\\s+uza[kğ]|bir\\s+adım\\s+uzağınızda|kaçırılmayacak)",
    "examples": {
     "pos": [
-     "Hayalinizdeki ev sizi bekliyor."
+     "Hayalinizdeki ev sizi bekliyor.",
+     "Hayallerinizdeki ekmek bir adım uzağınızda."
     ],
     "neg": [
-     "Misafirler sizi bekliyor."
+     "Misafirler sizi bekliyor.",
+     "Zafer artık bir adım uzakta."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1559,13 +1678,15 @@
     "pazarlama"
    ],
    "test_register": "pazarlama",
-   "pattern": "%B(?:kaçırmayın|hayalinizdeki|bir\\s+tık\\s+uza[kğ]|kaçırılmayacak)",
+   "pattern": "%B(?:kaçırmayın|hayal(?:ler)?inizdeki|bir\\s+tık\\s+uza[kğ]|bir\\s+adım\\s+uzağınızda|kaçırılmayacak)",
    "examples": {
     "pos": [
-     "Bu fırsatı kaçırmayın."
+     "Bu fırsatı kaçırmayın.",
+     "Hayallerinizdeki ev bir adım uzağınızda."
     ],
     "neg": [
-     "Siparişiniz yarın kargoda."
+     "Siparişiniz yarın kargoda.",
+     "Zafer artık bir adım uzakta."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme"
@@ -1706,18 +1827,23 @@
    "registers_off": [
     "edebi"
    ],
-   "pattern": "%Bgelin,?\\s+(?:[%L]+\\s+){0,3}?birlikte\\s+(?:[%L]+\\s+){0,3}?(?:inceleyelim|bakalım|keşfedelim|göz\\s+atalım)%E",
+   "pattern": "%Bgelin,?\\s+(?:[%L]+\\s+){0,4}?(?:hep\\s+)?birlikte\\s+(?:[%L]+\\s+){0,3}?[%L]{2,}(?:y?[ae]l[ıi]m)(?=[ \\t]*(?:[.!,:;]|$))",
    "examples": {
     "pos": [
      "Gelin birlikte inceleyelim.",
-     "Gelin bunları birlikte daha yakından inceleyelim."
+     "Gelin bunları birlikte daha yakından inceleyelim.",
+     "Gelin, işin mutfağına birlikte girelim.",
+     "Gelin hep birlikte göz atalım."
     ],
     "neg": [
      "Birlikte bakalım mı?",
-     "Gelin, kahve içelim."
+     "Gelin, kahve içelim.",
+     "Gelin, birlikte yemek yiyecek miyiz?",
+     "Gelin neler varmış beraber inceleyelim."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; proje içi deneme",
+   "note": "\"Gelin\" virgüllü de sayılır, ardından \"birlikte\" ya da \"hep birlikte\" ve cümleyi bitiren her -AlIm eylemi. \"beraber\" sayılmaz: derlemde bu biçim yalnız insan blog yazılarında geçti."
   },
   {
    "id": "AI-L1",
@@ -1876,21 +2002,78 @@
    "source": "proje içi deneme, 2026-11-06"
   },
   {
+   "id": "AI-L6",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Hazır duyuru kalıbı: \"-mAktAn mutluluk/gurur duyuyoruz\". Ne olduğunu doğrudan söyleyin.",
+   "family": "ai-L",
+   "pattern": "%B(?:(?:mutluluk|memnuniyet|onur|gurur|sevinç|heyecan|kıvanç|coşku)(?:\\s+ve\\s+(?:mutluluk|memnuniyet|onur|gurur|sevinç|heyecan|kıvanç|coşku))?\\s+duy(?:uyoruz|arız|acağız|maktayız)|[%L]+(?:mek|mak)t[ae]n\\s+(?:(?:çok|büyük|derin|son\\s+derece)\\s+)?(?:mutluyuz|memnunuz|onurluyuz|gururluyuz|heyecanlıyız))%E",
+   "note": "Baş sözcüğe bağlı: bir duygu adı (mutluluk, gurur, heyecan; \"heyecan ve gurur\" gibi iki ad da olur) ve birinci çoğul kişide şimdiki, geniş ya da gelecek zamanda \"duy-\". Önündeki eylem adı serbesttir (paylaşmaktan, katılmanızdan). Sıfat biçimi (mutluyuz, heyecanlıyız) yalnız \"-mAktAn\" ile alınır: tek başına insan blog metninde 3 kez geçti. Yalnız birinci çoğul kişi, kurumsal \"biz\" sesi. Derlemde birinci tekil biçim insan metninde geçti (4/8.776 metin: iki duyuru, bir kişisel cümle, bir haber alıntısı), çoğul biçim insan metninde 0/8.776, YZ metninde 2/2.800 (ikisi de haber). Geçmiş zaman (duyduk) ve aktarma (duyduğunu) anlatıdır, alınmadı.",
+   "examples": {
+    "pos": [
+     "Sizlerle paylaşmaktan büyük mutluluk duyuyoruz.",
+     "Yeni ofisimizi tanıtmaktan gurur duyarız.",
+     "Bu ödülü almaktan onur duyuyoruz.",
+     "Sizi aramızda görmekten çok mutluyuz.",
+     "Bu yolculuğa katılmanızdan heyecan ve gurur duyacağız."
+    ],
+    "neg": [
+     "Bölüm editörü olduğumu duyurmaktan mutluluk duyarım.",
+     "Başkan ödülü almaktan gurur duyduğunu söyledi.",
+     "Geçen yıl orada olmaktan mutluluk duyduk.",
+     "Sonuçları paylaşıyoruz.",
+     "Öğrencilerimle gurur duyuyorum."
+    ]
+   },
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri (hazır duyuru); yontu-derlem ölçümü, 2026-12-10"
+  },
+  {
+   "id": "AI-C16B",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Sahte aralık: \"küçük X'lerden dev Y'lere kadar\". Somut kapsamı yazın ya da silin.",
+   "family": "ai-C",
+   "pattern": "%B(?:küçük|minik|yerel|bireysel|basit|yeni|genç)\\s+(?:[%L]+\\s+)?[%L]+(?:%A[%L]+)?[dt][ae]n\\s+(?:dev|büyük|küresel|kurumsal|uluslararası|karmaşık|deneyimli|köklü|çok\\s+uluslu)\\s+(?:[%L]+\\s+)?[%L]+(?:%A[%L]+)?y?[ae]\\s+kadar%E",
+   "note": "Baş sözcüğe bağlı: küçük ölçekten büyüğe karşıt sıfat çifti ve \"kadar\". Sıfatsız \"X'ten Y'ye kadar her, tüm, geniş\" alınmadı: insan metninde 12/8.776, YZ metninde 10/2.800 metin, ama insan eşleşmelerinin çoğu \"X'ten tutun Y'ye kadar\" deyimi ya da düz anlam (yarışın başından sonuna kadar).",
+   "examples": {
+    "pos": [
+     "Yazılım, küçük işletmelerden dev holdinglere kadar her ölçekte kullanılıyor.",
+     "Küçük atölyelerden dev fabrikalara kadar herkes bu aracı kullanıyor."
+    ],
+    "neg": [
+     "İstanbul'dan Ankara'ya kadar yürüdük.",
+     "Veri erişiminden animasyonlara kadar geniş bir alanda gezdik."
+    ]
+   },
+   "source": "references/ai-oruntuleri.md C16; yontu-derlem ölçümü, 2026-12-10"
+  },
+  {
    "id": "AI-E1",
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hakem",
    "message": "Sohbet kapanışı. Metinde gereksiz.",
    "family": "ai-E",
-   "pattern": "%Bumar(?:ım|ız)\\s+[^.!?\\n]{0,60}?(?:(?:yardımcı|faydalı|yararlı)\\s+ol(?:ur|muştur|acaktır|muşumdur)|işinize\\s+yarar)",
+   "pattern": "%Bumar(?:ım|ız)\\s+[^.!?\\n]{0,60}?(?:(?:yardımcı|faydalı|yararlı)\\s+ol(?:ur|muş|acak|abil)[%L]*|işinize\\s+yara[%L]*|işinizi\\s+(?:kolaylaştır|gör)[%L]*)|%Bumar(?:ım|ız)\\s+(?:ki\\s+)?bu\\s+(?:yazı|yazımız|rehber|rehberimiz|içerik|bilgiler|makale|liste|ipuçları|öneriler|adımlar)[%L]*\\s+[^.!?\\n]{0,60}?(?:siz[%L]*|sana|seni|senin|işinize|okuyucu[%L]*)%E",
    "examples": {
     "pos": [
      "Umarım bu bilgiler yardımcı olur.",
      "Umarız bu rehber faydalı olmuştur.",
-     "Umarım bu yazı size yararlı olacaktır."
+     "Umarım bu yazı size yararlı olacaktır.",
+     "Umarım yardımcı olabilmişimdir.",
+     "Umarım bu yazı işinize yaramıştır.",
+     "Umarım bu bilgiler işinizi kolaylaştırır!",
+     "Umarız bu yazı size ilham verir.",
+     "Umarım bu ipuçları sizin için yol gösterici olur.",
+     "Umarım işinizi görür!"
     ],
     "neg": [
-     "Umarım yarın görüşürüz."
+     "Umarım yarın görüşürüz.",
+     "Umarım bu yazı tartışma başlatır.",
+     "Umarım bu liste yarına kadar biter.",
+     "Umarım hava yarın güzel olur."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -1900,18 +2083,22 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hakem",
-   "message": "Sohbet kapanışı (\"başka sorunuz olursa\").",
+   "message": "Sohbet kapanışı (\"başka sorunuz olursa\", \"başka bir konuda yardımcı olabilir miyim\").",
    "family": "ai-E",
-   "pattern": "%B(?:başka|ek)\\s+(?:bir\\s+)?(?:sorunuz|sorularınız)\\s+(?:olursa|varsa)",
+   "pattern": "%B(?:başka|ek)\\s+(?:bir\\s+)?(?:sorunuz|sorularınız)\\s+(?:olursa|varsa)|%B(?:başka|ek)\\s+(?:bir\\s+)?(?:konuda|şeyde|konuyla\\s+ilgili)\\s+(?:de\\s+)?(?:size\\s+)?yardımcı\\s+olabilir\\s+miyim|%Byardımcı\\s+olabileceğim\\s+başka\\s+(?:bir\\s+)?(?:şey|konu)",
    "examples": {
     "pos": [
-     "Başka sorunuz olursa yazın."
+     "Başka sorunuz olursa yazın.",
+     "Başka bir konuda yardımcı olabilir miyim?",
+     "Başka sorunuz olursa bana yazabilirsiniz."
     ],
     "neg": [
-     "Sorunuz olursa yazın."
+     "Sorunuz olursa yazın.",
+     "Başka sorunuz olursa muhasebeyi arayabilirsiniz."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "exclude": "%B(?:başka|ek)\\s+(?:bir\\s+)?(?:sorunuz|sorularınız)\\s+(?:olursa|varsa),?\\s+(?!(?:bana|bize|benimle|bizimle|çekinme|lütfen)%E)(?:[%L]+['’]?[%L]*\\s+){1,3}?(?:arayabilir|yazabilir|ulaşabilir|başvurabilir|danışabilir)[%L]*"
   },
   {
    "id": "AI-E3",
@@ -1938,16 +2125,26 @@
    "evidence": "hakem",
    "message": "Metnin başında sohbet onayı.",
    "family": "ai-E",
-   "pattern": "\\A\\s*(?:elbette|tabii(?:\\s+ki)?|kesinlikle|harika|memnuniyetle)[!,.]",
+   "pattern": "\\A\\s*(?:[^.!?\\n]{1,80}!\\s+){0,2}(elbette|tabii(?:\\s+ki)?|kesinlikle|harika|memnuniyetle)[!,.](?!(?=\\s*[^.!?\\n]*?[%L]{2,}(?:[ıiuüae]r[ıiuü][mz]|[ae]c[ae]ğ[ıi][mz]|[dt][ıiuü][mk]|[ıiuü]yor(?:[ıiuü]?[mz]))(?![%L]))(?!\\s*[^.!?\\n]*?(?::|size|sana|sizin|senin|yardım|[ae]bil[%L]*[mz](?![%L]))))",
    "examples": {
     "pos": [
-     "Elbette! İşte metin."
+     "Elbette! İşte metin.",
+     "Harika bir soru sordunuz! Elbette, sanal ortam kurmak kısa sürer.",
+     "Elbette! Size yardımcı olurum, işte adımlar:",
+     "Tabii, hemen başlayalım!",
+     "Elbette, hemen hazırlıyorum:"
     ],
     "neg": [
-     "Metin elbette hazır."
+     "Metin elbette hazır.",
+     "Toplantı uzadı. Elbette, herkes yoruldu.",
+     "Elbette, yarın toplantıya gelirim.",
+     "Harika! Yarın görüşürüz.",
+     "Tabii, ben hallederim."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "group": 1,
+   "note": "Açılışın ardından gelen cümlede yazarın kendi düz birinci kişi eylemi varsa (\"Elbette, yarın gelirim.\", \"Harika! Yarın görüşürüz.\") metin bir insan yanıtıdır, sayılmaz. Okura yardım öneren biçim (size, sana, yardım, -Abil-), okuru çağıran -AlIm (\"Tabii, hemen başlayalım!\") ve iki noktayla içerik açan cümle (\"Elbette, hemen hazırlıyorum:\") sayılır."
   },
   {
    "id": "AI-E5",
@@ -1956,16 +2153,19 @@
    "evidence": "hakem",
    "message": "Metnin başında \"İşte ...:\" sunumu.",
    "family": "ai-E",
-   "pattern": "\\A\\s*işte\\s+[^\\n]{0,80}?:",
+   "pattern": "\\A\\s*(?:(?:[^.!?\\n]{1,80}!|(?:elbette|tabii(?:\\s+ki)?|kesinlikle|memnuniyetle)[!,][^.!?\\n]{0,120}[.!])\\s+){0,2}(işte\\s+(?:[^\\n]{0,80}?:|[^.!?\\n]{0,80}\\.(?=[ \\t]*(?:\\n|\\Z))))",
    "examples": {
     "pos": [
-     "İşte düzeltilmiş metin:\n\nMetin."
+     "İşte düzeltilmiş metin:\n\nMetin.",
+     "Harika bir soru sordunuz! Elbette, sanal ortam kurmak kısa sürer. İşte adım adım yapmanız gerekenler."
     ],
     "neg": [
-     "Metin hazır. İşte şu: bir."
+     "Metin hazır. İşte şu: bir.",
+     "Sabah yola çıktık. İşte o gün her şey değişti."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "group": 1
   },
   {
    "id": "AI-E6",
@@ -1974,16 +2174,28 @@
    "evidence": "hakem",
    "message": "Model kimliği cümlesi metinde kalmış.",
    "family": "ai-E",
-   "pattern": "%Byapay\\s+zek[aâ]\\s+(?:dil\\s+)?(?:modeli|asistanı)\\s+olarak",
+   "pattern": "%Byapay\\s+zek[aâ]\\s+(?:dil\\s+)?(?:modeli|asistanı)\\s+olarak|%Bbir\\s+(?:yapay\\s+zek[aâ]|(?:büyük\\s+)?dil\\s+modeli)\\s+olarak(?=[^.!?\\n]{0,80}?(?:yorum|[ae]mem|[ae]mam|[ae]bilirim|[ae]m[ae]m|[dt][ıiuü]m|[ae]c[ae]ğ[ıi]m|m[ae]l[ıi]y[ıi]m|[ıiuü]m\\s+(?:yok|var))%E[ \\t]*(?:[.!?,;:]|$))|(?:^|(?<=[.!?…]\\s))yapay\\s+zek[aâ]\\s+olarak(?=[^.!?\\n]{0,80}?(?:yorum|[ae]m[ae]m|m[ıiuü]yorum|[ae]bilirim|[ıiuü]m\\s+yok)%E[ \\t]*(?:[.!?,;:]|$))|%B(?:yapay\\s+zek[aâ]\\s+(?:tabanlı\\s+)?(?:dil\\s+)?(?:modeli|asistanı|sohbet\\s+botu)y[ıi]m|yapay\\s+zek[aâ]y[ıi]m|(?:büyük\\s+)?dil\\s+modeliyim)%E",
    "examples": {
     "pos": [
-     "Bir yapay zekâ modeli olarak görüşüm yok."
+     "Bir yapay zekâ modeli olarak görüşüm yok.",
+     "Bir yapay zekâ olarak dosya sisteminize erişemem.",
+     "Bir dil modeli olarak bunu bilemem.",
+     "Ben bir yapay zekâ modeliyim, bu yüzden dosyalarınızı göremem.",
+     "Yapay zekâ olarak hukuki tavsiye veremem.",
+     "Bir yapay zeka asistanı olarak hesabınızı göremiyorum."
     ],
     "neg": [
-     "Yapay zekâ modeli eğitildi."
+     "Yapay zekâ modeli eğitildi.",
+     "ChatGPT, bir dil modeli olarak, metin üretir.",
+     "ChatGPT, bir dil modeli olarak, tüm soruları yanıtlar.",
+     "Bir dil modeli olarak eğitim verisi toplar.",
+     "Bir yapay zekâ olarak yorum yapar.",
+     "Yapay zekâ olarak adlandırılan sistemler veri işler.",
+     "Dil modeli olarak küçük bir model seçtim."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "note": "Yalın \"bir yapay zekâ olarak\", \"bir dil modeli olarak\" yalnız cümlede birinci tekil kişi (erişemem, bilmiyorum, görüşüm yok) varken sayılır: üçüncü kişide (ChatGPT bir dil modeli olarak metin üretir) insan metni de yazar. \"bir\" olmadan yalnız cümle başındaki \"Yapay zekâ olarak\" ve birinci tekil olumsuz (veremem, bilmiyorum) ya da \"yorum\" ile: \"Yapay zekâ olarak adlandırılan\" ve \"Dil modeli olarak … seçtim\" insan metninde de geçer."
   },
   {
    "id": "AI-E7",
@@ -1992,13 +2204,20 @@
    "evidence": "hakem",
    "message": "Model eğitim verisi cümlesi metinde kalmış.",
    "family": "ai-E",
-   "pattern": "%B(?:bilgi\\s+kesme\\s+tarihim|eğitim\\s+verilerim)",
+   "pattern": "%B(?:bilgi\\s+kes(?:me|im|ilme)\\s+tarihim|eğitim\\s+veri(?:lerim(?:e|i|in|de|den|le)?|m)%E)|%Bbilgi(?:lerim|m)\\s+[^.!?\\n]{0,40}?(?:tarih|yıl|ay|\\d{4})(?:%A?[%L]+)?(?:\\s+(?:sonu|başı|ortası)[%L]*)?\\s+(?:kadar|itibarıyla)",
    "examples": {
     "pos": [
-     "Bilgi kesme tarihim 2023."
+     "Bilgi kesme tarihim 2023.",
+     "Bilgilerim 2024 yılına kadar uzanıyor, sonraki sürümleri bilmiyorum.",
+     "Eğitim verilerim 2023'te bitiyor.",
+     "Eğitim verilerime göre bu tarife yok.",
+     "Bilgilerim Ocak 2025'e kadar güncel.",
+     "Bilgim 2024 sonuna kadar güncel."
     ],
     "neg": [
-     "Eğitim verileri paylaşıldı."
+     "Eğitim verileri paylaşıldı.",
+     "Bilgilerim genelde yakın tarih hakkında.",
+     "Eğitim verilerimiz paylaşıldı."
     ]
    },
    "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
@@ -2053,21 +2272,23 @@
    "evidence": "hipotez",
    "message": "\"Bu yazıda/bölümde ... ele alacağız / anlatılır\" girişi. Metni anlatan cümleyi silin; içindeki iddiayı düz cümle yapın.",
    "family": "ai-E",
-   "pattern": "%Bbu\\s+(?:(?:yazıda|makalede|bölümde|rehberde|yazımızda|içerikte),?\\s+[^.!?\\n]{0,80}?(?:ele\\s+alacağız|inceleyeceğiz|değineceğiz|öğreneceksiniz|keşfedeceğiz|bakacağız|açıklanmaktadır|anlatılmaktadır|açıklanır|anlatılır|açıklanıyor|anlatılıyor|ele\\s+alınır|ele\\s+alınıyor|ele\\s+alınmaktadır)|(?:yazı|bölüm|rehber),?\\s+[^.!?\\n]{0,80}?(?:anlatır|açıklar|anlatıyor|açıklıyor|ele\\s+alır|ele\\s+alıyor)%E)",
+   "pattern": "%Bbu\\s+(?:(?:yazıda|makalede|bölümde|rehberde|yazımızda|içerikte),?\\s+[^.!?\\n]{0,80}?(?:mercek\\s+altına\\s+alacağız|ele\\s+alacağız|inceleyeceğiz|değineceğiz|öğreneceksiniz|keşfedeceğiz|bakacağız|açıklanmaktadır|anlatılmaktadır|açıklanır|anlatılır|açıklanıyor|anlatılıyor|ele\\s+alınır|ele\\s+alınıyor|ele\\s+alınmaktadır)|(?:yazı|bölüm|rehber),?\\s+[^.!?\\n]{0,80}?(?:anlatır|açıklar|anlatıyor|açıklıyor|ele\\s+alır|ele\\s+alıyor)%E)",
    "examples": {
     "pos": [
      "Bu yazıda kurulumu adım adım ele alacağız.",
      "Bu yazıda, kurulumu adım adım ele alacağız.",
      "Bu bölümde yöntemin ayrıntıları açıklanmaktadır.",
      "Bu bölümde yapılandırma ayrıntılı olarak anlatılır.",
-     "Bu bölüm, önbelleğin nasıl yapılandırılacağını ayrıntılarıyla anlatır."
+     "Bu bölüm, önbelleğin nasıl yapılandırılacağını ayrıntılarıyla anlatır.",
+     "Bu yazıda ekşi mayayı mercek altına alacağız."
     ],
     "neg": [
      "Bu yazıda üç hata var.",
      "Bu bölüm kısa."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "note": "\"mercek altına alacağız\" da sayılır. \"göz atacağız\" alınmadı: insan teknik blogunda 6/8.776 metinde geçti, YZ 0/2.800. Her birinci çoğul gelecek zaman fiili alınmadı: insan 22/8.776 metin (bahsedeceğiz, göreceğiz, yapacağız), YZ 0."
   },
   {
    "id": "AI-E11B",
@@ -2118,18 +2339,24 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "\"Aşağıda ... bulabilirsiniz\" sunum kalıbı.",
+   "message": "\"Aşağıda ... sıraladık\" sunum kalıbı.",
    "family": "ai-E",
-   "pattern": "%Başağıda\\s+[^.!?\\n]{0,60}?(?:bulabilirsiniz|yer\\s+almaktadır|sıraladık|listeledik|derledik)",
+   "pattern": "%Başağıda\\s+[^.!?\\n]{0,60}?(?:sıraladık|listeledik|derledik|hazırladık|sıraladım|listeledim|derledim|hazırladım)%E|%Başağıda\\s+sizin\\s+için\\s+[^.!?\\n]{0,60}?bulabilirsiniz|%B(?:siz(?:in|ler)?|sen)\\s+için\\s+[^.!?:\\n]{0,60}?(?:sıraladık|listeledik|derledik|hazırladık|sıraladım|listeledim|derledim|hazırladım)[ \\t]*:(?![)(])",
    "examples": {
     "pos": [
-     "Aşağıda en iyi on aracı sıraladık."
+     "Aşağıda en iyi on aracı sıraladık.",
+     "Sizler için birkaç seçenek hazırladım:",
+     "Sizin için en iyi araçları hazırladım:\n- Bir\n- İki"
     ],
     "neg": [
-     "Aşağıdaki tabloya bakın."
+     "Aşağıdaki tabloya bakın.",
+     "Aşağıda güncel fiyat listesini bulabilirsiniz.",
+     "Dosyaları sizler için hazırladım :)",
+     "Menüyü sizin için hazırladık."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing",
+   "note": "Düz yönlendirme (\"Aşağıda fiyat listesini bulabilirsiniz\", \"aşağıda yer almaktadır\") alınmadı: insan metninde 25/8.776 metinde geçti, YZ metninde hiç (0/2.800). \"aşağıda\" olmadan \"Sizin için … hazırladım\" yalnız iki noktayla bir listeyi açarken sayılır (insan 0/8.776, YZ 0/2.800 metin); \":)\" gülen yüzdür, sayılmaz."
   },
   {
    "id": "AI-E15",
@@ -2157,6 +2384,27 @@
     ]
    },
    "source": "proje içi deneme; Wikipedia: Signs of AI writing"
+  },
+  {
+   "id": "AI-E16",
+   "layer": "ai-iz",
+   "level": "info",
+   "evidence": "hipotez",
+   "message": "Sohbet yanıtının kendi önceki yanıtı için özrü metinde kalmış.",
+   "family": "ai-E",
+   "pattern": "%B(?:bir\\s+)?önceki\\s+(?:yanıtım|cevabım|mesajım|açıklamam)[%L]*\\s+[^.!?\\n]{0,60}?özür\\s+dile(?:rim|riz)%E|%B(?:yaşanan\\s+|bu\\s+)?(?:karışıklık|yanlışlık|hata)\\s+için\\s+özür\\s+dile(?:rim|riz)\\s*[,;:]\\s*doğru(?:su)?\\s+[^.!?\\n]{0,60}?(?:şudur|şöyledir|şöyle|aşağıdaki)",
+   "examples": {
+    "pos": [
+     "Önceki yanıtımdaki yanlışlık için özür dilerim.",
+     "Karışıklık için özür dilerim, doğru komut şudur:"
+    ],
+    "neg": [
+     "Karışıklık için özür dilerim, yarın düzelteceğim.",
+     "Önceki mesajımda belirttiğim gibi toplantı yarın."
+    ]
+   },
+   "source": "Wikipedia: Signs of AI writing; proje içi deneme, 2026-12-10",
+   "note": "Yalın \"Karışıklık için özür dilerim\" sayılmaz: insan e-postasında da geçer. Yalnız önceki yanıtına gönderen özür ya da özrün ardından \"doğrusu şudur\" diye düzeltme."
   },
   {
    "id": "ST-01",
@@ -2574,7 +2822,10 @@
     ]
    },
    "source": "references/turler",
-   "exclude": "%B(?:yüksek)?(?:öğretim|eğitim|yönetim|üretim|denetim|tüketim|gözetim|işletim|iletim|yardım|adım)%E"
+   "exclude": "%B(?:yüksek)?(?:öğretim|eğitim|yönetim|üretim|denetim|tüketim|gözetim|işletim|iletim|yardım|adım)%E",
+   "registers": [
+    "akademik"
+   ]
   },
   {
    "id": "ST-22",
@@ -3126,6 +3377,41 @@
     ]
    },
    "source": "ROADMAP terim tutarlılığı"
+  },
+  {
+   "id": "ST-42",
+   "layer": "stil",
+   "level": "info",
+   "evidence": "hakem",
+   "message": "\"ve/veya\" İngilizce \"and/or\" kalkısı. \"veya\" ya da \"ya da\" yeter.",
+   "family": "stil",
+   "pattern": "%Bve\\s*/\\s*veya%E",
+   "note": "Yalnız tür verilince çalışır. Mevzuat ve akademik metinde insanlar sık yazar; tür verilmeyen metin çoğu zaman bu türdendir (tür verilmeden insan 27/8.776 metin, YZ 1/2.800). Tür verilince insan 12/8.776 metin. YZ izi değil, üslup notudur.",
+   "examples": {
+    "pos": [
+     "Paket kurmak ve/veya onu güncellemek başka araçları bozabilir."
+    ],
+    "neg": [
+     "Paket kurmak ya da güncellemek başka araçları bozabilir."
+    ]
+   },
+   "source": "references/noktalama-yazim.md",
+   "registers": [
+    "kurumsal",
+    "haber",
+    "deneme",
+    "blog",
+    "sosyal",
+    "teknik",
+    "commit",
+    "ui",
+    "pazarlama",
+    "is-eposta",
+    "sozlu",
+    "edebi",
+    "sohbet"
+   ],
+   "test_register": "blog"
   }
  ]
 }

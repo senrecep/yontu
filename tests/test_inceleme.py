@@ -165,9 +165,37 @@ class TestKesme(unittest.TestCase):
         self.assertIn("KS-03B", lint_ids("Bu Modal'lar açıldı."))
 
 
+    def test_quotation_holds_no_phrase_finding(self):
+        # a quoted sentence is someone's own words: phrase rules skip it, as they skip a blockquote
+        for t in ("Dedem hep “Her şeyin bir zamanı var” derdi.",
+                  "Yazar şöyle der: “Unutmayın, başarının anahtarı sabırdır. Umarım yardımcı olur.”"):
+            self.assertEqual([i for i in lint_ids(t) if i.startswith("AI-")], [], t)
+        self.assertIn("AI-D9", lint_ids("Her şeyin bir zamanı var."))
+        # exclamation marks alone do not make a blog post an advert
+        self.assertEqual(profiller.detect_from_content("Balkonda domates yetiştirmek çok kolay! Saksıyı güneşe koyun!")[0], "notr")
+
+
 class TestSadakatEk(unittest.TestCase):
     def fids(self, a, b):
         return [f["id"] for f in fidelity.compare(a, b)["findings"]]
+
+    def test_written_numbers_and_days(self):
+        f = self.fids("Açılışa üç temsilci katıldı. Oran yüzde on oldu. Toplantı salı günü.",
+                      "Açılışa beş temsilci katıldı. Oran yüzde yirmi oldu. Toplantı perşembe günü.")
+        self.assertEqual(sorted(f), ["SD-01", "SD-01", "SD-02", "SD-06", "SD-06", "SD-06"])
+        self.assertEqual(self.fids("Açılışa üç temsilci katıldı.", "Açılışa 3 temsilci katıldı."), [])
+        self.assertEqual(self.fids("Bir gün yemeği yedi.", "Yemeği yedi."), [])  # bir, yedi: not only numbers
+
+    def test_clause_negation_modality_and_headings(self):
+        self.assertEqual(self.fids("Gece vardiyasının başlayacağını söyledi.",
+                                   "Gece vardiyasının başlamayacağını söyledi."), ["SD-07"])
+        self.assertEqual(self.fids("Vardiya ocakta başlayacak.", "Vardiya ocakta başlamayacak."), ["SD-07"])
+        self.assertIn("SD-08", self.fids("Kimse gelmeyecek.", "Kimse gelemeyecek."))
+        self.assertEqual(self.fids("Etabı göstermek için sabırsızlanıyoruz. Yarın açılıyor.", "Yarın açılıyor."), [])
+        self.assertIn("SD-09", self.fids("Araştırma bunu gösteriyor.", "Araştırma bunu düşündürüyor."))
+        f = fidelity.compare("# Sektörün Lideri Çığır Açan Devrim Niteliğinde Adım\n\nVali Hakan Demir geldi.",
+                             "# Yeni adım\n\nVali geldi.")["findings"]
+        self.assertEqual([x.get("item") for x in f], ["Hakan Demir"])
 
     def test_scale_words(self):
         self.assertIn("SD-01", self.fids("Bütçe 5 milyon lira.", "Bütçe 5 milyar lira."))

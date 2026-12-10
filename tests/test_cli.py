@@ -73,6 +73,12 @@ class TestLint(Base):
         self.assertEqual(data["counts"]["error"], 1)
         self.assertEqual(data["findings"][0]["id"], "YZ-03")
 
+    def test_long_match_is_quoted_short(self):
+        code, out, _ = run(["lint", "-"], stdin="Bu yazıda kurulumu ve yapılandırmayı adım adım ayrıntılı olarak ele alacağız.\n")
+        line = [x for x in out.splitlines() if "AI-E11" in x][0]
+        self.assertIn("“Bu yazıda kurulumu", line)
+        self.assertIn("…”", line)
+
     def test_layer_and_min_level(self):
         text = "Herkez geldi. Bu iş hızlı bir şekilde bitti."
         out = json.loads(run(["lint", "-", "--format", "json", "--layer", "yogunluk"], stdin=text)[1])
