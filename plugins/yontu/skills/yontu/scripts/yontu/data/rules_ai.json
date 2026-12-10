@@ -1419,7 +1419,7 @@
    "evidence": "hipotez",
    "message": "\"X'ten Y'ye, Z'den W'ye\" kalıbı.",
    "family": "ai-C",
-   "pattern": "[%W]+(?:%A)?[dt][ae]n\\s+[%W]+(?:%A)?y?[ae],\\s+[%W]+(?:%A)?[dt][ae]n\\s+[%W]+(?:%A)?y?[ae]%E",
+   "pattern": "%B[%W]+(?:%A)?[dt][ae]n\\s+[%W]+(?:%A)?y?[ae],\\s+[%W]+(?:%A)?[dt][ae]n\\s+[%W]+(?:%A)?y?[ae]%E",
    "examples": {
     "pos": [
      "Sağlıktan eğitime, finanstan perakendeye her alanda kullanılıyor."
