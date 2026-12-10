@@ -443,20 +443,26 @@
    "layer": "tdk",
    "level": "warning",
    "evidence": "kaynak",
-   "message": "Gelecek zaman eki söylendiği gibi yazılmış. Söyleyişteki ı, i yazılmaz: \"bekleyecek\", \"söyleyeceğim\".",
+   "message": "Gelecek zaman eki söylendiği gibi yazılmış. Ek yazıda -acak, -ecek olur, söyleyişteki ı, i yazılmaz: \"bekleyeceğim\", \"geleceğiz\".",
    "kind": "builtin",
    "builtin": "future_as_said",
-   "sinif": "YZ",
    "fixable": false,
    "family": "yazim",
-   "source": "TDK Yazım Kılavuzu, Ünlü Daralması (tdk.gov.tr, 2026-12-09 sorgusu); fiil kökleri data/fiiller.json (gts, 2026-12-06 dizini)",
+   "source": "TDK Yazım Kılavuzu, Ünlü Daralması (tdk.gov.tr, 2026-12-10 sorgusu): söyleyişteki ı, i yazıya geçirilmez (yaşayacak, izlemeyecek); fiil kökleri data/fiiller.json (gts, 2026-12-06 dizini)",
+   "note": "Bütün aile tek kuralda: a/e ile biten kökte daralan ünlü (beklicem) de, ünsüzle biten kökte ekin kendi ünlüsünün daralması (gelicem, paylaşıcaz) de. Bölüm ikinci durumu adıyla anmaz, ama ek Kılavuz'un bütün örneklerinde -acak, -ecek yazılır. Derlemde 8 insan eşleşmesinin 8'i gerçek yazım hatası, YZ metninde eşleşme yok (yontu-derlem ölçümü, 2026-12-10). Öneri verir, düzeltmez. Eski ST-41 bu kurala katıldı.",
    "examples": {
     "pos": [
      "Seni beklicem.",
      "Ona söylicek misin?",
      "Yarın başlıcaz.",
      "İşi yarın hazırlıcaz.",
-     "Bunu ona anlatmıcak mısın?"
+     "Bunu ona anlatmıcak mısın?",
+     "Haberleri sizinle paylaşıcaz.",
+     "Onu çok sevicek.",
+     "Yarın görüşücez.",
+     "Eski kod kaldırılıcak.",
+     "Kitabı okuyucam.",
+     "Gidicekler mi?"
     ],
     "neg": [
      "Seni bekleyeceğim.",
@@ -464,7 +470,14 @@
      "Sıcak bir gün.",
      "Çabucak geldi.",
      "Patlıcan kızarttık.",
-     "Sağlıcakla kalın."
+     "Sağlıcakla kalın.",
+     "Kucak açtı.",
+     "Kuzucak uyudu.",
+     "Alıcı geldi.",
+     "Okuyucu mektubu yazdı.",
+     "Yeni bir düşüncem var.",
+     "Dün Kuyucak yolunda yürüdük.",
+     "Büyücek bir ev aldık."
     ]
    }
   },
