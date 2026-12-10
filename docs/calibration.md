@@ -653,6 +653,173 @@ Six rules remain; the figures are for the narrowed rules:
 
 The counter columns hold the model side out by prompt and are counted by the engine; the human columns are from the measurement files, which govern where the mining script counts differently (it found 7 development findings for AI-C25, not 8). AI-C20 only just passes, with 5 held-out counter findings from 3 families, and AI-C25 is close to the human limit at 0.48 (0.4846). All six are `hipotez` at `info` and limited to the register they were measured in. Each separates weakly (AUC 0.52 to 0.65). The search stopped after one round per register, so it is not exhaustive. None is `veri`: the blind review by people has not been done. The scripts and candidate records are in [yontu-derlem](https://github.com/senrecep/yontu-derlem) (`en/kural/`, which holds the Turkish records too).
 
+### Families after the 0.19.0 report (2026-12-10)
+
+The tester's fourth report listed Turkish forms that still missed on unseen text. Each change below is keyed on a stable head (a pronoun and its verb's person, an opener, a head noun) rather than on the tester's sentence, and was measured with `engine.lint` per text in its own register with default settings. Human side: `insan` and `insan2` (6,231 texts) plus the `kaynak2` blog posts (2,545 texts), 8,776 texts. AI side: `karsi` and `karsi-blog-kisisel`, 2,800 texts. The "notr" column runs the same texts with no register, the path a user takes who names none. Counts are texts with a finding.
+
+| Rule | Change | Human | AI | Human, notr | AI, notr |
+|---|---|---|---|---|---|
+| DA-01 (`tdk` warning) | verb agreement instead of a word list | 40 (42 hits, all real errors) | 0 | 40 | 0 |
+| YZ-10 (`tdk` warning) | carries the ST-41 forms too | 8 (all real errors) | 0 | 8 | 0 |
+| AI-L6 (new, `ai-iz` info) | emotion noun + first person plural "duy-" ("gurur duyuyoruz", "heyecan ve onur duyacağız") | 0 | 2 | 0 | 2 |
+| YS-A98 (new, `yogunluk` info) | change noun + passive finite "kaydedil-" ("değişim" included, "değişiklik" not) | 0 | 1 | 0 | 1 |
+| AI-B17 (`ai-iz` info) | adds "Bu, ... bir kanıtıdır." at sentence level | 0 | 2 (both the old adjective form) | 0 | 2 |
+| AI-B31 (new, `ai-iz` info) | "ortaya koymaktadır", off in `akademik` | 0 | 0 | 3 | 35 |
+| YS-A89 (`yogunluk` info) | on in `haber`, `commit`, `ui` | 0 | 0 | 0 | 0 |
+
+DA-01 found 24 human hits before the change and 42 after; the diff of the two versions on every text gained 18 real errors and lost none. Two of the gains are a second person plural conditional after "sizde" ("sizde ... karşılaşırsanız"). The 40 texts are not 40 writers: 38 are posts from one `kaynak2` blog, and `insan2/blog/0052.txt` is one of those posts again, so 39 distinct texts and 2 writers. Across the human corpus the locative "onlarda" and "bizde" with an agreeing verb are rare, so the locative guard (verbs of place, a plural subject before "onlarda", the aorist of "biz") rests on written negatives in the rule and in `tests/test_kacirilan.py`, not on corpus counts. YZ-10 and ST-41 split one error by stem class; the eight human hits are the same in both versions, one inside quoted dialogue and two the same post published twice.
+
+Left out, and why:
+
+- A single "Bu, ... anlamına gelir" (B12). The bare phrase is as frequent in human text as in AI text (21 and 8 texts, about 0.017 per 1,000 words on both sides). The narrower shape that opens with "Bu," and ends the sentence fired in 8 human texts and 1 AI text. AI-B12 keeps counting it at two uses; the guide row now says why one use is silent.
+- "bir kanıtıdır" and "bir göstergesidir" mid-sentence (B17). Human 6, AI 3 texts, with news and blog sentences such as "bir süreklilik göstergesidir". Only the sentence-level shape after "Bu" went in; it fired nowhere in either corpus, so its separation is unmeasured.
+- "ortaya koymuştur". Human text uses it literally ("bu romanı ortaya koymuştur") and in law (2 texts); AI-B31 takes "-mAktAdIr" only. In `akademik` "ortaya koymaktadır" is in 5 of 105 human abstracts and 68 of 350 AI abstracts; the register treats "-mAktAdIr" as its own term, so the rule is off there, as AI-C22 was.
+- "önem arz etmek" in `notr`, `akademik`, `blog`, `teknik`. Human 12 texts (akademik 5, blog and kaynak2 6, teknik 1) against AI 2 (both `hukuk`, where the rule is off). It is a human writer's phrase as much as a model's.
+- The singular "-mAktAn mutluluk duyarım" (2 human blog posts announcing their own news), reported speech ("gurur duyduğunu söyledi") and the past ("mutluluk duyduk").
+- "kaydedilemedi", "kaydedildiğini" and the active "artış kaydetti": the three human matches of the noun + "kaydet-" family were negatives and participles in news text, and the active form is ordinary news style.
+- "değişiklik kaydedildi" (YS-A98). In interface text it means "change saved"; the AI `ui` texts have "değişiklikler kaydedildi" more than 20 times. "değişim" went in instead (0 human, 0 AI texts).
+- The adjective "mutluyuz", "heyecanlıyız" without "-mAktAn" before it (AI-L6). It is in 3 human blog posts ("heyecanlıyız :)"); only the emotion noun + "duy-" form is keyed on its head alone, at 0 human and 2 AI texts.
+
+#### Second pass: the guide's own examples (2026-12-10)
+
+The next report checked every example the guide `ai-oruntuleri.md` marks "tek geçiş" and found that most of the D, A8, C16 and E examples gave no finding. Each family was widened on its head and measured the same way (8,776 human and 2,800 AI texts; "notr" is the same text with no register). A widened rule that is not in the table fired in neither corpus before or after: AI-D1 (sentence-initial "çok haklısınız"), AI-D2 (second person feeling noun + "normal", "kendine nazik ol"), AI-D5 ("uzmanlar diyor ki"), AI-D9 ("her şeyin bir dengesi var"), AI-A6 ("Hepimizin bildiği gibi"), AI-A7 ("Tüm bunlar göz önüne alındığında"), AI-A8 ("(Önemle) belirtmek gerekir ki"), AI-B1 ("Günün sonunda" + "hepimiz", "önemli olan"), AI-B14 ("seni iyi bulur"), AI-B15 ("çekinmeden yazın"), AI-C16B (new: "küçük X'lerden dev Y'lere kadar"), AI-E4 and AI-E5 after an exclamatory opener, AI-E6 (bare "bir yapay zekâ olarak" with a first person singular verb), UN-08 ("mıydı.").
+
+| Rule | Change | Human | AI | Human, notr | AI, notr |
+|---|---|---|---|---|---|
+| AI-D6 (`ai-iz` info) | "Unutma," as well as "Unutmayın," at sentence start | 5 → 5 | 7 → 37 | 5 → 5 | 7 → 37 |
+| AI-D8 (`ai-iz` info) | "açık/dürüst konuşayım, olayım", "sana bir sır vereyim" | 0 → 1 | 14 → 22 | 0 → 1 | 14 → 22 |
+| NK-05B (`tdk` info) | any counted noun after "1,500", not only units; not after a hyphen or an English word, not before a measure unit | 3 → 6 (3 new, all real errors) | 0 | 3 → 6 | 0 |
+| NK-07 (new, `tdk` warning) | "Mart 3, 2026" and "1st" before a Turkish noun | 1 (a real error) | 0 | 1 | 0 |
+| CZ-06 (`tdk` warning) | any word after "üç-beş", not only units | 1 → 1 | 1 → 3 | 1 → 1 | 1 → 3 |
+| ST-42 (new, `stil` info) | "ve/veya", only when a genre is given, off in `hukuk`, `resmi`, `akademik` | 12 | 0 | 4 | 0 |
+| SY-05 (`tdk` info) | silent where NK-04 already warns ("3.5 milyon") | 27 → 18 | 3 → 3 | 27 → 18 | 4 → 4 |
+
+The new human D8 hit is "Açık konuşayım" in a 2008 blog post. The three new NK-05B hits are "2,300 hava trafik kontrolörü", "1,342 kayıtlı seçmen" and "400,000 GB-s" in Turkish sentences; the English guard keeps out "with 37,069 install bases" and the hyphen guard an exam code list ("70-502,503"). The NK-07 hit is "Mayıs 9, 2014". With no genre ST-42 would fire in 27 human texts (3.1 per 1,000), most of them law text the content guess leaves at `notr`, so it runs only when a genre is given. With `--enable all` and no genre, ST-18 ("Bu türde birinci tekil kişi beklenmez") had fired in 1,664 human and 822 AI texts; it now runs only in `akademik`.
+
+Left out, and why:
+
+- Three "-ArAk" converbs in one sentence. Such a sentence is in 122 human texts (13.9 per 1,000) and 53 AI texts (18.9 per 1,000); the coordinated "X-ArAk, Y-ArAk ve Z-ArAk" shape is in 5 human texts and no AI text. AI-C3 keeps its ratio.
+- "Özetle," at sentence start (A7): 19 human texts, 2 AI texts.
+- "açık konuşmak gerekirse" (D8): 3 human blog posts, no AI text.
+- "günün sonunda" without the comma and without a subject such as "hepimiz" (B1): 25 human texts, 8 AI texts, mostly the literal "at the end of the day".
+- "X'ten Y'ye kadar her/tüm/geniş" without the paired size adjectives (C16B): 12 human texts, 10 AI texts, many of them "X'ten tutun Y'ye kadar".
+- "her şeyin bir bedeli var" (D9): an ordinary saying; only "dengesi", "zamanı", "sırası" went in.
+- "tam da", "gerçekten de", "esasen", "nihayetinde" (A8): common in human prose; the guide now says they are not caught.
+- "14:30" stays an info note (NK-03): the colon is in 46 human texts in their own register. The guide now says so next to the "3.5" warning.
+
+#### Third pass: the tester's second report (2026-12-10)
+
+The next report listed 14 misses, 9 false alarms and 10 places where the guide and the linter disagreed. Each fix is keyed on a head (a praise adjective before "bir soru", a person's name before "'de", a verb's person ending before "ki") and was measured as above (8,776 human and 2,800 AI texts, own register and `notr`). These widened rules fired in neither corpus before or after: AI-D1 (praise adjective + "bir soru/gözlem/tespit/nokta" at sentence start, "bir noktaya değindiniz"), AI-D2 ("böyle hissetmeniz çok doğal", "kendinize şefkat gösterin"), AI-E2 ("Başka bir konuda yardımcı olabilir miyim?"), AI-E6 ("Ben bir yapay zekâ modeliyim"), AI-E7 ("Bilgilerim 2024 yılına kadar", "eğitim verilerim"), DA-02 (new, `tdk` warning: a person's name + "'de" read as the conjunction by the verb, "Ayşe'de aynı görüşü ifade etti") and NK-01B (new, `tdk` error: "2'nci. kez").
+
+| Rule | Change | Human | AI | Human, notr | AI, notr |
+|---|---|---|---|---|---|
+| AI-A4 (`ai-iz` info) | yolculuk, ekosistem, sinerji, yol haritası, "dinamik dünyası", goblen, senfoni; two different metaphors needed | 1 → 2 | 0 → 6 | 1 → 2 | 0 → 6 |
+| AI-E1 (`ai-iz` info) | "-Abil-" forms ("yardımcı olabilmişimdir") | 34 → 35 | 0 | 34 → 35 | 0 |
+| AI-E14 (`ai-iz` info) | only with a presentation verb ("sıraladık", "listeledim") or "sizin için" | 25 → 2 | 0 | 25 → 2 | 0 |
+| AI-C25 (`ai-iz` info, `haber`) | one finding per text that counts the verbs | 9 → 10 | 126 → 127 | 4 | 50 |
+| AI-A1B (`ai-iz` info) | "kilit rol oynar" out; silent when AI-A1 fires | 2 | 9 → 8 | 2 | 9 → 8 |
+| KI-01 (`tdk` error) | any verb with a person ending, -yor, -mIş, -AcAk or -mAlI + "ki" | 2 → 5 (3 new, all real errors) | 0 | 2 → 5 | 0 |
+| VR-03 (new, `tdk` info) | comma in a two-member "hem X, hem Y", "ne X, ne Y" | 17 | 0 | 17 | 0 |
+| BH-17 (new, `tdk` warning) | "Istanbul", "Izmir" and four more place names with a dotless I | 2 (both real errors) | 0 | 2 | 0 |
+
+A phrase rule (`kind` regex or map) outside `tdk` no longer reads text inside quotation marks, as it never read a `>` blockquote; count, density and builtin rules still read the whole text. That moved AI-A1C, AI-A11, AI-B17, AI-C1B, AI-D6, AI-E9, AI-L6, ST-24 and four `yogunluk` rules by at most one text a side; AI-L6 lost both its AI texts, each a statement quoted in a news story. The content guess no longer calls a text `pazarlama` on exclamation marks alone: 403 human blog posts and 8 AI blog posts that were `pazarlama` are now `notr`. In the `notr` columns that took ST-01 from 571 to 251 human texts, ST-02 from 587 to 238, AI-C11 from 270 to 148 and AI-D12P from 21 to 18; on the AI side ST-01 went from 59 to 53 and ST-02 from 45 to 39.
+
+The new human AI-A4 text has "yol haritası" and "ekosistem" in a blog post about a chip maker. The new KI-01 hits are "biliyorsunuzki", "anladımki" and "gösteriyorki". VR-03's 17 texts all have the comma the guide calls wrong; 16 are blog posts, which is why it stays an info note and is not fixed. BH-17's two texts are image titles ("Microsoft Yaz Okulu - Izmir"); a name next to another capitalized word, a bold value and a sentence with a code name such as `PartitionKey` stay out, which removed 5 other texts. The held-out sets of the earlier reports (`heldout3`, `heldout4`) gave the same scores before and after: 38 of 84 and 45 of 72 positives, no false alarm on 104 negatives.
+
+Left out, and why:
+
+- "linter'dır", "framework'tür" (a copula after an apostrophe on a common noun). In human text the shape is in 14 texts, mostly foreign words written as said ("framework'tür") and units ("cm'dir"), which the guide already allows for case endings ("commit'i"). The guide now allows the copula the same way and keeps the native noun as the error ("arayüz'dür").
+- A bare third person past + "ki" (KI-01): "şimdiki", "tasdiki" have the same shape, so "değiştiki" stays out.
+- A name + "'de" without a person (DA-02). The verb test alone fired in 215 human texts, nearly all locatives of products and places ("Safari'de çalışmıyor"). The rule takes a first name from `ozel_adlar.json`, the surname after one, or a name after a role ("Meclis üyesi").
+- "manzara" (A4): 96 human texts and 12 AI texts, nearly always literal.
+- Two or more "ifade etti" for AI-C25. At two the rule would keep 2 human and 27 AI news texts, losing four fifths of its AI texts; one use stays a note and the haber guide now says so.
+- A single "kilit rol oynadı" (A1B): 0 human, 1 AI text, a sentence in quotes; sports news uses it plainly.
+
+#### Fourth pass: the tester's third report (2026-12-10)
+
+The third report listed 14 misses and 8 places where the guide and the linter disagreed. Each fix is keyed on a head or a mechanism, not on the tester's sentence, and was measured as above (8,776 human and 2,800 AI texts, own register and `notr`). Counts are texts with a finding, before → after.
+
+Two mechanisms changed for every rule. Text inside quotation marks is blanked for phrase rules; a quote that ends its own sentence (`“Açılışı bekliyorduk.” Bu durum ...`) now leaves a period where its closing mark was, so a sentence-start rule (AI-B17, AI-D1, AI-D6) sees the next sentence open. And a word-level note of another layer no longer hides a longer finding around it: DZ-02 on "zeka" had hidden AI-E6 wherever AI-E6 also resolved to info. Together these moved YS-C03, YS-D50 and ST-35 by one human text each (a `yogunluk` or `stil` phrase that held a word with its own spelling note), AI-C21 by one AI text and AI-E11 by one human text.
+
+These widened rules fired in neither corpus before or after: AI-B17, AI-D1 and AI-D6 after a closing quote; AI-E6 ("zeka" without the circumflex; "Yapay zekâ olarak" without "bir" at sentence start with a first person singular negative); AI-E7 ("eğitim verilerime göre", "verilerimde", "bilgim ... 2024 sonuna kadar", "Ocak 2025'e kadar"); AI-A1 ("kilit rol üstlenir", "vazgeçilmez bir hâle gelmiştir"); AI-D3 ("belli bir düzeyde", "düşünülebilir"); AI-E1 ("işinize yaramıştır", "işinizi kolaylaştırır"); AI-D12 and AI-D12P ("hayallerinizdeki", "bir adım uzağınızda"); AI-E14 without "aşağıda" ("Sizin için ... hazırladım:" opening a list).
+
+| Rule | Change | Human | AI | Human, notr | AI, notr |
+|---|---|---|---|---|---|
+| AI-E11 (`ai-iz` info) | "mercek altına alacağız" | 16 → 17 | 0 | 16 → 17 | 0 |
+| AI-A3 (`ai-iz` info) | "yenilikçi", "bütüncül", "sorunsuz" | 0 → 1 | 3 → 4 | 1 → 2 | 4 → 5 |
+| DA-01 (`tdk` warning) | second person: a predicate with the person ending ("Sizde haklısınız", "Sende haklısın"), an imperative that ends the clause ("Sizde gelin") | 40 → 41 (43 hits, all real errors) | 0 | 40 → 41 | 0 |
+| DA-02 (`tdk` warning) | 93 first names added; a name in -l may take a front suffix ("Kemal'de"); a verb of place or finding ("rastlandı") keeps the locative | 0 | 0 | 0 | 0 |
+| UN-03 (new, `tdk` info, no fix) | "?..." and "!…" get the suggestion "?.." and "!.." | 3 | 0 | 3 | 0 |
+| YZ-01 (`tdk` error) | "tesbit", "mahsül", "hoşgel-", "çiğköfte" (GTS checked 2026-12-10) | 149 → 156 | 3 → 4 | 149 → 156 | 3 → 4 |
+| KS-03 (`tdk` error) | the new names reach "%N" | 5 → 6 | 0 | 5 → 6 | 0 |
+
+The new AI-E11 text is an "inceleyeceğiz" a spelling note had hidden. The new A3 text adds a "sorunsuz" to two "kapsamlı". The new DA-01 hit is a quoted button label ("Sende Yaz"). The seven YZ-01 texts are four "tesbit" (old spelling in book notes), three "hoşgeldiniz" (one in a code string inside an HTML `<pre>` block, which the masking does not cover) and, on the AI side, "mahsülün". The new KS-03 hit is "Dertli Kerem'ler", which the Kılavuz writes "Keremler"; KS-03B lost the same text. UN-03's hits are "Ne var?..." twice in one news story and "kalacaksın!..." in a blog post. It is an info note without a fix because the Kılavuz (Üç Nokta, the warning under item 5) says two dots after "?" or "!" "yeterlidir", is enough, not that three are wrong. The held-out sets `heldout3` and `heldout4` gave the same scores before and after: 38 of 84 and 45 of 72 positives, no false alarm on 104 negatives.
+
+Left out, and why:
+
+- Any first person plural future after "Bu yazıda" (AI-E11): 22 more human texts (2.5 per 1,000: "bahsedeceğiz", "göreceğiz", "yapacağız"), no AI text.
+- "göz atacağız" (AI-E11): six tech blog posts open with "Bu yazımızda ... göz atacağız", no AI text.
+- "dinamik" (A3): its 7 human texts are all technical ("dinamik olarak", "dinamik CSS"); the guide now says it is not counted.
+- "ünvan" (YZ-01): the Güncel Türkçe Sözlük has "ünvan" as the headword and no entry for "unvan" (checked 2026-12-10), so it is not a misspelling.
+- "Deniz", "Onur", "Umut", "Özge" (DA-02): each is also a common word; the guide says such names are not in the list.
+- A bare first person "Yapay zekâ olarak" with any verb, and "dil modeli olarak" without "bir": "Yapay zekâ olarak adlandırılan" and "Dil modeli olarak ... seçtim" are ordinary human sentences.
+- A sentence-initial word before a new name in `compare` joins the name only when it is a listed first name: "Toplantıya Serkan Bulut" stays "Serkan Bulut".
+- "Sizin için ... hazırladık" as a plain sentence (AI-E14): menus and shop pages write it; only a line that opens a list with a colon counts.
+
+#### Fifth pass: the tester's fourth report (2026-12-10)
+
+The fourth report listed 10 misses, 2 false alarms and 7 places where the guide and the linter disagreed. Each fix is keyed on a head or a mechanism and was measured as above (8,776 human and 2,800 AI texts, own register and `notr`; counts are texts with a finding, before → after).
+
+These widened rules fired in neither corpus before or after: AI-A6 (a genitive + "sürekli/hızla değişen" or "dinamik" + "dünyasında" as the first words), AI-D5 ("İstatistikler", "Veriler", "Anketler", "Rakamlar" at sentence start with "gösteriyor ki"), AI-E16 (new, `ai-iz` info: an apology for the reply's own earlier reply, or "Karışıklık için özür dilerim, doğru ... şudur"), KS-12 (a capitalized pronoun with an apostrophe anywhere in the sentence: "Herkes'e", "Kimse'yi") and DA-02 (one word in -A or -lA, then a verb of going: "Ayşe'de törene katıldı", "Mehmet Bey'de bizimle geldi").
+
+| Rule | Change | Human | AI | Human, notr | AI, notr |
+|---|---|---|---|---|---|
+| AI-B15 (`ai-iz` info) | any verb before "-mAktAn çekinmeyin"; "çekinmeden" + any imperative or -Abilirsiniz | 1 → 3 | 1 → 5 | 1 → 3 | 1 → 5 |
+| AI-D2 (`ai-iz` info) | bu/böyle + a second person verbal noun + normal/doğal/anlaşılır; "kendinize zaman tanıyın", "kendine karşı sabırlı ol" | 0 | 0 → 2 | 0 | 0 → 2 |
+| AI-D6 (`ai-iz` info) | a reminder that says gerekiyor, şart or lazım is left alone, also across a wrapped line | 5 → 4 | 36 | 5 → 4 | 36 |
+| AI-E1 (`ai-iz` info) | "Umarım/Umarız bu yazı/rehber/bilgiler ..." with any predicate when the sentence turns to the reader (size, işinize) | 35 | 0 → 2 | 35 | 0 → 2 |
+
+The two new AI-B15 human texts are "benimle paylaşmaktan çekinmeyin" and "tenkit edinmekten çekinmeyiniz". The AI-D6 text that left is a human blog post of the shape "Unutmayın, … yapmanız gerek" over a wrapped line. The held-out sets `heldout3` and `heldout4` gave the same scores before and after: 38 of 84 and 45 of 72 positives, no false alarm on 104 negatives.
+
+`compare` changed in two places. A number is counted per occurrence, not as a set: a "dört" in "dört gözle" no longer covers a new "yüzde 4", and a deleted "yüzde 4'ten 2'ye" is reported in a long text as in a short one. A new digit whose value the old text had only in words is an SD-01 error; a value the old text already had in digits and the new text repeats is an SD-01 warning, since a rewrite may restate it. A date's day counts as a digit of its value ("ayın 3'ü" restates "3 Mart"), and "dört" in "dört gözle" is not a number, so AI-B16's rewrite "Dönüşünüzü bekliyorum" removes nothing. And "çekinmeyin", "çekinmeden" count as olanak (you may), not as a negation, so AI-B15's own suggestion ("Bana yazabilirsiniz") gives no SD-07 or SD-08 warning.
+
+Left out, and why:
+
+- AI-A7B after a signature, a "Not:" paragraph, a one-line call or a Kaynakça section: the widening doubled the human texts (16 → 32, all blog posts that close this way) and gained no AI text, so the rule stays as on main.
+- A reminder that ends in a bare imperative ("Unutma, anahtarı paspasın altına bırak.") stays an AI-D6 note: AI text writes the same shape ("Unutmayın, ... dokümantasyonuna uyun"), so the clause shape does not tell them apart.
+- A bare "Karışıklık için özür dilerim" (AI-E16): 0 human and 0 AI texts in the corpus, which holds few e-mails, and people write it in e-mail; only a reference to the reply's own earlier reply or a following "doğru ... şudur" counts.
+- "Resmi Gazete" (DZ-09): 10 human texts write it without the circumflex and 24 with it. "resmi" is also "his picture", so it is not in the generated map, and DZ-09 skips capitalized words. The guide now says the linter does not check it.
+- "Bugün", "Yarın", "Dün" mid-sentence with a capital (KS-12): they can be names ("Bugün gazetesi"), so only the pronouns count anywhere. The shape is in no text of either corpus. KS-12's suggestion keeps the capital ("Herkese" for a mid-sentence "Herkes'e"); the rule note says so.
+- A tamlama such as "finansın dinamik dünyası" inside the text, not as its first words: it stays with AI-A4, which needs a second metaphor. It is in no text of either corpus.
+
+#### Sixth pass: the tester's fifth report (2026-12-10)
+
+The fifth report listed 7 misses, 4 false alarms and 8 places where the guide and the linter disagreed. Each fix is keyed on a head or a mechanism and was measured as above (8,776 human and 2,800 AI texts, own register and `notr`; counts are texts with a finding, before → after).
+
+These widened rules fired in neither corpus before or after: AI-B14 ("hepinizi", "sizleri" + "iyi", "sağlıklı", "huzurlu" + "bulur"), AI-E1 ("Umarım işinizi görür") and AI-E4, which is now silent when the clause after the opener has the writer's own plain first person verb ("Elbette, yarın gelirim.", "Harika! Yarın görüşürüz.") and still counts an offer to the reader ("size", "yardım", "-Abil-"), an "-AlIm" that calls the reader in ("Tabii, hemen başlayalım!") and a clause that opens content with a colon.
+
+| Rule | Change | Human | AI | Human, notr | AI, notr |
+|---|---|---|---|---|---|
+| AI-B13 (`ai-iz` info) | "sadece/yalnızca ... -mIyor, -mAz, -mAdI, aynı zamanda" | 9 → 10 | 27 → 30 | 9 → 10 | 33 → 36 |
+| AI-C18 (`ai-iz` info) | a short question, an address line or a short sentence with a first or second person verb is not counted | 14 → 10 | 0 | 17 → 12 | 49 → 46 |
+| AI-B14, AI-E4 (`ai-iz` info) | see above | 0 | 0 | 0 | 0 |
+| AI-E1 (`ai-iz` info) | "işinizi gör-" | 35 → 35 | 2 → 2 | 35 → 35 | 2 → 2 |
+| AI-D20 (`ai-iz` info) | "Gelin," with a comma, "hep birlikte", any clause-final "-AlIm" | 0 | 1 → 3 | 0 | 1 → 3 |
+| KS-03 (`tdk` error) | 29 nation names ("Türk", "Alman", "İngiliz") and 22 İstanbul districts in `ozel_adlar.json` | 6 → 8 (2 new, both real errors) | 0 | 6 → 8 | 0 |
+| KS-03B (`tdk` error) | the same text moved to KS-03 | 271 → 270 | 14 | 271 → 270 | 14 |
+
+The new B13 human text is a translated Python tutorial ("sadece izin verilmez, aynı zamanda teşvik edilir"), the shape the rule describes. The two new KS-03 texts write "Türk'lerin" and "İngiliz'lerin" in book notes. The four C18 texts that left are blog posts whose short sentences are questions or first person sentences; in `notr` one human and three AI interface string lists left too, where the `ui` register already turns C18 off. The held-out sets `heldout3` and `heldout4` gave the same scores before and after: 38 of 84 and 45 of 72 positives, no false alarm on 104 negatives.
+
+`compare` changed in the places below, with no corpus of rewrite pairs to measure on; the fixture pairs in `tests/fixtures/sadakat/` and `references/ornekler.md` still give no error. Only a `#` heading is read as a heading: there a Title Case word is no name, but a listed place or first name, the word after a listed first name and a word with an apostrophe suffix still count. A plain line or a list item is no heading, so a name added to a signature ("Operasyon Direktörü Serkan Aydın") or a bullet ("- Ürün Tanıtımı Acme Holding") is an SD-05 error while a rewritten `##` heading stays silent. An unlisted name added to a `#` heading still passes. The cross-sentence SD-07 and SD-08 check skips a sentence the other text has word for word, so two sentences that only swap places give no warning. A weekday is a date, with or without an apostrophe before its suffix ("pazartesiye", "Salı'dan"). A number in words that the old text has in an inflected form ("ikisi") or in digits with "buçuk" ("2,5" and "iki buçuk") is not new. A sentence-initial place or first name from `ozel_adlar.json` counts as a name, less 23 that are also common words ("Metin", "Ordu", "Kartal"). The frames of AI-A8 ("Unutulmamalıdır ki") and AI-B13 are blanked before negation and modality are counted, since yontu asks to delete them. And an invitation ("çekinmeyin") dropped may become one "-Abil-" form or a plain imperative, so AI-B15's own suggestion ("Sorunuz olursa yazın.") gives no SD-08. A capitalized placeholder (`[Tarih]`) is not a name; SKILL.md now asks for that form so AI-E9 shows it until it is filled.
+
+Left out, and why:
+
+- "Gelin ... beraber -AlIm" (D20): all 9 human texts it would add are posts by one blogger (one post is in the corpus twice) ("Gelin neler varmış beraber inceleyelim"); the AI texts write "birlikte".
+- Lowercase placeholders such as `[tarih]` (E9): a lowercase word in square brackets is in 394 human texts, most of them changelog tags (`[feature]`, `[bugfix]`), and 3 AI texts. The guide now says only a capitalized placeholder is caught.
+- A sentence-initial word that is in neither text and is not a common noun (compare): yontu carries no noun dictionary, and a new sentence opener is the commonest edit in a rewrite, so only listed names count there. "Tuzla" is caught because the district list now holds it.
+- A copula after an apostrophe on a native noun ("arayüz'dür"): telling it from a foreign word ("framework'tür") needs a dictionary. The guide now says no rule checks either.
+- "--enable all" prints nothing new on a text without an L0 phrase: it opens the 26 `concision-extra` rows and ST-15, ST-16, ST-16S (which need a genre's range) and ST-18 (`akademik` only). `yogunlastirma.md` now lists them.
+
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.
