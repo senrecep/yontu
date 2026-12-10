@@ -11,3 +11,6 @@ EAI-11 | The release went well overall, with only one bug report. | We shipped t
 EDN-01 | The steps are listed in order. | Run the steps in order to rebuild the cache.
 EDN-03 | The jacket comes in a wide range. | The jacket comes in a wide range of colors.
 EDN-05 | The parser is fast and able. | The parser is able to read large files.
+EAI-19 | Sure! See you at the station on Friday. | Sure! The build takes about ten minutes on a laptop.
+EAI-19 | Don't hesitate to take a look at the examples. | Please don't hesitate to get in touch.
+EAI-01 | The test harness runs each case twice. Moreover, it is fast. | The test harness is a beacon of order. Moreover, it harnesses the synergy of two teams.

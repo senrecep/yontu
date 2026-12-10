@@ -9,7 +9,7 @@ Id: `email`. Register: `neutral`. Linter: `yontu-english lint --genre email`. Al
 - Structure: the request or the news first, then what the reader needs to act on it.
 - Cut: EAI-09, EDN-01 to EDN-05, an opening line about the reader's well-being.
 - Keep: dates, amounts, names and deadlines exactly.
-- Typical AI errors: "I hope this email finds you well", "I wanted to reach out".
+- Typical AI errors: "I hope this email finds you well", "I wanted to reach out". The linter checks neither: people open their own mail with them, so read them yourself.
 - Unmeasured: the 6 to 20 band is a guess; `neutral` keeps chatbot residue at `info`.
 
 <!-- yontu-english-disable-next-line EAI-09 -->
