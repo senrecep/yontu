@@ -29,7 +29,7 @@ python3 skills/yontu/scripts/yontu lint FILE
 | `skills/yontu/references/` | Reference files the agent reads on demand |
 | `skills/yontu/references/turler/` | One guide per genre (tür); `turler.md` is the index |
 | `skills/yontu/scripts/yontu/` | The Python package: engine, CLI, MCP server, hooks |
-| `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json` (concision), `profiles.json`, `ozel_adlar.json` (proper names for KS-03) |
+| `skills/yontu/scripts/yontu/data/` | `rules_tdk.json`, `rules_ai.json`, `lexicon.json` (concision), `profiles.json`, `ozel_adlar.json` (proper names for KS-03), `fiiller.json` (verb stems for YZ-10 and ST-41) |
 | `tests/`, `tests/fixtures/` | unittest suite, human-register reference texts per genre, before and after pairs |
 | `integrations/<agent>/` | Config and hook files per agent |
 | `english/yontu-english/` | The English package yontu-english: engine, data, skill, server.json |
@@ -66,6 +66,8 @@ python3 scripts/tdk_sozluk.py --yaz     # writes both rules and the snapshot dat
 ```
 
 BK-23 keeps only the pairs seen in real text: pass `--derlem DIR` (repeatable) with the local calibration corpora to choose them again. The corpus text is only read; the rule gets the pairs, never the text. Without `--derlem` the script keeps the pairs already in BK-23. Of about 15,800 compounds in the dictionary, most are terms nobody writes joined, and the rare ones gave most of the false alarms.
+
+`python3 scripts/tdk_sozluk.py --fiil` writes `data/fiiller.json`: the stems of the `-mak`/`-mek` headwords, which YZ-10 and ST-41 use to tell a future written as said (`gelicem`, `beklicem`) from a noun of the same shape (`kucak`, `çabucak`), and the few headwords that still read as such a form (`sağlıcakla`), which the rules skip.
 
 `.cache/` is ignored by git; never commit the index. A pair is left out when the form without the circumflex is a word of its own (`kar`), looks like a word plus a common ending (`askeri`), starts another word (`mekan`, `mekanik`) or is already in another rule. For compounds, a joined form is also left out when it reads as a stem plus endings (`aramal` in `aramalar`, `boşalan` from `boşalmak`, `kodadır`, `biranda`, `elişi`), with a rough vowel harmony check. Read the added pairs before you commit them, and run the clean fixtures as in step 5.
 

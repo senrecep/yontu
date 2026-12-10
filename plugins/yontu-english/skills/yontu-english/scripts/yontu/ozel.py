@@ -907,3 +907,87 @@ def first_sentence(rule, ctx):
     m = pat.search(ctx.low, s, e)
     if m:
         yield {"start": m.start(), "end": m.end()}
+
+
+# --- spoken future (YZ-10, ST-41) ----------------------------------------------
+
+_verbs = None
+_FUTURE_WORD = re.compile(r"(?<![" + tu.LETTERS + r"0-9'’_-])[" + tu.LETTERS + r"]{5,40}(?![" + tu.LETTERS + r"0-9'’_-])")
+
+
+def _verb_data():
+    global _verbs
+    if _verbs is None:
+        from . import profiller
+        data = profiller.load_json("fiiller.json")
+        _verbs = (frozenset(data["kokler"].split()), tuple(data["haric"]))
+    return _verbs
+
+
+def spoken_future(word):
+    """(class, written form) for a lower-case word whose future suffix is written as said, else
+    None. The narrowed vowel before -cA (gel-i-cem, bekl-i-cem, görüş-ü-cez) must follow a verb
+    stem of the dictionary (data/fiiller.json): class "YZ" when an a/e before y narrowed (bekle,
+    the negative gel-me), "ST" for the rest (gel, ed for et, okuy for oku). After a vowel stem
+    the y may stay and the -A- drop instead: ar-ı-y-cam (ara), söyl-i-y-cem, oku-y-cam.
+    shortcut: unnarrowed forms (yapacam, gelcem) are left out, since -cA nouns take that shape
+    (derecem, düşüncem); a verb-aware morphology would be needed to add them."""
+    verbs, skip = _verb_data()
+    if len(word) > 40 or word.startswith(skip):
+        return None
+    for i in range(len(word) - 2, 2, -1):
+        if word[i] != "c" or word[i + 1] not in "ae" or word[i - 1] not in "ıiuüy":
+            continue
+        a, rest = word[i + 1], word[i + 2:]
+        if rest[:1] in ("k", "ğ"):
+            tail = rest
+        elif rest in ("m", "z"):
+            tail = "ğ" + ("ı" if a == "a" else "i") + rest
+        else:
+            continue
+        if word[i - 1] == "y":  # the y-form: the stem ends in a vowel, -A- of -AcAk dropped
+            p = word[:i - 1]
+            if len(p) < 2 or p[-1] not in tu.VOWELS:
+                continue
+            wide = p[:-1] + ("a" if p[-1] in "ıu" else "e")
+            for cls, stem in (("YZ", wide if p[-1] in "ıi" and wide in verbs else None),
+                              ("YZ", wide if p[-2] == "m" and p[:-2] in verbs else None),
+                              ("ST", p if p in verbs else None)):
+                if stem and (tu.last_vowel(stem) in tu.BACK_VOWELS) == (a == "a"):
+                    if stem in ("ye", "de"):  # yiyecek, diyecek keep the narrowed i
+                        cls, stem = "ST", p
+                    return cls, stem + "y" + a + "c" + a + tail
+            continue
+        stem = word[:i - 1]
+        vs = [c for c in stem if c in tu.VOWELS]
+        if len(stem) < 2 or not vs or (vs[-1] in tu.BACK_VOWELS) != (a == "a"):
+            continue
+        last = stem[-1]
+        if last not in tu.VOWELS and (
+                stem in verbs or (last == "d" and stem[:-1] + "t" in verbs)
+                or (last == "y" and stem[-2] in tu.VOWELS and stem[:-1] in verbs)):
+            return "ST", stem + a + "c" + a + tail
+        if stem + a in verbs or (last == "m" and stem[:-1] in verbs):  # bekl-i-cem, gelm-i-cem
+            return "YZ", stem + a + "y" + a + "c" + a + tail
+    return None
+
+
+_CLAUSE_END = re.compile(r"[ \t]*(?:[.!?…]|$|m[ıiuü](?![" + tu.LETTERS + r"])|m[ıiuü](?:y[ıiuü]m|y[ıiuü]z|s[ıiuü]n)\b)")
+
+
+def future_as_said(rule, ctx):
+    """YZ-10 and ST-41: one pass, the rule's "sinif" picks the class it reports."""
+    want = rule.get("sinif")
+    for m in _FUTURE_WORD.finditer(ctx.text):
+        orig = m.group()
+        if tu.is_upper_initial(orig) and not (_sentence_initial(ctx.text, m.start())
+                                              and _CLAUSE_END.match(ctx.low, m.end())):
+            continue  # Kuyucak, "Arıcak, T. (2005)", "Ulucak Höyük": a name; a verb here is a whole clause
+        res = spoken_future(ctx.low[m.start():m.end()])
+        if res and res[0] == want and not ctx.masked_near(m.start(), m.end()):
+            good = res[1]
+            if orig.isupper():
+                good = tu.tr_upper(good)
+            elif orig[:1].isupper():
+                good = tu.tr_capitalize(good)
+            yield {"start": m.start(), "end": m.end(), "suggestion": good}

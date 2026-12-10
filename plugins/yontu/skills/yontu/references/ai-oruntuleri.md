@@ -78,7 +78,7 @@ Sonra: Veri güvenliğinin şirketler için önemi giderek artıyor.
 | B13 | `Sadece X değil, aynı zamanda Y` | "X olduğu kadar Y", "hem X hem Y" | tek geçiş |
 | B14 | `sizi iyi bulur` | sil | tek geçiş |
 | B15 | `çekinmeyin`, `çekinmeden` | "yazabilirsiniz", "sorabilirsiniz" | tek geçiş |
-| B16 | `dört gözle bekliyorum` | "bekliyorum" ya da sil | tek geçiş |
+| B16 | `dört gözle bekliyorum`, `sabırsızlanıyoruz` | "bekliyorum" ya da sil | tek geçiş; ikisi de yalnız birinci kişide (`dört gözle bekledi` anlatıdır), `sabırsızlan-` yalnız şimdiki zamanda, `heyecanlıyız` ve `merakla bekliyoruz` yok |
 | B17 | `X'in bir kanıtıdır` | "X'i gösterir", kanıt basamağını koru | tek geçiş, yalnız sıfatla (`canlı bir kanıtı`); sıfatsız `X'in bir kanıtıdır` yok |
 | B18 | `emin olun` | "kontrol edin", "denetleyin" | tekrar (2) |
 | B19 | `önemini vurgular` | ne vurguladığını yaz ya da sil | tek geçiş |

@@ -536,18 +536,24 @@
    "layer": "ai-iz",
    "level": "info",
    "evidence": "hipotez",
-   "message": "Çeviri kalıbı (\"looking forward to\").",
+   "message": "Çeviri kalıbı (\"looking forward to\", \"can't wait to\").",
    "family": "ai-B",
-   "pattern": "%Bdört\\s+gözle\\s+bekl",
+   "pattern": "%Bdört\\s+gözle\\s+bekl(?:iyor(?:um|uz)|eri[mz]|eyeceği[mz]|emekteyi[mz]|iyor\\s+olacağı[mz])%E|%Bsabırsızlan(?:ıyor(?:um|uz)|maktayı[mz])%E",
    "examples": {
     "pos": [
-     "Yanıtınızı dört gözle bekliyorum."
+     "Yanıtınızı dört gözle bekliyorum.",
+     "Yeni sürümü görmek için sabırsızlanıyoruz.",
+     "Sizinle tanışmak için sabırsızlanıyorum!"
     ],
     "neg": [
-     "Yanıtınızı bekliyorum."
+     "Yanıtınızı bekliyorum.",
+     "Çocuk sabırsızlanıyordu, annesi saate baktı.",
+     "Sırada beklerken sabırsızlandık.",
+     "Dedem bayramı dört gözle bekliyordu."
     ]
    },
-   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing"
+   "note": "\"dört gözle bekle-\" yalnız birinci kişide (bekliyorum, bekleriz, bekleyeceğim), sabırsızlan- yalnız şimdiki zamanın birinci kişisinde. sabırsızlan-: derlemde YZ blog metninin 6/700'ünde, insan blog metninin 1/2645'inde. Geçmiş ve üçüncü kişi anlatıdır. heyecanlıyız, heyecanla ya da merakla bekliyoruz insan blog metninde YZ'den sık çıktı; eklenmedi.",
+   "source": "turkish-humanify / turkce-humanizer örüntü listeleri; Wikipedia: Signs of AI writing; yontu-derlem ölçümü, 2026-12-10"
   },
   {
    "id": "AI-B17",
@@ -3127,89 +3133,36 @@
    "level": "info",
    "evidence": "hipotez",
    "message": "Gelecek zaman eki söylendiği gibi yazılmış. Yazıda \"-AcAk\" kullanılır: \"sevecek\", \"geleceğim\".",
-   "kind": "map",
-   "map": {
-    "gelicek": "gelecek",
-    "gelicem": "geleceğim",
-    "gelicez": "geleceğiz",
-    "gidicek": "gidecek",
-    "gidicem": "gideceğim",
-    "gidicez": "gideceğiz",
-    "yapıcak": "yapacak",
-    "yapıcam": "yapacağım",
-    "yapıcaz": "yapacağız",
-    "olucak": "olacak",
-    "olucam": "olacağım",
-    "olucaz": "olacağız",
-    "edicek": "edecek",
-    "edicem": "edeceğim",
-    "edicez": "edeceğiz",
-    "sevicek": "sevecek",
-    "sevicem": "seveceğim",
-    "sevicez": "seveceğiz",
-    "bakıcak": "bakacak",
-    "bakıcam": "bakacağım",
-    "bakıcaz": "bakacağız",
-    "alıcak": "alacak",
-    "alıcam": "alacağım",
-    "alıcaz": "alacağız",
-    "vericek": "verecek",
-    "vericem": "vereceğim",
-    "vericez": "vereceğiz",
-    "kalıcak": "kalacak",
-    "kalıcam": "kalacağım",
-    "kalıcaz": "kalacağız",
-    "görücek": "görecek",
-    "görücem": "göreceğim",
-    "görücez": "göreceğiz",
-    "bilicek": "bilecek",
-    "bilicem": "bileceğim",
-    "bilicez": "bileceğiz",
-    "giricek": "girecek",
-    "giricem": "gireceğim",
-    "giricez": "gireceğiz",
-    "çıkıcak": "çıkacak",
-    "çıkıcam": "çıkacağım",
-    "çıkıcaz": "çıkacağız",
-    "dönücek": "dönecek",
-    "dönücem": "döneceğim",
-    "dönücez": "döneceğiz",
-    "yazıcak": "yazacak",
-    "yazıcam": "yazacağım",
-    "yazıcaz": "yazacağız",
-    "oturucak": "oturacak",
-    "oturucam": "oturacağım",
-    "oturucaz": "oturacağız",
-    "kullanıcak": "kullanacak",
-    "kullanıcam": "kullanacağım",
-    "kullanıcaz": "kullanacağız",
-    "çalışıcak": "çalışacak",
-    "çalışıcam": "çalışacağım",
-    "çalışıcaz": "çalışacağız",
-    "anlatıcak": "anlatacak",
-    "anlatıcam": "anlatacağım",
-    "anlatıcaz": "anlatacağız",
-    "okuyucak": "okuyacak",
-    "okuyucam": "okuyacağım",
-    "okuyucaz": "okuyacağız"
-   },
-   "suffix": true,
+   "kind": "builtin",
+   "builtin": "future_as_said",
+   "sinif": "ST",
    "family": "yazim",
    "examples": {
     "pos": [
      "Onu çok sevicek.",
      "Yarın gelicem.",
-     "Biz bakıcaz."
+     "Biz bakıcaz.",
+     "Yarın görüşücez.",
+     "Eski kod kaldırılıcak.",
+     "Kitabı okuyucam.",
+     "Gidicekler mi?",
+     "Bu sınavı kazanıcaz."
     ],
     "neg": [
      "Onu çok sevecek.",
      "Yarın geleceğim.",
      "Sıcak bir gün.",
      "Çabucak geldi.",
-     "Kucak açtı."
+     "Kucak açtı.",
+     "Kuzucak uyudu.",
+     "Alıcı geldi.",
+     "Okuyucu mektubu yazdı.",
+     "Yeni bir düşüncem var.",
+     "Dün Kuyucak yolunda yürüdük.",
+     "Büyücek bir ev aldık."
     ]
    },
-   "source": "YZ-10'un a/e ile bitmeyen fiillerdeki karşılığı; Yazım Kılavuzu bu biçimi adıyla anmaz. yontu-derlem ölçümü, 2026-12-09"
+   "source": "YZ-10'un a/e ile bitmeyen fiillerdeki karşılığı; Yazım Kılavuzu bu biçimi adıyla anmaz. yontu-derlem ölçümü, 2026-12-09; fiil kökleri data/fiiller.json (gts, 2026-12-06 dizini)"
   }
  ]
 }

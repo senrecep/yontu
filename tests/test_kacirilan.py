@@ -47,6 +47,73 @@ class TestKacirilan(unittest.TestCase):
         self.assertEqual([f["level"] for f in found], ["info", "info"])
         self.assertEqual(engine.fix(text), text)
 
+    def test_future_morphology(self):
+        # verbs no word list named: the stem is looked up in data/fiiller.json
+        st = "Akşam görüşücez. Dosya yarın silinicek. Bu kitabı okuyucam. Onlar gidicekler mi?"
+        self.assertEqual([f["suggestion"] for f in hits(st, "ST-41")],
+                         ["görüşeceğiz", "silinecek", "okuyacağım", "gidecekler"])
+        yz = "Raporu temizlicem. Bunu kimseye anlatmıcam. Masayı hazırlıcaz."
+        self.assertEqual([f["suggestion"] for f in hits(yz, "YZ-10")],
+                         ["temizleyeceğim", "anlatmayacağım", "hazırlayacağız"])
+        clean = ("Sıcak çorbayı kucak dolusu ekmekle çabucak içtik. Islak bıçak, kuzucak, alıcı, "
+                 "okuyucu, solucan ve patlıcan. Yeni bir düşüncem var. Dün Kuyucak yolundaydık.")
+        self.assertEqual(hits(clean, "ST-41") + hits(clean, "YZ-10"), [])
+
+    def test_future_y_form(self):
+        # a vowel stem keeps its y and drops the -A- of -AcAk
+        yz = "Yarın seni kollıycam. Sonucu izliycez. Bunu hiç yapmıycak."
+        self.assertEqual([f["suggestion"] for f in hits(yz, "YZ-10")],
+                         ["kollayacağım", "izleyeceğiz", "yapmayacak"])
+        st = "Kitabı okuycam. Akşam ne yiycez?"
+        self.assertEqual([f["suggestion"] for f in hits(st, "ST-41")], ["okuyacağım", "yiyeceğiz"])
+
+    def test_future_capitals(self):
+        # a capital word is a verb only when it is the whole clause; else a name
+        for t in ("Kalıcak, M. (2010). Bir kitap.", "Bölüm 2. Gelicek Köyü kazısı.", "Dilicek geldi."):
+            self.assertEqual(hits(t, "ST-41") + hits(t, "YZ-10"), [], t)
+        self.assertEqual([f["suggestion"] for f in hits("Gelicem. Gidicekler mi?", "ST-41")],
+                         ["Geleceğim", "Gidecekler"])
+        self.assertEqual([f["suggestion"] for f in hits("TAMAM. GELİCEZ!", "ST-41")], ["GELECEĞİZ"])
+
+    def test_da01_more_pronouns(self):
+        text = "İkimizde aynı fikirdeydik ama üçümüzde yorulduk. Hepinizde biliyorsunuz. Onlarda sustu."
+        self.assertEqual([f["suggestion"] for f in hits(text, "DA-01")],
+                         ["İkimiz de", "üçümüz de", "Hepiniz de", "Onlar da"])
+        self.assertEqual([f["suggestion"] for f in hits("Belki onlarda bizi anlarlar.", "DA-01")],
+                         ["onlar da"])
+        # a locative: the verb's subject is someone else, or the verb is one of place
+        for t in ("Para onlarda kaldı.", "Yeni yöntemi onlarda denedik.", "Onlarda üç kitap duruyor.",
+                  "Bunlarda hata bulundu.", "O da geldi.", "Oda temizlendi.",
+                  "Komşular akşam onlarda toplandılar.", "Onlarda konuklar geç yatarlar.",
+                  "Onlarda yatıp sabah döndüler.", "Onlarda vardı ama gittiler."):
+            self.assertEqual(hits(t, "DA-01"), [], t)
+
+    def test_dd08_attached_after_apostrophe(self):
+        text = "Toplantı İzmir'dede yapıldı. Ayşe'yide aradık. Mart'tanda beri bekliyoruz."
+        found = hits(text, "DD-08")
+        self.assertEqual([f["suggestion"] for f in found], ["İzmir'de de", "Ayşe'yi de", "Mart'tan da"])
+        self.assertEqual(engine.fix(text), text)
+        self.assertEqual([f["suggestion"] for f in hits("Bursa’dada kar yağdı.", "DD-08")], ["Bursa’da da"])
+        for t in ("İzmir'de de yapıldı.", "Şirketin LinkedIn'inde paylaştı.", "Dadaizm sergisi açıldı.",
+                  "Şiir d'Ade adını taşır."):
+            self.assertEqual(hits(t, "DD-08"), [], t)
+
+    def test_a97_padding_forms(self):
+        text = ("Gece yarısı bir arıza meydana gelmiştir. Gecikme sık sık söz konusu olmuştur. "
+                "Plan süre açısından incelendiğinde uzun.")
+        self.assertEqual([f["match"] for f in hits(text, "YS-A97", register="blog")],
+                         ["meydana gelmiştir", "söz konusu olmuştur", "açısından incelendiğinde"])
+        # the formal registers write these on purpose
+        self.assertEqual(hits(text, "YS-A97", register="akademik"), [])
+        self.assertEqual(hits("Arıza gece meydana geldi. Süreye bakıldığında uzun.", "YS-A97",
+                              register="blog"), [])
+
+    def test_b16_cannot_wait(self):
+        self.assertTrue(hits("Yeni projeye başlamak için sabırsızlanıyoruz!", "AI-B16"))
+        self.assertEqual(hits("Kuyruktaki herkes sabırsızlanıyordu.", "AI-B16"), [])
+        self.assertTrue(hits("Yanıtınızı dört gözle bekleriz.", "AI-B16"))
+        self.assertEqual(hits("Annem tatili dört gözle bekledi.", "AI-B16"), [])
+
 
 if __name__ == "__main__":
     unittest.main()
