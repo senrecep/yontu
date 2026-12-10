@@ -344,7 +344,10 @@ def _run_count(rule, ctx):
                 if not ctx.masked_near(m.start(), m.end())
                 and not (rule.excl is not None and _excluded(rule, src, m.start(), m.end()))]
         need = ctx.need(rule)
-        if hits and len(hits) >= need:
+        # words in a (?P<weak>...) group are common in human text: they add to the count only
+        # when the same unit (per: doc, paragraph or sentence) also has a match outside the group
+        weak = "weak" in rule.regex.groupindex
+        if hits and len(hits) >= need and (not weak or any(m.group("weak") is None for m in hits)):
             msg = "%s (%d times, threshold %d)" % (rule.get("message", ""), len(hits), need)
             out.append(_make(rule, ctx, hits[0].start(), hits[0].end(), message=msg, count=len(hits)))
     return out

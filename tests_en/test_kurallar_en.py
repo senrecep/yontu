@@ -237,5 +237,67 @@ class SourceRecord(unittest.TestCase):
         self.assertGreaterEqual(n, 2)
 
 
+class Aileler(unittest.TestCase):
+    """Families, not single phrases: sentences written for these tests, none from a tester report
+    or from the rule examples, with the phrase moved, inflected or put in a different slot."""
+
+    def fires(self, rid, text, register="neutral"):
+        return rid in ids(engine.lint(text, register=register))
+
+    def test_reply_opener_anywhere_a_reply_starts(self):
+        for t in ("We moved the job to Friday. Of course! The old cron line is gone.",
+                  "1. **Certainly!** The port is 8080.",
+                  "* _Of course!_ The port is 8080.",
+                  "Sure thing! Here are the three steps for the rollback.",
+                  "Great! I'd be happy to walk through the rollback.",
+                  "Of course, here's the list of open ports.",
+                  "What a sharp question; the port is 8080."):
+            self.assertTrue(self.fires("EAI-19", t), t)
+        for t in ("Did the patch land? Certainly not before Friday.",
+                  "Of course the port is 8080, since the proxy expects it.",
+                  "Absolutely! Count me in for the hike.",
+                  "Got it! See you at noon.",
+                  "Absolutely, here is where the old mill stood.",
+                  "Of course. Here is the bakery we liked.",
+                  "That is a different question."):
+            self.assertFalse(self.fires("EAI-19", t), t)
+
+    def test_sign_off_slots(self):
+        for t in ("We hope this answers the question about ports.",
+                  "Hope this is helpful for the next release.",
+                  "Please don't hesitate to get in touch.",
+                  "Feel free to ask again if the build fails.",
+                  "Anything else I can do for the release notes?",
+                  "Glad I could help with the rollback."):
+            self.assertTrue(self.fires("EAI-19", t), t)
+        for t in ("Feel free to ask Priya about the ports.",
+                  "Do not hesitate to stop the deploy if the error rate climbs.",
+                  "I hope this weekend is quieter.",
+                  "Feel free to reach out with any questions to Omar."):
+            self.assertFalse(self.fires("EAI-19", t), t)
+
+    def test_hope_this_helps_without_a_subject_is_eai_19_not_eai_09(self):
+        # EAI-09 is a warning and keeps the page's "I hope this helps"; the bare form people
+        # also write in mail is info
+        found = ids(engine.lint("The script is attached.  Hope this helps!", register="neutral"))
+        self.assertIn("EAI-19", found)
+        self.assertNotIn("EAI-09", found)
+        self.assertEqual(ids(engine.lint("I hope this helps the team.", register="neutral")), ["EAI-09"])
+        self.assertFalse(self.fires("EAI-19", "Hope that helps the team a little."))
+
+    def test_vocabulary_counts_every_form(self):
+        for t in ("The plan fostered trust and echoes the pivotal goals of last year.",
+                  "Furthermore, a seamless setup streamlines the vibrant first week.",
+                  "Release notes ship today.  Additionally, the crucial fix is in, and it matters."):
+            self.assertTrue(self.fires("EAI-01", t, "blog"), t)
+        # a transition inside a sentence or on a wrapped line does not count, and words common
+        # in human text (align with, practical, crucial, valuable) count only next to a stronger word
+        for t in ("The plan, furthermore, is a pivotal goal.",
+                  "The plan was late and\nfurthermore, a pivotal goal.",
+                  "Align with the grid. Practical tips matter.",
+                  "The crucial and valuable work."):
+            self.assertFalse(self.fires("EAI-01", t, "blog"), t)
+
+
 if __name__ == "__main__":
     unittest.main()
