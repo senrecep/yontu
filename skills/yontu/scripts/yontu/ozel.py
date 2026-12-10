@@ -733,6 +733,14 @@ def emoji_lines(rule, ctx):
 
 # a code label (A1 Önem şişirme.) or a quoted form ("Siz".) is not a clipped sentence
 _SHORT_NOT_STYLE = re.compile(r"^\s*(?:[A-ZÇĞİÖŞÜ]\d+[A-Z]?\s|[\"“'‘«][^\"”'’»]*[\"”'’»][.!?…]?\s*$)")
+# a short line that speaks to someone (a question, an address line "Selam Burak,", a verb in
+# the first or second person: "Paketi bıraktım", "Cumartesi buluşuyoruz") is a message, not a
+# clipped claim such as "Hız önemli."
+_SHORT_SPOKEN = re.compile(
+    r"[?,]\W*$|(?<![" + tu.LETTERS + r"])m[ıiuü](?:[sy][ıiuü]n(?:[ıiuü]z)?|y[ıiuü][mz])?\W*$"
+    r"|[" + tu.LETTERS + r"]{2,}(?:[dt][ıiuü](?:[mkn]|n[ıiuü]z)|[ıiuü]yor(?:[ıiuü]?[mz]|sun(?:uz)?)"
+    r"|[ae]c[ae](?:ğ[ıi][mz]|ks[ıi]n(?:[ıi]z)?)|[ıiuüae]r(?:[ıiuü][mz]|s[ıiuü]n(?:[ıiuü]z)?)"
+    r"|m[ıiuü]ş(?:[ıiuü][mz]|s[ıiuü]n))(?![" + tu.LETTERS + r"])")
 
 
 def short_sentence_share(rule, ctx):
@@ -741,6 +749,7 @@ def short_sentence_share(rule, ctx):
         return
     short = [x for x in sents if x[2] <= rule.get("max_words", 3)
              and not _SHORT_NOT_STYLE.match(ctx.text[x[0]:x[1]])
+             and not _SHORT_SPOKEN.search(tu.tr_lower(ctx.text[x[0]:x[1]]))
              and not _not_prose(ctx.text[x[0]:x[1]], _sent_words(ctx, x[:2]))]
     share = len(short) / float(len(sents))
     if share > rule.get("threshold", 0.2):

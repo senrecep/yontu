@@ -92,6 +92,29 @@ class TestKacirilan(unittest.TestCase):
                   "Onlarda yatıp sabah döndüler.", "Onlarda vardı ama gittiler."):
             self.assertEqual(hits(t, "DA-01"), [], t)
 
+    def test_padding_and_announcement_families(self):
+        # forms no rule example names: the family is keyed on the head, not on one sentence
+        text = ("Kampanyayı sizlere duyurmaktan büyük memnuniyet duyuyoruz. Geçen çeyrekte satışlarda "
+                "belirgin bir toparlanma kaydedilmiştir. Bu tablo, stratejimizin doğruluğunu ortaya "
+                "koymaktadır. Bu da ekibin emeğinin bir göstergesidir.")
+        found = [(f["id"], f["level"]) for f in engine.lint(text)["findings"]
+                 if f["id"] in ("AI-L6", "YS-A98", "AI-B31", "AI-B17")]
+        self.assertEqual(found, [("AI-L6", "info"), ("YS-A98", "info"), ("AI-B31", "info"), ("AI-B17", "info")])
+        # the head decides: two emotion nouns, the future, a verbal noun other than -mAktAn
+        for t in ("Etkinliğe katılmanızdan heyecan ve onur duyacağız.", "Bu başarıyla gurur duyarız."):
+            self.assertEqual([f["id"] for f in engine.lint(t)["findings"] if f["id"] == "AI-L6"], ["AI-L6"], t)
+        # first person singular, reported speech, negatives and the academic term stay silent
+        for t in ("Kitabımı duyurmaktan mutluluk duyarım.", "Ödülü almaktan gurur duyduğunu söyledi.",
+                  "Görüşmelerde ilerleme kaydedilemedi.", "Uzlaşma sağlandığı kaydedildi.",
+                  "Bu yemin töreni bir süreklilik göstergesidir ve sürer."):
+            self.assertEqual([f["id"] for f in engine.lint(t)["findings"]
+                              if f["id"] in ("AI-L6", "YS-A98", "AI-B17")], [], t)
+        self.assertEqual(hits("Bulgular bu ilişkiyi ortaya koymaktadır.", "AI-B31", register="akademik"), [])
+        # önem arz: on where human text never had it, off where it is an author's phrase
+        self.assertTrue(hits("Bu karar önem arz etmektedir.", "YS-A89", register="haber"))
+        self.assertEqual(hits("Bu karar önem arz etmektedir.", "YS-A89"), [])
+        self.assertEqual(hits("Bu karar önem arz etmektedir.", "YS-A89", register="akademik"), [])
+
     def test_dd08_attached_after_apostrophe(self):
         text = "Toplantı İzmir'dede yapıldı. Ayşe'yide aradık. Mart'tanda beri bekliyoruz."
         found = hits(text, "DD-08")

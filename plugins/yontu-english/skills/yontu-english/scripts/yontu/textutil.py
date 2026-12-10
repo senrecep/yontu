@@ -76,7 +76,7 @@ _MASK_PATTERNS = [
     re.compile(r"(?:https?|ftp)://[^\s<>()\"'`]+|www\.[^\s<>()\"'`]+"),  # URLs
     re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),                          # e-mail
     re.compile(r"</?[A-Za-z][^>\n]{0,400}>"),                          # HTML tags (bounded: linear)
-    re.compile(r"(?<![\w/])(?:~|\.{1,2})?/?(?:(?:[\w.*-]|\{[^}\s]*\})+/)+(?:[\w.*-]|\{[^}\s]*\})*"),  # paths a/b/{c,d}
+    re.compile(r"(?<![\w/])(?![Vv]e/veya(?![\w/]))(?:~|\.{1,2})?/?(?:(?:[\w.*-]|\{[^}\s]*\})+/)+(?:[\w.*-]|\{[^}\s]*\})*"),  # paths a/b/{c,d}; ve/veya is prose (ST-42)
     re.compile(r"(?<![\w.])[\w-]+\.(?:py|js|ts|tsx|jsx|json|ya?ml|toml|md|txt|sh|go|rs|rb|java|kt|swift|c|h|cpp|cs|php|html|css|ini|cfg|lock|xml|csv|sql|env|po)(?![\w])"),
     re.compile(r"\{\{[^}\n]{0,400}\}\}|\{[0-9a-zA-Z_]+\}"),             # template placeholders
     re.compile(r"(?<!\w)[" + LETTERS + r"0-9]+(?:_+[" + LETTERS + r"0-9]+)+(?:" + APOS + r"[" + LOWER + r"]+)?"),  # snake_case
@@ -154,6 +154,18 @@ def quote_mask(text):
             for i in range(m.start(), m.end()):
                 mask[i] = True
     return mask
+
+
+def quote_blank(text):
+    """text with quotations blanked. A quote that ends its own sentence (“Geldik.” Bu ...)
+    leaves a period where its closing mark was, so the next sentence still starts after
+    a sentence end in the blanked text."""
+    out = list(apply_mask(text, quote_mask(text)))
+    for pat in _QUOTE_PATTERNS:
+        for m in pat.finditer(text):
+            if m.group()[:-1].rstrip()[-1:] in (".", "!", "?", "…"):
+                out[m.end() - 1] = "."
+    return "".join(out)
 
 
 def mention_spans(text, max_words=3):

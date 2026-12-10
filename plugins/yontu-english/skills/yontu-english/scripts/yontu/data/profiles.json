@@ -90,7 +90,9 @@
    "name": "Haber",
    "default_tur": "haber",
    "g_family": "L0",
-   "rules": {}
+   "rules": {
+    "YS-A89": "on"
+   }
   },
   "deneme": {
    "code13": "BL",
@@ -178,7 +180,8 @@
     "KY-01": "info",
     "KS-03B": "warning",
     "ST-05": "info",
-    "AI-E9": "info"
+    "AI-E9": "info",
+    "YS-A89": "on"
    }
   },
   "ui": {
@@ -194,7 +197,8 @@
    "default_tur": "ui-bos",
    "g_family": "off",
    "rules": {
-    "family:ys-G": "off"
+    "family:ys-G": "off",
+    "YS-A89": "on"
    }
   },
   "pazarlama": {

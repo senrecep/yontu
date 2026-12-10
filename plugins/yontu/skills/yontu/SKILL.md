@@ -76,7 +76,7 @@ audience is unknown.
 - Fidelity: keep every proposition. Add no facts, numbers, dates, names, examples, causes
   or claims. Keep hedges and modality (`-mAlI`, `-Abil`, `muhtemelen`), negation, voice,
   person, tense, terms, markdown, links and lists. Keep evidence strength
-  (`düşündürmek < işaret etmek < göstermek < kanıtlamak`). Missing info: `[yer tutucu]`.
+  (`düşündürmek < işaret etmek < göstermek < kanıtlamak`). Missing info: a capitalized placeholder such as `[Tarih]` or `[Kişi Adı]`, which AI-E9 flags until it is filled.
 - Masking: never edit frontmatter, code, URLs, paths or quotations. A `> **Not:**` callout
   is the author's text, not a quote: fix it.
 - No new tells: a `—` inside a sentence becomes a comma or a new sentence, and the clause
@@ -115,7 +115,7 @@ chase `stil` or `yogunluk` info into a second rewrite.
 3. Write `draft.md` in the profile's sentence band, hitap and kip.
 4. `Y lint draft.md --tur ID`, fix as above. Steps 4-5 are required even for 20 words.
 5. `Y compare facts.txt draft.md`. Any new number, date, name or URL: remove it or use a
-   `[yer tutucu]`.
+   capitalized placeholder (`[Tarih]`).
 
 ## Manual gate (no linter)
 

@@ -278,8 +278,7 @@ class Context(object):
         self.text = tu.apply_mask(self.raw, self.mask)
         self.low = tu.tr_lower(self.text)
         assert len(self.low) == len(self.text)
-        qmask = tu.quote_mask(self.text)
-        self.noquote = tu.apply_mask(self.text, qmask)
+        self.noquote = tu.quote_blank(self.text)
         self.noquote_low = tu.tr_lower(self.noquote)
         self.register = register
         self.tur = tur
@@ -316,7 +315,9 @@ class Context(object):
 
 
 def _source_text(ctx, rule):
-    if rule.get("skip_quotes"):
+    # a phrase inside a quotation is someone's own words: only spelling (tdk) is checked there;
+    # count and density rules still read the whole text
+    if rule.get("skip_quotes") or (rule.layer != "tdk" and rule.kind in ("regex", "map")):
         return ctx.noquote if rule.case == "exact" else ctx.noquote_low
     return ctx.text if rule.case == "exact" else ctx.low
 
@@ -477,7 +478,11 @@ def _run_count(rule, ctx):
         need = ctx.need(rule) if rule.kind == "density" else rule.get("min", 2)
         if len(hits) >= need:
             m0 = hits[0]
-            msg = "%s (%d kez, eşik %d)" % (rule.get("message", ""), len(hits), need)
+            msg = rule.get("message", "")
+            if need > 1:
+                msg = "%s (%d kez, eşik %d)" % (msg, len(hits), need)
+            elif len(hits) > 1:
+                msg = "%s (%d kez)" % (msg, len(hits))  # one is enough: no threshold to show
             out.append(_make(rule, ctx, m0.start(), m0.end(), message=msg,
                              suggestion=rule.get("suggestion"), count=len(hits)))
     return out
@@ -538,9 +543,13 @@ def _dedup(findings):
     span.sort(key=lambda f: (f["prec"], -(f["end"] - f["start"]), f["start"]))
     kept = []
     for f in span:
-        # a lower-level finding never hides a higher-level one (DZ-02 info vs AI-E6)
+        # a lower-level finding never hides a higher-level one, and a word-level note of
+        # another layer never hides the longer pattern around it (DZ-02 zeka in AI-E6)
         if any(f["start"] < k["end"] and k["start"] < f["end"]
-               and LEVELS.get(k.get("level"), 3) >= LEVELS.get(f.get("level"), 3) for k in kept):
+               and LEVELS.get(k.get("level"), 3) >= LEVELS.get(f.get("level"), 3)
+               and not (k["layer"] != f["layer"] and f["start"] <= k["start"] and k["end"] <= f["end"]
+                        and (f["start"], f["end"]) != (k["start"], k["end"]))
+               for k in kept):
             continue
         kept.append(f)
     return kept + other

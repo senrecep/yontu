@@ -143,6 +143,13 @@ _HINTS = {
 }
 _COMMIT = re.compile(_HINTS["commit"][0])
 _HINTS_RE = {k: [re.compile(p, re.M) for p in v] for k, v in _HINTS.items()}
+# A pasted assistant reply (praise, offer, sign-off: AI-D1, AI-E1, AI-E2) is a chat reply even
+# when it carries commands: two different signs decide it, whatever the code spans say. One of
+# them must be an opener (the first two): an e-mail closes with "Umarım ... yardımcı olur" too.
+_REPLY = [re.compile(p, re.M) for p in (
+    r"(?:Harika|Güzel|Mükemmel|Çok iyi) bir soru", r"(?:^|[.!?]\s+)(?:Elbette|Tabii(?: ki)?|Memnuniyetle)[!,]",
+    r"\bUmar(?:ım|ız)\b[^.!?\n]{0,60}(?:yardımcı|faydalı|yararlı|işinize)",
+    r"(?:[Bb]aşka|[Ee]k) (?:bir )?(?:sorunuz|sorularınız)")]
 
 
 def detect_from_content(text):
@@ -150,6 +157,13 @@ def detect_from_content(text):
         return "notr", 0.0
     if _COMMIT.match(text) and len(text.split("\n", 1)[0]) <= 100:
         return "commit", 1.0
+    signs = [bool(pat.search(text)) for pat in _REPLY]
+    if sum(signs) >= 2 and any(signs[:2]):
+        # the mask only removes signs, so it is built only when the raw text could be a reply
+        prose = tu.apply_mask(text, tu.build_mask(text))  # quoted in code (`Elbette!`): a mention
+        signs = [bool(pat.search(prose)) for pat in _REPLY]
+        if sum(signs) >= 2 and any(signs[:2]):
+            return "sohbet", 1.0
     scores = {}
     for reg, pats in _HINTS_RE.items():
         n = 0
@@ -164,6 +178,8 @@ def detect_from_content(text):
     conf = scores[best] / total
     if scores[best] < 2 or conf < 0.6:
         return "notr", conf
+    if best == "pazarlama" and scores[best] == min(len(_HINTS_RE[best][0].findall(text)), 3):
+        return "notr", conf  # exclamation marks alone: a lively post, not an advert (no price, no "hemen")
     return best, conf
 
 
