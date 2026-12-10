@@ -14,7 +14,9 @@ gets 400. JSON-RPC batches get 400 (removed from the spec in 2025-06-18).
 
 Limits: Content-Length is required (411) and capped at MAX_BODY (413); each string argument
 is capped at MAX_TEXT characters, and at MAX_RUN characters without whitespace; at most YONTU_HTTP_SLOTS requests (default 4) run at once
-and the rest get 503. deep mode is off. The log holds the method, the tool name, the status
+and the rest get 503. deep mode is off. A tools/call runs in a worker process; one that is not
+done after YONTU_HTTP_DEADLINE seconds (default 20) gets a JSON-RPC error (-32001) and its worker
+is killed, so it stops using CPU and frees its slot. The log holds the method, the tool name, the status
 and the time taken; never text, arguments, headers or client addresses. A dropped connection
 logs only the exception type. An object with no id that is not a well-formed notification
 gets 400.
@@ -24,6 +26,7 @@ counts requests that carry an Origin. YONTU_HTTP_ORIGINS (comma-separated) turns
 then an Origin outside the list gets 403.
 """
 import json
+import multiprocessing
 import os
 import signal
 import sys
@@ -38,10 +41,27 @@ MAX_BODY = 256 * 1024
 DRAIN_MAX = 1024 * 1024  # bytes of an unread body dropped before close
 DRAIN_TIME = 2.0  # seconds spent on that at most
 MAX_TEXT = 50000
-# shortcut: many lint regexes (rule patterns, apostrophe suffixes, sen_siz) take time that grows
-# with the square of the longest unbroken string (one 50,000-character word: about 160 s, holding
-# the GIL), so the transport refuses long runs; raise this once those regexes are linear.
+# a string this long with no whitespace is a data blob or minified code, not text to lint. The
+# engines mask long runs, but a pattern that runs before that mask (the path mask on a.a.a.
+# was quadratic once) and the prose-like runs it leaves open still see the whole run: keep
+# this cap as the second guard for the hosted server
 MAX_RUN = 1000
+DEADLINE = 20.0  # seconds a tools/call may run (YONTU_HTTP_DEADLINE)
+MAX_DEADLINE = 3600.0  # Connection.poll overflows on inf
+
+
+def _deadline(value):
+    """A deadline in seconds from YONTU_HTTP_DEADLINE or make_server: a number above 0 and at
+    most MAX_DEADLINE, else ValueError, so a bad setting stops the server at start."""
+    try:
+        d = float(value)
+    except (TypeError, ValueError):
+        d = None
+    if d is None or not 0 < d <= MAX_DEADLINE:
+        raise ValueError("YONTU_HTTP_DEADLINE must be a number of seconds above 0 and at most "
+                         "%g, not %r" % (MAX_DEADLINE, value))
+    return d
+START_WAIT = 60.0  # seconds a new worker process may take to start
 SLOT_WAIT = 0.5  # seconds a request waits for a free slot before 503
 DEFAULT_PROTOCOL = "2025-03-26"  # the spec's value when MCP-Protocol-Version is absent
 HEALTH = "/healthz"
@@ -81,6 +101,77 @@ def _guard(msg):
             return ("argument %s has a string of more than %d characters with no space (a data "
                     "blob or minified code?). Remove it, or run yontu locally." % (key, MAX_RUN))
     return None
+
+
+def _worker(conn, routes):
+    """Worker process: answer each (path, version, msg) read from conn until the pipe closes."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C stops the server, which kills its workers
+    conn.send("ready")
+    while True:
+        try:
+            path, version, msg = conn.recv()
+        except EOFError:
+            return
+        srv = routes[path]()
+        srv.quiet = True
+        srv.protocol = version
+        conn.send(srv.handle(msg))
+
+
+class Workers(object):
+    """Worker processes for tools/call, started when needed and kept for the next call; there
+    are never more busy ones than slots. A call that runs past the deadline gets its worker
+    killed: a thread cannot be stopped, and a lint left running would keep using CPU."""
+
+    def __init__(self, routes, deadline):
+        self.routes, self.deadline = routes, deadline
+        self.idle, self.lock = [], threading.Lock()
+        self.ctx = multiprocessing.get_context("spawn")  # never fork a threaded server
+
+    def _start(self):
+        here, there = self.ctx.Pipe()
+        proc = self.ctx.Process(target=_worker, args=(there, self.routes), daemon=True)
+        proc.start()
+        there.close()
+        try:
+            if here.poll(START_WAIT) and here.recv() == "ready":
+                return proc, here
+        except (EOFError, OSError):
+            pass
+        self._kill((proc, here))
+        raise EOFError("worker did not start")
+
+    def call(self, path, version, msg):
+        """The response to the tools/call msg, run in a worker process within the deadline."""
+        with self.lock:
+            w = self.idle.pop() if self.idle else None
+        try:
+            w = w or self._start()
+            w[1].send((path, version, msg))
+            if w[1].poll(self.deadline):
+                resp = w[1].recv()
+                with self.lock:
+                    self.idle.append(w)
+                return resp
+            resp = mcp._error(msg.get("id"), -32001, "the call did not finish within %g seconds and "
+                              "was stopped. Send a shorter text, or run yontu locally." % self.deadline)
+        except Exception:  # a broken pipe or anything else: the worker is killed, never leaked
+            resp = mcp._error(msg.get("id"), -32603, "internal error")
+        if w:
+            self._kill(w)
+        return resp
+
+    @staticmethod
+    def _kill(w):
+        w[0].kill()
+        w[0].join()
+        w[1].close()
+
+    def close(self):
+        with self.lock:
+            idle, self.idle = self.idle, []
+        for w in idle:
+            self._kill(w)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -235,11 +326,14 @@ class Handler(BaseHTTPRequestHandler):
             self._send(503, headers=[("Retry-After", "1")])
             return 503, method, tool
         try:
-            srv = factory()
-            srv.quiet = True
-            if method != "initialize":
-                srv.protocol = version
-            resp = srv.handle(msg)
+            if method == "tools/call":
+                resp = self.server.workers.call(self._path(), version, msg)
+            else:
+                srv = factory()
+                srv.quiet = True
+                if method != "initialize":
+                    srv.protocol = version
+                resp = srv.handle(msg)
         finally:
             self.server.slots.release()
         if resp is None:
@@ -257,6 +351,10 @@ class HTTPServer(ThreadingHTTPServer):
         sys.stderr.write("connection error: %s\n" % sys.exc_info()[0].__name__)
         sys.stderr.flush()
 
+    def server_close(self):
+        super().server_close()
+        self.workers.close()
+
     def count_origin(self):
         with self._lock:
             self.origin_count += 1
@@ -265,16 +363,20 @@ class HTTPServer(ThreadingHTTPServer):
             sys.stderr.write("requests with an Origin header (not checked): %d\n" % n)
 
 
-def make_server(routes, host="127.0.0.1", port=8080, slots=None, origins=None):
+def make_server(routes, host="127.0.0.1", port=8080, slots=None, origins=None, deadline=None):
     """A bound server, not yet serving. routes maps a path such as /mcp to a function that
-    returns a new mcp.Server. slots and origins default to YONTU_HTTP_SLOTS (4) and
-    YONTU_HTTP_ORIGINS (unset: no Origin check)."""
+    returns a new mcp.Server; a module-level one, since tools/call runs it in a worker process.
+    slots, origins and deadline default to YONTU_HTTP_SLOTS (4), YONTU_HTTP_ORIGINS (unset: no
+    Origin check) and YONTU_HTTP_DEADLINE (20 seconds)."""
     srv = HTTPServer((host, port), Handler)
     srv.routes = dict(routes)
     srv.slots = threading.BoundedSemaphore(slots or int(os.environ.get("YONTU_HTTP_SLOTS") or 4))
     if origins is None:
         origins = [o.strip() for o in os.environ.get("YONTU_HTTP_ORIGINS", "").split(",") if o.strip()]
     srv.origins = frozenset(origins) or None
+    if deadline is None:
+        deadline = os.environ.get("YONTU_HTTP_DEADLINE") or DEADLINE
+    srv.workers = Workers(srv.routes, _deadline(deadline))
     srv.origin_count = 0
     srv._lock = threading.Lock()
     return srv
