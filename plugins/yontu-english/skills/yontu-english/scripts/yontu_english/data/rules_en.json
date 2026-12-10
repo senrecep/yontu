@@ -9,28 +9,35 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:ed|ing)|underscores? (?:the|its|their|our|how|that)|meticulous(?:ly)?|pivotal|testament|interplay|garner(?:s|ed|ing)?|bolster(?:s|ed|ing)?|boasts|vibrant|multifaceted|quietly|dependabl[ey]|clearer|game[- ]chang(?:er|ers|ing)|cutting[- ]edge|unlock(?:s|ed|ing)? (?:(?:the|their|your|its|our|his|her) )?(?:full |true )?potential|embark(?:s|ed|ing)? on (?:a|an|this|your|the|our) (?:[%W-]+ )?journey|navigat(?:e|es|ed|ing) the (?:complexities|intricacies))%E",
+   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:ed|ing)|underscores? (?:the|its|their|our|how|that)|meticulous(?:ly)?|pivotal|testament|interplay|garner(?:s|ed|ing)?|bolster(?:s|ed|ing)?|boasts|vibrant|multifaceted|quietly|dependabl[ey]|clearer|game[- ]chang(?:er|ers|ing)|cutting[- ]edge|unlock(?:s|ed|ing)? (?:(?:the|their|your|its|our|his|her) )?(?:full |true )?potential|embark(?:s|ed|ing)? on (?:a|an|this|your|the|our) (?:[%W-]+ )?journey|navigat(?:e|es|ed|ing) the (?:complexities|intricacies)|enduring|key (?:takeaways?|insights?|role|factor|aspects?|driver|lessons?)|matters|stead(?:y|ily)|transformative)%E|(?P<weak>%B(?:align(?:s|ed|ing)? with|crucial(?:ly)?|emphasi[sz](?:es|ed|ing)|foster(?:s|ed|ing)?|valuable|echo(?:ed|es|ing)|leverag(?:e|es|ed|ing)|practical|universally|milestones?|seamless(?:ly)?|comprehensive(?:ly)?|streamlin(?:e|es|ed|ing))%E|(?:(?:\\A|(?<=\\n\\n)|(?<=[.!?:]\\n)|(?<=[.!?] )|(?<=[.!?]  ))[ \\t]*|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+)(?:furthermore|additionally),)",
    "min": 2,
    "per300": 1,
    "skip_quotes": true,
    "message": "Several words that chatbots overuse appear close together",
    "suggestion": "say it with the plain word the sentence needs",
-   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10); its era list puts most of these words in 2023 to mid-2025 and quietly, dependable, clearer and multifaceted in mid-2026 and on. game-changer, cutting-edge, unlock potential, embark on a journey and navigate the complexities are our extension, not on the page. steady, matters, landscape and deep dive are left out because human blog posts use them as often as model ones, and a plain plural underscores is not counted. Measured on the English calibration corpus on 2026-12-10: 0 of 738 human texts, 8 of 1,049 model texts; on the held-out part 0 of 208 human and 1 of 265 model texts",
+   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). Its list and its four era lists give delve, intricate, tapestry, showcase, underscore as a verb, meticulous, pivotal, testament, interplay, garner, bolster, boasts, vibrant, align with, crucial, emphasizing, enduring, fostering, valuable, key, echoed, leverage, matters, practical, steady, universally, quietly, dependable, clearer and multifaceted; each is counted in all its inflected forms, so foster, fosters, fostered and fostering all count, while a plain plural underscores does not. Additionally and Furthermore count only where they open a sentence or a list item. Our extension, not on the page: milestone, seamless, comprehensive, streamline, transformative, game-changer, cutting-edge, unlock potential, embark on a journey and navigate the complexities. Words common in human text count only when the text also has a word outside that set (the weak group): a word is weak when it is in at least 3 human texts (738 calibration texts plus 771 /usr/share/doc files) and its human rate is at least half its model rate. That makes align with, crucial, emphasizing, foster, valuable, echo, leverage, practical, universally, milestone, seamless, comprehensive, streamline, Additionally and Furthermore weak. Left out: robust, prioritize, empower, challenge and enhance, which raise a human or /usr/share/doc count even as weak words; highlight, deep dive and nuanced, which as weak words add no model text; landscape, which fires on the plain noun; holistic and Moreover, which no model text needed. docs/calibration.md gives the counts. Measured on the English calibration corpus on 2026-12-10: 1 of 738 human texts, 29 of 1,049 model texts, 3 of 350 personal blog model texts and 0 of 771 /usr/share/doc files",
    "examples": {
     "pos": [
      "The report delves into the intricate tapestry of local history.",
-     "The service quietly became more dependable, and that matters."
+     "The service quietly became more dependable, and that matters.",
+     "The new milestone fosters a seamless, transformative roadmap.",
+     "Fostering trust is crucial, and the team leverages each release to stay steady."
     ],
     "neg": [
      "The report covers local history in detail.",
      "Use an underscore in snake_case names, and keep the delve command for later.",
      "The new error message is clearer than the old one.",
      "To make matters worse, the landscape photos were not steady.",
-     "Variable names use underscores, and macro names use underscores too."
+     "Variable names use underscores, and macro names use underscores too.",
+     "The foster family moved to a farm near the river last spring.",
+     "Align with the grid. Practical tips matter.",
+     "The crucial and valuable work.",
+     "Furthermore, the plan is short, and the milestone is in May."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-10"
+   "last_verified": "2026-12-10",
+   "exclude": "%B(?:make|makes|made|making) matters (?:worse|better)%E"
   },
   {
    "id": "EAI-02",
@@ -518,10 +525,10 @@
    "evidence": "hipotez",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|let me know if (?:you need|there%As|there is) anything else|is there anything else (?:i can|you(?:%Ad| would) like|you need)|i hope this (?:answers|clarifies)|i(?:%Ad| would) be (?:more than )?(?:happy|glad) to help|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|%Bfeel free to (?:reach out|ask)%E[^.!?\\n]{0,40}if you have (?:any )?(?:other |more |further |additional )?questions|%Bif you have (?:any )?(?:other |more |further |additional )?questions(?: or [%W ]{1,30}?)?, (?:please )?feel free to (?:ask|reach out)(?=[.!])|%Byou%Are (?:absolutely|totally|completely) right!|^[ \\t]*(?:certainly|of course)!|(?:^|(?<=[.!?]\\s))[ \\t]*(?:certainly|of course), here(?:%As| is| are)%E|(?:^|(?<=[.!?]\\s))[ \\t]*(?:always )?(?:happy|glad) to help%E|(?:^|(?<=[.!?]\\s))[ \\t]*(?:what an? )?(?:great|good|excellent|fantastic) question[!.]",
+   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|let me know if (?:you need|there%As|there is) anything else|is there anything else (?:i can|you(?:%Ad| would) like|you need)|if (?:there(?:%As| is) )?anything else (?:i can|you(?:%Ad| would) like|you need)|anything else i can (?:help|do|assist)|(?:i |we )?hope this (?:answers|clarifies|makes (?:sense|things clearer)|is helpful|was helpful)|i(?:%Ad| would) be (?:more than )?(?:happy|glad) to (?:help|assist)|glad i could help|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|%B(?:(?:please )?(?:don%At|do not) hesitate to|feel free to) (?:reach out|ask|get in touch)(?: (?:anytime|any time|again))?(?=[ \\t]*(?:[.!]|$)| if%E| with (?:any|your)(?: (?!(?:to|for|at|via|on|from)%E)[%W-]+){1,4}[ \\t]*(?:[.!?]|$)| should you%E)|%Bfeel free to (?:reach out|ask)%E[^.!?\\n]{0,40}if you have (?:any )?(?:other |more |further |additional )?questions|%Bif you have (?:any )?(?:other |more |further |additional )?questions(?: or [%W ]{1,30}?)?, (?:please )?feel free to (?:ask|reach out)(?=[.!])|%Byou%Are (?:absolutely|totally|completely) right!|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:certainly|of course)(?:\\*\\*|__|\\*|_)?!|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:absolutely|great|got it|sure thing)(?:\\*\\*|__|\\*|_)?![ \\t]+(?:\\*\\*|__|\\*|_)?(?:here(?:%As| is| are)%E|below (?:is|are)%E|let me%E|i(?:%Ad| would) (?:be (?:happy|glad)|love) to%E)|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:certainly|of course)(?:\\*\\*|__|\\*|_)?, here(?:%As| is| are)%E|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:always )?(?:happy|glad) to (?:help|assist)%E|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:(?:great|good|excellent|fantastic) question|what an? (?:really |very |truly )?[%W-]+ question|(?:that%As|that is) an? (?:really |very |truly )?(?:great|excellent|fantastic|insightful) question)(?:\\*\\*|__|\\*|_)?[!.,;:]|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?hope this helps%E",
    "message": "Chatbot reply text left in the document: a sign-off, an eager opener or praise for the question",
    "suggestion": "delete it; it was written to the person who asked, not to the reader",
-   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (Certainly!, Of course!, You're absolutely right!, is there anything else, let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). I'd be happy to help, Happy to help, feel free to ask, I hope this answers and here is what you asked for are our extension, and praise for the question comes from the project's chat and review guides. Kept apart from EAI-09 because it is unmeasured: on 2026-12-10 none of these phrases was in the English calibration corpus, 0 of 738 human texts and 0 of 1,399 model texts. Forms people write too are left out: Of course, at a sentence start, Sure! and Absolutely! as a reply, I'm or we're happy to help, and feel free to reach out to a named person",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (Certainly!, Of course!, You're absolutely right!, is there anything else, let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). The rule reads them as families with slots. Openers: Certainly! and Of course! at a line start, after a list marker or bold, or after another sentence on the same line; Absolutely!, Great!, Got it! and Sure thing! only when here is, below is, let me or I'd be happy to follows. Certainly, or Of course, before here is. Sign-offs: hope this helps without I, which EAI-09 leaves to this rule; hope this answers, clarifies or makes sense with or without I or we; don't hesitate to or feel free to reach out, ask or get in touch when no person or address follows; if there is anything else you need; I'd be happy or glad to help or assist; praise for the question, with any adjective after What a. Everything past the page's phrases is our extension, and praise for the question comes from the project's chat and review guides. Kept apart from EAI-09 because it is unmeasured: on 2026-12-10 no branch matched the English calibration corpus, 0 of 738 human texts, 0 of 771 /usr/share/doc files and 0 of 1,399 model texts, whose prompts ask for documents, not replies. Forms people write too are left out: Of course, at a sentence start, Sure! and Absolutely! before anything but a handed-over answer, Hope that helps, don't hesitate to contact us, I'm or we're happy to help, and feel free to reach out to a named person, also after with any questions",
    "examples": {
     "pos": [
      "Let me know if you have any other questions.",
@@ -531,7 +538,18 @@
      "I'd be happy to help with the migration.",
      "Feel free to reach out if you have any questions.",
      "You're absolutely right! The flag is unused.",
-     "Is there anything else you'd like me to change?"
+     "Is there anything else you'd like me to change?",
+     "Thanks for the details. Certainly! The flag is unused.",
+     "- **Of course!** The flag is unused.",
+     "Absolutely! Here's the revised paragraph.",
+     "Got it! Let me shorten the intro.",
+     "Hope this clarifies the setup.",
+     "Don't hesitate to ask if something breaks.",
+     "If there's anything else you need, just say so.",
+     "That's an excellent question. The flag is unused.",
+     "The patch is attached. Hope this helps!",
+     "What a thoughtful question! The flag is unused.",
+     "That's a really great question; the flag is unused."
     ],
     "neg": [
      "Let me know if you'd like me to send the logs.",
@@ -546,7 +564,14 @@
      "Is there anything else in the cache?",
      "Sure! I'll review it tomorrow morning.",
      "Absolutely! See you at the meetup.",
-     "I am happy to help review patches for the arm64 port."
+     "I am happy to help review patches for the arm64 port.",
+     "Don't hesitate to contact us at the list address.",
+     "Feel free to ask the maintainers on the forum.",
+     "Great! Thanks for the photos from Saturday.",
+     "Hope that helps. Good luck with the move!",
+     "Please don't hesitate to reach out with any concerns to Jane.",
+     "Absolutely, here is where we met in 1998.",
+     "Of course. Here is my address: 12 Elm St."
     ]
    },
    "first_seen": "2026-12-09",
