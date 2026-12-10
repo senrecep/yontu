@@ -625,6 +625,70 @@ EAI-01 before and after (texts with a finding):
 
 The one human text left is a 2022 blog post with leverages, valuable, milestone and matters: matters is a full word there, and the other three add up beside it. The /usr/share/doc README that says "milestones" four times is now silent, since milestone is weak; a full word repeated still counts every time. That part was not held out while words were chosen, so it is not an independent check. It is the content-hash split of scripts/calibrate.py; last round's held-out counter figure (265 texts) used a split by prompt, so the two rows are not comparable. The rule stays `hakem` at `info` with `fp_risk` `medium`.
 
+### Families keyed on the head (2026-12-10, 0.9.0 report)
+
+A tester of yontu English 0.9.0 found that neighbours of caught phrases still missed: "Hope this clarifies" fired, "Hope you find this useful!" did not. This round rebuilds EAI-19 around the stable head of each family (the opener, the verb, the head noun) with slots after it, and adds the tester's vocabulary to EAI-01 by the 0.9.0 rule. Before any pattern was written, 52 test sentences were fixed from the family definitions, not from the tester's strings; 0.9.0 got 29 of them right, this version 49. The 3 left are the "It's worth noting" sentences, left out below.
+
+The /usr/share/doc set is now 697 README, NEWS, .txt and .md files of 50 bytes to 300 KB that read as UTF-8; the 771 of the last round could not be rebuilt on this machine, so its figures are not comparable with the earlier tables. Both rows of every table below were measured on the same 697 files. Counts are texts with at least one match, development figures; nothing was held out.
+
+EAI-19 families (human of 738, /usr/share/doc of 697, counter of 1,049, personal blog of 350):
+
+| Family | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| Certainly, Absolutely, Of course, Sure, Sure thing, Got it, Great or Good question, Happy to help with "!" at a line start | 0 | 0 | 0 | 0 |
+| The same anywhere in a sentence | 0 | 1 | 0 | 0 |
+| hope this or it helps, clarifies, answers, makes sense, is or was helpful or useful; with or without I or we | 0 | 0 | 0 | 0 |
+| hope that helps and the like | 0 | 1 | 0 | 0 |
+| hope you find this or it helpful or useful | 0 | 0 | 0 | 0 |
+| don't hesitate to, any verb | 1 | 6 | 0 | 0 |
+| don't hesitate to, any verb, then us, me or out and the sentence ends | 0 | 0 | 0 | 0 |
+| feel free to reach out, ask, contact, get in touch or let me know, any continuation | 2 | 0 | 0 | 0 |
+| the same, the sentence ends, an if-clause or "with any" closes it | 0 | 0 | 0 | 0 |
+| should you have any questions or concerns, anywhere | 1 | 0 | 0 | 0 |
+| I'm or I am here to help or assist; As an AI, with a comma or I | 0 | 0 | 0 | 0 |
+| The whole rule, 0.9.0 and now | 0 | 0 | 0 | 0 |
+
+The openers fire at a line start whatever follows, since none of them starts a line on either side, but not before a social reply (see you, thanks, I'll, will do, sounds good): "Sure! See you on Friday." and "Got it! Thanks." are what people write. Certainly! and Of course! still also fire after another sentence on the line; the others do not, so "Was it worth it? Absolutely!" stays silent. The /usr/share/doc match anywhere in a sentence is "then sure!" in a contributing guide. "Hope that helps." is a mailing list reply in /usr/share/doc, so the slot after hope takes this and it, not that. The don't hesitate hits are "open an Issue", "report them", "take a look at it", "provide the list" and "contact\nus at" an address: the tail now ends the sentence after the verb and us, me or out, and it reads across a line break, so the wrapped "contact\nus at" no longer passes as a sentence end. "should you have any questions" in mid-sentence is a human blog line, so the rule takes it only at a sentence start. No counter text holds any family, because the prompts ask for documents, so EAI-19 stays `hipotez` at `info`.
+
+"It's worth noting" was in no rule: EAI-07's slot takes important, crucial and essential. "it's or it is worth noting, mentioning or pointing out" is in 1 human text, 4 /usr/share/doc files and no model text; "worth noting" anywhere in 2, 5 and 1 personal blog text. It is left out, and the review genre guide now says the linter does not check it. The same sweep of the genre guides found three more named tells that no rule checks: "I hope this email finds you well" and "I wanted to reach out" (0 texts on every side, but a common human mail opener) and "enhance the overall experience" (enhance was dropped from EAI-01 in 0.9.0). The guides now say so.
+
+EAI-01: vibrant was already a full word. In the tester's text it was counted; the finding points at the first match only and named no other word, so it read as missed. The message now lists every word that counted.
+
+Candidate words, texts with a match (human, /usr/share/doc, counter, personal blog):
+
+| Word | Human | /usr/share/doc | Counter | Personal blog | EAI-01 |
+|---|---|---|---|---|---|
+| in the realm of | 0 | 0 | 0 | 0 | full (bare realm is in 3 /usr/share/doc files: Kerberos) |
+| beacon of | 0 | 0 | 0 | 0 | full (bare beacon: 1 file) |
+| to, reach or soar to new heights | 0 | 0 | 0 | 0 | full; bare elevate is out (elevated privileges, 4 files) |
+| harnessed, harnessing, harness the or its | 0 | 0 | 0 | 0 | full; the noun (test harness, 8 files) is out |
+| synergy, synergies, synergistic | 0 | 0 | 0 | 0 | full |
+| invaluable | 2 | 1 | 9 | 0 | full |
+| vibrant | 0 | 0 | 0 | 1 | full (already) |
+| nestled | 0 | 0 | 0 | 1 | full |
+| in the heart of | 0 | 0 | 0 | 0 | full |
+| renowned | 0 | 0 | 0 | 0 | full |
+| exemplify and its forms | 0 | 1 | 0 | 0 | full |
+| diverse array or range | 0 | 0 | 0 | 0 | full |
+| commitment to | 2 | 0 | 4 | 0 | full |
+| profound, profoundly | 1 | 0 | 2 | 3 | full |
+| groundbreaking | 1 | 0 | 0 | 0 | out |
+| Furthermore, at a sentence start | 3 | 12 | 4 | 0 | weak (already) |
+| Ultimately, at a sentence start | 3 | 0 | 1 | 0 | weak |
+| Moreover, at a sentence start | 6 | 11 | 0 | 0 | weak |
+
+The 0.9.0 rule sorts them: a word is weak when it is in at least 3 human texts (the 738 plus /usr/share/doc) and its human rate is at least half its model rate; invaluable (3 human, 9 model) and commitment to (2 human) stay full words. A word goes in when, added alone to the rule, it adds no human or /usr/share/doc text. Most of the tester's words are in no text on either side, because the 2026 counter prompts ask for engineering posts and docs, not promotional prose; they go in on the page and the report. groundbreaking, from the page's promotional list, adds a human text and no model text, so it is out; holistic stays out for the same reason. Moreover and Ultimately as weak words add no human text and no model text; they count only beside a full word. Of the page's promotional list, rich, featuring and natural beauty were not tried, enhancing stays out as in 0.9.0, and boasts and showcasing were already in.
+
+EAI-01 (texts with a finding, `lint()` with each text's register):
+
+| | Human | /usr/share/doc | Counter | Personal blog |
+|---|---|---|---|---|
+| 0.9.0 | 1 of 738 (1.4 per 1,000) | 0 of 697 | 29 of 1,049 (27.6 per 1,000) | 3 of 350 (8.6 per 1,000) |
+| Now | 1 of 738 (1.4 per 1,000) | 0 of 697 | 32 of 1,049 (30.5 per 1,000) | 4 of 350 (11.4 per 1,000) |
+| With groundbreaking | 2 of 738 | 0 of 697 | 32 of 1,049 | 4 of 350 |
+
+The human text is the 2022 blog post of the last round. The new counter and personal blog texts come from invaluable, commitment to and profound. The rule stays `hakem` at `info` with `fp_risk` `medium`.
+
 ## Turkish rules mined (2026-12-07)
 
 Measurement files: [`tr-20261207-0f22f8c-1.json`](calibration/tr-20261207-0f22f8c-1.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261207-0f22f8c-2.json`](calibration/tr-20261207-0f22f8c-2.json) for the second-round corpus. Both were taken at commit 0f22f8c, so they carry a suffix instead of differing by commit. The counter corpus is the one in [Counter corpus](#counter-corpus), with the regenerated `blog` answers.
