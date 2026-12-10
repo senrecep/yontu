@@ -115,6 +115,26 @@ class TestKacirilan(unittest.TestCase):
         self.assertEqual(hits("Bu karar önem arz etmektedir.", "YS-A89"), [])
         self.assertEqual(hits("Bu karar önem arz etmektedir.", "YS-A89", register="akademik"), [])
 
+    def test_da01_verb_agreement(self):
+        # sentences no rule example names: the verb's person, not a word list, decides
+        text = ("Bizde geçen ay yeni bir sürüm yayımladık. Sunuma onlarda büyük ilgi gösterdiler. "
+                "Sizde bu ayarı kendiniz değiştirmelisiniz. Bende bu konuyu ilk kez duydum.")
+        self.assertEqual([(f["suggestion"], f["level"]) for f in hits(text, "DA-01")],
+                         [("Biz de", "warning"), ("onlar da", "warning"), ("Siz de", "warning"),
+                          ("Ben de", "warning")])
+        self.assertEqual(engine.fix(text), text)
+        # the locative: another subject, a verb of place, var/yok, a participle, no verb
+        for t in ("Tatilde iki gece bizde konakladılar.", "Hafta sonu bizde buluştuk.",
+                  "Arkadaşlar onlarda ders çalıştılar.", "Onlarda bu sürüm yok.",
+                  "Bizde çalışan mühendisler izne çıktı.", "Sizde bu dosyanın eski hâli mi var?",
+                  "Bizde akşam yemeği hep geç yenir.", "Bizde böyle şeyler olmaz.",
+                  "Bende kalan notları yarın getiririm."):
+            self.assertEqual(hits(t, "DA-01"), [], t)
+        # a second person plural conditional agrees with siz; capitals keep the suggestion in capitals
+        self.assertEqual([f["suggestion"] for f in hits("Sizde isterseniz katılabilirsiniz. BİZDE GELDİK.", "DA-01")],
+                         ["Siz de", "BİZ DE"])
+        self.assertEqual(hits("Kitap sizde kalırsa sorun yok.", "DA-01"), [])
+
     def test_dd08_attached_after_apostrophe(self):
         text = "Toplantı İzmir'dede yapıldı. Ayşe'yide aradık. Mart'tanda beri bekliyoruz."
         found = hits(text, "DD-08")
@@ -140,6 +160,44 @@ class TestKacirilan(unittest.TestCase):
         self.assertEqual(hits("Kuyruktaki herkes sabırsızlanıyordu.", "AI-B16"), [])
         self.assertTrue(hits("Yanıtınızı dört gözle bekleriz.", "AI-B16"))
         self.assertEqual(hits("Annem tatili dört gözle bekledi.", "AI-B16"), [])
+
+    def test_chat_reply_after_praise(self):
+        # a pasted reply: the confirmation and the presentation need not open the text
+        text = ("Harika bir soru sordunuz! Elbette, sanal ortam kurmak kısa sürer. "
+                "İşte adım adım yapmanız gerekenler.")
+        self.assertEqual([f["match"] for f in hits(text, "AI-E4")], ["Elbette"])
+        self.assertEqual([f["match"] for f in hits(text, "AI-E5")], ["İşte adım adım yapmanız gerekenler."])
+        self.assertEqual(hits("Toplantı uzadı. Elbette, herkes yoruldu.", "AI-E4"), [])
+        reply = text + "\n\n`pip install` komutunu çalıştırın.\n\nUmarım işinize yarar. Başka sorunuz olursa yazın."
+        self.assertEqual(engine.lint(reply)["register"], "sohbet")
+
+    def test_number_forms_round_one(self):
+        self.assertEqual([f["suggestion"] for f in hits("Önlem almış mıydı.", "UN-08")], ["mıydı?"])
+        self.assertTrue(hits("Kasım 5, 2026 günü yangın çıktı.", "NK-07"))
+        self.assertEqual(hits("Kitabın 2nd edition baskısı.", "NK-07"), [])
+        self.assertTrue(hits("Yatakhanede 1,200 işçi kalıyordu.", "NK-05B"))
+        self.assertEqual(hits("Yük 2,500 ton geldi.", "NK-05B"), [])
+        self.assertEqual(engine.fix("Olayda üç-beş işçi etkilendi."), "Olayda üç beş işçi etkilendi.")
+
+    def test_sentence_after_closing_quote(self):
+        # a quote that ends its own sentence: the next sentence still opens after it
+        for q in ("“Açılışı bekliyorduk.”", '"Açılışı bekliyorduk."'):
+            text = "Müdür şunları söyledi: %s Bu durum, bölgeye duyulan güvenin bir göstergesidir." % q
+            self.assertTrue(hits(text, "AI-B17"), text)
+        self.assertTrue(hits("Ekip “Süre kısa.” dedi. Çok haklısınız.", "AI-D1"))
+        self.assertTrue(hits("Ekip “Süre kısa!” dedi. Unutmayın, her adım önemli.", "AI-D6"))
+        self.assertEqual(hits("Müdür “Bu durum, güvenin bir göstergesidir” dedi.", "AI-B17"), [])
+
+    def test_word_note_does_not_hide_pattern(self):
+        # DZ-02 on zeka sits inside AI-E6: both are reported
+        ids = [f["id"] for f in engine.lint("Ben bir yapay zeka modeliyim.")["findings"]]
+        self.assertIn("AI-E6", ids)
+        self.assertIn("DZ-02", ids)
+
+    def test_question_mark_then_ellipsis(self):
+        self.assertEqual([f["suggestion"] for f in hits("Peki ya fırın?...", "UN-03")], ["?.."])
+        self.assertEqual(engine.fix("Peki ya fırın?..."), "Peki ya fırın?...")  # the Kılavuz allows it
+        self.assertEqual(hits("Gruplar ((?…) ile) adlandırılır.", "UN-03"), [])
 
 
 if __name__ == "__main__":
