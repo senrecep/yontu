@@ -522,6 +522,109 @@ EAI-11 now also catches "In conclusion," at any sentence start, except after e.g
 
 EAI-19 was widened to the chatbot reply family. No new phrase is in the corpus on either side, so the rule is still unmeasured, `hipotez` at `info`. Forms that matched human text were left out: "Of course," and "Sure," at a sentence start (6 human texts), "we're happy to help" (1, project docs) and "feel free to reach out" to a named person (1). By the same reasoning "Sure!" and "Absolutely!" as a reply and "I'm happy to help" are out too: people write them in mail and maintainer notes. A review wrote 10 new chatbot phrases for the rule; 1 fired. The rule covers the listed phrases, not the family.
 
+### Word families and reply families (2026-12-10, 0.8.0 report)
+
+A tester of yontu English 0.8.0 named more misses: "Certainly!", "Absolutely!", "Don't hesitate", "Hope this clarifies", and the words milestone, holistic, fosters and Moreover. This round treats each report as a family and judges it on text the rules were not written from.
+
+Why "Certainly!" was missed: the branch was anchored to a bare line start, so it failed whenever a list marker, bold or another sentence stood before it on the same line. The openers now match at a line start, after a list marker or emphasis, or after a sentence end on the same line. Blockquotes need nothing: the mask already hides them.
+
+Each candidate was counted with the linter, texts with at least one finding, on 738 human texts, 1,049 counter texts and 350 personal blog counter texts, plus 771 README, NEWS and text files under /usr/share/doc as extra human text. No part was held out during the choice, so these are development figures.
+
+EAI-19 branches (human, counter, personal blog, /usr/share/doc):
+
+| Branch | Human | Counter | Personal blog | /usr/share/doc |
+|---|---|---|---|---|
+| Certainly or Of course with "!", line start with list or bold prefix | 0 | 0 | 0 | 0 |
+| The same after a sentence end on the line | 0 | 0 | 0 | 0 |
+| Absolutely, Great, Got it, Sure thing with "!" | 0 | 0 | 0 | 0 |
+| The same only before here is, below is, let me, I'd be happy to | 0 | 0 | 0 | 0 |
+| `hope this helps` or `hope that helps`, no subject | 0 | 0 | 0 | 1 |
+| `hope this` with helps, clarifies or answers, after I or we | 0 | 0 | 0 | 0 |
+| don't hesitate to reach out or get in touch | 0 | 0 | 0 | 0 |
+| don't hesitate to contact | 0 | 0 | 0 | 1 |
+| don't hesitate to, any verb | 1 | 0 | 0 | 6 |
+| feel free to reach out, any continuation | 1 | 0 | 0 | 0 |
+| feel free to contact | 1 | 0 | 0 | 0 |
+| anything else offers, happy or glad to assist, praise for the question | 0 | 0 | 0 | 0 |
+| What a, any adjective, question; That's a really great question | 0 | 0 | 0 | 0 |
+| hope it helps, Hopefully this helps, no subject | 0 | 0 | 0 | 0 |
+| feel free to, any verb, then questions, feedback or comments at the sentence end | 0 | 0 | 0 | 0 |
+| Got it, Sure thing, Absolutely or Great with "!" before I'll or I've | 0 | 0 | 0 | 0 |
+
+The one "hope ... helps" hit is "Hope that helps." in a mailing list reply, so the slot takes "this" only. The "contact" hit is a project README asking readers to write to its list, so contact is out. "Feel free to reach out" with a person named after it is the human hit from last round; the reach out and ask branches now need the sentence to end there or an if-clause or "with any" to follow. No counter text holds any branch, because the counter prompts ask for documents, not replies, so EAI-19 stays `hipotez` at `info`. "Absolutely!" alone is still out: people write it as a reply ("Absolutely! See you there."), so it counts only before a handed-over answer. `Hope this helps` without the I goes to EAI-19 at `info`, not to EAI-09: EAI-09 is a `warning` and the page lists only the form with I, while people write the bare form in mail. It is in no human or counter text.
+
+A review then found three openers that fired on plain prose: "Absolutely, here is where we met", "Absolutely - here is" and "Of course. Here is my address". The comma, period and dash branch is back to the 0.8.0 form, "Certainly, here is" or "Of course, here is", in the new positions. "with any" after reach out or ask now needs the sentence to end within four words and no to, for, at, via, on or from in them, so "reach out with any concerns to Jane" is left alone. Of the four widenings in the last rows of the table, all at 0 on every side, only the free adjective in "What a ... question" went in: "Hope it helps" and "Hopefully this helps" are mail sign-offs like "Hope that helps", "Feel free to leave your comments" ends many human blog posts, and "Got it! I'll be there" is a human reply.
+
+AI vocabulary, single words, texts with a match (human, counter, personal blog, /usr/share/doc), every inflected form counted:
+
+| Word | Human | Counter | Personal blog | /usr/share/doc | EAI-01 |
+|---|---|---|---|---|---|
+| Additionally, at a sentence start | 10 | 7 | 0 | 26 | weak |
+| Moreover, at a sentence start | 6 | 0 | 0 | 13 | out |
+| Furthermore, at a sentence start | 3 | 4 | 0 | 13 | weak |
+| align with | 7 | 7 | 0 | 3 | weak |
+| crucial | 7 | 12 | 1 | 6 | weak |
+| deep dive | 1 | 2 | 1 | 0 | out |
+| emphasize, emphasizing | 2 | 2 | 0 | 11 | weak (not the base form) |
+| enduring | 0 | 0 | 0 | 0 | in |
+| enhance | 8 | 6 | 0 | 64 | out |
+| foster, fosters, fostered, fostering | 3 | 2 | 0 | 3 | weak |
+| highlight as a verb | 5 | 0 | 0 | 17 | out |
+| highlighting | 2 | 4 | 0 | 35 | out |
+| landscape | 2 | 2 | 3 | 8 | out (plain noun) |
+| robust | 9 | 12 | 0 | 50 | out |
+| valuable | 14 | 11 | 0 | 13 | weak |
+| key takeaway, key insight and the like | 0 | 2 | 0 | 2 | in |
+| challenge | 20 | 11 | 2 | 7 | out |
+| echoed, echoes | 1 | 1 | 1 | 9 | weak |
+| leverage | 6 | 5 | 0 | 7 | weak |
+| matters | 4 | 32 | 5 | 14 | in |
+| practical | 6 | 5 | 0 | 15 | weak |
+| prioritize | 10 | 6 | 0 | 10 | out |
+| steady, steadily | 2 | 12 | 14 | 0 | in |
+| universally | 1 | 0 | 0 | 3 | weak |
+| milestone | 3 | 5 | 0 | 1 | weak |
+| holistic | 1 | 0 | 0 | 0 | out |
+| seamless | 6 | 9 | 1 | 3 | weak |
+| comprehensive | 3 | 10 | 0 | 31 | weak |
+| streamline | 0 | 3 | 0 | 6 | weak |
+| transformative | 0 | 1 | 0 | 0 | in |
+| nuanced | 3 | 0 | 0 | 0 | out |
+| empower | 8 | 0 | 0 | 0 | out |
+
+A word was tried in EAI-01 at the current threshold (min 2, 1 per 300 words). Alone, each word but challenge (5 human texts), enhance (2), highlight as a verb (1) and nuanced (1) left the human rate at 0. highlighting was dropped first for its 15 /usr/share/doc texts. All of them together gave 10 human texts, 41 counter and 5 personal blog. Words were then dropped one at a time, the one that removed the most human texts first, counting the /usr/share/doc files as human too: highlight as a verb, prioritize, robust, Additionally, deep dive and nuanced. Landscape was dropped too, for a different reason (below).
+
+Each left-out word was then added alone to the final list and measured again (EAI-01 texts, human of 738, counter of 1,049, personal blog of 350, /usr/share/doc of 771; the final list is 3, 34, 3, 1):
+
+| Added to the final list | Human | Counter | Personal blog | /usr/share/doc | Decision |
+|---|---|---|---|---|---|
+| Additionally, at a sentence start | 3 | 34 | 3 | 1 | kept, later made weak: no change on either side |
+| robust | 4 (5.4 per 1,000) | 39 | 3 | 2 | out |
+| deep dive | 4 | 34 | 3 | 1 | out: no model gain |
+| nuanced | 4 | 34 | 3 | 1 | out |
+| empower | 4 | 34 | 3 | 1 | out |
+| prioritize | 5 | 35 | 3 | 1 | out |
+| highlight as a verb | 5 | 34 | 3 | 1 | out |
+| enhance | 7 | 35 | 3 | 5 | out |
+| challenge | 9 | 39 | 3 | 2 | out |
+| landscape | 3 | 34 | 5 | 1 | out: it fires on the plain noun |
+| landscape after an abstract modifier (competitive, digital, regulatory and the like) | 3 | 34 | 3 | 1 | out: no gain |
+
+Bare landscape does not raise the human rate, but it counts landscape photos, and the page names only the abstract noun. Read as an abstract noun it adds no text, so it is out. milestone, holistic and Moreover are not on the Wikipedia page and were added on the tester's report: holistic adds 1 human text and no model text, Moreover is in 6 human texts and no model text, so neither is backed by the data. "make matters worse" or "better" does not count.
+
+A review found that the first list fired on short human text: "Align with the grid. Practical tips matter." and "The crucial and valuable work." each made two matches. EAI-01 now has a weak group: a weak word adds to the count only when the text also holds a word outside the group. One stated rule sorts the words, on the single-word table above: a word is weak when it is in at least 3 human texts (the 738 plus the 771 /usr/share/doc files) and its human rate is at least half its model rate (counter and personal blog, 1,399 texts). That makes align with, crucial, emphasizing, foster, valuable, echo, leverage, practical, universally, milestone, seamless, comprehensive, streamline, Additionally and Furthermore weak; matters (human rate 0.45 of the model rate), steady, enduring, key, transformative and the 0.8.0 words stay full words. holistic and Moreover were dropped, since no model text needed them. The left-out page words were tried again as weak words: robust, prioritize, empower, challenge and enhance each still added a human or /usr/share/doc text, highlight, deep dive and nuanced added no model text, and landscape added one personal blog text but fires on the plain noun, so all stay out.
+
+EAI-01 before and after (texts with a finding):
+
+| | Human | Counter | Personal blog | /usr/share/doc |
+|---|---|---|---|---|
+| 0.8.0 list | 0 of 738 | 8 of 1,049 (7.6 per 1,000) | 1 of 350 | 0 of 771 |
+| First new list, no weak group | 3 of 738 (4.1 per 1,000) | 34 of 1,049 (32.4 per 1,000) | 3 of 350 (8.6 per 1,000) | 1 of 771 |
+| Final list with the weak group | 1 of 738 (1.4 per 1,000) | 29 of 1,049 (27.6 per 1,000) | 3 of 350 (8.6 per 1,000) | 0 of 771 |
+| Final list, calibrate.py part `ayrilmis` (content sha256 % 10 < 3) | 0 of 208 | 11 of 304 | 0 of 117 | |
+
+The one human text left is a 2022 blog post with leverages, valuable, milestone and matters: matters is a full word there, and the other three add up beside it. The /usr/share/doc README that says "milestones" four times is now silent, since milestone is weak; a full word repeated still counts every time. That part was not held out while words were chosen, so it is not an independent check. It is the content-hash split of scripts/calibrate.py; last round's held-out counter figure (265 texts) used a split by prompt, so the two rows are not comparable. The rule stays `hakem` at `info` with `fp_risk` `medium`.
+
 ## Turkish rules mined (2026-12-07)
 
 Measurement files: [`tr-20261207-0f22f8c-1.json`](calibration/tr-20261207-0f22f8c-1.json) for the first-round corpus (`teknik`, `commit`) and [`tr-20261207-0f22f8c-2.json`](calibration/tr-20261207-0f22f8c-2.json) for the second-round corpus. Both were taken at commit 0f22f8c, so they carry a suffix instead of differing by commit. The counter corpus is the one in [Counter corpus](#counter-corpus), with the regenerated `blog` answers.
