@@ -74,7 +74,7 @@ _MASK_PATTERNS = [
     re.compile(r"^[ \t]*>[^\n]*", re.M),                              # blockquote lines
     re.compile(r"\]\([^)\s]*\)"),                                     # markdown link target
     re.compile(r"(?:https?|ftp)://[^\s<>()\"'`]+|www\.[^\s<>()\"'`]+"),  # URLs
-    re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),                          # e-mail
+    re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+"),             # e-mail; starts at its run: linear
     re.compile(r"</?[A-Za-z][^>\n]{0,400}>"),                          # HTML tags (bounded: linear)
     re.compile(r"(?<![\w/])(?![Vv]e/veya(?![\w/]))(?:~|\.{1,2})?/?(?:(?:[\w.*-]|\{[^}\s]*\})+/)+(?:[\w.*-]|\{[^}\s]*\})*"),  # paths a/b/{c,d}; ve/veya is prose (ST-42)
     re.compile(r"(?<![\w.])[\w-]+\.(?:py|js|ts|tsx|jsx|json|ya?ml|toml|md|txt|sh|go|rs|rb|java|kt|swift|c|h|cpp|cs|php|html|css|ini|cfg|lock|xml|csv|sql|env|po)(?![\w])"),
