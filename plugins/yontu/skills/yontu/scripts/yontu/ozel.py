@@ -42,21 +42,28 @@ ONES = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "do
 TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
 
 
+def _int_tail(digits):
+    """int() of a digit run, keeping only its last 12 digits (all the reading below looks at):
+    int() of thousands of digits raises ValueError on Python 3.11+."""
+    digits = digits.lstrip("0") or "0"
+    return int("1" + digits[-12:]) if len(digits) > 12 else int(digits)
+
+
 def number_last_word(numtext):
     """Last word of the Turkish reading of a number written with digits."""
     s = numtext.strip()
     if re.match(r"^\d{1,3}(?:\.\d{3})+$", s):
-        n = int(s.replace(".", ""))
+        n = _int_tail(s.replace(".", ""))
     else:
         parts = re.split(r"[.,:]", s)
         part = parts[-1]
         if len(parts) == 2 and re.match(r"^\d{1,2}[.:]00$", s) and int(parts[0]) <= 24:
             part = parts[-2]  # 09.00, 13:00 are read as the hour
-        elif len(parts) > 1 and part.isdigit() and int(part) == 0:
+        elif len(parts) > 1 and part.isdigit() and not part.strip("0"):
             return "sıfır"  # 1.0, 2,0: "bir nokta sıfır"
         if not part.isdigit():
             return None
-        n = int(part)
+        n = _int_tail(part)
     if n == 0:
         return "sıfır"
     for scale, word in ((10 ** 9, "milyar"), (10 ** 6, "milyon"), (10 ** 3, "bin")):

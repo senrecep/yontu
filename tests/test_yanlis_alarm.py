@@ -226,5 +226,12 @@ class TestYanlisAlarm(unittest.TestCase):
         self.assertEqual(hits("Az çalıştı ve, ne kadar uğraşırsa uğraşsın, yetişemedi.", "VR-02"), [])
         self.assertTrue(hits("Ona sordum ve, ne istediğini söyledi.", "VR-02"))
 
+    def test_long_number_before_apostrophe(self):
+        # int() of thousands of digits raises ValueError on Python 3.11+
+        engine.lint("1" * 5000 + "'e kadar say.")
+        big = "1" + "0" * 30  # read as "... milyar": 'a
+        self.assertEqual(hits("Sayı " + big + "'a ulaştı.", "KS-07N"), [])
+        self.assertEqual([f["suggestion"] for f in hits("Sayı " + big + "'e ulaştı.", "KS-07N")], [big + "'a"])
+
 if __name__ == "__main__":
     unittest.main()
