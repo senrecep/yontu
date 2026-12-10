@@ -70,6 +70,12 @@ class Calistirma(_Rules):
 
     def test_quoted_phrase_is_ignored(self):
         self.assertEqual(ids(engine.lint('The word "delve into" is on the list of things we check.\n')), [])
+        # single quotes too, with an apostrophe inside them
+        self.assertEqual(ids(engine.lint("The word 'delve into' isn't on the list we check.\n")), [])
+        # an elision ('90s, 'em) does not open a quotation that a later plural possessive closes
+        for text in ("Back in the '90s things differed. Nobody knows the players' names.",
+                     "Tell 'em the truth. The teams' scores were low."):
+            self.assertFalse(any(q.search(text) for q in engine._QUOTES), text)
 
     def test_crlf_offsets_are_in_the_original(self):
         text = "The guide explains every step.\r\nWe delve into the details here today.\r\n"

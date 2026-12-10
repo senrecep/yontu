@@ -53,6 +53,61 @@ class Sadakat(unittest.TestCase):
         self.assertEqual(ids("No one came.", "Nobody came."), [])
         self.assertIn(("SD-07", "error"), ids("It never fails.", "It fails."))
 
+    def test_negation_by_prefix_or_degree(self):
+        for old, new in (("Carriers who are unable to call can write.", "Carriers who are able to call can write."),
+                         ("A fix is unlikely this week.", "A fix is likely this week."),
+                         ("It is impossible to undo.", "It is possible to undo."),
+                         ("The job rarely restarts.", "The job often restarts.")):
+            self.assertIn(("SD-07", "error"), ids(old, new), old)
+        for old, new in (("They are unable to call.", "They cannot call."),
+                         ("The job rarely restarts.", "The job does not often restart."),
+                         ("They are not able to call.", "They are unable to call.")):
+            self.assertNotIn("SD-07", [i for i, _ in ids(old, new)], old)
+        self.assertEqual(ids("The van is unable to climb the hill.", "The van cannot climb the hill."), [])
+
+    def test_progressive_restart_is_rhetorical(self):
+        for old, new in (("We aren't simply fixing a wall, we're rebuilding trust.", "We are rebuilding trust."),
+                         ("I'm not just fixing it, I'm rebuilding it.", "I'm rebuilding it.")):
+            self.assertNotIn("SD-07", [i for i, _ in ids(old, new)], old)
+
+    def test_negations_that_cancel_across_sentences(self):
+        # the total stays, but one sentence lost its negation and a matching one gained one
+        for old, new in (("The gate does not open on Sunday. The ramp is closed.",
+                          "The gate opens on Sunday. The ramp is not open."),
+                         ("The old lift is not able to take trucks. Vans often stall on it.",
+                          "The old lift can take trucks. Vans rarely stall on it.")):
+            self.assertEqual([i for i in ids(old, new) if i[0] == "SD-07"], [("SD-07", "warning")] * 2, old)
+        # reordered, merged or restated sentences keep their negations
+        for old, new in (("The gate does not open on Sunday. The ramp is closed.",
+                          "The ramp is closed. The gate does not open on Sunday."),
+                         ("We did not ship. The test failed.", "The test failed, so we did not ship."),
+                         ("It is not cheap. It is not fast.", "It is neither cheap nor fast.")):
+            self.assertNotIn("SD-07", [i for i, _ in ids(old, new)], old)
+        # within one sentence two opposite changes still cancel (references/ai-patterns.md)
+        self.assertNotIn("SD-07", [i for i, _ in ids("The lift is not able to take trucks, and vans often stall.",
+                                                     "The lift can take trucks, and vans rarely stall.")])
+
+    def test_bracket_placeholder_is_no_name(self):
+        self.assertNotIn("SD-05", [i for i, _ in ids("Sales will rise. Costs fall.",
+                                                     "Sales will rise. [Source] predicts that costs fall.")])
+        self.assertIn(("SD-05", "error"), ids("See the docs.", "See the [Stripe](https://x.io) docs."))
+
+    def test_rhetorical_restart_after_a_full_stop(self):
+        # the restart must agree with the frame: a copula, and about again after "not about"
+        for old, new in (("This isn't about bread. It's about the people who bake it.", "This is about the people who bake it."),
+                         ("It isn't just a tool. It's a partner.", "It is a tool and a partner.")):
+            self.assertNotIn("SD-07", [i for i, _ in ids(old, new)], old)
+        for old, new in (("The outage was not about the cache. We checked the logs.",
+                          "The outage was about the cache. We checked the logs."),
+                         ("The tool is not only for admins. We use it daily.", "The tool is only for admins. We use it daily.")):
+            self.assertIn(("SD-07", "error"), ids(old, new), old)
+
+    def test_should_is_advice(self):
+        self.assertIn(("SD-08", "warning"), ids("The job should finish by noon.", "The job finishes by noon."))
+        found = [f["message"] for f in fidelity_en.compare("It should pass.", "It must pass.")["findings"]]
+        self.assertTrue(any("advice" in m for m in found) and any("obligation" in m for m in found), found)
+        self.assertEqual(ids("It shouldn't fail.", "It should not fail."), [])
+
     def test_modality_and_evidence(self):
         self.assertIn("SD-08", [i for i, _ in ids("It may rain today.", "It will rain today.")])
         self.assertIn("SD-09", [i for i, _ in ids("This suggests a cause.", "This proves a cause.")])
@@ -81,6 +136,11 @@ class Sadakat(unittest.TestCase):
         self.assertIn("SD-16", [i for i, _ in ids("Shipping is free.", "Shipping is cheap.")])
         self.assertIn("SD-10", [i for i, _ in ids("The tool reads files.", "We read files with the tool.")])
 
+    def test_feel_free_is_no_claim(self):
+        # cutting the sign-off "feel free to ask" removes no offer
+        self.assertNotIn("SD-16", [i for i, _ in ids("The flag is unused. Feel free to ask.", "The flag is unused.")])
+        self.assertIn("SD-16", [i for i, _ in ids("Shipping is free. Ask us.", "Ask us.")])
+
     def test_same_text_is_clean(self):
         text = "The parser reads 3 files and does not cache them. See `parse()` at https://example.com."
         self.assertEqual(fidelity_en.compare(text, text), {"findings": [], "errors": 0, "warnings": 0})
@@ -99,6 +159,24 @@ class Sadakat(unittest.TestCase):
         # without "but" it is a real negation
         self.assertIn(("SD-07", "error"), ids("Do not just restart the server.", "Just restart the server."))
         self.assertIn(("SD-07", "error"), ids("It is not ready.", "It is ready."))
+        # the EAI-18 restart after a comma asserts X too; a bare "not X, it's Y" denies X
+        self.assertEqual(ids("The move isn't just a repair, it's a rebuild.", "The move was a repair and a rebuild."), [])
+        self.assertEqual(ids("We didn't simply patch the desk, we rebuilt it.", "We patched and rebuilt the desk."), [])
+        self.assertIn(("SD-07", "error"), ids("It's not a shed, it's a workshop.", "It's a workshop."))
+        # the restart does not cover a negation deleted in place: the head ("just delete") survives
+        for old, new in (("You can't just delete the file, it breaks the build.", "You can just delete the file, it breaks the build."),
+                         ("You shouldn't only test locally, it misses CI bugs.", "You should only test locally, it misses CI bugs."),
+                         ("The service is not about speed, it is about cost.", "The service is about speed, it is about cost."),
+                         ("You can just delete the file, it breaks the build.", "You can't just delete the file, it breaks the build.")):
+            self.assertIn(("SD-07", "error"), ids(old, new), old)
+
+    def test_deleting_chatbot_residue_keeps_negations(self):
+        # lint says to delete these (EAI-09, EAI-19); their "don't" and "cannot" are no claim
+        for tail in (" Should you need any further assistance, don't hesitate to contact us.",
+                     " I cannot fulfill this request."):
+            self.assertEqual(ids("The desk works." + tail, "The desk works."), [])
+        self.assertIn(("SD-07", "error"), ids("The desk does not work. Don't hesitate to contact us.",
+                                              "The desk works. Don't hesitate to contact us."))
 
     def test_bare_month_and_weekday_changes(self):
         for old, new in (("Ship it in June.", "Ship it in July."),

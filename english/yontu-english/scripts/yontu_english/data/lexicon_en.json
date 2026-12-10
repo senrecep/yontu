@@ -9,24 +9,28 @@
    "evidence": "hipotez",
    "model_era": null,
    "fp_risk": "low",
-   "pattern": "%B(?:in order to|at this point in time|in the event that|for the purpose of)%E",
+   "pattern": "%B(?:in order to|at this point in time|in the event (?:that|of)|for the purpose of)%E",
    "message": "Wordy phrase: a shorter one says the same",
    "suggestion": "to / now / if / for",
    "fixes": {"in order to": "to", "at this point in time": "at this point", "for the purpose of": "for"},
    "fix_clause_start": ["in order to"],
-   "source": "digital.gov plain language guide, Style, \"Check your prepositions\", https://digital.gov/guides/plain-language/writing/style (read 2026-12-05) (in order to, at this point in time); GOV.UK style guide A to Z, \"Words to avoid\", https://www.gov.uk/guidance/style-guide/a-to-z (read 2026-12-05) (in order to); Plain English Campaign, \"The A to Z of alternative words\" (2024), https://www.plainenglish.co.uk/free-guides (read 2026-12-05) (in the event of/that, for the purpose of)",
+   "exclude": "%B(?:be|is|are|was|were|been|being|am|%Are|%As|%Am|stay|stays|stayed|remain|remains|remained) in order to%E|%B(?:put|puts|putting|keep|keeps|kept|keeping|sort|sorts|sorted|arrange|arranges|arranged) (?:(?:the|these|those|all|your|our|its|their|my|his|her) )?[%W-]+(?: [%W-]+)? in order to%E",
+   "source": "digital.gov plain language guide, Style, \"Check your prepositions\", https://digital.gov/guides/plain-language/writing/style (read 2026-12-05) (in order to, at this point in time); GOV.UK style guide A to Z, \"Words to avoid\", https://www.gov.uk/guidance/style-guide/a-to-z (read 2026-12-05) (in order to); Plain English Campaign, \"The A to Z of alternative words\" (2024), https://www.plainenglish.co.uk/free-guides (read 2026-12-05) (in the event of/that, for the purpose of). \"in order to\" right after a form of be, stay or remain, or after put, keep, sort or arrange with a short object, is left alone (2026-12-10): there \"in order\" can be a state (\"must be in order to pass\", \"put the rows in order\"), and some real purpose uses after those verbs are lost with it. On 2026-12-10 in the event of was read with in the event that, as the source line names both: 1 more of 738 human texts and 1 more of 767 /usr/share/doc files, each the phrase itself. Neither has a fix: if needs a clause",
    "examples": {
     "pos": [
      "We cache the result in order to save time.",
-     "In the event that the build fails, retry once."
+     "In the event that the build fails, retry once.",
+     "In the event of a failed booking, the desk calls the carrier."
     ],
     "neg": [
      "We cache the result to save time.",
-     "The order to ship came late."
+     "The order to ship came late.",
+     "The files must be in order to pass the check.",
+     "Put the rows in order to make diffs readable."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EDN-02",
@@ -61,22 +65,24 @@
    "evidence": "hipotez",
    "model_era": null,
    "fp_risk": "medium",
-   "pattern": "%Ba (?:wide range|variety) of%E",
-   "message": "\"a wide range of\" and \"a variety of\" often add nothing",
+   "pattern": "%Ba (?:wide range|(?:wide )?variety) of%E",
+   "message": "\"a wide range of\", \"a variety of\" and \"a wide variety of\" often add nothing",
    "suggestion": "many, or name the items",
-   "source": "no style guide checked on 2026-12-05 lists this phrase; project hypothesis",
+   "source": "no style guide checked on 2026-12-05 lists this phrase; project hypothesis. On 2026-12-10 a wide variety of was taken: 1 more of 738 human texts and 1 more of 767 /usr/share/doc files, each the phrase itself. A broad, broader or wider range of is left out: it added 2 more human texts, over the bar of 2 per 1,000",
    "examples": {
     "pos": [
      "The tool supports a wide range of formats.",
-     "We tested a variety of inputs."
+     "We tested a variety of inputs.",
+     "The team tested a wide variety of inputs."
     ],
     "neg": [
      "The tool supports CSV, JSON and YAML.",
-     "The range of the sensor is ten metres."
+     "The range of the sensor is ten metres.",
+     "The tool reads a broad range of formats."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EDN-04",
@@ -111,22 +117,27 @@
    "evidence": "hipotez",
    "model_era": null,
    "fp_risk": "medium",
-   "pattern": "%B(?:is|are|was|were) able to%E|%Bha(?:s|ve|d) the ability to%E",
-   "message": "\"is able to\" and \"has the ability to\" can be \"can\"",
-   "suggestion": "can / could",
-   "source": "digital.gov plain language guide, Style, \"Check your prepositions\", https://digital.gov/guides/plain-language/writing/style (read 2026-12-05) (is able to); \"has the ability to\": no style guide checked on 2026-12-05 lists this phrase; project hypothesis",
+   "pattern": "(?:%B(?:am|is|are|was|were)|(?<=[%W])%Am)(?: not|n%At)? able to%E|%Bha(?:s|ve|d) the ability to%E",
+   "message": "\"am able to\", \"is not able to\" and \"has the ability to\" can be \"can\" or \"cannot\"",
+   "suggestion": "can / could / cannot / could not",
+   "source": "digital.gov plain language guide, Style, \"Check your prepositions\", https://digital.gov/guides/plain-language/writing/style (read 2026-12-05) (is able to); the negated form is not able to is counted too, since it reads as cannot, and the one-word unable to is left alone (docs/calibration.md, 2026-12-10); \"has the ability to\": no style guide checked on 2026-12-05 lists this phrase; project hypothesis. On 2026-12-10 am and I'm were read like is and are (I am not able to, I'm able to). No corpus text changed",
    "examples": {
     "pos": [
      "The server is able to restart itself.",
-     "The tool has the ability to read stdin."
+     "The tool has the ability to read stdin.",
+     "We are not able to merge the two accounts.",
+     "The parser isn't able to read tabs.",
+     "I am not able to find it.",
+     "I'm able to fix it."
     ],
     "neg": [
      "The server can restart itself.",
-     "Ability to read stdin is planned."
+     "Ability to read stdin is planned.",
+     "The parser is unable to read tabs."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   }
  ]
 }

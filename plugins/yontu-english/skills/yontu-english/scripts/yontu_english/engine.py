@@ -176,7 +176,12 @@ def resolve_level(rule, reg, config, genre=None):
 
 # --- running -----------------------------------------------------------------
 
-_QUOTES = [re.compile(r"\"[^\"\n]{1,400}\""), re.compile(r"“[^”\n]{1,400}”")]  # small copy of tu.quote_mask
+_QUOTES = [re.compile(r"\"[^\"\n]{1,400}\""), re.compile(r"“[^”\n]{1,400}”"),  # small copy of tu.quote_mask
+           # single quotes too; an apostrophe between letters (can't) does not close them. A
+           # sentence end does not fit inside and a digit does not open one, so an elision ('em,
+           # '90s) cannot pair with a plural possessive (players') in a later sentence
+           re.compile(r"(?<![\w'])'(?!\d)(?:[^'\n.!?]|[.!?](?!\s)|(?<=\w)'(?=\w)){1,400}'(?!\w)"),
+           re.compile("\u2018(?!\\d)(?:[^\u2019\n.!?]|[.!?](?!\\s)|(?<=\\w)\u2019(?=\\w)){1,400}\u2019")]
 # phrases a text names rather than writes: 'x', ‘x’ and the left side of `x -> y`
 # (it stops at a sentence end, so a real finding before it stays)
 _MENTION = re.compile("(?<!\\w)'[^'\n]{1,80}'(?!\\w)|\u2018[^\u2019\n]{1,80}\u2019"
@@ -184,6 +189,7 @@ _MENTION = re.compile("(?<!\\w)'[^'\n]{1,80}'(?!\\w)|\u2018[^\u2019\n]{1,80}\u20
 
 
 _LIST_ITEM = re.compile(r"[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+_LIST_ITEM_HEAD = re.compile(r"^\s*(?:[-*+]|\d+[.)])[ \t]+")  # a density word opening a list item, without its marker
 
 
 def mention_mask(text):
@@ -333,23 +339,28 @@ def _make(rule, ctx, start, end, **kw):
     return f
 
 
-def _excluded(rule, src, start, end):
-    """True when the rule's exclude pattern overlaps the match on its line."""
+def _excluded(rule, src, start, end, cache):
+    """True when the rule's exclude pattern overlaps the match on its line. cache keeps each
+    line's exclude spans, so a long line with many matches is scanned once."""
     ls = src.rfind("\n", 0, start) + 1
     le = src.find("\n", end)
     le = len(src) if le < 0 else le
-    return any(a < end and start < b for a, b in
-               (x.span() for x in rule.excl.finditer(src, max(0, ls - 1), le)))
+    if (ls, le) not in cache:
+        spans = [x.span() for x in rule.excl.finditer(src, max(0, ls - 1), le)]
+        cache[(ls, le)] = ([a for a, _ in spans], [b for _, b in spans])
+    starts, ends = cache[(ls, le)]
+    i = bisect.bisect_right(ends, start)  # the first span ending after start; spans do not overlap
+    return i < len(starts) and starts[i] < end
 
 
 def _run_regex(rule, ctx):
     src = _source_text(ctx, rule)
-    out = []
+    out, cache = [], {}
     for m in rule.regex.finditer(src):
         start, end = m.span(rule.get("group", 0))
         if start == end or ctx.masked_near(start, end):
             continue
-        if rule.excl is not None and _excluded(rule, src, start, end):
+        if rule.excl is not None and _excluded(rule, src, start, end, cache):
             continue
         out.append(_make(rule, ctx, start, end))
     return out
@@ -360,11 +371,11 @@ def _run_count(rule, ctx):
     src = _source_text(ctx, rule)
     per = rule.get("per", "doc")
     groups = {"paragraph": ctx.paragraphs, "sentence": ctx.sentences}.get(per, [(0, len(src))])
-    out = []
+    out, cache = [], {}
     for gs, ge in groups:
         hits = [m for m in rule.regex.finditer(src, gs, ge)
                 if not ctx.masked_near(m.start(), m.end())
-                and not (rule.excl is not None and _excluded(rule, src, m.start(), m.end()))]
+                and not (rule.excl is not None and _excluded(rule, src, m.start(), m.end(), cache))]
         need = ctx.need(rule)
         # words in a (?P<weak>...) group are common in human text: they add to the count only
         # when the same unit (per: doc, paragraph or sentence) also has a match outside the group
@@ -375,7 +386,7 @@ def _run_count(rule, ctx):
                 # the finding points at the first match only: name every word that counted
                 seen = []
                 for m in hits:
-                    w = lang_en.en_lower(ctx.raw[m.start():m.end()]).strip(" \t\n-*+.,")
+                    w = _LIST_ITEM_HEAD.sub("", lang_en.en_lower(ctx.raw[m.start():m.end()])).strip(" \t\n.,")
                     if w not in seen:
                         seen.append(w)
                 msg += ": " + ", ".join(seen)

@@ -11,6 +11,7 @@ _QUOTE, _NUM, _blank, the scaled-number and number-word readers, _overcorrection
 The lists below are exported for plan 07, which builds the union of both languages.
 """
 import re
+from bisect import bisect_left
 from fractions import Fraction
 
 from yontu.fidelity import number_keys
@@ -38,10 +39,16 @@ SCALES = {"hundred": 100, "thousand": 1000, "million": 10 ** 6, "billion": 10 **
 # contexts where "one" or "second" is a pronoun or a time word, not a count
 NUMBER_WORD_SKIP = ("no one", "one of", "the one", "a second", "one another")
 NEG = ("not", "n't", "cannot", "never", "no", "none", "neither", "nor", "nobody", "nothing", "without")
+# words that negate by a prefix or by degree: "unable" -> "able" and "rarely" -> "often" reverse
+# a claim, "unable" -> "cannot" and "rarely" -> "not often" keep the count. A closed list: a
+# prefix rule would read "unit", "under" and "important" as negations
+NEG_WORDS = ("unable", "unlikely", "impossible", "improbable", "incapable", "unwilling", "unnecessary",
+             "rarely", "seldom", "hardly", "scarcely")
 MODALITY = {
     "obligation": ("must", "have to", "has to", "had to", "required", "shall"),
-    "possibility": ("can", "cannot", "could", "able to"),
+    "possibility": ("can", "cannot", "could", "able to", "unable to"),
     "probability": ("may", "might", "likely", "probably", "perhaps"),
+    "advice": ("should", "ought to"),
     "certainty": ("certainly", "definitely", "clearly", "undoubtedly"),
 }
 EVIDENCE_LADDER = ("suggests", "indicates", "shows", "demonstrates", "proves")
@@ -65,6 +72,7 @@ _INLINE = re.compile(r"`([^`\n]+)`")
 _FRONT = re.compile(r"\A---\n.*?\n---[ \t]*(?:\n|\Z)", re.S)
 _URL = re.compile(r"(?:https?|ftp)://[^\s<>()\"'`]+[^\s<>()\"'`.,;:!?]|www\.[^\s<>()\"'`]+[^\s<>()\"'`.,;:!?]"
                   r"|[\w.+-]+@[\w-]+\.[\w.-]*\w")
+_PLACEHOLDER = re.compile(r"\[[^\[\]\n]{1,40}\](?![(\[])")
 _QUOTE = re.compile(r"\"([^\"\n]{2,400})\"|“([^”\n]{2,400})”")
 _MONTH = "|".join(m.capitalize() for m in MONTHS[:12]) + "|" + "|".join(m.capitalize() + r"\.?" for m in MONTHS[12:])
 _DATE = re.compile(r"(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2})(?!\d)"
@@ -74,12 +82,23 @@ _DATE = re.compile(r"(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2}
 _NUM = re.compile(r"(?<![\w.,])(?:[-−](?=\d))?%?\s?\d+(?:[.,:]\d+)*\s?%?")
 _SCALED = re.compile(r"(?<![\w.,])([-−]?\d+(?:[.,]\d+)?)\s+(thousand|million|billion|trillion)(?![" + L + r"])")
 _WORD = re.compile(r"[" + L + r"0-9]+(?:['’][" + L + r"]+)?")
-_NEG = re.compile(r"(?<![" + L + r"])(?:can\s+not|cannot|not|never|no(?!\.\s*\d)|none|neither|nor|nobody|nothing|without)"
-                  r"(?![" + L + r"])|n['’]t(?![" + L + r"])")
-# "not just X but Y" asserts X; rewriting it as "X and Y" (the EAI-08 fix) reverses nothing
+_NEG = re.compile(r"(?<![" + L + r"])(?:can\s+not|cannot|not|never|no(?!\.\s*\d)|none|neither|nor|nobody|nothing|without|"
+                  + "|".join(NEG_WORDS) + r")(?![" + L + r"])|n['’]t(?![" + L + r"])")
+# "not just X but Y" asserts X; rewriting it as "X and Y" (the EAI-08 fix) reverses nothing.
+# The same holds for the restart after a comma or dash that EAI-18 reads ("isn't just a
+# repair, it's a rebuild"; "didn't simply repair it, we rebuilt it")
+_COPULA = r"(?:it|this|that|they)(?:['’](?:s|re)|\s+(?:is|are|was|were))"
 _RHET_NEG = re.compile(r"(?:(?<![" + L + r"])not|n['’]t)\s+(?:just|only|merely|simply)(?![" + L + r"])"
-                       r"(?=[^.!?\n]{1,80}?(?<![" + L + r"])but(?![" + L + r"]))")
+                       r"(?=[^.!?\n]{1,80}?(?<![" + L + r"])but(?![" + L + r"])"
+                       r"|[^.!?\n]{1,60}?(?:[,;]|[ \t]*[\u2014\u2013]|[ \t]+-)\s*"
+                       r"(?:it|this|that|they|we|i|he|she|you)(?:['’](?:s|re|m)|\s+(?:is|are|am|was|were))?\s+[" + L + r"]"
+                       # after a full stop only a copula restart on the same line ("It isn't just a tool. It's a partner.")
+                       r"|[^.!?\n]{1,60}?\.[ \t]+" + _COPULA + r"\s+[" + L + r"])"
+                       # "not about X" denies X unless the restart repeats about ("isn't about bread. It's about people.")
+                       r"|(?:(?<![" + L + r"])not|n['’]t)\s+about(?![" + L + r"])(?=[^.!?\n]{1,60}?"
+                       r"(?:[,;.]|[ \t]*[\u2014\u2013]|[ \t]+-)[ \t]*" + _COPULA + r"\s+about(?![" + L + r"]))")
 _MODALITY = dict((k, _words_re(v)) for k, v in MODALITY.items())
+_MODALITY["advice"] = re.compile(_MODALITY["advice"].pattern + r"|(?<![" + L + r"])should(?=n['’]t)")  # shouldn't
 _LADDER = [(w, _words_re([w[:-1] if w.endswith("s") else w], stem=True)) for w in EVIDENCE_LADDER]
 _FIRST_PERSON = re.compile(r"(?<![" + L + r"])(?:i(?![.'’]?[a-z]\.)|we|me|us|my|our)(?![" + L + r"])")
 _CAUSE = _words_re(CAUSE)
@@ -89,6 +108,8 @@ _DOWN = _words_re(DOWN, stem=True)
 _UP_PAST = _words_re(("rose", "grew"))
 _DOWN_PAST = _words_re(("fell",))
 _CLAIM = dict((w, _words_re([w], stem=True)) for w in CLAIM_WORDS)
+# "feel free to ask" offers nothing: cutting it removes no claim
+_CLAIM["free"] = re.compile(r"(?<!feel\s)(?<!feels\s)(?<!felt\s)" + _CLAIM["free"].pattern)
 
 
 def _blank(text, spans):
@@ -201,7 +222,8 @@ def extract(text):
         raw = m.group(0).strip()
         if re.search(r"\d", raw):
             items["number"][raw.strip("%").strip()] = raw
-    for key, shown in _names(work):
+    # a [Placeholder] that SKILL.md asks for is not a name; link text "[Stripe](url)" is
+    for key, shown in _names(_PLACEHOLDER.sub(lambda m: " " * len(m.group(0)), work)):
         items["name"].setdefault(key, shown)
     return items, work
 
@@ -310,8 +332,90 @@ class _Side(object):
         return False
 
 
+def _cut_residue(low):
+    """low with the chatbot residue that lint tells you to delete (EAI-09, EAI-19) blanked, so
+    deleting "Don't hesitate to contact us." or "I cannot fulfill this request." is not a
+    changed negation."""
+    from . import engine  # here, not at the top: engine imports this module
+    for rid in ("EAI-09", "EAI-19"):
+        rx = engine.rule_by_id(rid).regex
+        low = rx.sub(lambda m: " " * len(m.group(0)), low)
+    return low
+
+
+_HEAD = re.compile(r"(?:not|n['’]t)\s+(\w+)(?:\s+(\w+))?(?:\s+(\w+))?")
+
+
+def _rhetorical(low, other):
+    """Starts of the _RHET_NEG matches in low whose head ("just delete the", "about speed")
+    is gone from other. A head that survives means only the negation went ("can't just
+    delete the file" -> "can just delete the file"): that reverses the claim, so it counts."""
+    heads = [(m.start(), tuple(w for w in _HEAD.match(low, m.start()).groups() if w)) for m in _RHET_NEG.finditer(low)]
+    if not heads:
+        return []
+    # every run of one to three words in other, apart by white space only
+    toks, grams = [(m.group(), m.start(), m.end()) for m in re.finditer(r"\w+", other)], set()
+    for i in range(len(toks)):
+        run = (toks[i][0],)
+        grams.add(run)
+        for j in range(i + 1, min(i + 3, len(toks))):
+            if not other[toks[j - 1][2]:toks[j][1]].isspace():
+                break
+            run += (toks[j][0],)
+            grams.add(run)
+    return [p for p, words in heads if words not in grams]
+
+
 def _count(pat, low):
     return len(pat.findall(low))
+
+
+_STOP = set("the and but for with from that this these those there they them their its was were been "
+            "are has have had will would can could should may might must does did you your our his her "
+            "she who which than then into onto".split())
+
+
+def _content(sentence):
+    """Content words of a sentence, negations dropped and a plain suffix cut (opens -> open)."""
+    out = set()
+    for w in re.findall(r"[a-z]+", re.sub(r"n['’]t(?![" + L + r"])", "", sentence)):
+        if len(w) > 2 and w not in _STOP and not _NEG.fullmatch(w):
+            out.add(re.sub(r"(?:ing|ed|es|s)$", "", w) if len(w) > 4 else w)
+    return out
+
+
+def _neg_sentences(neg, work, text, rhet):
+    """(content words, negations, sentence) per sentence; neg is work lowercased and cut,
+    text the original, all three of one length; rhet the sorted starts of _rhetorical."""
+    if not len(neg) == len(work) == len(text):
+        return []
+    marks = [m.start() for m in _NEG.finditer(neg)]
+    out = []
+    for s, e in lang_en.split_sentences(work):
+        n = bisect_left(marks, e) - bisect_left(marks, s) - (bisect_left(rhet, e) - bisect_left(rhet, s))
+        out.append((_content(neg[s:e]), n, " ".join(text[s:e].split())))
+    return out
+
+
+def _moved_negations(sa, sb):
+    """Sentences that match across the two texts (each the other's closest by content words,
+    Dice 0.5 or more) and whose negations changed. Only a pair of opposite changes is
+    returned: one sentence lost a negation and another gained one, so the total stayed."""
+    def dice(x, y):
+        return 2.0 * len(x & y) / (len(x) + len(y)) if x and y else 0.0
+    same = set(s[2] for s in sa) & set(s[2] for s in sb)  # an unchanged sentence keeps its count
+    sa, sb = [s for s in sa if s[2] not in same], [s for s in sb if s[2] not in same]
+    # shortcut: past 250,000 pairs (about 500 changed sentences a side) only the total is read
+    if not sa or not sb or len(sa) * len(sb) > 250000:
+        return []
+    # a tie goes to the sentence nearer in order
+    best_b = [max(range(len(sb)), key=lambda j: (dice(a[0], sb[j][0]), -abs(i - j))) for i, a in enumerate(sa)]
+    best_a = [max(range(len(sa)), key=lambda i: (dice(sa[i][0], b[0]), -abs(i - j))) for j, b in enumerate(sb)]
+    moved = [(sb[j][1] - sa[i][1], sa[i][2]) for i, j in enumerate(best_b)
+             if best_a[j] == i and dice(sa[i][0], sb[j][0]) >= 0.5 and sb[j][1] != sa[i][1]]
+    if any(d > 0 for d, _ in moved) and any(d < 0 for d, _ in moved):
+        return moved
+    return []
 
 
 def compare(old, new):
@@ -347,13 +451,18 @@ def compare(old, new):
         if key not in b["quote"] and key not in low_new:
             add("SD-06", "warning", "Removed quotation: \"%s\"" % shown[:60], shown)
 
-    neg_a, neg_b = lang_en.en_lower(work_a), lang_en.en_lower(work_b)
-    no = _count(_NEG, neg_a) - _count(_RHET_NEG, neg_a)
-    nn = _count(_NEG, neg_b) - _count(_RHET_NEG, neg_b)
+    neg_a, neg_b = _cut_residue(lang_en.en_lower(work_a)), _cut_residue(lang_en.en_lower(work_b))
+    rhet_a, rhet_b = _rhetorical(neg_a, neg_b), _rhetorical(neg_b, neg_a)
+    no = _count(_NEG, neg_a) - len(rhet_a)
+    nn = _count(_NEG, neg_b) - len(rhet_b)
     if no != nn:
         add("SD-07", "error", "Number of negations changed: %d -> %d." % (no, nn))
+    else:  # two opposite changes in different sentences cancel in the total; a warning, a lexical rewrite can match
+        for d, shown in _moved_negations(_neg_sentences(neg_a, work_a, old, rhet_a), _neg_sentences(neg_b, work_b, new, rhet_b)):
+            add("SD-07", "warning", "Negation %s in a sentence: %s" % ("added" if d > 0 else "removed", shown[:80]), shown[:80])
+    mod_old, mod_new = _cut_residue(low_old), _cut_residue(low_new)  # the residue's cannot is no claim either
     for name, pat in _MODALITY.items():
-        co, cn = _count(pat, low_old), _count(pat, low_new)
+        co, cn = _count(pat, mod_old), _count(pat, mod_new)
         if co != cn:
             add("SD-08", "warning", "Modal marker changed (%s): %d -> %d." % (name, co, cn))
     ladder_old = [_count(p, low_old) for _, p in _LADDER]

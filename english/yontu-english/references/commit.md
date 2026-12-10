@@ -14,12 +14,12 @@ The reader is a maintainer reading the log months later. They want what changed 
 
 ## Cut
 
-- Chatbot residue (EAI-09): `I hope this helps`. Also at `info` (EAI-19): `Here is the commit message you asked for`.
-- Summary openers (EAI-11): "In conclusion," anywhere, "To sum up," or "Overall," at the start of a paragraph.
+- Chatbot residue (EAI-09): `I hope this helps` where the sentence ends within two words. Also at `info` (EAI-19): a longer clause after it, as in `I hope this helps reviewers follow the change`, and `Here is the commit message you asked for`.
+- Summary openers (EAI-11): "In conclusion," anywhere, "To sum up,", "To summarize,", "In closing," or "Overall," at the start of any paragraph but the first.
 - Tacked-on effects (EAI-13): ", causing stale pages". Give the effect its own sentence, or drop it if the subject says it.
-- Purpose on a bare "so" (EAI-14): "Wrap the fields so they stay in one column". Say the reason once, in the body.
+- Purpose on a bare "so" (EAI-14): "Wrap the fields so they stay in one column", "so the next run skips the disk", "so callers get the error". Say the reason once, in the body. "so we", "do so", a "so" after a negation and a past form ("so users saw") are left alone; a number, a code span or a parenthesis before "so" does not stop the finding ("Bump the pool to 16 so the workers stop waiting").
 - Wordy phrases (EDN-01 to EDN-05).
-- Emoji at the start of list items (EST-05). Bold-label lists (EAI-10) are not flagged in this register, except under `--genre pr`; short lists are normal in a commit.
+- Emoji at the start of list items (EST-05, from three in a text). Bold-label lists (EAI-10) are not flagged in this register, except under `--genre pr`; short lists are normal in a commit.
 
 ## Keep
 
