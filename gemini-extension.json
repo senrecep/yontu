@@ -1,6 +1,6 @@
 {
   "name": "yontu",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Turkish text only: TDK spelling and punctuation, AI and translation tells, genre style.",
   "mcpServers": {
     "yontu": {

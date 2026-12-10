@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.8.0...yontu-english-v0.9.0) (2026-12-10)
+
+
+### Added
+
+* **english:** read EAI-01 and EAI-19 as families after the 0.8.0 tester report ([790e73e](https://github.com/senrecep/yontu/commit/790e73ea4ecae606f8aaa15bf45d489cd54d80ee))
+
 ## [0.8.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.7.0...yontu-english-v0.8.0) (2026-12-09)
 
 
