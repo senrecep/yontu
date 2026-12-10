@@ -125,22 +125,29 @@
     "katagori": "kategori",
     "döküman": "doküman",
     "dökümantasyon": "dokümantasyon",
-    "muhattap": "muhatap"
+    "muhattap": "muhatap",
+    "tesbit": "tespit",
+    "mahsül": "mahsul",
+    "hoşgel": "hoş gel",
+    "çiğköfte": "çiğ köfte"
    },
    "suffix": true,
    "family": "yazim",
-   "source": "TDK Yazım Kılavuzu, sık yapılan yanlışlar; gts",
+   "source": "TDK Yazım Kılavuzu, sık yapılan yanlışlar; gts (tesbit, mahsül, hoşgel-, çiğköfte: 2026-12-10 sorgusu)",
    "examples": {
     "pos": [
      "Yanlız kaldım.",
      "Bunu farkettim.",
      "Hakkettiği ödülü aldı.",
      "Malesef gelemedim.",
-     "Müsadenizle çıkayım."
+     "Müsadenizle çıkayım.",
+     "Durum tesbit edildi.",
+     "Hoşgeldiniz!"
     ],
     "neg": [
      "Yalnız kaldım.",
-     "Bunu fark ettim."
+     "Bunu fark ettim.",
+     "Durum tespit edildi."
     ]
    }
   },
@@ -351,8 +358,8 @@
    "level": "warning",
    "evidence": "kaynak",
    "message": "Bağlaç olan \"de/da\" ayrı yazılır: \"ben de geldim\".",
-   "pattern": "%B(?:(ben)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]m|t[ıiuü]m|[ıiuü]yorum|[ae]c[ae]ğ[ıi]m|[ae]r[ıi]m|[ıiuü]r[ıiuü]m|m[ıiuü]ş[ıiuü]m|[ae]bilirim|m[ae]l[ıi]y[ıi]m|y[ıiuü]m)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(biz|hepimiz|ikimiz|üçümüz)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]k|t[ıiuü]k|[ıiuü]yoruz|[ae]c[ae]ğ[ıi]z|m[ıiuü]ş[ıiuü]z|m[ae]l[ıi]y[ıi]z|y[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n|t[ıiuü]n|[ıiuü]yorsun|[ae]c[ae]ks[ıi]n|[ae]rs[ıi]n|[ıiuü]rs[ıiuü]n|m[ıiuü]şs[ıiuü]n|[ae]bilirsin)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(siz|hepiniz|ikiniz)(?=de\\s+(?!d[ae]%E)(?:(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s))[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulundur)[%L]*%E)[%L]{2,}(?:d[ıiuü]n[ıiuü]z|t[ıiuü]n[ıiuü]z|[ıiuü]yorsunuz|[ae]c[ae]ks[ıi]n[ıi]z|m[ıiuü]şs[ıiuü]n[ıiuü]z)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı)%E))|(sen)(?=de[ \\t]+(?:gel|bak|gör|dene|söyle|katıl|sor|anlat|izle|dinle|otur|koş|başla|bekle|düşün|kalk)(?:sene)?%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E))|(siz)(?=de[ \\t]+(?:deneyin|bakın|izleyin|dinleyin|katılın|bekleyin|düşünün|başlayın|söyleyin|anlatın|oturun)%E(?![ \\t]+(?:var|yok|çok|az|kalmadı|m[ıiuü])%E))|(?:^|(?<=[.!?…:]\\s)|(?<=umarım\\s)|(?<=belki\\s)|(?<=sanırım\\s)|(?<=galiba\\s)|(?<=herhalde\\s))(onlar)(?=da\\s+(?:(?!(?:ama|fakat|ve|ancak|ki|ise)%E)(?!(?:tut|sakla|bırak|kal|dur|bulun|ol|var|yok|yaşa|otur|başla|gör|rastla|yer)[%L]*%E)(?![%L]*(?:d[ıiuü]ğ|t[ıiuü]ğ|[ae]ce[ğk]|[ae]ca[ğk]|m[ae]s|l[ae]r|[ıiuü]p|ken|[ae]r[ae]k|[ıiuü]nc[ae]|m[ıiuü]ş|yor)%E)[%L]+\\s+){0,2}?(?!(?:tut|sakla|bırak|kal|dur|bulun|ol|var|yok|yaşa|otur|başla|gör|rastla|yer)[%L]*%E)[%L]{2,}(?:d[ıiuü]|t[ıiuü]|[ıiuü]yor|[ae]c[ae]k|m[ıiuü]ş|[ae]r|[ıiuü]r|m[ae]l[ıi]|[ae]bilir|m[ae]z)l[ae]r(?:d[ıi]r)?%E(?=[ \\t]*(?:[.!?,;…]|$)))|(?:^|(?<=[.!?…:]\\s)|(?<=umarım\\s)|(?<=belki\\s)|(?<=sanırım\\s)|(?<=galiba\\s)|(?<=herhalde\\s))(onlar)(?=da[ \\t]+(?!(?:tut|sakla|bırak|kal|dur|bulun|ol|var|yok|yaşa|otur|başla|gör|rastla|yer)[%L]*%E)[%L]{2,}(?:d[ıiuü]|t[ıiuü]|[ıiuü]yor|[ae]c[ae]k|m[ıiuü]ş|[ae]r|[ıiuü]r|m[ae]l[ıi]|[ae]bilir|m[ae]z)(?:d[ıi]r)?%E(?=[ \\t]*(?:[.!?,;…]|$))))d([ae])",
-   "suggestion": "$1$2$3$4$5$6$7$8 d$9",
+   "kind": "builtin",
+   "builtin": "conj_de",
    "family": "yazim",
    "source": "TDK Yazım Kılavuzu, Bağlaç Olan de",
    "examples": {
@@ -366,7 +373,14 @@
      "İkimizde biliyoruz bunu.",
      "Hepinizde geldiniz mi?",
      "Umarım onlarda yarın gelirler.",
-     "Onlarda geldi."
+     "Onlarda geldi.",
+     "Bizde bu yıl ilk kez fuara katılıyoruz.",
+     "Toplantıya onlarda katıldılar.",
+     "Bizde başlayalım.",
+     "Sizde bu formu doldurabilirsiniz.",
+     "Sizde haklısınız.",
+     "Sende haklısın.",
+     "Sizde gelin."
     ],
     "neg": [
      "Ben de geldim.",
@@ -386,7 +400,51 @@
      "Onlarda kalan kitaplar geldi.",
      "Hepimizde aynı duygu oluştu.",
      "Çocuklar bütün gün onlarda oynadılar.",
-     "Onlarda çocuklar erken yatarlar."
+     "Onlarda çocuklar erken yatarlar.",
+     "Bayramda bizde toplandık.",
+     "Bizde kalan kitabı gönderdik.",
+     "Bizde böyle yapmayız.",
+     "Bizde ne var ne yok biliyoruz.",
+     "Komşular onlarda toplandılar.",
+     "Kitabın bende bıraktığı his güzeldi.",
+     "Kitap sende olsun.",
+     "Sizde kalın.",
+     "Sizde gelin var mı?"
+    ]
+   },
+   "note": "Kişi uyumuyla okunur: zamir + de/da'dan sonra, yan cümleye geçmeden, en çok altı sözcük içinde zamirin kişisinde çekimli bir fiil gelirse bağlaçtır (Bizde bu yıl fuara katılıyoruz). sen ve siz için kişi ekli ad yüklemi de sayılır (Sizde haklısınız); fiil kökünden gelen -sIn ise üçüncü kişi emridir, sayılmaz (Kitap sende olsun). Cümleyi bitiren emir de sayılır (Sizde gelin, Sende gel), yer ve kalma fiilinde değil (Sizde kalın). Yer bildiren okuma susar: başka bir özne (Misafirler bizde kaldılar), yer ve kalma fiili (Bizde kalın, Bayramda bizde toplandık), var/yok (Onlarda kitap var), sıfat-fiil (Bizde kalan kitap), fiilsiz cümle (Bizde bu iş böyle). biz ve siz için geniş zaman alınmaz: Bizde böyle yaparız. onlar için fiil cümleyi bitirir ve önünde çoğul ad, \"ve\" ya da \"ile\" olmaz (Komşular onlarda toplandılar). Derlemde insan metninde 41 metindeki 43 eşleşmenin hepsi gerçek bağlaç hatası, YZ metninde eşleşme yok (yontu-derlem ölçümü, 2026-12-10). Derlemde yer bildiren onlarda çok az olduğu için bu koruma yazılı olumsuz örneklere dayanır. Öneri verir, düzeltmez."
+  },
+  {
+   "id": "DA-02",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "Bağlaç olan \"de/da\" ayrı yazılır, kesmeyle ayrılmaz: \"Ayşe de geldi\".",
+   "kind": "builtin",
+   "builtin": "name_de",
+   "family": "yazim",
+   "source": "TDK Yazım Kılavuzu, Bağlaç Olan de",
+   "note": "Yalnız kişi adında: data/ozel_adlar.json'daki bir ad, ondan sonraki soyadı ya da bir unvandan sonraki ad (Meclis üyesi Ayşe'de). Cümlenin fiili DA-01'deki gibi üçüncü kişide olmalı ve hemen gelmeli ya da \"aynı\" veya belirtme durumunda bir nesneden sonra gelmeli (aynı görüşü ifade etti). -A ya da -lA ile biten tek bir sözden sonra yalnız gitme fiili (katıl-, gel-, git-, dön-, uğra-) sayılır: Ayşe'de törene katıldı, Mehmet Bey'de bizimle geldi. Yer bildiren okuma susar: Kitap Ali'de kaldı, Ali'de grip çıktı, Ali'de kitap var. DA-01 gibi bulunmayla kurulan fiil (rastlandı, görüldü, başladı) susar. -l ile biten ad ince ek alabilir (Kemal'de). Ek ünlü uyumuna uymuyorsa KS-07 uyarır. Öneri verir, düzeltmez.",
+   "examples": {
+    "pos": [
+     "Meclis üyesi Ayşe'de aynı görüşü ifade etti.",
+     "Toplantıya Ali'de katıldı.",
+     "Kemal'de geldi.",
+     "Hakan'da geldi.",
+     "Ayşe'de törene katıldı.",
+     "Müdür Kaya'da toplantıya geldi.",
+     "Mehmet Bey'de bizimle geldi."
+    ],
+    "neg": [
+     "Ayşe de geldi.",
+     "Kitap Ali'de kaldı.",
+     "Ali'de grip çıktı.",
+     "Ali'de kitap var.",
+     "Safari'de çalışmıyor.",
+     "Hakan Yılmaz'da yasaklı maddeye rastlandı.",
+     "Kitap Ayşe'de dün kaldı.",
+     "Toplantı Ali'de yarına kaldı.",
+     "Ayşe'de kalemi masaya bıraktı."
     ]
    }
   },
@@ -628,6 +686,28 @@
    "source": "TDK Yazım Kılavuzu, Noktalama İşaretleri"
   },
   {
+   "id": "VR-03",
+   "layer": "tdk",
+   "level": "info",
+   "evidence": "kaynak",
+   "message": "Tekrarlı bağlaçta (hem ... hem, ne ... ne, ister ... ister, gerek ... gerek) virgül konmaz.",
+   "pattern": "(?<!hem\\s)(?<!,\\s)%B(hem|ne|ister|gerek)\\s+[%L0-9]+,(?=\\s+\\1\\s+(?:d[ae]\\s+)?[%L0-9]+(?![%L0-9,])(?![%L0-9 \\t]{0,30},\\s+(?:hem|ne|ister|gerek)%E))",
+   "family": "noktalama",
+   "source": "TDK Yazım Kılavuzu, Virgül",
+   "note": "Yalnız iki öğeli tek sözcüklü biçim (hem hızlı, hem ucuz). Üç öğeli dizide (hem A, hem B, hem de C) virgül eş görevli öğeleri de ayırır, alınmaz. İnsanlar bu virgülü sık koyar (insan 13/8.776 metin, YZ 0/2.800), bu yüzden bilgi notudur ve düzeltilmez.",
+   "examples": {
+    "pos": [
+     "İnşaat hem hızlı, hem ucuz bitmeli.",
+     "Ne kitap, ne de defter getirdi."
+    ],
+    "neg": [
+     "İnşaat hem hızlı hem ucuz bitmeli.",
+     "Hem A, hem B, hem de C geldi.",
+     "Hem Windows, hem Xbox 360, hem de telefon desteklenir."
+    ]
+   }
+  },
+  {
    "id": "UN-01",
    "layer": "tdk",
    "level": "error",
@@ -666,22 +746,48 @@
    "source": "TDK Yazım Kılavuzu, Noktalama İşaretleri"
   },
   {
+   "id": "UN-03",
+   "layer": "tdk",
+   "level": "info",
+   "evidence": "kaynak",
+   "message": "Soru ve ünlem işaretinden sonra iki nokta yeterlidir (?.. !..).",
+   "pattern": "(?<=[%W])([?!])(?:\\.{3}|…)(?!\\.)",
+   "family": "noktalama",
+   "examples": {
+    "pos": [
+     "Peki ya fırın?...",
+     "Çok güzel!…"
+    ],
+    "neg": [
+     "Peki ya fırın?..",
+     "Çok güzel!..",
+     "Bekledik..."
+    ]
+   },
+   "source": "TDK Yazım Kılavuzu, Noktalama İşaretleri, Üç Nokta, 5. madde uyarısı (yazim.tdk.gov.tr, 2026-12-10)",
+   "suggestion": "$1..",
+   "note": "Kılavuz \"üç nokta yerine iki nokta konulması yeterlidir\" der: üç nokta yanlış sayılmaz, bu yüzden bilgi notudur ve düzeltilmez."
+  },
+  {
    "id": "UN-08",
    "layer": "tdk",
    "level": "warning",
    "evidence": "kaynak",
    "message": "Soru eki var ama cümle soru işaretiyle bitmiyor.",
-   "pattern": "%B(m[ıiuü](?:s[ıiuü]n(?:[ıiuü]z)?|y[ıiuü]m|y[ıiuü]z|d[ıiuü]r)?)\\.(?=\\s|$)",
+   "pattern": "%B(m[ıiuü](?:s[ıiuü]n(?:[ıiuü]z)?|y[ıiuü]m|y[ıiuü]z|d[ıiuü]r|yd[ıiuü](?:m|n|k|n[ıiuü]z|l[ae]r)?|ym[ıiuü]ş(?:[ıiuü]m|s[ıiuü]n|[ıiuü]z|l[ae]r)?)?)\\.(?=\\s|$)",
    "suggestion": "$1?",
    "family": "noktalama",
    "examples": {
     "pos": [
-     "Geldin mi."
+     "Geldin mi.",
+     "Yetkililer önlem almış mıydı.",
+     "O gün orada mıymış."
     ],
     "neg": [
      "Geldin mi?",
      "Güzel mi güzel.",
-     "Bu birimin başında bir müdür."
+     "Bu birimin başında bir müdür.",
+     "Yetkililer önlem almış mıydı?"
     ]
    },
    "source": "TDK Yazım Kılavuzu, Noktalama İşaretleri",
@@ -760,12 +866,13 @@
    "level": "warning",
    "evidence": "kaynak",
    "message": "Yinelenen sayı adları arasına çizgi konmaz.",
-   "pattern": "%B(bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)-(iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi)(?=[ \\t]+(?:kişi|gün|yıl|saat|dakika|kez|defa|hafta|ay|sayfa))",
+   "pattern": "%B(bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)-(iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi)(?=[ \\t]+[%L])",
    "fix": "$1 $2",
    "family": "noktalama",
    "examples": {
     "pos": [
-     "üç-beş kişi"
+     "üç-beş kişi",
+     "Olayda üç-beş işçi dumandan etkilendi."
     ],
     "neg": [
      "üç beş kişi"
@@ -891,7 +998,9 @@
      "Onlar Atatürk'çü düşünceyi savunur.",
      "İstanbul'lu bir yazar.",
      "Ahmet'ler bize geldi.",
-     "Türkiye'li sporcular kazandı."
+     "Türkiye'li sporcular kazandı.",
+     "Kitapta İngiliz'lerin tarihi anlatılıyor.",
+     "Türk'ler bu yarışı kazandı."
     ],
     "neg": [
      "Ankaralı bir öğrenci",
@@ -899,7 +1008,9 @@
      "Ali'le gittim.",
      "Ankara'ya gittik.",
      "Banner'lar güncellendi.",
-     "Ahmet'in kitabı."
+     "Ahmet'in kitabı.",
+     "Türklerin tarihi.",
+     "Almanca öğreniyorum."
     ]
    }
   },
@@ -1230,12 +1341,12 @@
    "level": "warning",
    "evidence": "kaynak",
    "message": "Kesme işareti yalnız özel adlara gelen ekleri ayırır. Bu sözcük özel ad değil: herkese, bugünün.",
-   "pattern": "(?:%B(?=[%L])|(?:^|(?<=[.!?…:]\\s)|(?<=^[-*+>#]\\s)))([Hh]erkes|[Kk]imse|[Hh]epsi|[Bb]irisi|[Bb]iri|[Hh]içbiri|[Bb]ugün|[Yy]arın|[Dd]ün)%A([%L]+)%E",
+   "pattern": "(?:%B(?=[%L])|(?:^|(?<=[.!?…:]\\s)|(?<=^[-*+>#]\\s))|%B(?=(?:Herkes|Kimse|Hepsi|Birisi|Biri|Hiçbiri)%A))([Hh]erkes|[Kk]imse|[Hh]epsi|[Bb]irisi|[Bb]iri|[Hh]içbiri|[Bb]ugün|[Yy]arın|[Dd]ün)%A([%L]+)%E",
    "exclude": "(?<![%W0-9])['‘][^'‘’\"\\n]{1,60}?['’][%L]+",
    "case": "exact",
    "family": "kesme",
    "source": "TDK Yazım Kılavuzu, Kesme İşareti",
-   "note": "Kapalı liste: kesmeyle sık yazılan zamir ve cins adlar. Büyük harfli biçim yalnız cümle başında aranır; cümle içinde büyük harfle yazılan biçim bir ad olabilir (Bugün gazetesi). Ünsüz yumuşaması isteyen sözcükler (ekip) listede yok. \"şirket\" de yok: sözleşmede tanımlı terim olarak \"Şirket'in\" diye yazılır. Derlemde insan ve YZ metninde eşleşme çıkmadı; doğruluk ölçülemediği için uyarıdır ve otomatik düzeltilmez.",
+   "note": "Kapalı liste: kesmeyle sık yazılan zamir ve cins adlar. Büyük harfli zamir (Herkes'e, Kimse'yi) her yerde aranır. Büyük harfli Bugün, Yarın, Dün yalnız cümle başında aranır; cümle içinde bir ad olabilir (Bugün gazetesi). Öneri harfin büyüklüğünü korur: cümle içindeki \"Herkes'e\" için \"Herkese\" önerilir, doğrusu \"herkese\". Ünsüz yumuşaması isteyen sözcükler (ekip) listede yok. \"şirket\" de yok: sözleşmede tanımlı terim olarak \"Şirket'in\" diye yazılır. Derlemde insan ve YZ metninde eşleşme çıkmadı; doğruluk ölçülemediği için uyarıdır ve otomatik düzeltilmez.",
    "fixable": false,
    "suggestion": "$1$2",
    "examples": {
@@ -1243,7 +1354,9 @@
      "Herkes'e teşekkür ederim.",
      "Toplantı yarın'a kaldı.",
      "Gece. Bugün'ün işi bitti.",
-     "Hepsi'ni aldım."
+     "Hepsi'ni aldım.",
+     "Yönerge yayımlandı, Herkes'e açık.",
+     "Kapımız Herkes'e açık."
     ],
     "neg": [
      "Herkese teşekkür ederim.",
@@ -1429,6 +1542,27 @@
    "source": "TDK Yazım Kılavuzu, Sayıların Yazılışı"
   },
   {
+   "id": "NK-01B",
+   "layer": "tdk",
+   "level": "error",
+   "evidence": "kaynak",
+   "message": "Sıra sayısında ek varsa nokta konmaz (2'nci ya da 2.).",
+   "pattern": "%B(\\d+%A(?:inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü))\\.(?=[ \\t]+[a-zçğıöşü])",
+   "case": "exact",
+   "fix": "$1",
+   "family": "sayi",
+   "source": "TDK Yazım Kılavuzu, Sayıların Yazılışı",
+   "examples": {
+    "pos": [
+     "Çalışma 2'nci. kez ertelendi."
+    ],
+    "neg": [
+     "Çalışma 2'nci kez ertelendi.",
+     "Takım ligde 2'nci. Sonra 3'üncü oldu."
+    ]
+   }
+  },
+  {
    "id": "NK-02",
    "layer": "tdk",
    "level": "error",
@@ -1524,15 +1658,44 @@
    "level": "info",
    "evidence": "kaynak",
    "message": "Binlik grup virgülle ayrılmış olabilir; Türkçede nokta kullanılır.",
-   "pattern": "(?<![\\d.,])\\d{1,3},\\d{3}(?=[ \\t]+(?:kişi|lira|dolar|avro|tl|adet|kilometre|km|metre|yıl|mah))",
+   "pattern": "(?<![\\d.,-])[1-9]\\d{0,2},\\d{3}(?=[ \\t]+(?:kişi|lira|dolar|avro|tl|adet|kilometre|km|metre|yıl|mah)|[ \\t]+(?!(?:ton|kg|kilo|gram|gr|g|mg|litre|lt|l|ml|cl|mm|cm|m|derece|saniye|sn|ms|puan|oran|kat)%E)[%L])",
    "family": "sayi",
    "examples": {
     "pos": [
      "1,500 kişi",
-     "10,000 mAh kapasite"
+     "10,000 mAh kapasite",
+     "Eski hat günde 1,500 koli işliyordu.",
+     "Yatakhanede 1,200 işçi kalıyordu."
     ],
     "neg": [
-     "1.500 kişi"
+     "1.500 kişi",
+     "Yük 2,500 ton geldi.",
+     "Kalınlık 0,125 mm oldu.",
+     "Sınavlar 70-502,503 ve 504."
+    ]
+   },
+   "source": "TDK Yazım Kılavuzu, Sayıların Yazılışı",
+   "exclude": "%B(?:with|and|the|of|about|over|than|to|in|for)\\s+\\d{1,3},\\d{3}",
+   "note": "Ardından sayılan bir ad gelince (kişi, koli, işçi) virgül binlik ayırıcıdır. Ölçü birimiyle (2,500 ton, 0,125 mm) ondalık okunabilir, alınmaz. Önünde İngilizce sözcük olan sayı İngilizce cümlededir (with 37,069 installs)."
+  },
+  {
+   "id": "NK-07",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "İngilizce sayı düzeni. Tarih gün, ay, yıl sırasıyla yazılır (3 Mart 2026); sıra sayısı nokta ya da ekle yazılır (1. kat, 1'inci kat).",
+   "pattern": "%B(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)\\s+\\d{1,2},\\s+\\d{4}%E|%B\\d+(?:st|nd|rd|th)(?=[ \\t]+(?:kat|sıra|gün|hafta|ay|yıl|sınıf|bölüm|madde|yer|kez|defa|sezon|tur|maç|etap|sürüm|dönem|cadde|sokak)[%L]*%E)",
+   "family": "sayi",
+   "case": "lower",
+   "note": "Sıra sayısının İngilizce eki yalnız Türkçe bir addan önce sayılır: 2nd edition, 3rd party gibi İngilizce adlar ve başlıklar dışarıda kalır.",
+   "examples": {
+    "pos": [
+     "Mart 3, 2026 günü saat 14.30'da yangın çıktı.",
+     "Yangın 1st katta başladı."
+    ],
+    "neg": [
+     "3 Mart 2026 günü yangın çıktı.",
+     "Kitabın 2nd edition baskısı."
     ]
    },
    "source": "TDK Yazım Kılavuzu, Sayıların Yazılışı"
@@ -1619,7 +1782,7 @@
   },
   {
    "id": "SY-05",
-   "exclude": "%B(?:[01]?\\d|2[0-3])\\.[0-5]\\d[ \\t]+saatler",
+   "exclude": "%B(?:[01]?\\d|2[0-3])\\.[0-5]\\d[ \\t]+saatler|(?<![\\w.,])\\d+\\.\\d{1,2}(?=[ \\t]?(?:milyon|milyar|bin|trilyon|kat|puan|yıl|metre|kilometre|kilogram|lira|dolar|avro|km|kg|tl|kez|mah|gb|mb|tb|ml|litre|gram|inç|cm|mm)%E)",
    "layer": "tdk",
    "level": "info",
    "evidence": "kaynak",
@@ -1634,9 +1797,8 @@
    "source": "TDK Yazım Kılavuzu, Virgül",
    "examples": {
     "pos": [
-     "Satışlar 2.5 kat arttı.",
      "Yolculuk 3.5 saat sürdü.",
-     "Bütçe 1.2 milyar lira oldu."
+     "Yük 2.5 ton geldi."
     ],
     "neg": [
      "Satışlar 2,5 kat arttı.",
@@ -1645,9 +1807,11 @@
      "Toplantı saat 14.30'da başlar.",
      "Sayı 2.000 kişiyi buldu.",
      "Toplam 1.150 lira tuttu.",
-     "Fiyat 1.500.000 lira."
+     "Fiyat 1.500.000 lira.",
+     "Nüfus 3.5 milyon kişiye ulaştı."
     ]
-   }
+   },
+   "note": "NK-04'ün birimlerinde (milyon, kat, lira) NK-04 uyarı verir, SY-05 susar: bir sorun, bir bulgu."
   },
   {
    "id": "DD-01",
@@ -1815,19 +1979,27 @@
    "level": "error",
    "evidence": "kaynak",
    "message": "Bağlaç olan \"ki\" ayrı yazılır.",
-   "pattern": "%B(demek|kaldı|yeter|bilmem|nasıl|öyle|şöyle|sanırım|zannederim|biliyorum|görüyorum|anlaşılan|belli|dedi|diyor|istiyorum|umarım|düşünüyorum)ki%E",
+   "pattern": "%B(demek|kaldı|yeter|bilmem|nasıl|öyle|şöyle|sanırım|zannederim|biliyorum|görüyorum|anlaşılan|belli|dedi|diyor|istiyorum|umarım|düşünüyorum|[%L]{2,}(?:[ıiuü]yor(?:[ıiuü]m|s[ıiuü]n|[ıiuü]z|s[ıiuü]n[ıiuü]z)?|[dt][ıiuü](?:m|n|k|n[ıiuü]z)|m[ıiuü]ş(?:[ıiuü]m|s[ıiuü]n|[ıiuü]z)?|[ae]c[ae]ğ[ıi][mz]|[ae]c[ae]k(?:s[ıi]n)?|m[ae]l[ıi](?:y[ıi][mz])?))ki%E",
    "fix": "$1 ki",
    "family": "ki",
    "source": "TDK Yazım Kılavuzu, Bağlaç Olan ki",
    "examples": {
     "pos": [
-     "Demekki gelmeyecek."
+     "Demekki gelmeyecek.",
+     "Bilmiyorumki ne desem.",
+     "Geldimki kimse yok.",
+     "Bu bize gösteriyorki dikkat etmeliyiz."
     ],
     "neg": [
      "Demek ki gelmeyecek.",
-     "Belki gelir."
+     "Belki gelir.",
+     "Şimdiki durum iyi.",
+     "Evdeki kitap.",
+     "Benimki daha eski.",
+     "Tasdiki yapıldı."
     ]
-   }
+   },
+   "note": "Sabit sözlerin yanında kişi ekli ya da -yor, -mIş, -AcAk, -mAlI ile çekimli her fiil: bilmiyorumki, geldimki, gösteriyorki. Yalın üçüncü kişi geçmiş zaman (-DI + ki) alınmaz: şimdiki, tasdiki gibi sözcükler aynı biçimdedir. Derlemde insan metninde eklenen 3 eşleşmenin 3'ü gerçek hata, YZ metninde eşleşme yok (yontu-derlem ölçümü, 2026-12-10)."
   },
   {
    "id": "KI-02",
@@ -4011,6 +4183,33 @@
     ]
    },
    "source": "TDK Yazım Kılavuzu, Büyük Harflerin Kullanıldığı Yerler"
+  },
+  {
+   "id": "BH-17",
+   "layer": "tdk",
+   "level": "warning",
+   "evidence": "kaynak",
+   "message": "Türkçe yer adında noktalı büyük İ yazılır: İstanbul, İzmir.",
+   "pattern": "(?<![%L0-9_-])(I)(stanbul|zmir|zmit|skenderun|negöl|nebolu)(?=['’]|[^%L0-9_-]|$)",
+   "case": "exact",
+   "suggestion": "İ$2",
+   "family": "buyuk-harf",
+   "exclude": "[%U][%L]+[*_]*\\s+[*_]*I(?:stanbul|zmir|zmit|skenderun|negöl|nebolu)%E|I(?:stanbul|zmir|zmit|skenderun|negöl|nebolu)[*_]*\\s+[*_]*[%U]|\\*\\*I(?:stanbul|zmir|zmit|skenderun|negöl|nebolu)\\*\\*|[%U][a-zçğıöşü]+[%U][%L]*[^.!?\\n]{0,60}?I(?:stanbul|zmir|zmit|skenderun|negöl|nebolu)|I(?:stanbul|zmir|zmit|skenderun|negöl|nebolu)[^.!?\\n]{0,60}?[%U][a-zçğıöşü]+[%U][%L]*",
+   "source": "TDK Yazım Kılavuzu, Alfabe (İ ve I ayrı harflerdir)",
+   "note": "Kapalı bir yer adı listesi. Büyük harfli bir sözcüğün yanındaki ad (Microsoft Istanbul, Istanbul Azure Meetup) İngilizce bir adın parçası olabilir; kalın yazılmış tek ad (**Istanbul**) ya da cümlesinde PartitionKey gibi bir kod adı olan ad koddaki bir değer olabilir. Bunlar alınmaz. Öneri verir, düzeltmez. Derlemde insan metninde 2 metin (iki resim başlığı, ikisi de gerçek hata), YZ metninde eşleşme yok (yontu-derlem ölçümü, 2026-12-10).",
+   "examples": {
+    "pos": [
+     "Istanbul'dan gelen mühendisler sahayı gezdi.",
+     "Izmir ve Istanbul arasında"
+    ],
+    "neg": [
+     "İstanbul'dan gelen mühendisler",
+     "Istanbul Azure Meetup toplantısı",
+     "Isparta'dan geldi.",
+     "PartitionKey olarak **Istanbul** değerini verin.",
+     "Ben yine PartitionKey olarak Istanbul ve RowKey olarak mesajı kullandım."
+    ]
+   }
   },
   {
    "id": "DZ-01",

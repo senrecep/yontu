@@ -19,12 +19,12 @@ _names_alt = None
 
 
 def _pattern(p):
-    """tu.expand plus %N, the proper-name list in data/ozel_adlar.json."""
+    """tu.expand plus %N, the proper names of data/ozel_adlar.json (places, people, nations)."""
     global _names_alt
     if "%N" in p:
         if _names_alt is None:
             data = profiller.load_json("ozel_adlar.json")
-            names = sorted(set(data["yer"]) | set(data["kisi"]), key=lambda x: (-len(x), x))
+            names = sorted(set(data["yer"]) | set(data["kisi"]) | set(data["millet"]), key=lambda x: (-len(x), x))
             _names_alt = "(?:" + "|".join(re.escape(n) for n in names) + ")"
         p = p.replace("%N", _names_alt)
     return tu.expand(p)

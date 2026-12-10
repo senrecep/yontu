@@ -134,6 +134,11 @@ class TestKesme(unittest.TestCase):
             self.assertNotIn("KS-07", lint_ids(t), t)
             self.assertNotIn("KS-07V", lint_ids(t), t)
 
+    def test_conjunction_reading_follows_harmony(self):
+        # Mehmet'da: the suffix reading is Mehmet'te and the conjunction is "Mehmet de", not "da"
+        got = [f["suggestion"] for f in engine.lint("Mehmet'da geldi.")["findings"] if f["id"] == "KS-07"]
+        self.assertEqual(got, ["Mehmet'te ya da bağlaçsa ayrı: Mehmet de"])
+
     def test_sentence_initial_common_noun(self):
         for t in ("Banner'lar güncellendi.", "Diff'leri inceledim."):
             self.assertEqual({"KS-03", "KS-03B"} & set(lint_ids(t)), set(), t)

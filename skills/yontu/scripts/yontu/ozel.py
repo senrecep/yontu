@@ -307,8 +307,15 @@ def apostrophe_suffix(rule, ctx):
                 if low[-1] in tu.VOWELS:
                     continue  # silent final e (Claude) hides the spoken consonant
                 if suf[0] != want:
-                    yield {"start": m.start(), "end": m.end(),
-                           "suggestion": base + apo + want + suf[1:], "fix": None}
+                    sugg = base + apo + want + suf[1:]
+                    if tu.tr_lower(suf) in ("de", "da"):
+                        # Mehmet'da: Mehmet'te, or the conjunction Mehmet de; the vowel follows the name
+                        # a foreign spelling (Jack, Facebook) is not read by its letters: keep the written vowel
+                        conj = tu.tr_lower(suf) if _FOREIGN.search(low) else (
+                            "de" if tu.last_vowel(base) in "eiöü" else "da")
+                        conj = conj.upper() if suf.isupper() else conj
+                        sugg = "%s%s%s%s ya da bağlaçsa ayrı: %s %s" % (base, apo, want, conj[1:], base, conj)
+                    yield {"start": m.start(), "end": m.end(), "suggestion": sugg, "fix": None}
                 continue
             if _FOREIGN.search(low):
                 continue
@@ -1007,3 +1014,183 @@ def future_as_said(rule, ctx):
             elif orig[:1].isupper():
                 good = tu.tr_capitalize(good)
             yield {"start": m.start(), "end": m.end(), "suggestion": good}
+
+
+# --- conjunction de after a pronoun (DA-01) -----------------------------------------------
+
+_W = "[" + tu.LETTERS + "]"
+_EDGE = "[" + tu.LETTERS + "0-9'’_-]"
+_DE_TOKEN = re.compile("(?<!" + _EDGE + ")(ben|sen|biz|siz|hepimiz|ikimiz|üçümüz|hepiniz|ikiniz|onlar)"
+                       "d([ae])(?!" + _EDGE + ")")
+_DE_PERSON = {"ben": "1s", "sen": "2s", "biz": "1p", "hepimiz": "1p", "ikimiz": "1p", "üçümüz": "1p",
+              "siz": "2p", "hepiniz": "2p", "ikiniz": "2p", "onlar": "3p"}
+# Finite endings that agree with the pronoun (# a four-way vowel, % a two-way one). The aorist
+# of biz and siz stays out: "Bizde böyle yaparız" is the locative of habit.
+_DE_ENDINGS = {
+    "1s": "d#m|t#m|#yorum|%c%ğ[ıi]m|%r[ıi]m|#r#m|m#ş#m|m%l[ıi]y[ıi]m|y#m",
+    "2s": "d#n|t#n|#yorsun|%c%ks[ıi]n|%rs[ıi]n|#rs#n|m#şs#n|%bilirsin|s#n",
+    "1p": "d#k|t#k|#yoruz|%c%ğ[ıi]z|m#ş#z|m%l[ıi]y[ıi]z|y#z|%l[ıi]m|%bilir[ıi]z",
+    "2p": "d#n#z|t#n#z|#yorsunuz|%c%ks[ıi]n[ıi]z|m#şs#n#z|m%l[ıi]s[ıi]n[ıi]z|%bilirsiniz|s%n[ıi]z|s#n#z",
+    "3p": "(?:d#|t#|#yor|%c%k|m#ş|%r|#r|m%l[ıi]|%bilir|m%z)l%r(?:d[ıi]r|d[ıi])?",
+    "3s": "(?:d#|t#|#yor|%c%k|m#ş|%r|#r|m%l[ıi]|%bilir|m%z)(?:d[ıi]r)?",  # Onlarda geldi.
+}
+_DE_AGREE = dict((k, re.compile("^" + _W + "{2,}(?:" + v.replace("#", "[ıiuü]").replace("%", "[ae]") + ")$"))
+                 for k, v in _DE_ENDINGS.items())
+# a verb of place or stay keeps the locative: Bizde kalın, Bayramda bizde toplandık
+_DE_PLACE = ("kal", "otur", "yaşa", "dur", "tut", "sakla", "bırak", "bulun", "toplan", "buluş",
+             "konakla", "yat", "uyu", "misafir", "ağırla")
+_DE_PLACE_3P = _DE_PLACE + ("ol", "gör", "rastla", "başla", "yer")
+_DE_PRED = frozenset(("var", "yok", "vardı", "yoktu", "varsa", "değil", "değildi", "değildir"))
+_DE_AFTER = _DE_PRED | frozenset(("çok", "az", "kalmadı"))  # Bende vaktim yok, Bende param az
+_DE_TIME = frozenset(("geçen", "gelecek"))  # geçen yıl, gelecek ay: not a clause of their own
+_DE_CONJ = frozenset(("ve", "ama", "fakat", "ancak", "çünkü", "ki", "ise", "veya", "yoksa", "ya",
+                      "hem", "ile", "de", "da"))
+# a participle, converb or verbal noun the scan may not cross: kaldığımız, gelince, giderken
+_DE_SUBORD = re.compile("(?:[dt][ıiuü]ğ|[dt][ıiuü]k(?:l[ae]r)?[ıi]|[ae]c[ae][ğk]|m[ae]s[ıi]|[ıiuü]p$|ken$|[ae]r[ae]k$|[ıiuü]nc[ae]$|yor$)")
+_DE_IMP = {"2s": frozenset(("gel", "bak", "gör", "dene", "söyle", "katıl", "sor", "anlat", "izle", "dinle",
+                            "otur", "koş", "başla", "bekle", "düşün", "kalk", "gelsene", "baksana")),
+           "2p": frozenset(("deneyin", "bakın", "izleyin", "dinleyin", "katılın", "bekleyin", "düşünün",
+                            "başlayın", "söyleyin", "anlatın", "oturun"))}
+# a clause ends at punctuation, a blank line or a list item; a wrapped line runs on
+_DE_CLAUSE = re.compile("[,;:.!?…()\"“”]|\n[ \t]*(?:\n|[-*+>#|]|[0-9]+[.)])")
+_DE_WORDS = re.compile(_W + "+")
+_DE_OPENERS = frozenset(("umarım", "belki", "sanırım", "galiba", "herhalde"))
+_DE_PLURAL = re.compile("l[ae]r$")
+
+
+def _de_participle(w):
+    """kalan, bulunan, çalışan: a verb stem of data/fiiller.json + -(y)An."""
+    if w[-2:] not in ("an", "en"):
+        return False
+    verbs = _verb_data()[0]
+    return w[:-2] in verbs or (w[-3:-2] == "y" and w[:-3] in verbs)
+
+
+def _de_imperative(w, person):
+    """An imperative of a verb stem in data/fiiller.json: gel (sen), gelin, deneyin (siz)."""
+    verbs = _verb_data()[0]
+    if person == "2s":
+        return w in verbs
+    if person != "2p":
+        return False
+    for suf in ("ınız", "iniz", "unuz", "ünüz", "ın", "in", "un", "ün"):
+        st = w[:-len(suf)]
+        if w.endswith(suf) and (st in verbs or st[-1:] == "y" and st[-2:-1] in tu.VOWELS and st[:-1] in verbs):
+            return True
+    return False
+
+
+def _de_reads_conj(low, start, end, person):
+    """True when the clause after pronoun + de ends in a verb whose person is the pronoun's."""
+    rest = low[end:end + 200]  # the scan reads seven words at most: a long unpunctuated text stays linear
+    stop = _DE_CLAUSE.search(rest)
+    words = _DE_WORDS.findall(rest[:stop.start()] if stop else rest)
+    if not words or words[0] in ("de", "da"):
+        return False  # bizde de: the locative with a conjunction of its own
+    if words[0] in _DE_IMP.get(person, ()):
+        return words[1:2] not in (["var"], ["yok"], ["mı"], ["mi"])  # Sende bak var mı?
+    before = low[max(0, start - 12):start].split()
+    initial = _sentence_initial(low, start) or (before and before[-1] in _DE_OPENERS)
+    for i, w in enumerate(words[:6]):
+        if w in _DE_PRED or w in _DE_CONJ:
+            return False  # Bizde misafir var, Bizde ne var ne yok biliyoruz
+        if i == len(words) - 1 and _de_imperative(w, person):
+            return not w.startswith(_DE_PLACE)  # Sizde gelin. but Sizde kalın.
+        if _DE_AGREE[person].match(w) or (person == "3p" and initial and _DE_AGREE["3s"].match(w)):
+            if w.startswith(_DE_PLACE_3P if person[0] == "3" else _DE_PLACE):
+                return False
+            if words[i + 1:i + 2] and words[i + 1] in _DE_AFTER:
+                return False  # Bende vaktim yok
+            if person == "2s" and re.search("s[ıiuü]n$", w) and w[:-3] in _verb_data()[0]:
+                return False  # Kitap sende olsun: the third person imperative, not haklısın
+            if person == "1p" and re.search("m[ae]y[ıi]z$", w):
+                return False  # yapmayız: the negative aorist, a habit like yaparız
+            if person == "3p" and (words[i + 1:] or any(_DE_PLURAL.search(x) for x in words[:i])):
+                return False  # Onlarda çocuklar erken yatarlar: the plural noun is the subject
+            return True
+        if w not in _DE_TIME and (_DE_SUBORD.search(w) or _de_participle(w)):
+            return False  # Bizde kalan kitap, Bizde çalışan herkes
+    return False
+
+
+def conj_de(rule, ctx):
+    """DA-01: pronoun + de written as one word where the verb agrees with the pronoun.
+
+    "Bizde bu yıl fuara katılıyoruz" is "biz de": the clause's verb is the first person plural.
+    The locative keeps a subject of its own (Misafirler bizde kaldılar), a verb of place (Bizde
+    kalın), an existential (Onlarda kitap var) or no verb at all (Bizde bu iş böyle). Onlar also
+    needs no plural noun, "ve" or "ile" before it in the clause (Komşular onlarda toplandılar),
+    since a third person plural verb agrees with any plural subject."""
+    low = ctx.low
+    for m in _DE_TOKEN.finditer(low):
+        pron, vowel = m.group(1), m.group(2)
+        if vowel != ("a" if pron == "onlar" else "e") or ctx.masked_near(m.start(), m.end()):
+            continue
+        person = _DE_PERSON[pron]
+        if person == "3p":
+            back = _DE_WORDS.findall(_DE_CLAUSE.split(low[max(0, m.start() - 200):m.start()])[-1])
+            for j in range(len(back) - 1, -1, -1):
+                if back[j] in _DE_OPENERS:  # umarım opens a clause of its own
+                    back = back[j + 1:]
+                    break
+            if any(w in ("ve", "ile") or _DE_PLURAL.search(w) for w in back):
+                continue
+        if _de_reads_conj(low, m.start(), m.end(), person):
+            head = ctx.raw[m.start():m.start() + len(pron)]
+            de = " d" + vowel
+            yield {"start": m.start(), "end": m.end(),
+                   "suggestion": head + (de.upper() if head.isupper() else de)}
+
+
+# --- conjunction de after a person's name (DA-02) -------------------------------------------
+
+_NAME_DE = re.compile("(?<!" + _EDGE + ")([" + tu.UPPER + "][" + tu.LOWER + "]{1,20})['’]([dt])([ae])(?!" + _EDGE + ")")
+# a role before the name marks a person too: Meclis üyesi Ayşe'de, Genel Müdür Kemal'de
+_NAME_ROLE = re.compile("(?:üyesi|başkanı|bakanı|müdürü|müdür|sözcüsü|yöneticisi|milletvekili|"
+                        "öğretmeni|arkadaşı|yazarı|hoca|hocası|kardeşi|eşi)$")
+# a verb of going after one dative or comitative word: Ayşe'de törene katıldı, Bey'de bizimle geldi
+_NAME_DE_GO = re.compile("(?:katıl|gel|git|gid|dön|uğra)")
+_people = None
+
+
+def name_de(rule, ctx):
+    """DA-02: the conjunction de written with an apostrophe after a person's name (Ali'de geldi).
+
+    The name must be a person: a first name of data/ozel_adlar.json ("kisi"), the surname after
+    one (Burak Dönertaş'da) or a name after a role (Meclis üyesi Ayşe'de). The clause must read
+    as DA-01 reads it in the third person (_de_reads_conj), and its first word must be the verb,
+    "aynı" or a word in -I (aynı görüşü, konuyu): "Ali'de grip çıktı" has a subject of its own
+    and stays silent. One word in -A or -lA before a verb of going counts too (Ayşe'de törene
+    katıldı, Mehmet Bey'de bizimle geldi): a place reading needs a verb of staying (Kitap Ali'de
+    kaldı). A suffix out of harmony is KS-07's."""
+    global _people
+    if _people is None:
+        from . import profiller
+        _people = frozenset(profiller.load_json("ozel_adlar.json")["kisi"])
+    text, low = ctx.text, ctx.low
+    for m in _NAME_DE.finditer(text):
+        name, vowel = m.group(1), m.group(3)
+        if ctx.masked_near(m.start(), m.end()):
+            continue
+        lv = tu.last_vowel(tu.tr_lower(name))
+        # a name in -l may take front suffixes (Kemal'de, Celal'e): the palatal l
+        if not lv or (lv in tu.BACK_VOWELS) != (vowel == "a") and name[-1] != "l" or (
+                name[-1] in "çfhkpsşt" and m.group(2) == "d"):
+            continue
+        prev = text[max(0, m.start() - 40):m.start()].split()
+        prev = prev[-1] if prev and not re.search(r"[.!?:;,]$", prev[-1]) else ""
+        if not (name in _people or prev in _people or _NAME_ROLE.search(tu.tr_lower(prev))):
+            continue
+        rest = low[m.end():m.end() + 200]
+        stop = _DE_CLAUSE.search(rest)
+        words = _DE_WORDS.findall(rest[:stop.start()] if stop else rest)
+        if not words:
+            continue
+        first = words[0]
+        if not (_DE_AGREE["3s"].match(first) or first == "aynı" or first[-1] in "ıiuü"
+                or first[-1] in "ae" and len(first) > 2 and words[1:2] and _NAME_DE_GO.match(words[1])
+                and _DE_AGREE["3s"].match(words[1])):
+            continue  # Ali'de grip çıktı: a subject of its own
+        if not _de_reads_conj(low, m.start(), m.end(), "3s"):
+            continue
+        yield {"start": m.start(), "end": m.end(), "suggestion": name + " d" + vowel}

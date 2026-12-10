@@ -175,12 +175,37 @@ class TestYanlisAlarm(unittest.TestCase):
         for text in ("ABD'ya göre.", "CHP'ya göre."):
             self.assertTrue(hits(text, "KY-01"), text)
 
+    def test_tester_round_one(self):
+        # one hit of a min-1 count rule carries no "(1 kez, eşik 1)" and no "tekrarlanıyor"
+        f = hits("Sadece hızlı değil, aynı zamanda ucuz.", "AI-B13")[0]
+        self.assertNotIn("eşik", f["message"])
+        self.assertNotIn("tekrarlan", f["message"])
+        # the opener's span starts at the word, not at the heading above it
+        f = hits("# Evden çalışma\n\nGünümüzde herkes evden çalışıyor.", "AI-A6")[0]
+        self.assertEqual(f["match"], "Günümüzde")
+        # with no genre, "Bu türde birinci tekil kişi beklenmez" has no genre to speak of
+        self.assertEqual(hits("Sırtım ağrıyor, masayı topladım.", "ST-18", config={"enable": ["all"]}), [])
+        self.assertTrue(hits("Verileri ben topladım.", "ST-18", tur="akademik-ozet"))
+        # Mehmet'de may be the conjunction: the suggestion offers both readings
+        f = hits("Sendika temsilcisi Mehmet'de açıklamaya katıldı.", "KS-07")[0]
+        self.assertIn("Mehmet de", f["suggestion"])
+        # one decimal, one finding: NK-04 carries 3.5 milyon, SY-05 stays out
+        self.assertEqual(sorted(x["id"] for x in engine.lint("Nüfus 3.5 milyon oldu.")["findings"]), ["NK-04"])
+        # the specific light-verb rule wins in every register
+        self.assertTrue(hits("Kurulum işlemini gerçekleştirdikten sonra devam edin.", "YS-A22", tur="sohbet"))
+        # ve/veya is prose, not a path; legal and academic text writes it
+        self.assertTrue(hits("Kurmak ve/veya güncellemek bozabilir.", "ST-42", register="blog"))
+        self.assertEqual(hits("Kurmak ve/veya güncellemek bozabilir.", "ST-42", register="hukuk"), [])
+
     def test_small_round_two_fixes(self):
         self.assertEqual(hits("Ailelerin büyük bir çoğunluğu geldi.", "BK-02"), [])
         self.assertEqual(hits("Herhangi bir çoklu seçim yapılmadı.", "BK-02"), [])
         self.assertTrue(hits("Bir çok kişi geldi.", "BK-02"))
         self.assertEqual(hits("Toplantı 14.30 saatleri arasında sürdü.", "SY-05", register="haber"), [])
-        self.assertTrue(hits("Fiyat 2.5 kat arttı.", "SY-05", register="haber"))
+        self.assertTrue(hits("Fiyat 2.5 ton arttı.", "SY-05", register="haber"))
+        # NK-04 carries its own units (kat, milyon): one finding, the warning
+        self.assertEqual(hits("Fiyat 2.5 kat arttı.", "SY-05", register="haber"), [])
+        self.assertTrue(hits("Fiyat 2.5 kat arttı.", "NK-04", register="haber"))
         self.assertTrue(hits("Yolculuk 2.25 saat sürdü.", "SY-05", register="haber"))
         self.assertEqual(hits("Bu sonuç, elbette ki başka çalışmalara da konu oldu.", "KI-03"), [])
         self.assertTrue(hits("Evde ki kitabı getir.", "KI-03"))
