@@ -6,7 +6,8 @@ EAI-03 | We added the flag, reflecting on it later in the review. | We added the
 EAI-04 | The experts on the panel said the plan would fail. | Experts say the plan would fail.
 EAI-05 | The challenges of the first release are listed in the issue tracker. | Despite these challenges, the team kept going.
 EAI-07 | It is important to save your work before you close the editor. | It's important to note that the editor does not save your work.
-EAI-09 | This guide helps you set up the server. | I hope this helps you set up the server.
+EAI-09 | This guide helps you set up the server. | I hope this helps you.
+EAI-09 | I hope this helps explain why the delivery was late last week. | I hope this helps the team.
 EAI-11 | The release went well overall, with only one bug report. | We shipped the release last week.\n\nOverall, the release went well.
 EDN-01 | The steps are listed in order. | Run the steps in order to rebuild the cache.
 EDN-03 | The jacket comes in a wide range. | The jacket comes in a wide range of colors.

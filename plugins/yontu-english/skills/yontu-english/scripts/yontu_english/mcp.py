@@ -84,7 +84,9 @@ def all_tools():
                "min_level": _s("Drop findings below this level.", enum=list(LEVEL_NAMES)),
                "filename": _s("File name used only for register detection, e.g. README.md."),
                "enable": {"type": "array", "items": {"type": "string"},
-                          "description": "Turn on default-off rules by id or tag; \"all\" turns on every one."},
+                          "description": "Turn on default-off rules by id or tag; \"all\" turns on every one. "
+                                         "No English rule is off by default today, so this changes no "
+                                         "output yet; a register-only rule stays off outside its register."},
                "detail": {"type": "boolean",
                           "description": "Return every finding field (offsets, source)."}},
               ["text"]),

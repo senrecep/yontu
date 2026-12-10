@@ -1,6 +1,6 @@
 # Chat message · neutral
 
-Id: `chat`. Register: `neutral`. Linter: `yontu-english lint --genre chat`. Alias: `slack`.
+Id: `chat`. Register: `neutral`. Linter: `yontu-english lint --genre chat`. The linter never detects this genre from the text (a message with `I` in it reads as `blog`), so pass `--genre`. Alias: `slack`.
 
 - Reader: a teammate reading between other messages.
 - Sentences: 3 to 16 words on average.

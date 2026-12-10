@@ -192,7 +192,7 @@ class Stop(Base):
 
     def test_eai09_in_a_reply_never_acts(self):
         # a sign-off or a cutoff or AI-identity caveat is normal in a chat reply
-        for text in (REPLY, CAVEAT):
+        for text in (REPLY, CAVEAT, "I'm sorry, but I can't help with that request.\n"):
             for mode in ("block", "context"):
                 with mock.patch.dict(os.environ, {"YONTU_ENGLISH_STOP_MODE": mode}):
                     out = self.stop(text=text)

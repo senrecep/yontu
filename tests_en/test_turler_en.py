@@ -92,7 +92,7 @@ class Resolution(unittest.TestCase):
 
     def test_git_comments_only_in_a_commit_message(self):
         # a Markdown heading in a PR body is text, not a git comment
-        pr = "Add the parser to the build.\n\n# I hope this helps with the review\n"
+        pr = "Add the parser to the build.\n\n# I hope this helps\n"
         self.assertIn("EAI-09", ids(engine.lint(pr, genre="pr")))
         self.assertNotIn("EAI-09", ids(engine.lint(pr, genre="commit")))
         self.assertNotIn("EAI-09", ids(engine.lint(pr, filename=".git/COMMIT_EDITMSG")))

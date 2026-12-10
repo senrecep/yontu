@@ -9,13 +9,13 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:ed|ing)|underscores? (?:the|its|their|our|how|that)|meticulous(?:ly)?|pivotal|testament|interplay|garner(?:s|ed|ing)?|bolster(?:s|ed|ing)?|boasts|vibrant|multifaceted|quietly|dependabl[ey]|clearer|game[- ]chang(?:er|ers|ing)|cutting[- ]edge|unlock(?:s|ed|ing)? (?:(?:the|their|your|its|our|his|her) )?(?:full |true )?potential|embark(?:s|ed|ing)? on (?:a|an|this|your|the|our) (?:[%W-]+ )?journey|navigat(?:e|es|ed|ing) the (?:complexities|intricacies)|enduring|key (?:takeaways?|insights?|role|factor|aspects?|driver|lessons?)|matters|stead(?:y|ily)|transformative|in the realms? of|beacons? of|(?:to|reach(?:es|ed|ing)?|soar(?:s|ed|ing)? to) new heights|harness(?:ed|ing)|harness(?:es)? (?:the|its|their|our|your)|synerg(?:y|ies|istic)|invaluable|nestled|in the heart of|renowned|exemplif(?:y|ies|ied|ying)|diverse (?:array|range)|profound(?:ly)?|commitment to)%E|(?P<weak>%B(?:align(?:s|ed|ing)? with|crucial(?:ly)?|emphasi[sz](?:es|ed|ing)|foster(?:s|ed|ing)?|valuable|echo(?:ed|es|ing)|leverag(?:e|es|ed|ing)|practical|universally|milestones?|seamless(?:ly)?|comprehensive(?:ly)?|streamlin(?:e|es|ed|ing))%E|(?:(?:\\A|(?<=\\n\\n)|(?<=[.!?:]\\n)|(?<=[.!?] )|(?<=[.!?]  ))[ \\t]*|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+)(?:furthermore|additionally|ultimately|moreover),)",
+   "pattern": "%B(?:delv(?:e|es|ed|ing)|intricate|intricacies|tapestry|showcas(?:e|es|ed|ing)|underscor(?:ed|ing)|underscores? (?:the|its|their|our|how|that)|meticulous(?:ly)?|pivotal|testament|interplay|garner(?:s|ed|ing)?|bolster(?:s|ed|ing)?|boasts|vibrant|multifaceted|quietly|dependabl[ey]|clearer|game[- ]chang(?:er|ers|ing)|cutting[- ]edge|unlock(?:s|ed|ing)? (?:(?:the|their|your|its|our|his|her) )?(?:full |true )?potential|embark(?:s|ed|ing)? on (?:a|an|this|your|the|our) (?:[%W-]+ )?journey|navigat(?:e|es|ed|ing) the (?:complexities|intricacies)|enduring|key (?:takeaways?|insights?|role|factor|aspects?|driver|lessons?)|matters|stead(?:y|ily)|transformative|(?:in|within) the realms? of|beacons? of|to new heights|harnessing|harness(?:es|ed)? (?:the|its|their|our|your)|synerg(?:y|ies|istic|i[sz](?:e|es|ed|ing))|invaluable|nestled|in the heart of|renowned|exemplif(?:y|ies|ied|ying)|diverse (?:array|range))%E|(?P<weak>%B(?:align(?:s|ed|ing)? with|crucial(?:ly)?|emphasi[sz](?:es|ed|ing)|foster(?:s|ed|ing)?|valuable|echo(?:ed|es|ing)|leverag(?:e|es|ed|ing)|practical|universally|milestones?|seamless(?:ly)?|comprehensive(?:ly)?|streamlin(?:e|es|ed|ing)|profound(?:ly)?|commitment to)%E|(?:(?:\\A|(?<=\\n\\n)|(?<=[.!?:]\\n)|(?<=[.!?] )|(?<=[.!?]  ))[ \\t]*|^[ \\t]*(?:[-*+]|\\d+[.)])[ \\t]+)(?:(?:furthermore|additionally|moreover),|ultimately%E))",
    "min": 2,
    "per300": 1,
    "skip_quotes": true,
    "message": "Several words that chatbots overuse appear close together",
    "suggestion": "say it with the plain word the sentence needs",
-   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). Its list and its four era lists give delve, intricate, tapestry, showcase, underscore as a verb, meticulous, pivotal, testament, interplay, garner, bolster, boasts, vibrant, align with, crucial, emphasizing, enduring, fostering, valuable, key, echoed, leverage, matters, practical, steady, universally, quietly, dependable, clearer and multifaceted; each is counted in all its inflected forms, so foster, fosters, fostered and fostering all count, while a plain plural underscores does not. Additionally, Furthermore, Moreover and Ultimately count only where they open a sentence or a list item. From the page's promotional-language list (Historical indicators): nestled, in the heart of, renowned, exemplifies, diverse array, commitment to and profound. Our extension, not on the page: milestone, seamless, comprehensive, streamline, transformative, game-changer, cutting-edge, unlock potential, embark on a journey, navigate the complexities, in the realm of, beacon of, to new heights, harness as a verb, synergy, invaluable, Moreover and Ultimately Words common in human text count only when the text also has a word outside that set (the weak group): a word is weak when it is in at least 3 human texts (738 calibration texts plus 771 /usr/share/doc files) and its human rate is at least half its model rate. That makes align with, crucial, emphasizing, foster, valuable, echo, leverage, practical, universally, milestone, seamless, comprehensive, streamline, Additionally, Furthermore, Moreover and Ultimately weak. Left out: robust, prioritize, empower, challenge and enhance, which raise a human or /usr/share/doc count even as weak words; highlight, deep dive and nuanced, which as weak words add no model text; landscape, which fires on the plain noun; holistic, which adds a human text; groundbreaking, which adds a human text and no model text. docs/calibration.md gives the counts. Measured on the English calibration corpus on 2026-12-10: 1 of 738 human texts, 32 of 1,049 model texts, 4 of 350 personal blog model texts and 0 of 697 /usr/share/doc files. The finding names every word that counted",
+   "source": "Wikipedia: Signs of AI writing, \"High density of \"AI vocabulary\" words\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). Its list and its four era lists give delve, intricate, tapestry, showcase, underscore as a verb, meticulous, pivotal, testament, interplay, garner, bolster, boasts, vibrant, align with, crucial, emphasizing, enduring, fostering, valuable, key, echoed, leverage, matters, practical, steady, universally, quietly, dependable, clearer and multifaceted; each is counted in all its inflected forms, so foster, fosters, fostered and fostering all count, while a plain plural underscores does not. Additionally, Furthermore and Moreover with a comma and Ultimately with or without one count only where they open a sentence or a list item. From the page's promotional-language list (Historical indicators): nestled, in the heart of, renowned, exemplifies, diverse array, commitment to and profound; commitment to and profound are weak, because they are in 2 and 1 human texts at a rate at least half their model rate. Our extension, not on the page: milestone, seamless, comprehensive, streamline, transformative, game-changer, cutting-edge, unlock potential, embark on a journey, navigate the complexities, in or within the realm of, beacon of, to new heights, harness as a verb (harnessing, or harness with the, its, their, our or your after it, so the harnessed horses and reached new heights stay silent), synergy and synergize, invaluable, Moreover and Ultimately. Words common in human text count only when the text also has a word outside that set (the weak group): a word is weak when it is in at least 3 human texts (738 calibration texts plus 771 /usr/share/doc files) and its human rate is at least half its model rate. That makes align with, crucial, emphasizing, foster, valuable, echo, leverage, practical, universally, milestone, seamless, comprehensive, streamline, commitment to, profound, Additionally, Furthermore, Moreover and Ultimately weak, so a text whose only listed words are sentence-opening transitions never fires. Left out: robust, prioritize, empower, challenge and enhance, which raise a human or /usr/share/doc count even as weak words; highlight, deep dive and nuanced, which as weak words add no model text; landscape, which fires on the plain noun; holistic, which adds a human text; groundbreaking, which adds a human text and no model text. docs/calibration.md gives the counts. Measured on the English calibration corpus on 2026-12-10: 1 of 738 human texts, 32 of 1,049 model texts, 4 of 350 personal blog model texts and 0 of 697 /usr/share/doc files. The finding names every word that counted",
    "examples": {
     "pos": [
      "The report delves into the intricate tapestry of local history.",
@@ -26,7 +26,10 @@
      "The workshop elevates local craft to new heights and harnesses the synergy of two towns.",
      "Her invaluable notes made the archive a vibrant place to work.",
      "The guide is clear. Moreover, it is renowned. Ultimately, it is a profound read.",
-     "Nestled in the heart of the valley, the village exemplifies a diverse array of crafts."
+     "Nestled in the heart of the valley, the village exemplifies a diverse array of crafts.",
+     "Within the realm of logistics, the depot is pivotal.",
+     "The two groups synergize well, a testament to good planning.",
+     "The plan is pivotal. Ultimately the board chose it."
     ],
     "neg": [
      "The report covers local history in detail.",
@@ -42,7 +45,9 @@
      "The test harness runs each case twice, and the fuzzing harnesses run at night.",
      "Thanks to Ana for invaluable help with the port.",
      "Moreover, the parser is faster. Ultimately, we kept it.",
-     "The studies were groundbreaking for their time, and the new building is elevated."
+     "The studies were groundbreaking for their time, and the new building is elevated.",
+     "The climbers reached new heights, and the harnessed horses rested.",
+     "The council restated its commitment to a profound change in the budget."
     ]
    },
    "first_seen": "2026-12-04",
@@ -57,22 +62,26 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:serves?|served|serving|stands|stood) as (?:a|an|the)%E",
+   "pattern": "%B(?:serves?|served|serving|stands?|stood|standing) as (?:a|an|the|one of|both|proof|testament|evidence|(?!(?:is|was|has|this|thus|yes|always|perhaps|follows|its|his|hers|ours|theirs|yours|less|plus|us|as|unless|was)%E)(?![%W]*ss%E)[%W]{2,}s)%E",
    "min": 2,
    "message": "\"serves as\" and \"stands as\" stand in for a plain \"is\"",
    "suggestion": "is",
-   "source": "Wikipedia: Signs of AI writing, \"Avoidance of basic copulatives (\"is\"/\"are\" phrases)\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "source": "Wikipedia: Signs of AI writing, \"Avoidance of basic copulatives (\"is\"/\"are\" phrases)\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05). On 2026-12-10 the rule took stand and serve in every form (stand, standing, serve, serving), followed by a, an, the, proof, testament, evidence or a bare plural (stand as symbols, serve as landmarks); as is, as long as and as well are left out. No corpus text changed on either side. On 2026-12-10 one of and both joined the slot (stands as one of the busiest, serves as both a buffer and a log). No corpus text changed",
    "examples": {
     "pos": [
-     "The library serves as a hub for the town. The old bridge stands as a symbol of the past."
+     "The library serves as a hub for the town. The old bridge stands as a symbol of the past.",
+     "These bridges stand as symbols of the town, and they serve as landmarks.",
+     "The merged desk stands as proof of the change. It serves as the single point of contact.",
+     "The cache stands as one of the core parts. The queue serves as both a buffer and a log."
     ],
     "neg": [
      "The library is a hub for the town. The old bridge is a symbol of the past.",
-     "The config file serves as the entry point for the build."
+     "The config file serves as the entry point for the build.",
+     "Let it stand as long as it works. The script serves as is."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-03",
@@ -82,23 +91,34 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": ",\\s+(highlighting|underscoring|emphasizing|emphasising|reflecting(?!\\s+on%E)|symbolizing|symbolising|showcasing|fostering|cultivating|contributing to)%E[^.!?\\n]{3,160}[.!?]",
+   "pattern": ",\\s+((?:highlighting|underscoring|emphasizing|emphasising|reflecting(?!\\s+on%E)|symbolizing|symbolising|showcasing|cementing|demonstrating)%E(?=\\s+(?:its|their|the|our|my|your|his|her|a|an|how|that|what|why|this|these|those|both|[%W]+%As)%E)|(?:fostering|cultivating|contributing to|paving the way for)%E|(?:signall?ing|illustrating)(?=\\s+(?:a|an|the|its|their|our|my|your|how)(?:\\s+[%W-]+){0,2}\\s+(?:shift|change|turning point|milestone|chapter|era|moment|end|importance|value|power|limits?|need|dangers?|risks?|potential|commitment|resilience|strength|complexity)%E)|marking(?=\\s+(?:a|an|the)(?:\\s+[%W-]+){0,2}\\s+(?:turning point|milestone|chapter|era|shift|step forward|moment|new beginning)%E))[^.!?\\n]{3,160}[.!?]",
    "group": 1,
    "message": "A trailing \"-ing\" clause adds a vague comment on significance",
    "suggestion": "cut the clause or state the concrete fact behind it",
-   "source": "Wikipedia: Signs of AI writing, \"Superficial analyses\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "source": "Wikipedia: Signs of AI writing, \"Superficial analyses\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05). On 2026-12-10 cementing and demonstrating joined, and marking before a turning point, milestone, chapter, era, shift or moment; after the significance verbs the next word must be a determiner, a possessive or how, that, what or why, so a literal \", highlighting each broken post\" is left alone. \", reminding me that\" is left out: people write it in personal posts. Human texts stayed at 0 of 738; model texts went from 1 to 0 of 1,399, the one lost hit had a bare adjective after the verb (docs/calibration.md). On 2026-12-10 a possessive my or your joined the determiners (cementing my status), and signalling or illustrating joined before a noun of significance (a shift, a change, the end, the importance, the limits, the value); a bare signaling or illustrating took 5 /usr/share/doc files (illustrating the usage of the SDK) and was left out. Human texts stayed at 0 of 738, /usr/share/doc at 1 of 767; model texts went from 0 to 1 of 1,049. On 2026-12-10 paving the way for joined fostering; paving the way to is left out, as it is often a real path (paving the way to the shed). No corpus text changed",
    "examples": {
     "pos": [
-     "The town opened a new library in 2019, highlighting its commitment to education."
+     "The town opened a new library in 2019, highlighting its commitment to education.",
+     "The lease runs to 2041, cementing our place in the village.",
+     "The vote passed in May, marking a turning point for the society.",
+     "The pilot cut wait times, demonstrating the value of the new desk.",
+     "The shop stayed open, cementing my place on the street.",
+     "The fence held, signalling a shift in how we build them.",
+     "The crew stayed late, paving the way for a faster repair."
     ],
     "neg": [
      "The town opened a new library in 2019.",
      "Highlighting text with the mouse copies it.",
-     "We added the flag, reflecting on it later in the review."
+     "We added the flag, reflecting on it later in the review.",
+     "Wren walked the boundary, highlighting each broken post with paint.",
+     "We finished the walk, reminding me that the gate sticks.",
+     "A sample app ships with it, illustrating the usage of the API.",
+     "The flag fires, signaling the code should go.",
+     "We spent May on the yard, paving the way to the shed with old bricks."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-04",
@@ -108,22 +128,44 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:(?:some|many|most|several) )?(?:experts|critics|observers|analysts|scholars) (?:say|argue|agree|believe|note|suggest|have (?:noted|cited|argued|said|suggested))%E|%Bindustry reports%E|%Bseveral (?:sources|publications) (?:say|note|describe|suggest|have)%E",
+   "pattern": "%B(?<!the )(?<!these )(?<!those )(?<!our )(?<!their )(?<!its )(?<!his )(?<!her )(?<!two )(?<!three )(?<!both )(?:(?:some|many|most|several) )?(?:experts|critics|observers|analysts|scholars|researchers|scientists|commentators|historians|economists|doctors|physicians) (?:say|argue|agree|believe|note|suggest|recommend|warn|claim|contend|maintain|point out|found|showed|expect|predict|estimate|think|caution|discovered|cautioned|have (?:long |repeatedly |consistently |often |already )?(?:noted|cited|argued|said|suggested|recommended|warned|claimed|pointed out|found|shown|predicted|estimated|discovered|cautioned))%E|%B(?:some|many|most) people (?:say(?! (?:grace|hello|hi|goodbye|yes|no|thanks|sorry|please|a prayer|prayers|their prayers)%E)|argue|agree|believe|note|suggest|recommend|warn|claim|contend|maintain|point out|have (?:noted|cited|argued|said|suggested|recommended|warned|claimed|pointed out))%E|%B(?:(?:some|many|recent) )?studies (?:show|suggest|indicate)%E|%Bindustry reports%E|%Bseveral (?:sources|publications) (?:say|note|describe|suggest|have)%E",
    "message": "Vague attribution: the claim is given to an unnamed group",
    "suggestion": "name the source, or state the claim without the attribution",
-   "source": "Wikipedia: Signs of AI writing, \"Vague attributions and overgeneralization of opinions\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "source": "Wikipedia: Signs of AI writing, \"Vague attributions and overgeneralization of opinions\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05). The rule reads a family: an unnamed group (experts, critics, observers, analysts, scholars, researchers, scientists, commentators, historians, economists, or some, many or most people) with a reporting verb (say, argue, agree, believe, note, suggest, recommend, warn, claim, contend, maintain, point out, or have with its participle), and studies show, suggest or indicate. Studies have shown and research shows are left out: each is in a human text and in no model text. Measured on 2026-12-10, see docs/calibration.md. On 2026-12-10 the verbs took findings and forecasts (found, showed, expect, predict, estimate, have found, have shown) and an adverb after have (have long warned); a group after the, these, those, our, their, its, his, her, two or three is left out because it points back to a group the text names. Human texts with a finding stayed the same. On 2026-12-10 discover, caution and think joined the verbs and doctors and physicians the groups; say grace, hello, thanks or a prayer after some people is left out because it reports no claim. No corpus text changed on either side. On 2026-12-10 a question, and a group after if, whether, unless, what, how, why, do, does or did within two words, were left out: they attribute no claim. both joined the words that point back to a named group. No corpus text changed on either side",
    "examples": {
     "pos": [
      "Some critics argue that the film is too long.",
-     "Experts say the new policy will help."
+     "Experts say the new policy will help.",
+     "Many researchers recommend a smaller dose.",
+     "Some people say the old bridge is haunted.",
+     "Recent studies show that the method works.",
+     "Scientists have found that the glaze cracks after 100 firings.",
+     "Experts have long warned that the dam is weak.",
+     "Analysts expect a rise in rents.",
+     "Researchers have discovered a new beetle in the hedge.",
+     "Experts have cautioned against the plan.",
+     "Doctors recommend more sleep.",
+     "Scientists think the ice is thinning."
     ],
     "neg": [
      "Roger Ebert wrote that the film is too long.",
-     "The experts on our team reviewed the patch."
+     "The experts on our team reviewed the patch.",
+     "Studies have shown that sleep helps memory (Walker, 2017).",
+     "The researchers on the project recommend the second design.",
+     "The researchers found that the glaze cracks after 100 firings.",
+     "Our analysts expect a rise in rents.",
+     "Some people say grace before dinner.",
+     "Our doctors recommend rest.",
+     "What do experts say about the mortar?",
+     "I asked what analysts expect for the port.",
+     "If experts say the dome is safe, I will light the fire.",
+     "Two researchers found the crack. Both analysts expect it to grow.",
+     "5.11 Some people say the cipher is weak?"
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10",
+   "exclude": "(?:^|(?<=[.!?:]\\s))(?:[^.!?\\n]|\\.(?=\\S))*\\?|%B(?:if|whether|unless|what|how|why|do|does|did)%E(?: [%W]+){0,2}? (?:(?:some|many|most|several|recent) )?(?:experts|critics|observers|analysts|scholars|researchers|scientists|commentators|historians|economists|doctors|physicians|people|studies)%E"
   },
   {
    "id": "EAI-05",
@@ -133,22 +175,27 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "low",
-   "pattern": "%Bdespite (?:its|their|these|those|this|such|the|many|several|some)(?: [%W-]+){0,4} challenges%E|%Bfaces? (?:several|many|numerous|significant|various) challenges%E",
+   "pattern": "%B(?:despite|in spite of|notwithstanding) (?:its|their|these|those|this|such|the|many|several|some)(?: [%W-]+){0,4} (?:challenges|setbacks|obstacles|hurdles|difficulties|headwinds|limitations|drawbacks|shortcomings)%E|%Bfaces? (?:several|many|numerous|significant|various) challenges%E",
    "message": "Formula close: praise, then \"despite these challenges\"",
    "suggestion": "say which problem, with the source that reports it",
-   "source": "Wikipedia: Signs of AI writing, \"Outline-like conclusions about challenges and future prospects\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "source": "Wikipedia: Signs of AI writing, \"Outline-like conclusions about challenges and future prospects\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05). The head noun is a family: challenges, setbacks, obstacles, hurdles, difficulties, headwinds, limitations, drawbacks or shortcomings after despite and a determiner; in spite of and notwithstanding take the place of despite (2026-12-10, no human text added)",
    "examples": {
     "pos": [
      "Despite these challenges, the project remains a vital part of the community.",
-     "Despite its rich history, the town faces several challenges."
+     "Despite its rich history, the town faces several challenges.",
+     "Despite these hurdles, the museum remains a beloved landmark.",
+     "In spite of those obstacles, the outlook is bright.",
+     "Notwithstanding these hurdles, the team shipped on time."
     ],
     "neg": [
      "The challenge is to keep the build under a minute.",
-     "Despite the rain, the match went ahead."
+     "Despite the rain, the match went ahead.",
+     "Despite the setback in March, the bridge opened on time.",
+     "In spite of the rain, the match went ahead."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-06",
@@ -161,21 +208,24 @@
    "pattern": "(?<![%W-])(?<![%W],\\s)(?<![%W],)[%W]+(?:[ -][%W]+)?(?:,\\s+[%W]+(?:[ -][%W]+)?)+,\\s+and\\s+[%W]+(?:-[%W]+)*",
    "per": "paragraph",
    "min": 2,
-   "exclude": "^[ \\t]*\\|.*",
+   "exclude": "^[ \\t]*\\|.*|%B(?:on |in |by |until |from )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)(?:,\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december))+,\\s+and\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)%E",
    "message": "More than one list of three in the same paragraph",
    "suggestion": "keep the items that carry information; a list of two is fine",
-   "source": "Wikipedia: Signs of AI writing, \"Rule of three\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); evidence matches the Turkish AI-C8",
+   "source": "Wikipedia: Signs of AI writing, \"Rule of three\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); evidence matches the Turkish AI-C8. Only lists with the serial comma count (speed, memory, and accuracy): without it (speed, memory and accuracy) the rule fired in 12 more of 738 human texts and 34 more of 697 /usr/share/doc files, so those lists are left alone (docs/calibration.md). Each item is one or two words: allowing three (shorter close cycles) added 2 of 738 human texts and 8 of 767 /usr/share/doc files on 2026-12-10, so a list with a three-word item is not counted. On 2026-12-10 a list made only of weekdays or months was left out: it is a date, not a triad. No corpus text changed. Lists of people or things (my grandmother, my aunt, and my uncle; bread, cheese, and olives) still count: without a noun lexicon they cannot be told from a rhetorical triad",
    "examples": {
     "pos": [
      "We offer speed, trust, and quality. The team, the process, and the tools are ready."
     ],
     "neg": [
      "We offer speed, trust, and quality.\n\nThe team, the process, and the tools are ready.",
-     "We offer speed and trust. The tools are ready."
+     "We offer speed and trust. The tools are ready.",
+     "We offer speed, trust and quality. The team, the process and the tools are ready.",
+     "Customers gain faster statements, clearer credit notes, and simpler dispute forms. Staff gain shared dashboards, shorter close cycles, and fewer manual checks.",
+     "On Monday, Tuesday, and Friday I mixed the mortar, and in March, April, and May I laid the bricks."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-07",
@@ -184,23 +234,31 @@
    "level": "info",
    "evidence": "hakem",
    "model_era": "2023-2024",
-   "fp_risk": "low",
-   "pattern": "%B(?:it%As|it is|it was) (?:important|crucial|essential) to (?:note|remember|keep in mind)%E",
-   "message": "Didactic aside: \"it's important to note\"",
+   "fp_risk": "medium",
+   "pattern": "%B(?:(?:it%As|it is|it was) (?:(?:important|crucial|essential) to (?:note|remember|keep in mind)|(?:also |still )?worth (?:noting|mentioning|pointing out|highlighting|stressing|emphasi[sz]ing))|(?:one|another|a) (?:thing|point|detail) (?:also )?worth (?:noting|mentioning|pointing out|highlighting|stressing|emphasi[sz]ing))%E",
+   "message": "Didactic aside: \"it's important to note\" or \"it's worth noting\"",
    "suggestion": "drop the frame and state the point",
-   "source": "Wikipedia: Signs of AI writing, \"Hedging disclaimers about source availability and recommended usage\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), subsection 2023-2024, which names \"important to note\"; the crucial, essential, it was, remember and keep in mind variants are a project extension",
+   "source": "Wikipedia: Signs of AI writing, \"Hedging disclaimers about source availability and recommended usage\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05), subsection 2023-2024, which names \"important to note\"; the crucial, essential, it was, remember and keep in mind variants are a project extension. \"it's worth noting\", \"it is also worth mentioning\", \"worth pointing out\", \"highlighting\", \"stressing\" and \"emphasizing\", and \"one, another or a thing, point or detail worth noting\" are our extension, added on 2026-12-10 after a tester report and the review genre guide: with them the rule fires in 2 of 738 human texts, 10 of 697 /usr/share/doc files and none of 1,399 model texts, against 1, 7 and none without them, so it stays at info and fp_risk is medium. It is a style note, not an AI signal: on our corpus the worth forms occur only in human text. \"it should be noted\" is left out: 1 human text and 10 /usr/share/doc files, no model text",
    "examples": {
     "pos": [
      "However, it's important to note that the caucuses have no formal power.",
-     "It is important to remember that results may vary."
+     "It is important to remember that results may vary.",
+     "It's worth noting that the cache is per user.",
+     "It is also worth mentioning that the port is fixed.",
+     "It is worth highlighting that the cache is shared.",
+     "One point worth stressing is the port number."
     ],
     "neg": [
      "The caucuses have no formal power.",
-     "Note that the flag is ignored on Windows."
+     "Note that the flag is ignored on Windows.",
+     "The museum is worth a visit.",
+     "Is it worth noting in the changelog? Probably not.",
+     "The detail is worth a footnote.",
+     "It should be noted that the port is fixed."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-08",
@@ -210,24 +268,28 @@
    "evidence": "hipotez",
    "model_era": "2023+",
    "fp_risk": "high",
-   "pattern": "%Bnot (?:just|only|merely|simply)%E[^.!?\\n]{1,80}?%Bbut%E|%B(?:it%As|it is|this is|that%As|that is) not%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|they%Are|but)%E",
+   "pattern": "%Bnot (?:just|only|merely|simply)%E[^.!?\\n]{1,80}?%Bbut%E|%B(?:it%As|it is|this is|that%As|that is) not%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it%As|they%Are|but)%E|%B(?:was|were) (?:not|never) (?:just|only|merely|simply)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it was|they were|this was|that was|but)%E|%B(?:wasn%At|weren%At) (?:just|only|merely|simply|about)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it was|they were|this was|that was|but)%E|%B(?:didn%At|did not|don%At|do not|doesn%At|does not) (?:just|only|merely|simply) [%W]+%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:we|i|they|he|she|it|you)%E [%W]+|%B(?:(?:is|are|am) not|(?:isn|aren)%At|%Am not) (?:just|only|merely|simply) [%W]+ing%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:(?:we|they|you)(?:%Are| are)|i(?:%Am| am)|(?:it|he|she|this|that)(?:%As| is)) [%W]+ing%E",
    "min": 2,
    "message": "Negative parallelism (\"not just X, but Y\") repeats",
    "suggestion": "state what the thing is",
-   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05)",
+   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05). On 2026-12-10 the forms with just, only, merely, simply or about took a restart after a full stop, as EAI-18 does; the bare It's not X. It's Y. and a restart with But are left out. counter texts went from 5 to 6 of 1,049; human and /usr/share/doc texts did not change. On 2026-12-10 the progressive joined, with a restart that agrees (aren't simply fixing a wall, we're rebuilding trust), and a bare but between the head and the restart now ends the span, so not merely X but Y is read only as that form and not matched to a later sentence. No corpus text changed",
    "examples": {
     "pos": [
      "It's not a tool, it's a movement. The app is not just fast but also friendly.",
-     "It's not just an app — it's a revolution. This isn't only fast — it's reliable."
+     "It's not just an app — it's a revolution. This isn't only fast — it's reliable.",
+     "It wasn't just a setback, it was a wake-up call. The move was never just about money, it was about time.",
+     "We aren't simply fixing a wall, we're rebuilding trust. It isn't just a tool, it's a partner."
     ],
     "neg": [
      "The app is fast and friendly. It is not ready for production.",
      "Known issues:\n\n- This is not supported on Windows\n- It is slow\n- That is not documented\n- It is tracked",
-     "It's not a tool, it's a movement."
+     "It's not a tool, it's a movement.",
+     "It wasn't ready, but it was close. The move was not cheap.",
+     "It's not ready. It's close. It isn't just slow. But it works."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-09"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-09",
@@ -237,26 +299,49 @@
    "evidence": "hakem",
    "model_era": "2023+",
    "fp_risk": "low",
-   "pattern": "%B(?:i hope this helps|as an ai language model|as a (?:large )?language model|as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)|up to my last training update)%E",
+   "pattern": "%B(?:i hope this helps(?: [%W-]+){0,2}(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z))|as an ai language model|as a (?:large )?language model|as of my (?:(?:last|latest|most recent) )?(?:knowledge|training)(?: data)? (?:update|cut-?off)|up to my last training update|as of my last (?:update|training)(?! (?:to|of|on)%E)|my (?:training data|knowledge(?: base)?)(?: only)? (?:goes|extends|runs) (?:up )?to|my (?:knowledge|training)(?: data)? cut-?off (?:is|was|date)|my (?:knowledge|training data) (?:was|is) last updated|i was (?:last )?trained on (?:data|information|text) (?:from|up to|until|through|as of)|i(?: can%At| cannot| can not| am unable to|%Am unable to| am not able to|%Am not able to) browse the (?:internet|web)(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z))|i (?:don%At|do not) have (?:access to )?(?:real-time|live|current) (?:data|information|updates|events)|(?:i%Am sorry, but |sorry, but )?i(?: can%At| cannot| can not| am unable to|%Am unable to| am not able to|%Am not able to) (?:help|assist)(?: you)? with (?:that|this|your) request|i(?: can%At| cannot| can not| am unable to|%Am unable to) (?:fulfill|comply with) (?:that|this|your) request)%E",
    "message": "Chatbot reply text left in the document",
    "suggestion": "delete it; it was written to the person who asked, not to the reader",
-   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (I hope this helps; the other phrases there, such as would you like and let me know, are left out because people write them too), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); knowledge-cutoff and refusal phrases from the same revision, \"Statements about knowledge cutoffs (2022-2023)\" and \"Prompt refusal\" under Historical indicators. model_era covers both",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (I hope this helps; the other phrases there, such as would you like and let me know, are left out because people write them too), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); knowledge-cutoff and refusal phrases from the same revision, \"Statements about knowledge cutoffs (2022-2023)\" and \"Prompt refusal\" under Historical indicators. model_era covers both. On 2026-12-10 the cutoff note was read from its head (as of my last update, my training data or knowledge goes up to, my knowledge cutoff is) and the refusal from a chatbot slot: I can't, cannot or am unable to help or assist with that, this or your request, or fulfill or comply with it. A bare \"I'm sorry, I can't help with that\" is left out because people write it in mail. Text in quotation marks is skipped (skip_quotes). No human or /usr/share/doc text was added (0 of 738 and 0 of 767). On 2026-12-10 the contracted I'm unable to (written I'm, not I am) was read as the slot it always meant, and I don't have access to real-time, live or current data, information or updates joined the cutoff note. No corpus text changed on either side. On 2026-12-10 the cutoff note was read without last (as of my knowledge cutoff), and I can't, cannot or am unable to browse the internet or the web joined it where the clause ends there. I hope this helps is read where the clause ends within two words (I hope this helps!, I hope this helps the team.); a longer clause (I hope this helps explain why the van was late) goes to EAI-19 at info, because people write it in mail and so do models (I hope this helps reviewers understand the change). No corpus text changed on either side. On 2026-12-10 the cutoff note took my knowledge or training data was or is last updated, and I was trained or last trained on data, information or text right before from, up to, until, through or as of; my knowledge base is updated and trained on data entry are left out. No corpus text changed",
    "examples": {
     "pos": [
      "I hope this helps! Here is the summary you asked for.",
      "As of my last knowledge update, the bridge was still closed.",
-     "As an AI language model, I cannot browse the web."
+     "As an AI language model, I cannot browse the web.",
+     "My training data only goes up to 2025.",
+     "As of my last update in 2025, the limit was 30.",
+     "I'm sorry, but I can't help with that request.",
+     "My knowledge cutoff is June 2025, so I may be out of date.",
+     "I'm unable to help with this request.",
+     "I don't have access to real-time data, so the price may have changed.",
+     "As of my knowledge cutoff, the tool was at the third version.",
+     "I cannot browse the internet.",
+     "My knowledge was last updated in early 2025, so newer releases may differ.",
+     "I was last trained on data from 2024."
     ],
     "neg": [
      "This guide helps you set up the bridge.",
      "As an aside, the bridge was closed in May.",
      "As an AI company, we take the privacy of our users seriously and never sell their data to anyone.",
      "As an AI researcher, I spent the last ten years building tools for teams.",
-     "Let me know if you'd like me to send the logs. Would you like me to call first?"
+     "Let me know if you'd like me to send the logs. Would you like me to call first?",
+     "The bot I asked wrote \"I hope this helps!\" at the bottom, which did not help.",
+     "As of my last update to this post, the bridge is open.",
+     "I'm sorry, but I can't help with the move on Friday.",
+     "My knowledge of the old API is thin.",
+     "I'm unable to help with the move on Friday.",
+     "We don't have real-time data for that region.",
+     "I hope this helps explain why the delivery was late last week.",
+     "I can't browse the web on this phone after nine.",
+     "I was last trained in first aid in 2019.",
+     "My knowledge of the old API was updated by the talk.",
+     "My knowledge base is updated every night.",
+     "I was trained on data entry in my first week."
     ]
    },
    "first_seen": "2026-12-04",
-   "last_verified": "2026-12-05"
+   "last_verified": "2026-12-10",
+   "skip_quotes": true
   },
   {
    "id": "EAI-10",
@@ -294,15 +379,16 @@
    "evidence": "hipotez",
    "model_era": "2023-2024",
    "fp_risk": "high",
-   "pattern": "(?:^(?![ \\t]*#)[ \\t]*\\S[^\\n]*\\n[ \\t]*\\n[ \\t]*|(?:^|(?<=[.!?]\\s)(?<!\\.[a-z]\\.\\s))[ \\t]*(?=in conclusion))(in conclusion|in summary|to sum up|overall),",
+   "pattern": "(?:^(?![ \\t]*#)[ \\t]*\\S[^\\n]*\\n[ \\t]*\\n[ \\t]*|(?:^|(?<=[.!?]\\s)(?<!\\.[a-z]\\.\\s))[ \\t]*(?=in conclusion))(in conclusion|in summary|to sum up|to summari[sz]e|all in all|in closing|overall),",
    "group": 1,
    "message": "Summary phrase that restates what came before",
    "suggestion": "end on the last real point, or cut the summary",
-   "source": "Wikipedia: Signs of AI writing, \"Section summaries\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10) under Historical indicators. In conclusion is caught at any sentence start except after e.g. or i.e.; In summary, To sum up and Overall only where they open a paragraph, because people write In summary mid-paragraph in technical docs. Measured on the English calibration corpus on 2026-12-10: 1 of 738 human texts, 0 of 1,399 model texts",
+   "source": "Wikipedia: Signs of AI writing, \"Section summaries\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10) under Historical indicators. In conclusion is caught at any sentence start except after e.g. or i.e.; In summary, To sum up, To summarize, All in all, In closing and Overall only where they open a paragraph, because people write In summary mid-paragraph in technical docs. Measured on the English calibration corpus on 2026-12-10: 1 of 738 human texts, 0 of 1,399 model texts; All in all, added on the same date, adds 1 human text",
    "examples": {
     "pos": [
      "The tests pass.\n\nIn conclusion, the change is safe to merge.",
-     "The tests pass. In conclusion, the change is safe to merge."
+     "The tests pass. In conclusion, the change is safe to merge.",
+     "The tests pass.\n\nTo summarize, the change is safe to merge."
     ],
     "neg": [
      "The tests pass, and overall, the change is safe to merge.",
@@ -311,7 +397,8 @@
      "# Results\n\nOverall, the change is fine.",
      "The tests pass, and in conclusion, the change is safe.",
      "Some rows are empty (e.g. In conclusion, the last one).",
-     "The key is loaded at boot. In summary, the kernel keeps it."
+     "The key is loaded at boot. In summary, the kernel keeps it.",
+     "The tests pass. All in all, the change is safe."
     ]
    },
    "first_seen": "2026-12-04",
@@ -325,13 +412,13 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "medium",
-   "pattern": ",\\s+not (?!a single%E|a lot%E|to mention%E|to be%E|in the (?:least|slightest)%E|the least%E|for the first time%E|for long%E|to worry%E|to put%E|a moment%E|a minute%E|a word%E|by a long shot%E|on my watch%E)(?:a|an|the|by|our|to|in|as|on|for)%E",
+   "pattern": ",\\s+not (?!a single%E|a lot%E|to mention%E|to be%E|in the (?:least|slightest)%E|the least%E|for the first time%E|for long%E|to worry%E|to put%E|a moment%E|a minute%E|a word%E|by a long shot%E|on my watch%E)(?:a|an|the|by|our|to|in|as|on|for)%E(?=[^,.;:!?\\n]*(?:[.;:!?]|$|,\\s*(?:and|but|or|so|which|because|since|yet|while|who)%E))",
    "registers": [
     "blog"
    ],
    "message": "A clause ends with a correction (\"a lesson, not a failure\")",
    "suggestion": "say what the thing is; keep the contrast only where a reader would expect the other reading",
-   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) (the \"X, not Y\" form); mined from the development parts of the English calibration corpus on 2026-12-06, see docs/calibration.md, \"English rules mined\"",
+   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05) (the \"X, not Y\" form); mined from the development parts of the English calibration corpus on 2026-12-06, see docs/calibration.md, \"English rules mined\". On 2026-12-10 a correction closed by a comma inside a clause that goes on (not the south one, after 6pm) was left out; before and, but, or, so, which, because, since, yet, while or who it still counts. Model texts went from 81 to 80 of 1,049. On 2026-12-10 the rule was kept as it is: the word after not must open a phrase (a, an, the, by, our, to, in, as, on, for), so a bare noun (tea, not coffee) is left out and a plain contrast with an article (I wanted bread, not a project) still counts. Requiring the same word before the comma (a lesson, not a failure) halved the human texts, 4 to 2 of 738, but dropped model texts from 80 to 59 of 1,049 and lost the model form itself (an afternoon, not a rewrite; genuine demand, not an attack), so it was not taken",
    "examples": {
     "pos": [
      "Treat the outage as a lesson, not a failure.",
@@ -341,11 +428,13 @@
      "We did not ship the patch on Friday.",
      "The new cache was fast, not to mention cheap.",
      "Surprisingly, not the whole team agreed.",
-     "He arrived, not a moment too soon."
+     "He arrived, not a moment too soon.",
+     "Use the north gate, not the south one, after 6pm.",
+     "She asked for tea, not coffee."
     ]
    },
    "first_seen": "2026-12-06",
-   "last_verified": "2026-12-07",
+   "last_verified": "2026-12-10",
    "exclude": "(?:^|[.!?]\\s+)(?:[%W]+|and yet|but then)\\s*,\\s+not%E"
   },
   {
@@ -356,13 +445,13 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "medium",
-   "pattern": ",\\s+(?:preventing|improving|ensuring|reducing|allowing|enabling|providing(?! that)|avoiding|giving(?! up)|keeping|leaving|causing|resulting in|letting|freeing|forcing|breaking|producing|triggering|leading to|creating|exposing|wasting|adding|making(?! sure)|discarding|posing|slowing|doubling|facilitating|ignoring)%E",
+   "pattern": ",\\s+(?:preventing|improving|ensuring|reducing|allowing|enabling|providing(?! that)|avoiding|giving(?! up)|keeping(?=[^,.;\\n]{1,40}%Bfrom%E)|leaving|causing|resulting in|letting|freeing|forcing|breaking|producing|triggering|leading to|creating|exposing|wasting|adding|making(?! sure)|discarding|posing|slowing|doubling|facilitating|ignoring)%E",
    "registers": [
     "commit"
    ],
    "message": "A comma and an \"-ing\" clause tack the effect onto the end of the sentence",
    "suggestion": "state the effect in its own sentence, or drop it if the subject line already says it",
-   "source": "Reinhart et al., \"Do LLMs write like humans? Variation in grammatical and rhetorical styles\", PNAS 2025, arXiv:2410.16107 (instruction-tuned models use present participial clauses 2 to 5 times as often as people); verb list mined from the development parts of the English calibration corpus on 2026-12-06, see docs/calibration.md, \"English rules mined\"",
+   "source": "Reinhart et al., \"Do LLMs write like humans? Variation in grammatical and rhetorical styles\", PNAS 2025, arXiv:2410.16107 (instruction-tuned models use present participial clauses 2 to 5 times as often as people); verb list mined from the development parts of the English calibration corpus on 2026-12-06, see docs/calibration.md, \"English rules mined\". On 2026-12-10 keeping was limited to keeping ... from (an effect); \", keeping the old name as an alias\" says how. Model texts went from 54 to 51 of 1,049, human texts stayed at 6 of 738",
    "examples": {
     "pos": [
      "The cache key ignored the locale, causing stale pages for some users.",
@@ -373,11 +462,12 @@
      "Refactor the parser, making sure the old API still works.",
      "Rename the config key, breaking change for v2 users.",
      "The CLI now supports reading, adding and removing keys.",
-     "If the queue is full, adding items now blocks."
+     "If the queue is full, adding items now blocks.",
+     "Rename the option, keeping the old name as an alias."
     ]
    },
    "first_seen": "2026-12-06",
-   "last_verified": "2026-12-07",
+   "last_verified": "2026-12-10",
    "exclude": "breaking changes?%E|,\\s+[%W]+ing(?:,|\\s+(?:and|or)%E)|ing(?=,\\s+[%W]+ing%E),|(?:^|[.!?]\\s+)(?:if|when|while|previously|once|after|before|on)%E[^,\\n]*,\\s+[%W]+ing%E"
   },
   {
@@ -388,27 +478,41 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "(?<=[a-z])(?<!\\bwas)(?<!\\bis)(?<!\\bare)(?<!\\bwere)(?<!\\bbe)(?<!\\bbeen)(?<!\\bnot)(?<!\\bget)(?<!\\bgot)(?<!\\bdo)(?<!\\bdoing)(?<!\\bdone)(?<!\\bor)(?<!\\band)(?<!\\beven)(?<!\\bever)(?<!\\bjust)(?<!\\bif)(?<!\\bEven)(?<!\\bJust)(?<!\\bDoing)(?<!\\bsaid)(?<!\\bsay)(?<!\\bthink)(?<!\\bhope)(?<!ly)\\s+so\\s+(?!(?!only\\b)[a-z]+ly\\b|[a-z]+\\s+(?:it|nobody|everything|that)\\b|that\\b|this\\b|far\\b|much\\b|many\\b|on\\b|we\\b|I\\b|you\\b|there\\b|the\\b|long\\b|as\\b|well\\b|in\\b|given\\b)[a-z]+(?:\\s+[a-z]+){0,2}\\s+(?:can|could|are|is|do|does|don't|doesn't|no longer|never|stay|work|run|remain|match|pass|fit|reach|appear|need|only|will|won't|get|keep|aren't|isn't|cannot|can't|[a-z]{2,}s)\\b",
+   "pattern": "(?<=[a-z0-9)])(?<!\\bwas)(?<!\\bis)(?<!\\bare)(?<!\\bwere)(?<!\\bbe)(?<!\\bbeen)(?<!\\bnot)(?<!\\bget)(?<!\\bgot)(?<!\\bdo)(?<!\\bDo)(?<!\\bdoes)(?<!\\bDoes)(?<!\\bdid)(?<!\\bDid)(?<!\\bdoing)(?<!\\bdone)(?<!\\bor)(?<!\\band)(?<!\\beven)(?<!\\bever)(?<!\\bjust)(?<!\\bif)(?<!\\bEven)(?<!\\bJust)(?<!\\bDoing)(?<!\\bsaid)(?<!\\bsay)(?<!\\bthink)(?<!\\bhope)\\s+(so\\s+(?!(?!only\\b)[a-z]+ly\\b|[a-z]+\\s+(?:it|nobody|everything|that)\\b|that\\b|this\\b|far\\b|much\\b|many\\b|on\\b|we\\b|I\\b|you\\b|there\\b|long\\b|as\\b|well\\b|in\\b|given\\b)(?:[a-z]{2,}(?<!s)s\\s+(?!(?:the|a|an|to|of|in|on|for|that|which|who|and|or|but|is|are|was|were|be|it|its|their|with|from|at|by|as|so|under|over|into|onto|through|without|within|after|before|like|than|only|also|still|then|now|all|both|had|did|got|saw|ran|went|came|made|took|left|kept|lost|broke|found|knew|thought|felt|told|said|gave|sent|built|began|became|fell|held|met|paid|stood|won|wrote)\\b)[a-z]{2,}(?<!s)(?<!ed)\\b|(?:[a-z]+|[A-Z][A-Za-z]*)(?:\\s+[a-z]+){0,2}\\s+(?:can|could|are|is|do|does|don't|doesn't|no longer|never|stay|work|run|remain|match|pass|fit|reach|appear|need|only|will|won't|get|keep|aren't|isn't|cannot|can't|[a-z]{2,}s)\\b))",
    "case": "exact",
    "registers": [
     "commit"
    ],
    "message": "A purpose clause hangs on a bare \"so\" (\"Wrap the fields so they stay in one column\")",
    "suggestion": "state the reason once, in the body, if the subject does not already make it clear",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\". On 2026-12-10 the rule took so the (so the menu opens on touch devices) and left out a so after a negation on the same line (doesn't receive the tag, so the default is used), which is a result, not a purpose: human commit texts stayed at 5 of 738, model texts went from 33 to 55 of 1,049. so we is still left out: it added 4 human texts and no model text. A negation on the line before a wrapped so is not seen. On 2026-12-10 a digit or a closing parenthesis before so was accepted, and the finding now starts at so, so a code span before it no longer hides it: human commit texts went from 5 to 6 of 738, model texts from 55 to 59 of 1,049. On 2026-12-10 Do so at a sentence start, does so and did so were left out like do so: so stands for the verb there. No corpus text changed. On 2026-12-10 a subject that opens with a capital letter (so CI passes) was read like a lowercase one. No corpus text changed. A comma before so still stops the rule (Move the check up, so the worker fails fast): there so most often gives a result. On 2026-12-10 two changes: a plural subject followed by a bare verb (so callers get, so clients refetch, so users see) is read without the verb list, where the verb does not end in s or ed and is not a common past form (saw, left, got), a preposition or a function word; and an adverb in -ly before so no longer stops the rule (Return early so). Human commit texts stayed at 6 of 738, model texts went from 59 to 61 of 1,049. A singular subject still needs a verb from the list or one ending in s (so the next run skips)",
    "examples": {
     "pos": [
      "Wrap these fields in double quotes so they stay in one column.",
-     "Split the fixtures into a shared folder so multiple suites can reuse them."
+     "Split the fixtures into a shared folder so multiple suites can reuse them.",
+     "Cache the parsed config so the second run skips the disk.",
+     "Bump the pool to 16 so the workers stop waiting.",
+     "Quote the path in `run.sh` so the shell keeps spaces.",
+     "Move the check up (see #41) so the loop exits early.",
+     "Skip the test so CI passes for now.",
+     "Return early so callers get the error.",
+     "Bump the version so clients refetch."
     ],
     "neg": [
      "Split the slow job out, so this keeps CI fast.",
      "The old parser was so slow it timed out on large files.",
-     "Remove the dead flag. I said so in the review comments."
+     "Remove the dead flag. I said so in the review comments.",
+     "The action does not receive the tag so the default is used.",
+     "Pin the version so we can reproduce the build.",
+     "Release the lock. Do so before the worker exits.",
+     "The tests broke so users saw an error.",
+     "Tests failed so users left the page."
     ]
    },
    "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
+   "last_verified": "2026-12-10",
+   "exclude": "(?:n't|\\b(?:not|never|no)\\b)[^.!?;\\n]*?\\sso\\s",
+   "group": 1
   },
   {
    "id": "EAI-15",
@@ -425,11 +529,12 @@
    ],
    "message": "A sentence opens with \"Every ...\", a sweeping generalization",
    "suggestion": "say how many, or name the cases",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\". The rule reads the opener: a habit such as Every Tuesday or Every night fires too. On 2026-12-10, 26 of 1,399 model texts and none of 738 human texts opened a sentence with Every and a time word, so time words are not left out",
    "examples": {
     "pos": [
      "Every engineer on our team joins the rotation.",
-     "The job ran late. Every night, it paged someone."
+     "Every Tuesday I walk the site with Hamid.",
+     "The job ran late. Every alert paged someone."
     ],
     "neg": [
      "We review each change before it ships.",
@@ -438,7 +543,7 @@
     ]
    },
    "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-16",
@@ -477,18 +582,20 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "high",
-   "pattern": "(?:^|(?<=[.!?]\\s))(?:None of|No one|Nobody|Nothing|Not every|Not all|Not one|No single|No amount)\\b",
+   "pattern": "(?:^|(?<=[.!?]\\s))(?:None of|No one|Nobody|Nothing|Not every|Not all|Not one|Not a single|No single|No amount)\\b",
    "case": "exact",
    "registers": [
     "blog"
    ],
-   "message": "A sentence opens with \"None of this\", \"Nobody\" or \"Nothing\" to deliver a verdict",
+   "message": "A sentence opens with a negative subject: \"None of this\", \"Nobody\", \"Nothing\"",
    "suggestion": "say what did happen",
-   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\"",
+   "source": "mined from the development parts of the English calibration corpus on 2026-12-07, see docs/calibration.md, \"Second round (2026-12-07)\". The rule reads the opener, not the meaning: a plain report such as Nobody answered the door fires too, and most model hits are of that kind (Nobody complained, Nothing worked). The openers are None of, No one, Nobody, Nothing, Not every, Not all, Not one, No single and No amount. On 2026-12-10 Not a single joined Not one. No corpus text changed",
    "examples": {
     "pos": [
      "None of this was complicated. It just took patience.",
-     "We tested every flow. Nobody noticed the slow page."
+     "We tested every flow. Nobody noticed the slow page.",
+     "No amount of reading prepared me for the smell.",
+     "Not a single volunteer left early."
     ],
     "neg": [
      "We had no one on call that night.",
@@ -496,7 +603,7 @@
     ]
    },
    "first_seen": "2026-12-07",
-   "last_verified": "2026-12-07"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-18",
@@ -506,26 +613,38 @@
    "evidence": "hipotez",
    "model_era": "2026+",
    "fp_risk": "medium",
-   "pattern": "%B(?:it%As|it is|this is|that%As|that is) not (?:just|only|merely|simply)%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E[^.!?\\n]{1,60}?(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*(?:it%As|it is|they%Are|but)%E",
+   "pattern": "%B(?:it%As|it is|this is|that%As|that is) not (?:just|only|merely|simply)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it%As|it is|this is|that%As|but)%E|%B(?:isn%At|aren%At) (?:just|only|merely|about)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it%As|it is|they%Are|but)%E|%B(?:was|were) (?:not|never) (?:just|only|merely|simply)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it was|they were|this was|that was|but)%E|%B(?:wasn%At|weren%At) (?:just|only|merely|simply|about)%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:it was|they were|this was|that was|but)%E|%B(?:didn%At|did not|don%At|do not|doesn%At|does not) (?:just|only|merely|simply) [%W]+%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:we|i|they|he|she|it|you)%E [%W]+|%B(?:(?:is|are|am) not|(?:isn|aren)%At|%Am not) (?:just|only|merely|simply) [%W]+ing%E(?:(?!%Bbut%E)[^.!?\\n]){1,60}?(?:(?:[,;]|[ \\t]*[—–]|[ \\t]+-)\\s*|\\.[ \\t]+(?!but%E))(?:(?:we|they|you)(?:%Are| are)|i(?:%Am| am)|(?:it|he|she|this|that)(?:%As| is)) [%W]+ing%E",
    "registers": [
     "blog"
    ],
    "message": "Sentence denies one thing to assert another",
    "suggestion": "state what the thing is",
-   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); one use is enough here, where EAI-08 needs two. Measured on the English calibration corpus on 2026-12-09: blog texts with a finding, 1 of 68 human, 18 of 350 model",
+   "source": "Wikipedia: Signs of AI writing, \"Negative parallelisms\", https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-05); one use is enough here, where EAI-08 needs two. Measured on the English calibration corpus on 2026-12-09: blog texts with a finding, 1 of 68 human, 18 of 350 model. On 2026-12-10 the past tense (wasn't, weren't, was not or was never with just, only, merely, simply or about, then it was, they were or but) and a full verb (didn't, don't or doesn't just X, then a pronoun and a verb) were added; the restart agrees in tense with the first verb. counter texts went from 18 to 33 of 1,049 and personal blog texts from 7 to 12 of 350; human texts stayed at 1 of 738. On 2026-12-10 the restart may follow a full stop on the same line (This isn't about bread. It's about the people.), but not as But: counter texts went from 33 to 43 of 1,049 and personal blog texts from 12 to 17 of 350; human texts stayed at 1 of 738. On 2026-12-10 the progressive joined, with a restart that agrees (aren't simply fixing a wall, we're rebuilding trust), and a bare but between the head and the restart now ends the span, so not merely X but Y is read only as that form and not matched to a later sentence. No corpus text changed",
    "examples": {
     "pos": [
      "It isn't just a comment — it's a contract.",
-     "It's not just a tool, it's a partner."
+     "It's not just a tool, it's a partner.",
+     "It wasn't just a setback, it was a wake-up call.",
+     "The launch was not simply a release, it was a promise.",
+     "The move was never just about money, it was about time.",
+     "We didn't just fix the bug, we rewrote the module.",
+     "This isn't about bread. It's about the people who bake it.",
+     "It isn't just a tool. It's a partner.",
+     "We aren't simply fixing a wall, we're rebuilding trust."
     ],
     "neg": [
      "It is not ready, but it is close.",
      "The app isn't fast.",
-     "This is not supported on Windows."
+     "This is not supported on Windows.",
+     "It wasn't ready, but it was close.",
+     "We didn't fix the bug, so we rolled back.",
+     "It wasn't ready. It was close.",
+     "It isn't just slow. But it works.",
+     "The loaf was not merely good but the best I have made. It was a habit, not a talent."
     ]
    },
    "first_seen": "2026-12-09",
-   "last_verified": "2026-12-09"
+   "last_verified": "2026-12-10"
   },
   {
    "id": "EAI-19",
@@ -535,17 +654,16 @@
    "evidence": "hipotez",
    "model_era": "2023+",
    "fp_risk": "medium",
-   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|let me know if (?:you need|there%As|there is) anything else|is there anything else (?:i can|you(?:%Ad| would) like|you need)|if (?:there(?:%As| is) )?anything else (?:i can|you(?:%Ad| would) like|you need)|anything else i can (?:help|do|assist)|i(?:%Ad| would) be (?:more than )?(?:happy|glad) to (?:help|assist)|glad i could help|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|%B(?:please )?(?:don%At|do not) hesitate to [%W]+(?:\\s+(?:us|me|out|in touch|(?:us|me) know))?(?=[ \\t]*(?:[.!]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+if%E|\\s+with (?:any|your)(?:\\s+(?!(?:to|for|at|via|on|from)%E)[%W-]+){1,4}[ \\t]*(?:[.!?]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+should you%E)|%Bfeel free to (?:reach out|ask|contact (?:us|me)|get in touch|let (?:us|me) know)(?: (?:anytime|any time|again))?(?=[ \\t]*(?:[.!]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+if%E|\\s+with (?:any|your)(?:\\s+(?!(?:to|for|at|via|on|from)%E)[%W-]+){1,4}[ \\t]*(?:[.!?]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+should you%E)|%Bfeel free to (?:reach out|ask)%E[^.!?\\n]{0,40}if you have (?:any )?(?:other |more |further |additional )?questions|%Bif you have (?:any )?(?:other |more |further |additional )?questions(?: or [%W ]{1,30}?)?, (?:please )?feel free to (?:ask|reach out)(?=[.!])|%Byou%Are (?:absolutely|totally|completely) right!|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:certainly|of course)(?:\\*\\*|__|\\*|_)?!|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:absolutely|great|got it|sure thing)(?:\\*\\*|__|\\*|_)?![ \\t]+(?:\\*\\*|__|\\*|_)?(?:here(?:%As| is| are)%E|below (?:is|are)%E|let me%E|i(?:%Ad| would) (?:be (?:happy|glad)|love) to%E)|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:certainly|of course)(?:\\*\\*|__|\\*|_)?, here(?:%As| is| are)%E|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:always )?(?:happy|glad) to (?:help|assist)%E|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:(?:great|good|excellent|fantastic) question|what an? (?:really |very |truly )?[%W-]+ question|(?:that%As|that is) an? (?:really |very |truly )?(?:great|excellent|fantastic|insightful) question)(?:\\*\\*|__|\\*|_)?[!.,;:]|%B(?:we hope|(?<!i )(?<!we )hope|i hope(?! this helps%E)) (?:(?:this|it) (?:helps|clarifies|answers|makes (?:sense|things clearer)|(?:is|was) (?:helpful|useful))|you(?:%All)? (?:find|found) (?:this|it|these) (?:helpful|useful))%E|^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*|__|\\*|_)?(?:certainly|absolutely|of course|sure(?: thing)?|got it|(?:great|good) question|(?:happy|glad) to help)(?:\\*\\*|__|\\*|_)?!(?![ \\t]*(?:\\*\\*|__|\\*|_)?(?:see you|thanks|thank you|i%All|i will|will do|sounds good|count me in|we%All|congrat))|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?should you have any (?:(?:further|other|more|additional) )?(?:questions|concerns)%E|%B(?:i%Am|i am) (?:always )?here to (?:help|assist)%E|%Bas an ai(?:,| i%E)",
+   "pattern": "%B(?:let me know if you have any (?:other |more |further |additional )?questions|let me know if you have (?:other |more |further )?questions|let me know if (?:you need|there%As|there is) anything else|is there anything else (?:i can|you(?:%Ad| would) like|you need)|if (?:there(?:%As| is) )?anything else (?:i can|you(?:%Ad| would) like|you need)|anything else i can (?:help|do|assist)|i(?:%Ad| would) be (?:more than )?(?:happy|glad) to (?:(?:help|assist)(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z)| you%E| with (?:that|this|any|anything|your)%E)(?![^.!?\\n]*%Bif%E)|walk you through|explain|elaborate|clarify|go over|go through|dive deeper)|glad i could help|here(?:%As| is| are) (?:the|your)(?: [%W-]+){1,4} (?:you asked for|you requested))%E|%B(?:please )?(?:don%At|do not) hesitate to [%W]+(?:\\s+(?:us|me|out|in touch|(?:us|me) know))?(?=[ \\t]*(?:[.!]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+if%E|\\s+(?:whenever|anytime|any time|at any time)%E|\\s+with (?:any|your)(?:\\s+(?!(?:to|for|at|via|on|from)%E)[%W-]+){1,4}[ \\t]*(?:[.!?]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+should you%E)|%Bfeel free to (?:reach out|ask(?: (?:me|us))?(?: anything| any (?:[%W-]+ ){0,2}questions)?|contact (?:us|me)|get in touch|let (?:us|me) know)(?: (?:anytime|any time|again))?(?=[ \\t]*(?:[.!]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+if%E|\\s+(?:whenever|anytime|any time|at any time)%E|\\s+with (?:any|your)(?:\\s+(?!(?:to|for|at|via|on|from)%E)[%W-]+){1,4}[ \\t]*(?:[.!?]|\\n[ \\t]*\\n|\\n?\\Z)|\\s+should you%E)|%Bfeel free to ask(?: (?:me|us))?(?: about)? anything%E|%Bfeel free to (?:reach out|ask)%E[^.!?\\n]{0,40}if you have (?:any )?(?:other |more |further |additional )?questions|%Bif you have (?:any )?(?:other |more |further |additional )?questions(?: or [%W ]{1,30}?)?, (?:please )?feel free to (?:ask|reach out)(?=[.!])|%Byou%Are (?:absolutely|totally|completely) right(?:!| that%E)|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:certainly|of course)(?:\\*\\*|__|\\*|_)?!(?![ \\t]*(?:\\*\\*|__|\\*|_)?(?:see you|thanks|thank you|i%All|i will|will do|sounds good|count me in|we%All|we will|(?:i|we)(?:%Ad| would) love|congrat|happy (?!to%E)|no problem|enjoy|good luck))|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:absolutely|great|got it|sure thing)(?:\\*\\*|__|\\*|_)?![ \\t]+(?:\\*\\*|__|\\*|_)?(?:here(?:%As| is| are)%E|below (?:is|are)%E|let me%E|i(?:%Ad| would) be (?:happy|glad) to%E)|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:certainly|of course)(?:\\*\\*|__|\\*|_)?, here(?:%As| is| are)%E|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:always )?(?:happy|glad) to (?:help|assist)%E|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?(?:(?:great|good|excellent|fantastic) question|glad you asked|what an? (?:really |very |truly )?[%W-]+ question|(?:that%As|that is) an? (?:really |very |truly )?(?:great|excellent|fantastic|insightful|thoughtful|brilliant|wonderful) (?:question|point)(?: (?:about|on|regarding)(?: [%W'-]+){1,6})?)(?:\\*\\*|__|\\*|_)?[!.,;:]|%B(?:we hope|(?<!i )(?<!we )hope|i hope(?! this helps(?: [%W-]+){0,2}(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z)))|(?:i|we) trust|hopefully) (?:this|these|it)(?: (?!(?:helps?|helped|is|was|are|were|gives?|makes?|clarifies|clears|answers)%E)[%W-]+){0,2} (?:help(?:s|ed)?(?=[ \\t]*(?:[.!,;:)]|\\n[ \\t]*\\n|\\n?\\Z)| you%E| with your%E)|clarifies|answers|clears (?:(?:things|it|everything) up|up (?:(?:any|the|your|some) )?(?:confusion|questions?|things|doubts?))%E|makes (?:sense|things clearer)|(?:is|was|are|were) (?:helpful|useful)%E|gives? you (?:a|an|some|the)%E)|%B(?:(?:we|i) )?hope you(?:%All)? (?:find|found) (?:this|it|these)(?: [%W-]+){0,2} (?:helpful|useful)%E|^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?(?:\\*\\*|__|\\*|_)?(?:certainly|absolutely|of course|sure(?: thing)?|got it|(?:great|good) question|glad you asked|(?:happy|glad) to help)(?:\\*\\*|__|\\*|_)?!(?![ \\t]*(?:\\*\\*|__|\\*|_)?(?:see you|thanks|thank you|i%All|i will|will do|sounds good|count me in|we%All|we will|(?:i|we)(?:%Ad| would) love|congrat|happy (?!to%E)|no problem|enjoy|good luck))|(?:^[ \\t]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?|(?<=[.!?] )|(?<=[.!?]  )|(?<=[.!?][\"')”’] ))(?:\\*\\*|__|\\*|_)?should you (?:have|need|require) (?:any )?(?:(?:further|other|more|additional) )?(?:questions|concerns|help|assistance|support|clarification)%E(?![^.!?\\n]*,[ \\t]*(?:please )?(?:ask|contact|email|e-mail|ping|call|message|see|consult|talk to|speak (?:to|with)|write to|reach out to|get in touch with) (?!(?:us|me)%E)[%W])|%B(?:i%Am|i am) (?:always )?here to (?:help|assist|support|answer|guide)%E|%Bas an ai(?: (?:assistant|model|chatbot))?(?:,| i%E)|%B(?:(?:just )?let me know if you(?:%Ad| would)? (?:like|want) me to|would you like me to|do you want me to) (?:expand|elaborate|draft|write|rewrite|summari[sz]e|clarify|explain|go into|walk you through|break (?:it |this |that |them |these )?down|outline|tailor|refine|revise|generate|dive deeper|provide (?:more|additional|further|an? (?:example|summary|overview|breakdown)))%E|%Bi hope this helps%E(?!(?: [%W-]+){0,2}(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z)))|%Byou(?:%Ave)? (?:raise|raised|make|made|bring up|brought up) an? (?:really |very |truly )?(?:great|excellent|fantastic|insightful|thoughtful|brilliant|wonderful) point%E|%Bi apologi[sz]e for (?:the|any) (?:confusion|oversight)%E|%Bhere(?:%As| is) (?:a|an|the|your) (?:(?:revised|updated|rewritten|polished|edited|improved|refined|shorter|shortened|condensed|tightened|reworded|simplified|corrected|cleaner|tighter|more concise) )(?:version|draft|copy)(?: of (?:it|this|that|the [%W-]+|your(?: [%W-]+){1,2}))?(?=[ \\t]*:)|%Bhere(?:%As| is) (?:a|an|the|your) (?:revised|updated|rewritten|polished|edited|improved|refined|shorter|condensed|reworded|simplified) (?:version|draft) of your%E|%Bhere(?:%As| is) an? (?:quick |brief |detailed |step-by-step |high-level )?(?:breakdown|rundown)(?: of [^.!?\\n:]{1,60})?(?=[ \\t]*:)",
    "message": "Chatbot reply text left in the document: a sign-off, an eager opener or praise for the question",
    "suggestion": "delete it; it was written to the person who asked, not to the reader",
-   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (Certainly!, Of course!, You're absolutely right!, I hope this helps, is there anything else, let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). The rule reads them as families keyed on a stable head, with slots after it. Openers: Certainly, Absolutely, Of course, Sure, Sure thing, Got it, Great question, Good question and Happy to help with \"!\" at a line start, after a list marker or in bold, whatever follows, unless a social reply follows (see you, thanks, I'll, will do, sounds good); Certainly! and Of course! also after another sentence on the line, and Absolutely!, Great!, Got it! and Sure thing! there before here is, below is, let me or I'd be happy to. Hope: hope, we hope or I hope, then this or it with helps, clarifies, answers, makes sense or is or was helpful or useful, or you find this or it helpful or useful; I hope this helps is left to EAI-09. Contact: don't or do not hesitate to with any verb, and feel free to reach out, ask, contact us, get in touch or let me know, only where the sentence or paragraph ends there, an if-clause or should you follows, or with any closes the sentence; Should you have any questions or concerns at a sentence start. Self-reference: I'm here to help or assist, As an AI, with a comma or I after it. Also anything else offers, I'd be happy to help, praise for the question and here is the X you asked for. Everything past the page's phrases is our extension. Measured on 2026-12-10 with every family: 0 of 738 human texts, 0 of 697 /usr/share/doc files, 0 of 1,049 counter and 0 of 350 personal blog model texts, whose prompts ask for documents, not replies, so the rule stays hipotez at info. Forms people write are left out: Hope that helps, Of course, at a sentence start, should you have any questions in mid-sentence, don't hesitate to with a person, address or object after the verb, and feel free to reach out to a named person; docs/calibration.md gives the counts",
+   "source": "Wikipedia: Signs of AI writing, \"Collaborative communication\" (Certainly!, Of course!, You're absolutely right!, I hope this helps, is there anything else, let me know), https://en.wikipedia.org/w/index.php?title=Wikipedia:Signs_of_AI_writing&oldid=1389557581 (read 2026-12-10). The rule reads them as families keyed on a stable head, with slots after it. Openers: Certainly, Absolutely, Of course, Sure, Sure thing, Got it, Great question, Good question and Happy to help with \"!\" at a line start, after a list marker or in bold, whatever follows, unless a social reply follows (see you, thanks, I'll, will do, sounds good); Certainly! and Of course! also after another sentence on the line, and Absolutely!, Great!, Got it! and Sure thing! there before here is, below is, let me or I'd be happy to. Hope: hope, we hope, I hope or hopefully, then this, these or it and up to two words (this guide, these tips), then helps or help where the sentence ends or you follows, clarifies, answers, clears things or it up, clears up the confusion or any questions, makes sense, gives you, or is, was, are or were helpful or useful; or hope you find this or it, up to two words, helpful or useful; I hope this helps is left to EAI-09. Contact: don't or do not hesitate to with any verb, and feel free to reach out, ask, ask me anything, ask any questions, contact us, get in touch or let me know, only where the sentence or paragraph ends there, an if-clause, should you, whenever, anytime or at any time follows, or with any closes the sentence; Should you have, need or require any questions, concerns, help, assistance, support or clarification at a sentence start, unless a comma clause then sends the reader to a person or desk (ask Ana in the platform channel, contact the help desk); and feel free to ask, ask me or ask us, then anything or about anything, whatever follows. Self-reference: I'm here to help, assist, support, answer or guide, As an AI, As an AI assistant, model or chatbot, with a comma or I after it. Also anything else offers, I'd be happy to help, You're absolutely right! or right that, praise for the question (Great question!, What a thoughtful question!, or That's a great, excellent, fantastic, insightful, thoughtful, brilliant or wonderful question, with an about or on phrase before the punctuation) and here is the X you asked for. Everything past the page's phrases is our extension. Measured on 2026-12-10 with every family: 0 of 738 human texts, 0 of 697 /usr/share/doc files, 0 of 1,049 counter and 0 of 350 personal blog model texts, whose prompts ask for documents, not replies, so the rule stays hipotez at info. The 0 human texts is no evidence that people do not write these forms: the human corpus is blog posts, commits and docs, with no chat, forum or mail replies, and a human reply that opens with Sure! or ends with Feel free to ask. fires the rule. Forms people write are left out: Hope that helps, these notes help folks (a third party after help), Of course, at a sentence start, should you have any questions in mid-sentence, don't hesitate to with a person, address or object after the verb, and feel free to reach out to a named person; docs/calibration.md gives the counts On 2026-12-10 the rule took an offer of more output: let me know if you'd like me to, would you like me to or do you want me to, then a verb of writing or explaining (expand, elaborate, draft, write, rewrite, summarize, clarify, explain, go into, walk you through, break down, outline, tailor, refine, revise, generate, dive deeper, provide more); I'd be happy or glad to walk you through, explain, elaborate, clarify, go over or go through; I apologize for the confusion or oversight; and Glad you asked as an opener. Sorry for the confusion and Apologies for the confusion are left out: people write them in mail. An offer to do something other than write (send the logs, call first) is left out. Human and /usr/share/doc texts stayed at 0. On 2026-12-10 the social-reply exception was applied to Certainly! and Of course! after another sentence as well, and took happy followed by anything but to (Happy birthday), no problem, enjoy and good luck. No corpus text changed. On 2026-12-10: I trust and we trust joined the hope heads (I trust this explanation is useful); praise for a point joined praise for a question (That's a great point, You raise an excellent point; good, fair and valid point are left out, people write them in review); a delivery line that hands over a rewrite or a breakdown counts before a colon or with of your (Here is a revised version of your paragraph:, Here's a breakdown of the costs:), and a bare Here is the revised version of the paragraph is left out because people send it in mail; I'd be happy to help counts only in the reply slot (at the clause end, or before you or with that, this, any or your) and not before an if-clause (I'd be happy to help with the move if the van is free); I will, we will and I'd or we'd love joined the social replies (Got it! I will send the file); I hope this helps followed by a longer clause is read here at info, not by EAI-09. No corpus text changed on either side",
    "examples": {
     "pos": [
      "Let me know if you have any other questions.",
      "Great question! The cache expires after an hour.",
      "Here is the commit message you asked for.",
      "Certainly! Here is the updated config.",
-     "I'd be happy to help with the migration.",
      "Feel free to reach out if you have any questions.",
      "You're absolutely right! The flag is unused.",
      "Is there anything else you'd like me to change?",
@@ -572,7 +690,35 @@
      "Should you have any further questions, I am glad to explain.",
      "Feel free to let me know if the steps fail.",
      "I'm here to assist with anything you need.",
-     "As an AI, I cannot see your screen."
+     "As an AI, I cannot see your screen.",
+     "Hope this information helps!",
+     "I hope these tips help you.",
+     "Hope you find this guide useful.",
+     "Hopefully this helps!",
+     "Should you need any further assistance, just ask.",
+     "As an AI assistant, I can't open links.",
+     "Feel free to ask me anything.",
+     "I'm here to answer anything about the setup.",
+     "Feel free to reach out whenever the build fails.",
+     "Feel free to ask about anything in the README.",
+     "I hope this clears things up!",
+     "Hope it clears up any confusion.",
+     "You're absolutely right that the cache is stale.",
+     "That's a thoughtful question about the cache; it expires hourly.",
+     "Let me know if you'd like me to expand on any of these steps.",
+     "Would you like me to draft the change ticket as well?",
+     "I apologize for the confusion.",
+     "I'd be happy to walk you through it.",
+     "I'd be glad to explain further.",
+     "Glad you asked! The timeout is 20 seconds.",
+     "Certainly! Happy to help with the export.",
+     "I'd be happy to help with your migration.",
+     "I trust this explanation is useful.",
+     "That's a great point about the gateway.",
+     "You raise an excellent point about the keys.",
+     "Here is a revised version of your paragraph:",
+     "Here's a breakdown of the costs:",
+     "I hope this helps explain the delay in the build."
     ],
     "neg": [
      "Let me know if you'd like me to send the logs.",
@@ -604,7 +750,27 @@
      "The forum is ready to help should you have any questions about the change.",
      "Should you have the key, open the side door.",
      "As an AI company, we publish our model cards.",
-     "I'm here to stay, said the old oak."
+     "I'm here to stay, said the old oak.",
+     "I hope these notes help folks who have trouble with the build.",
+     "Should you need the old key, ask Ana.",
+     "As an AI researcher, I read papers.",
+     "Hopefully this fixes the leak in the roof.",
+     "I'm here to collect the parcel for Ana.",
+     "Feel free to reach out to Ana with the logs.",
+     "Should you have any questions about the cache, ask Ana in the platform channel.",
+     "I hope it clears up by the weekend.",
+     "That's a question about the cache, not the queue.",
+     "Would you like me to send the logs?",
+     "Sorry for the confusion, the meeting is at three.",
+     "The reply was 'As an AI, I can't check your cluster.' and nothing else.",
+     "Certainly! Thanks for the logs.",
+     "Of course! Happy birthday, see you Friday.",
+     "I'd be happy to help with the move on Saturday if the van is free.",
+     "Good point, I'll fix it.",
+     "Here is a revised version of the paragraph that the team asked for last week.",
+     "Got it! I will send the file to the printer tomorrow morning.",
+     "Absolutely! We would love to come to the dinner.",
+     "I trust this finds you well."
     ]
    },
    "first_seen": "2026-12-09",

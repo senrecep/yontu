@@ -62,6 +62,9 @@ match in a long text is normal; act on density and on several patterns together.
 Detect, never ask: user words or flags, then the file name (`COMMIT_EDITMSG` commit,
 `README*` readme, `CHANGELOG*` changelog, a `.md` file under `docs/` docs), then content
 cues. Low confidence: `neutral`, which keeps the checks but lowers chatbot residue to `info`.
+Content cues pick only `docs`, `commit`, `blog` or `neutral`, never `email` or `chat`, and
+`I` or `my` pull a text toward `blog`, a pasted chatbot answer too. Pass `--genre` for mail,
+chat and anything the cues misread.
 
 Genres, by register: `docs` has `reference` (default), `readme`, `howto`, `changelog`;
 `commit` has `commit` (default), `pr`, `review`; `blog` has `blog`; `neutral` has `email`
@@ -77,7 +80,9 @@ left to yontu, so a mixed document needs both skills, each on its own sentences.
 - Fidelity: keep every claim. Add no facts, numbers, dates, names, examples, causes or
   claims. Keep hedges and modality (`may`, `should`, `likely`), negation, voice, terms,
   Markdown, links and lists. Missing information: `[placeholder]`.
-- Masking: never edit front matter, code, URLs, paths or quotations.
+- Masking: never edit front matter, code, URLs, paths or quotations. Lint skips code, URLs,
+  paths and `>` blockquotes for every rule, and text in double or single quotes for EAI-01,
+  EAI-09, EAI-19 and EST-04 (references/ai-patterns.md, Quotations).
 - Do not swap one stock phrase for another. Cut chatbot residue (`I hope this helps`, `Let
   me know if`) outright; it was written to the person who asked, not to the reader.
 - Prefer the plain verb: `is` over `serves as`, `can` over `is able to`, `because` over

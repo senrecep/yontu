@@ -11,8 +11,8 @@ post-edit lints the English sentences of the edited prose files. stop lints the 
 sentences of the last reply in the neutral register. Turkish replies are left to yontu's
 hook. Phrases the reply quotes ('x', "x", `x`) or names before `->` are not reported. A finding is
 strict when it is a HIGH_CONFIDENCE id and its match is not in ADVISORY. In a reply, every
-stock EAI-09 phrase is ADVISORY (a sign-off or a knowledge-cutoff or AI-identity caveat said
-to the user), so with the stock rules the stop hook only reports: `context` and `block` act
+stock EAI-09 phrase is ADVISORY (a sign-off, a refusal or a knowledge-cutoff, browsing or AI-identity caveat
+said to the user), so with the stock rules the stop hook only reports: `context` and `block` act
 on strict findings only, and only when the agent is not already continuing.
 
 Environment:
@@ -32,7 +32,7 @@ from yontu.hook import (base_dir, disabled, edited_paths, post_edit_output, read
                         stop_active, stop_output, stop_text)
 from yontu.textutil import nfc
 
-from . import engine
+from . import engine, lang_en
 
 FORMATS = ("claude", "codex", "cursor", "gemini", "antigravity", "copilot", "hermes")
 EVENTS = ("post-edit", "stop")
@@ -48,11 +48,22 @@ MAX_FILES = 5
 # chatbot reply text such as "I hope this helps". EAI-09 drops to info in neutral.
 HIGH_CONFIDENCE = ("EAI-09",)
 # EAI-09's alternatives, all said to the user: a sign-off, an AI-identity caveat, a
-# knowledge-cutoff caveat. Wrong in a file, normal in a chat reply: the stop hook reports
+# knowledge-cutoff or browsing caveat, a refusal. Wrong in a file, normal in a chat reply: the stop hook reports
 # them but never acts on them. test_hook_en checks this list against the rule's pattern.
-ADVISORY = ("i hope this helps", "as an ai language model", "as a (?:large )?language model",
-            "as of my (?:last|latest) (?:knowledge|training) (?:update|cutoff)",
-            "up to my last training update")
+ADVISORY = ("i hope this helps(?: [%W-]+){0,2}(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z))", "as an ai language model", "as a (?:large )?language model",
+            "as of my (?:(?:last|latest|most recent) )?(?:knowledge|training)(?: data)? (?:update|cut-?off)",
+            "up to my last training update",
+            "as of my last (?:update|training)(?! (?:to|of|on)%E)",
+            "my (?:training data|knowledge(?: base)?)(?: only)? (?:goes|extends|runs) (?:up )?to",
+            "my (?:knowledge|training)(?: data)? cut-?off (?:is|was|date)",
+            "my (?:knowledge|training data) (?:was|is) last updated",
+            "i was (?:last )?trained on (?:data|information|text) (?:from|up to|until|through|as of)",
+            "i(?: can%At| cannot| can not| am unable to|%Am unable to| am not able to|%Am not able to) browse the (?:internet|web)"
+            "(?=[ \\t]*(?:[.!,;:)]|\\n|\\Z))",
+            "i (?:don%At|do not) have (?:access to )?(?:real-time|live|current) (?:data|information|updates|events)",
+            "(?:i%Am sorry, but |sorry, but )?i(?: can%At| cannot| can not| am unable to|%Am unable to| am not able to"
+            "|%Am not able to) (?:help|assist)(?: you)? with (?:that|this|your) request",
+            "i(?: can%At| cannot| can not| am unable to|%Am unable to) (?:fulfill|comply with) (?:that|this|your) request")
 _ON = ("1", "true", "yes", "on")
 
 
@@ -88,7 +99,7 @@ def stop_mode():
 
 def stop_trigger(found):
     """True when a reply finding is strict: a HIGH_CONFIDENCE id outside ADVISORY."""
-    advisory = re.compile("(?:%s)" % "|".join(ADVISORY))
+    advisory = re.compile(lang_en.expand("(?:%s)" % "|".join(ADVISORY)))
     return any(f["id"] in HIGH_CONFIDENCE and not advisory.fullmatch(" ".join(f["match"].lower().split()))
                for f in found)
 
