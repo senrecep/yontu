@@ -181,6 +181,19 @@ class GercekKurallar(unittest.TestCase):
         checklist = "Kurulum adımları aşağıda sıralanmıştır ve hepsi tamamlandı.\n\n- ✅ Kurulum\n- ✅ Yapılandırma\n- ✅ Test\n"
         self.assertEqual(ids(engine.lint(checklist, register="docs")), [])
 
+    def test_pronoun_i_alone_does_not_make_a_sentence_turkish(self):
+        # yontu counts "I" as Turkish; a sentence with no other evidence must still be read
+        self.assertIn("EAI-19", ids(engine.lint("I hope these tips help.\n")))
+        self.assertIn("EAI-19", ids(engine.lint("The install is done. I hope these tips help. Run the tests.\n")))
+        self.assertEqual(ids(engine.lint("Ben de geldim. Kapıyı açtım ve bahçeye baktım.\n")), [])
+        # two "I"s and English evidence: an English sentence, so its finding keeps its level
+        res = engine.lint("I checked and I found the stale lock. I hope this helps!\n", register="docs")
+        self.assertEqual([(f["id"], f["level"]) for f in res["findings"]], [("EAI-09", "warning")])
+        self.assertIn("EAI-17", ids(engine.lint("Every time I fixed the gate I found another loose hinge. "
+                                                "Nothing prepared me for the rust.\n", register="blog")))
+        # the -I of a compiler flag is no pronoun
+        self.assertEqual(engine._PRONOUN_I.findall('export CPPFLAGS="-I$(brew --prefix)/include -I/usr/include"'), [])
+
     def test_turkish_line_is_not_a_paragraph_break(self):
         en, tr = "The tests pass and the build is green on every platform.\n", "Bu satır Türkçe ve paragrafın ortasında duruyor, açıkçası.\n"
         tail = "Overall, the change is safe to merge.\n"

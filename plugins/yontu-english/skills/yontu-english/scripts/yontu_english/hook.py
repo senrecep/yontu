@@ -28,7 +28,6 @@ import os
 import re
 import sys
 
-from yontu import lang_report
 from yontu.hook import (base_dir, disabled, edited_paths, post_edit_output, read_only_tool,
                         stop_active, stop_output, stop_text)
 from yontu.textutil import nfc
@@ -139,7 +138,7 @@ def lint_file(path, level):
 def _english(text):
     """Spans the engine reads as English (en and unknown), or [] for a Turkish text: one with
     Turkish evidence (hard Turkish, or a confident tr sentence) and no en sentence."""
-    units = lang_report(text)["spans"]
+    units = engine.units_of(text)
     if not any(u["lang"] == "en" for u in units) and any(
             (u.get("evidence") or {}).get("hard_tr") or (u["lang"] == "tr" and u.get("confidence"))
             for u in units):

@@ -201,6 +201,28 @@ def _quote_mask(text):
     return mask
 
 
+_PRONOUN_I = re.compile(r"(?<![\w'\u2019/-])I(?!\w)")  # not the -I of a compiler flag
+
+
+def units_of(text):
+    """lang_report's sentence units, with the pronoun "I" taken out of the Turkish evidence
+    (yontu counts "I" as Turkish). A sentence whose only Turkish evidence is "I" is English
+    when it has English evidence ("I think I broke the build.") and a tie, confidence 0,
+    when it has none ("I hope these tips help."); before, it was blanked as Turkish."""
+    units = lang_report(text)["spans"]
+    for u in units:
+        ev = u.get("evidence") or {}
+        if u["lang"] != "tr" or ev.get("hard_tr") or not ev.get("tr"):
+            continue
+        if len(_PRONOUN_I.findall(text, u["start"], u["end"])) >= ev["tr"]:
+            if ev.get("en"):
+                u["lang"] = "en"
+                u["confidence"] = round(min(1.0, ev["en"] / float(max(ev.get("words") or 1, 1))), 2)
+            else:
+                u["confidence"] = 0
+    return units
+
+
 def _lang(unit, en_doc=True):
     """A unit's language for this runner. yontu labels a sentence with no evidence at all
     (a list item like "- **Speed:** good") tr by default, and a tie ("I hope this helps.",
@@ -230,7 +252,7 @@ class Context(object):
     def __init__(self, text, register, config, genre=None):
         self.raw = text
         self.mask = build_mask(text)
-        self.units = lang_report(text)["spans"]
+        self.units = units_of(text)
         self.en_doc = _en_doc(self.units)
         # rules see English and unknown sentences only: tr and mixed ones are blanked
         other = list(self.mask)

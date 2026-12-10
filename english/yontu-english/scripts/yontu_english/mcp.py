@@ -103,7 +103,8 @@ def all_tools():
               {"text": text, "register": reg, "genre": genre}, ["text"]),
         _tool("lang_report", "Sentence languages",
               "Raw yontu language report (spans, protected regions). The English linter treats "
-              "evidence-free tr sentences as unknown, so this is not exactly what lint_text read.",
+              "evidence-free tr sentences as unknown and does not count the pronoun I as Turkish, so "
+              "this is not exactly what lint_text read.",
               {"text": _s("Text to split into sentences and label by language.")}, ["text"]),
         _tool("explain_rule", "Explain a rule",
               "Full definition of one rule: message, level, evidence, source, model_era and examples.",
