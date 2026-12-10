@@ -65,6 +65,7 @@ def is_upper_initial(word):
 
 # --- masking -------------------------------------------------------------
 
+LONG_RUN = 100  # the longest Turkish words have about 70 letters
 FRONTMATTER = re.compile(r"\A---\n.*?\n---[ \t]*(?:\n|\Z)", re.S)
 _MASK_PATTERNS = [
     FRONTMATTER,                                                      # YAML frontmatter
@@ -76,11 +77,17 @@ _MASK_PATTERNS = [
     re.compile(r"(?:https?|ftp)://[^\s<>()\"'`]+|www\.[^\s<>()\"'`]+"),  # URLs
     re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+"),             # e-mail; starts at its run: linear
     re.compile(r"</?[A-Za-z][^>\n]{0,400}>"),                          # HTML tags (bounded: linear)
-    re.compile(r"(?<![\w/])(?![Vv]e/veya(?![\w/]))(?:~|\.{1,2})?/?(?:(?:[\w.*-]|\{[^}\s]*\})+/)+(?:[\w.*-]|\{[^}\s]*\})*"),  # paths a/b/{c,d}; ve/veya is prose (ST-42)
-    re.compile(r"(?<![\w.])[\w-]+\.(?:py|js|ts|tsx|jsx|json|ya?ml|toml|md|txt|sh|go|rs|rb|java|kt|swift|c|h|cpp|cs|php|html|css|ini|cfg|lock|xml|csv|sql|env|po)(?![\w])"),
+    re.compile(r"(?<![\w/.*-])(?!(?<=[{}])\{)(?![Vv]e/veya(?![\w/]))(?:~|\.{1,2})?/{0,2}(?:(?:[\w.*-]|\{[^}\s]{0,100}\})+/)+(?:[\w.*-]|\{[^}\s]{0,100}\})*"),  # paths a/b/{c,d}; ve/veya is prose (ST-42); starts only at a run start and bounded braces: linear
+    re.compile(r"(?<![\w.-])[\w-]+\.(?:py|js|ts|tsx|jsx|json|ya?ml|toml|md|txt|sh|go|rs|rb|java|kt|swift|c|h|cpp|cs|php|html|css|ini|cfg|lock|xml|csv|sql|env|po)(?![\w])"),
     re.compile(r"\{\{[^}\n]{0,400}\}\}|\{[0-9a-zA-Z_]+\}"),             # template placeholders
     re.compile(r"(?<!\w)[" + LETTERS + r"0-9]+(?:_+[" + LETTERS + r"0-9]+)+(?:" + APOS + r"[" + LOWER + r"]+)?"),  # snake_case
 ]
+# after the patterns above: LONG_RUN or more unmasked characters with no space are a blob,
+# minified code or junk, not prose; rule regexes cost the square of the longest run
+_LONG_RUN = re.compile(r"(?<!\S)\S{%d,}" % LONG_RUN)
+# except a run of short words joined by punctuation (elma,armut,muz;...): prose missing its spaces
+_PROSE_RUN = re.compile(r"[(\"“‘«]*(?:[%s0-9'’-]{1,40}[,.;:!?…()\"“”‘«»]+)+[%s0-9'’-]{0,40}"
+                        % (LETTERS, LETTERS))
 
 # kind of each _MASK_PATTERNS entry, in order, for the language report
 MASK_KINDS = ("frontmatter", "code", "comment", "code", "quote", "url", "url", "email",
@@ -95,6 +102,10 @@ def mask_regions(text):
             for i in range(m.start(), m.end()):
                 if kinds[i] is None:
                     kinds[i] = kind
+    for m in _LONG_RUN.finditer(apply_mask(text, [k is not None for k in kinds])):
+        if _PROSE_RUN.fullmatch(m.group()):
+            continue
+        kinds[m.start():m.end()] = ["code"] * (m.end() - m.start())
     out, i = [], 0
     while i < len(text):
         if kinds[i] is None:
@@ -140,6 +151,10 @@ def build_mask(text):
         for m in pat.finditer(text):
             for i in range(m.start(), m.end()):
                 mask[i] = True
+    for m in _LONG_RUN.finditer(apply_mask(text, mask)):
+        if _PROSE_RUN.fullmatch(m.group()):
+            continue
+        mask[m.start():m.end()] = [True] * (m.end() - m.start())
     return mask
 
 

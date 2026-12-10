@@ -38,7 +38,7 @@ _FENCE = re.compile(r"^(```|~~~)[^\n]*\n(.*?)(?:^\1[^\n]*$|\Z)", re.S | re.M)
 _INLINE = re.compile(r"`([^`\n]+)`")
 _FRONT = re.compile(r"\A---\n.*?\n---[ \t]*(?:\n|\Z)", re.S)
 _URL = re.compile(r"(?:https?|ftp)://[^\s<>()\"'`]+[^\s<>()\"'`.,;:!?]|www\.[^\s<>()\"'`]+[^\s<>()\"'`.,;:!?]"
-                  r"|[\w.+-]+@[\w-]+\.[\w.-]*\w")
+                  r"|(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]*\w")  # e-mail starts at its run: linear
 _DATE = re.compile(r"(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|\d{4}-\d{2}-\d{2})(?!\d)"
                    r"|(?<![\w])(?:\d{1,2}\s+)?(?:" + "|".join(m.capitalize() for m in MONTHS) + r")"
                    r"(?:\s+\d{4})?(?:['’][" + LOW + r"]+)?(?![" + L + r"])")
@@ -291,7 +291,7 @@ def extract(text):
             digits.append(key)
             spans.append(m.span())
     work = _blank(work, spans)
-    work = re.sub(r"(?m)^(\s*)\d+([.)]\s)", lambda m: m.group(1) + " " * (len(m.group(0)) - len(m.group(1)) - 1) + m.group(2)[-1:], work)
+    work = re.sub(r"(?m)^([^\S\n]*)\d+([.)]\s)", lambda m: m.group(1) + " " * (len(m.group(0)) - len(m.group(1)) - 1) + m.group(2)[-1:], work)
     for m in _NUM.finditer(work):
         raw = m.group(0).strip()
         if not re.search(r"\d", raw):
@@ -593,9 +593,14 @@ def _more(side, other, key):
     return d1 > d2 and t1 > t2
 
 
+_LONG_WORD = re.compile(r"(?<!\w)\w{%d,}" % tu.LONG_RUN)
+
+
 def compare(old, new):
     """Return {"findings": [...], "errors": n, "warnings": n}."""
     old, new = tu.nfc(old).replace("\r\n", "\n"), tu.nfc(new).replace("\r\n", "\n")
+    # a run of LONG_RUN word characters or more is junk, and the extract regexes cost its square: blank it
+    old, new = (_LONG_WORD.sub(lambda m: " " * len(m.group()), x) for x in (old, new))
     a, b = extract(old), extract(new)
     low_old, low_new = tu.tr_lower(old), tu.tr_lower(new)
     findings = []

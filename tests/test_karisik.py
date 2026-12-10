@@ -55,14 +55,14 @@ class HookMatchesLint(Base):
 
 
     def test_finding_between_sentences_is_kept(self):
-        # AI-C13 starts on the newline before the first list marker, outside every unit
+        # AI-C13 starts on its first list line; it used to start on the blank line before it,
+        # outside every unit, and the hook keeps such a finding as lint does
         t = ("Sürüm notunu hazırladık, ekip değişiklikleri inceledi.\n\n"
              "- **Hız:** iyi\n- **Güven:** iyi\n- **Fiyat:** uygun\n")
         res = engine.lint(t, lang_report=True)
         gap = [f for f in res["findings"] if f["id"] == "AI-C13"]
         self.assertEqual(len(gap), 1)
-        self.assertFalse(covered(res["lang_report"]["spans"], ("tr", "mixed", "en", "unknown"),
-                                 gap[0]["start"]))
+        self.assertEqual(gap[0]["start"], t.index("- **Hız"))
         path = os.path.join(self.tmp, "liste.md")
         with io.open(path, "w", encoding="utf-8") as fh:
             fh.write(t)

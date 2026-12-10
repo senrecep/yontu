@@ -15,6 +15,36 @@ from yontu import mcp, mcp_http
 
 TEXT = "Herkes birşey söyledi ama kimse dinlemedi, bu yüzden toplantı uzadı."
 V = "2025-11-25"
+N = 50000
+
+
+def fit(s):
+    return (s * (N // len(s) + 1))[:N]
+
+
+# 50,000 characters each; before the fix, lint took from seconds to minutes on most of them
+ADVERSARIAL = {
+    "long word": fit("abcçdefgğhıijklmnoöprsştuüvyz"),
+    "apostrophe every 7": fit("kitapl'"),
+    "punctuation, no space": fit("ali,veli.ayşe;fatma:can!ece?"),
+    "common words": fit("ve bu bir de ile çok daha "),
+    "short sentences": fit("Ali geldi. Bu iyi. "),
+    "combining marks": fit("e\u0301i\u0307o\u0308"),
+    "crlf": fit("Bu bir satır.\r\n"),
+    "newlines": "\n" * N,
+    "space newline": fit(" \n"),
+    "paragraphs": fit("a\n\n"),
+    "list": fit("- a\n"),
+    "tdk fixes": fit("Herşey birşey. "),
+    "99-letter words": fit("ğ" * 99 + " "),
+    "english in turkish": fit("Bu iyi.\n\nThis is fine and it works.\n\n"),
+    "dots, no space": fit("a."),
+    "hyphens, no space": fit("a-"),
+    "numbers, no space": fit("1."),
+    "braces": fit("{a}"),
+    "density hits on one line": fit("olarak "),
+    "last-paragraph rule": fit("sonuç olarak ")[:-3] + "\n\nx",
+}
 
 
 def start(test, routes=None, **kw):
@@ -319,6 +349,38 @@ class Sinirlar(unittest.TestCase):
 class Hiz(unittest.TestCase):
     """Crafted text the hosted server accepts: each case took seconds or minutes before."""
 
+    def test_adversarial_inputs_lint_fast(self):
+        from yontu import engine
+        for name, text in sorted(ADVERSARIAL.items()):
+            t0 = time.monotonic()
+            engine.lint(text, config={"enable": ["all"]})
+            with self.subTest(name):
+                self.assertLess(time.monotonic() - t0, 3.0)
+
+    def test_long_word_fix_stats_compare_fast(self):
+        from yontu import engine, fidelity, metrics
+        text = ADVERSARIAL["long word"]
+        for fn in (engine.fix, metrics.stats, lambda t: fidelity.compare(t, t[:-1] + "x")):
+            t0 = time.monotonic()
+            fn(text)
+            self.assertLess(time.monotonic() - t0, 3.0)
+
+    def test_mixed_runs_compare_fast(self):
+        from yontu import fidelity
+        for run in ("a1", "a_", "a.", "a-"):
+            text = fit(run)
+            t0 = time.monotonic()
+            fidelity.compare(text, text[:-1] + "x")
+            with self.subTest(run):
+                self.assertLess(time.monotonic() - t0, 3.0)
+
+    def test_prose_run_without_spaces_is_not_masked(self):
+        from yontu import engine, textutil
+        text = "Liste:" + ",".join(["elma", "armut", "muz", "kiraz"] * 6) + ".\n"
+        self.assertGreater(len(text), textutil.LONG_RUN)
+        self.assertEqual(sum(f["id"] == "SP-02" for f in engine.lint(text)["findings"]), 23)  # as on 0.20.0
+        self.assertTrue(all(textutil.build_mask("a{b:c;}" * 20)))  # minified code stays masked
+
     def test_mixed_quotes_is_linear(self):
         from types import SimpleNamespace
         from yontu import ozel
@@ -331,11 +393,15 @@ class Hiz(unittest.TestCase):
 
     def test_masking_is_linear(self):
         from yontu import textutil
-        for t in ("<a " * 16000, "`a " * 16000, "{{ " * 16000):
+        for t in ("<a " * 16000, "`a " * 16000, "{{ " * 16000, "a." * 25000, "a-" * 25000,
+                  "{a}" * 16000, "{x/" * 16000, "{" * 50000):
             t0 = time.monotonic()
             textutil.build_mask(t)
             textutil.code_spans(t)
             self.assertLess(time.monotonic() - t0, 2.0, t[:3])
+        t = "{{site.url}}/assets/a.png ve //cdn.example.com/x.js"
+        self.assertEqual(textutil.apply_mask(t, textutil.build_mask(t)).split(),
+                         ["ve"])  # a path after a template brace, a // path
         self.assertEqual(textutil.code_spans("```\n`a`\n```\n`b` `c`"),
                          [(0, 11), (12, 15), (16, 19)])
 
