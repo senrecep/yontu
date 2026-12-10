@@ -370,7 +370,16 @@ def _run_count(rule, ctx):
         # when the same unit (per: doc, paragraph or sentence) also has a match outside the group
         weak = "weak" in rule.regex.groupindex
         if hits and len(hits) >= need and (not weak or any(m.group("weak") is None for m in hits)):
-            msg = "%s (%d times, threshold %d)" % (rule.get("message", ""), len(hits), need)
+            msg = "%s (%d times, threshold %d" % (rule.get("message", ""), len(hits), need)
+            if rule.kind == "density":
+                # the finding points at the first match only: name every word that counted
+                seen = []
+                for m in hits:
+                    w = lang_en.en_lower(ctx.raw[m.start():m.end()]).strip(" \t\n-*+.,")
+                    if w not in seen:
+                        seen.append(w)
+                msg += ": " + ", ".join(seen)
+            msg += ")"
             out.append(_make(rule, ctx, hits[0].start(), hits[0].end(), message=msg, count=len(hits)))
     return out
 

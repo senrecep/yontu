@@ -65,7 +65,8 @@ class Calistirma(_Rules):
         two = one + "We read it in order to see what the code does in practice.\n"
         res = engine.lint(two)
         self.assertEqual(ids(res, "info"), ["ETEST-02"])
-        self.assertIn("(2 times, threshold 2)", res["findings"][0]["message"])
+        # a density finding names every word that counted, not just the first
+        self.assertIn("(2 times, threshold 2: in order to)", res["findings"][0]["message"])
 
     def test_quoted_phrase_is_ignored(self):
         self.assertEqual(ids(engine.lint('The word "delve into" is on the list of things we check.\n')), [])
