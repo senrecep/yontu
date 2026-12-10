@@ -16,6 +16,37 @@ from yontu_english import mcp
 
 V = "2025-11-25"
 TEXT = "I hope this helps! Let me know if you need anything else."
+N = 50000
+
+
+def fit(s):
+    return (s * (N // len(s) + 1))[:N]
+
+
+# 50,000 characters each; before the fix, lint took from seconds to minutes on most of them
+ADVERSARIAL = {
+    "long word": "a" * N,
+    "turkish letters": fit("abcçdefgğhıijklmnoöprsştuüvyz"),
+    "apostrophe every 7": fit("kitapl'"),
+    "punctuation, no space": fit("ali,veli.ayşe;fatma:can!ece?"),
+    "common words": fit("the and of to a in is that "),
+    "turkish words": fit("ve bu bir de ile çok daha "),
+    "short sentences": fit("He came. It is good. "),
+    "combining marks": fit("e\u0301i\u0307o\u0308"),
+    "crlf": fit("This is a line.\r\n"),
+    "newlines": "\n" * N,
+    "space newline": fit(" \n"),
+    "paragraphs": fit("a\n\n"),
+    "list": fit("- a\n"),
+    "fixes": fit("In order to go. "),
+    "fixes, one sentence": fit("in order to "),
+    "blanks before an arrow": "in order to" + " " * (N - 13) + "->",
+    "99-letter words": fit("q" * 99 + " "),
+    "dots, no space": fit("a."),
+    "hyphens, no space": fit("a-"),
+    "numbers, no space": fit("1."),
+    "braces": fit("{a}"),
+}
 
 
 def post(port, mid, method, params=None, path="/mcp"):
@@ -79,6 +110,9 @@ class Cli(unittest.TestCase):
             port = int(re.search(r":(\d+) /mcp", line).group(1))
             res = post(port, 1, "initialize", {"protocolVersion": V})["result"]
             self.assertEqual(res["serverInfo"]["name"], "yontu-english")
+            # tools/call runs in a worker process, which must start from this entry point too
+            res = post(port, 2, "tools/call", {"name": "lint_text", "arguments": {"text": TEXT}})["result"]
+            self.assertTrue(res["structuredContent"]["findings"])
         finally:
             p.terminate()
             p.wait(10)
@@ -87,6 +121,34 @@ class Cli(unittest.TestCase):
 
 
 class Speed(unittest.TestCase):
+    def test_adversarial_inputs_lint_fast(self):
+        import time
+        from yontu_english import engine
+        for name, text in sorted(ADVERSARIAL.items()):
+            t0 = time.monotonic()
+            engine.lint(text, config={"enable": ["all"]})
+            with self.subTest(name):
+                self.assertLess(time.monotonic() - t0, 3.0)
+
+    def test_long_word_fix_stats_compare_fast(self):
+        import time
+        from yontu_english import engine, fidelity_en, stats_en
+        text = ADVERSARIAL["long word"]
+        for fn in (engine.fix, stats_en.stats, lambda t: fidelity_en.compare(t, t[:-1] + "x")):
+            t0 = time.monotonic()
+            fn(text)
+            self.assertLess(time.monotonic() - t0, 3.0)
+
+    def test_mixed_runs_compare_fast(self):
+        import time
+        from yontu_english import fidelity_en
+        for run in ("a1", "a_", "a.", "a-"):
+            text = fit(run)
+            t0 = time.monotonic()
+            fidelity_en.compare(text, text[:-1] + "x")
+            with self.subTest(run):
+                self.assertLess(time.monotonic() - t0, 3.0)
+
     def test_mixed_quotes_is_linear(self):
         """Crafted text the hosted server accepts; before the fix it took minutes."""
         import time

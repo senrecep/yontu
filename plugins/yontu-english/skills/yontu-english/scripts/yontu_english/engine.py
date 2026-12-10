@@ -192,9 +192,21 @@ _LIST_ITEM = re.compile(r"[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
 _LIST_ITEM_HEAD = re.compile(r"^\s*(?:[-*+]|\d+[.)])[ \t]+")  # a density word opening a list item, without its marker
 
 
+_ARROW_GAP = 200  # spaces and tabs before an arrow that _MENTION still reads
+
+
+def _arrow_blanks(m):
+    # a space or tab that no arrow follows becomes \v: same for _MENTION's phrase, but the
+    # [ \t]* of its lookahead stops there, so a long run of blanks no longer costs its square
+    run, end = m.group(), m.end()
+    keep = _ARROW_GAP if m.string.startswith(("->", "→"), end) else 0
+    return "\v" * max(len(run) - keep, 0) + run[len(run) - keep:]
+
+
 def mention_mask(text):
     mask = [False] * len(text)
-    for m in _MENTION.finditer(text):
+    # shortcut: a phrase more than _ARROW_GAP blanks before its arrow is no longer a mention
+    for m in _MENTION.finditer(re.sub(r"[ \t]+", _arrow_blanks, text)):
         mask[m.start():m.end()] = [True] * (m.end() - m.start())
     return mask
 
@@ -518,13 +530,15 @@ def fix(text, register=None, config=None, filename=None, genre=None):
     res = lint(text, register, config, filename, genre)
     edits = sorted((f for f in res["findings"] if f["layer"] == "density" and f["fix"] is not None),
                    key=lambda f: f["start"], reverse=True)
-    units = [(u["start"], u["end"]) for u in lang_report(text)["spans"]]
+    units = [(u["start"], u["end"]) for u in lang_report(text)["spans"]]  # sorted, disjoint
+    starts = [a for a, _ in units]
     out, skipped, last = text, [], len(text) + 1
     shift = {}  # sentence start -> length change of the fixes already made in it
     for f in edits:
         if f["end"] > last:
             continue
-        s, e = next(((a, b) for a, b in units if a <= f["start"] < b), (f["start"], f["end"]))
+        k = bisect.bisect_right(starts, f["start"]) - 1
+        s, e = units[k] if k >= 0 and f["start"] < units[k][1] else (f["start"], f["end"])
         e += shift.get(s, 0)
         before = out[s:e]
         after = out[s:f["start"]] + f["fix"] + out[f["end"]:e]
