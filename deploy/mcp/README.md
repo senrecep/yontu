@@ -36,6 +36,7 @@ python3 deploy/mcp/serve.py                             # both, as in the image
 | `PORT` | `8080` | Port to listen on |
 | `HOST` | `0.0.0.0` | Address to listen on (`serve.py` only) |
 | `YONTU_HTTP_SLOTS` | `4` | Requests that run at once; a request that finds no free slot within 0.5 s gets `503` with `Retry-After: 1` |
+| `YONTU_HTTP_DEADLINE` | `20` | Seconds a `tools/call` may run, above 0 and at most 3600 (another value stops the server at start). Each call runs in a worker process (one per busy slot, kept for the next call); a call still running at the deadline gets a JSON-RPC error `-32001` and its worker is killed, so it stops using CPU and frees its slot |
 | `YONTU_HTTP_ORIGINS` | unset | Comma-separated Origin allowlist. Unset: no check, and the log counts the requests that carry an Origin. Set: an Origin outside the list gets `403` |
 | `YONTU_MCP_TOOLS` | `full` | Over HTTP all nine yontu tools are listed. `default` lists three |
 | `YONTU_ENGLISH_MCP_TOOLS` | `full` | The same for yontu-english |
@@ -46,9 +47,9 @@ It is stateless. Every POST gets a fresh server object, with no `Mcp-Session-Id`
 
 The protocol version comes from the `MCP-Protocol-Version` header, or `2025-03-26` when the header is missing; `initialize` negotiates as on stdio. Versions 2024-11-05 to 2025-11-25 are served. The 2026-07-28 version (no `initialize`, `server/discover`, `_meta` on every request) is not implemented: a request with that header gets `400`. The spec has clients that speak both versions fall back after a `4xx`; a client that speaks only 2026-07-28 cannot use this server. JSON-RPC batches get `400`.
 
-Limits per request: a `Content-Length` header is required (`411`) and the body may be at most 256 KiB (`413`). Each string argument may be at most 50,000 characters, and may not hold a run of more than 1,000 characters with no whitespace, because many lint patterns slow down with the square of the longest unbroken string (one 50,000-character word took about 160 seconds). Both come back as a tool error that says what to do. `deep` mode is off. The socket times out after 15 seconds without data.
+Limits per request: a `Content-Length` header is required (`411`) and the body may be at most 256 KiB (`413`). Each string argument may be at most 50,000 characters, and may not hold a run of more than 1,000 characters with no whitespace (a data blob or minified code, not text to lint). Both come back as a tool error that says what to do. `deep` mode is off. The socket times out after 15 seconds without data.
 
-Input inside both limits can still be slow. Crafted `lint_text` input of 49,000 characters (thousands of short lines, or a finding every few characters) took 10 to 18 seconds of CPU in local tests, while 49,000 characters of plain prose took about half a second. A request holds one slot for that time, so a few such requests at once keep other callers at `503`. There is no per-client limit (see Rate limits); the slot count and these limits are the only control.
+Crafted input of 50,000 characters (one long word, thousands of short lines or blank lines, a finding every few characters) takes at most about 3 seconds per tool call in local tests, and time grows in step with the length. A request holds one slot for that time, and never for longer than `YONTU_HTTP_DEADLINE`. There is no per-client limit (see Rate limits); the slot count, the deadline and these limits are the only control.
 
 A 50,000-character Turkish text full of findings gave a `lint_text` result of about 300,000 characters with protocol 2025-06-18 or later, where the result is sent twice (as text and as `structuredContent`), and about 160,000 with 2025-03-26. claude.ai cuts tool results at about 150,000 characters, so long texts with many findings should be sent in parts.
 

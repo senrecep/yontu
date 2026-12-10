@@ -2,6 +2,7 @@
 import http.client
 import io
 import json
+import multiprocessing
 import os
 import threading
 import time
@@ -45,6 +46,16 @@ ADVERSARIAL = {
     "density hits on one line": fit("olarak "),
     "last-paragraph rule": fit("sonuç olarak ")[:-3] + "\n\nx",
 }
+
+
+def spin(args):
+    while True:
+        pass
+
+
+def spinning_server():
+    """lint_text never returns (module level: a worker process imports it)."""
+    return mcp.Server(handlers=dict(mcp.HANDLERS, lint_text=spin))
 
 
 def start(test, routes=None, **kw):
@@ -344,6 +355,35 @@ class Sinirlar(unittest.TestCase):
         self.assertEqual(body["result"]["serverInfo"]["name"], "other")
         _, _, body = rpc(srv, 1, "initialize", {"protocolVersion": V})
         self.assertEqual(body["result"]["serverInfo"]["name"], "yontu")
+
+
+class Sure(unittest.TestCase):
+    def test_bad_deadline_stops_the_server_at_start(self):
+        for bad in ("abc", "0", "-1", "inf", "nan", "1e9"):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                mcp_http._deadline(bad)
+        self.assertEqual(mcp_http._deadline("2.5"), 2.5)
+
+    def test_deadline_kills_the_worker_and_frees_the_slot(self):
+        srv = start(self, {"/mcp": spinning_server}, slots=1, deadline=1)
+        t0 = time.monotonic()
+        st, _, body = rpc(srv, 1, "tools/call", {"name": "lint_text", "arguments": {"text": TEXT}})
+        self.assertEqual(st, 200)
+        self.assertEqual(body["error"]["code"], -32001)
+        self.assertLess(time.monotonic() - t0, 10)
+        self.assertEqual(multiprocessing.active_children(), [])  # killed: no CPU left burning
+        _, _, body = rpc(srv, 2, "tools/call", {"name": "fix_text", "arguments": {"text": TEXT}})
+        self.assertIn("bir şey", body["result"]["content"][0]["text"])  # the one slot is free
+
+    def test_worker_is_kept_and_closed(self):
+        srv = start(self)
+        for i in range(2):
+            self.assertIn("result", rpc(srv, i, "tools/call", {"name": "lint_text",
+                                                               "arguments": {"text": TEXT}})[2])
+        self.assertEqual(len(srv.workers.idle), 1)
+        proc = srv.workers.idle[0][0]
+        srv.workers.close()
+        self.assertFalse(proc.is_alive())
 
 
 class Hiz(unittest.TestCase):
