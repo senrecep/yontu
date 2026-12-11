@@ -107,7 +107,7 @@ class Cli(unittest.TestCase):
                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         try:
             line = p.stderr.readline().decode("utf-8")
-            port = int(re.search(r":(\d+) /mcp", line).group(1))
+            port = int(re.search(r"port (\d+), paths /mcp", line).group(1))
             res = post(port, 1, "initialize", {"protocolVersion": V})["result"]
             self.assertEqual(res["serverInfo"]["name"], "yontu-english")
             # tools/call runs in a worker process, which must start from this entry point too
