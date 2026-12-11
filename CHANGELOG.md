@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.20.2](https://github.com/senrecep/yontu/compare/v0.20.1...v0.20.2) (2026-12-11)
+
+
+### Fixed
+
+* **mcp:** deep JSON is a parse error, errors do not echo long input, list arguments are capped ([bc9cb7d](https://github.com/senrecep/yontu/commit/bc9cb7d7ed0f21e1132ab31b3bdeaaaaa8f1985c))
+
 ## [0.20.1](https://github.com/senrecep/yontu/compare/v0.20.0...v0.20.1) (2026-12-11)
 
 
