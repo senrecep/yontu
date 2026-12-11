@@ -6,6 +6,18 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.20.1](https://github.com/senrecep/yontu/compare/v0.20.0...v0.20.1) (2026-12-11)
+
+
+### Fixed
+
+* **mcp:** a tools/call over HTTP stops at YONTU_HTTP_DEADLINE ([1bc2931](https://github.com/senrecep/yontu/commit/1bc29316d59c2cec7dee6219e074e1433bcf7710))
+
+
+### Changed
+
+* lint, fix, stats and compare stay linear on crafted long input ([982f109](https://github.com/senrecep/yontu/commit/982f1094f5a4eab741883e8cb5dd19e310781a32))
+
 ## [0.20.0](https://github.com/senrecep/yontu/compare/v0.19.0...v0.20.0) (2026-12-10)
 
 
