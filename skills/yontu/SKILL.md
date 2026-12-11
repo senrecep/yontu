@@ -13,7 +13,9 @@ license: MIT
 compatibility: >-
   Works from the references alone. Optional offline linter needs Python 3.9+ (no network).
 metadata:
-  version: "0.20.2"  # x-release-please-version
+  # x-release-please-start-version
+  version: "0.20.2"
+  # x-release-please-end
   language: "tr"
   cli: "yontu"
 ---
