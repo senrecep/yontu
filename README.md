@@ -4,7 +4,7 @@
 
 # yontu
 
-[![mcptry](https://mcptry.com/badge/io.github.senrecep/yontu)](https://mcptry.com/servers/io.github.senrecep/yontu)
+[![mcptry](https://mcptry.com/badge/io.github.senrecep/yontu)](https://mcptry.com/servers/io.github.senrecep/yontu) [![yontu MCP on mcprush](https://mcprush.com/badge/yontu-mcp/score.svg)](https://mcprush.com/to/yontu-mcp?ref=badge)
 
 <!-- mcp-name: io.github.senrecep/yontu -->
 
