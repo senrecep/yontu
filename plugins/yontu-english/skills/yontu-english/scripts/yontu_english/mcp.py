@@ -31,8 +31,6 @@ INSTRUCTIONS = (
     "compare_texts(old, new) after it. The humanize and tighten prompts run that loop. "
     "No grammar or spelling checks.")
 
-_RO = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
-       "openWorldHint": False}
 
 
 def _s(desc, **kw):
@@ -45,7 +43,9 @@ def _tool(name, title, desc, props, required=()):
     return {"name": name, "title": title, "description": desc,
             "inputSchema": {"type": "object", "properties": props, "required": list(required),
                             "additionalProperties": False},
-            "annotations": dict(_RO, title=title)}
+            # every tool only reads its arguments: written out literally so static scanners see it
+            "annotations": {"title": title, "readOnlyHint": True, "destructiveHint": False,
+                            "idempotentHint": True, "openWorldHint": False}}
 
 
 def topics():
