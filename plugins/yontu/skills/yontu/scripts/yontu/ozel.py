@@ -152,7 +152,7 @@ _NAME_SUFFIX = re.compile(r"(?<![\w'’])([" + tu.UPPER + r"][" + tu.LOWER + r"]
 
 # Spellings Turkish does not use, so the name is likely read the foreign way. Final
 # clusters such as sk, mp, nd and double consonants do not end Turkish words (Musk'ın).
-_FOREIGN = re.compile(r"[wqx]|th|sh|ch|gh|ph|ck|oo|ee|ou|ea|au|eu|y$|([bcdfgkpt])\1le$|[gkpbt]le$"
+_FOREIGN = re.compile(r"[wqx]|th|[cs]h|gh|ph|ck|oo|ee|ou|ea|au|eu|y$|([bcdfgkpt])\1le$|[gkpbt]le$"
                       r"|(?:sk|sp|mp|mb|nk|ng|nd|ld|lk|rd|rn)$|([bcdfgklmnprstvz])\2$")
 _HARD = set(tu.VOICELESS)
 # French names whose spelled final consonant is silent (Renault "reno", Bordeaux "bordo"):
@@ -201,7 +201,7 @@ def _other_reading(base, suf):
 _BACK_TO_FRONT = {"a": "e", "ı": "i", "o": "ö", "u": "ü"}
 # spellings Turkish does not use, in a name without Turkish letters: its spoken vowels are unknown
 _FOREIGN_SPELLING = re.compile(
-    r"^[a-z]*(?:[wxq]|th|sh|ph|ck|oo|ee|ea|eo|ou|ie|ue|ui|tion|(?:ure|ote|age|obe|ome|one|ose|ype|ule)$"
+    r"^[a-z]*(?:[wxq]|th|[sp]h|ck|oo|ee|ea|eo|ou|ie|ue|ui|tion|(?:ure|ote|age|obe|ome|one|ose|ype|ule)$"
     r"|(?:tt|gg|nn|pp|bb|dd)ers?$|..[aeiou][a-z]*(?<!sp)ors?$)[a-z]*$|^mac$")
 # Azure, Flutter, Monitor; not Emine, Hande, Lale, Berker, Muzaffer, Trabzonspor
 
