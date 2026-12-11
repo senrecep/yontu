@@ -9,7 +9,7 @@
       "name": "yontu",
       "source": "./plugins/yontu",
       "description": "Turkish text only: skill, offline linter, MCP server and hooks. TDK spelling and punctuation, AI and translation tells, genre style, concision.",
-      "version": "0.20.2",
+      "version": "0.20.3",
       "author": {
         "name": "senrecep"
       },
@@ -19,7 +19,7 @@
       "name": "yontu-lite",
       "source": "./plugins/yontu-lite",
       "description": "Turkish text only, skill only: no MCP server and no hooks, smallest context. Do not install next to yontu.",
-      "version": "0.20.2",
+      "version": "0.20.3",
       "author": {
         "name": "senrecep"
       },
