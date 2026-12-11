@@ -134,7 +134,7 @@ Barındırılan sunucunun sınırları (tam liste [deploy/mcp](deploy/mcp/README
 - Her metin argümanı en çok 50.000 karakter tutabilir. Boşluksuz 1.000 karakteri aşan bir dizi kabul edilmez, bu yüzden metindeki uzun bir URL ya da data URI geri çevrilir. İstek gövdesi en çok 256 KiB olabilir.
 - `deep: true` kapalıdır.
 - 20 saniyeden uzun süren bir araç çağrısı hatayla biter.
-- Aynı anda dört istek çalışır. Dördü de doluysa sunucu `503` ve `Retry-After` ile yanıt verir. İstemci başına hız sınırı yoktur.
+- Aynı anda dört istek çalışır. Dördü de doluysa sunucu `503` ve `Retry-After` ile yanıt verir. Kendi makinesinden bağlanan bir istemci (Claude Code, bir düzenleyici, bir betik) 10 saniyede 10 istek gönderebilir, sonra 10 saniye `429` alır. claude.ai bu sınırın dışındadır.
 - claude.ai araç sonuçlarını yaklaşık 150.000 karakterde keser. Çok bulgulu uzun bir metni parça parça gönderin.
 - MCP protokolünün 2024-11-05 ile 2025-11-25 arasındaki sürümleri çalışır. Yalnız 2026-07-28 sürümünü konuşan bir istemci bağlanamaz.
 

@@ -136,7 +136,7 @@ Limits of the hosted server (full list in [deploy/mcp](deploy/mcp/README.md)):
 - Each string argument may hold at most 50,000 characters, with no run of more than 1,000 characters without whitespace, so a long URL or a data URI in the text is refused. The request body may be at most 256 KiB.
 - `deep: true` is off.
 - A tool call that runs longer than 20 seconds ends with an error.
-- Four requests run at once. When all four are busy, the server answers `503` with `Retry-After`. There is no per-client rate limit.
+- Four requests run at once. When all four are busy, the server answers `503` with `Retry-After`. A client that connects from its own machine (Claude Code, an editor, a script) may send 10 requests per 10 seconds, then gets `429` for 10 seconds; claude.ai is exempt from this limit.
 - claude.ai cuts tool results at about 150,000 characters, so send a long text with many findings in parts.
 - MCP protocol versions 2024-11-05 to 2025-11-25 work. A client that speaks only 2026-07-28 cannot connect.
 
