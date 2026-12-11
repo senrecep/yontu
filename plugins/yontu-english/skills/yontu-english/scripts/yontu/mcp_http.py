@@ -391,7 +391,7 @@ def serve_http(routes, host="127.0.0.1", port=8080):
     """Serve routes ({path: server factory}) until SIGTERM or Ctrl-C."""
     srv = make_server(routes, host, port)
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))  # PID 1 in a container ignores it otherwise
-    sys.stderr.write("MCP over HTTP on http://%s:%d %s\n" % (host, srv.server_address[1],
+    sys.stderr.write("MCP over HTTP, host %s port %d, paths %s\n" % (host, srv.server_address[1],
                                                            " ".join(sorted(srv.routes))))
     sys.stderr.flush()
     try:
