@@ -4,6 +4,8 @@
 
 # yontu
 
+[![mcptry](https://mcptry.com/badge/io.github.senrecep/yontu)](https://mcptry.com/servers/io.github.senrecep/yontu)
+
 <!-- mcp-name: io.github.senrecep/yontu -->
 
 **Turkish humanizer, TDK linter and style guide for AI agents. Türkçe metni yontar: biçim verir, inceltir.**
