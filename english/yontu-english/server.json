@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.senrecep/yontu-english",
   "title": "yontu-english",
-  "description": "English writing checks: AI tells, style and wordy phrasing, offline.",
+  "description": "English writing checks: AI tells, style and wordy phrasing.",
   "websiteUrl": "https://senrecep.github.io/yontu/english/",
   "repository": {
     "url": "https://github.com/senrecep/yontu",
