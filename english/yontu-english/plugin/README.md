@@ -28,10 +28,10 @@ On claude.ai, add the marketplace `senrecep/yontu` under Customize, then install
 Everything runs locally with `python3` (3.9 or later, standard library only). Nothing is downloaded or sent anywhere: the linter makes no network calls. It bundles a copy of the yontu engine under `skills/yontu-english/scripts/yontu`, which decides the language of each sentence.
 
 - MCP server `yontu-english`: `python3 ${CLAUDE_PLUGIN_ROOT}/skills/yontu-english/scripts/yontu_english mcp` (`.mcp.json`, for Claude Code; `mcp.json` holds the same server with `${PLUGIN_ROOT}` for Codex and other Agent Plugins clients). Tools `lint_text`, `compare_texts` and `get_style_guide`; set `YONTU_ENGLISH_MCP_TOOLS=full` to list all 9.
-- Hooks (`hooks/hooks.json`): after `Write`, `Edit` or `MultiEdit` it lints the English sentences of the edited file; on `Stop` it lints the last reply. By default they report chatbot residue only. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns them off. With the root `plugin.json`, GitHub Copilot CLI and VS Code read hooks only from `com.github.copilot/hooks/hooks.json`, which holds the post-edit hook in Copilot's format. It has not been run in either of them.
+- Hooks (`hooks/hooks.json`): after `Write`, `Edit` or `MultiEdit` it lints the English sentences of the edited file, if it is a `.md`, `.mdx`, `.markdown` or `.txt` file (up to 5 files and 512 KiB per edit); on `Stop` it lints the last reply. By default they report chatbot residue only. `YONTU_ENGLISH_DISABLE=1` or a `.yontu-english-ignore` file turns them off. With the root `plugin.json`, GitHub Copilot CLI and VS Code read hooks only from `com.github.copilot/hooks/hooks.json`, which holds the post-edit hook in Copilot's format. It has not been run in either of them.
 - Commands (Claude Code): `/yontu-english:humanize` and `/yontu-english:lint`. A copy in `com.github.copilot/commands/` is for Copilot CLI and VS Code, not tested there.
 
-On claude.ai chat, only the skill and the commands load; hooks and local MCP servers do not run there.
+On claude.ai chat, only the skill and the commands load; hooks and local MCP servers do not run there. For the MCP tools in chat, add the hosted server `https://yontu.senrecep.com/en/mcp` as a custom connector: it needs no sign-in and lists all 9 tools. Text sent to it leaves your machine.
 
 ## Links
 
