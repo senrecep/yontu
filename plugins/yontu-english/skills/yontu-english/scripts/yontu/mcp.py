@@ -55,15 +55,15 @@ def _s(desc, **kw):
 _TEXT = _s("Turkish text (Markdown allowed; code, URLs and quotes are skipped).")
 _REG = _s("Register slug, for example akademik, blog, teknik, hukuk. Auto-detected when omitted.")
 _TUR = _s("Tür (genre profile) id, for example blog, haber, commit. See list_profiles.")
-_RO = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
-       "openWorldHint": False}
 
 
 def _tool(name, title, desc, props, required=()):
     return {"name": name, "title": title, "description": desc,
             "inputSchema": {"type": "object", "properties": props, "required": list(required),
                             "additionalProperties": False},
-            "annotations": dict(_RO, title=title)}
+            # every tool only reads its arguments: written out literally so static scanners see it
+            "annotations": {"title": title, "readOnlyHint": True, "destructiveHint": False,
+                            "idempotentHint": True, "openWorldHint": False}}
 
 
 def topics():
