@@ -6,6 +6,13 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.20.3](https://github.com/senrecep/yontu/compare/v0.20.2...v0.20.3) (2026-12-11)
+
+
+### Fixed
+
+* **skill:** startup log and foreign-spelling regexes no longer look like shell commands to the directory scanner ([8a71b88](https://github.com/senrecep/yontu/commit/8a71b8830473e26792eebfc93309c69069227b0b))
+
 ## [0.20.2](https://github.com/senrecep/yontu/compare/v0.20.1...v0.20.2) (2026-12-11)
 
 
