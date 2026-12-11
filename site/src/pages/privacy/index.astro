@@ -43,7 +43,7 @@ const repo = 'https://github.com/senrecep/yontu';
     <ul>
       <li>When your assistant calls one of its tools, the text in that call is sent to the server. The server checks it in memory and sends the findings back. It does not store the text or write it to a log.</li>
       <li>The server logs only request counts, and for each call the tool name, the status and how long it took.</li>
-      <li>It runs on a server that the maintainer manages. The hosting provider may log the connecting IP address and the requested path under its own terms.</li>
+      <li>It runs on a server that the maintainer manages, behind Cloudflare. Cloudflare ends the encrypted connection, so the text passes through it in transit; request body logging is not turned on. Cloudflare and the hosting provider may log the connecting IP address and the requested path under their own terms.</li>
       <li>For sensitive text, use the local server (<code>yontu mcp</code>, <code>yontu-english mcp</code>) or the plugins, which make no network calls.</li>
     </ul>
 

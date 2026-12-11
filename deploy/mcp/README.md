@@ -49,7 +49,7 @@ The protocol version comes from the `MCP-Protocol-Version` header, or `2025-03-2
 
 Limits per request: a `Content-Length` header is required (`411`) and the body may be at most 256 KiB (`413`). Each string argument may be at most 50,000 characters, and may not hold a run of more than 1,000 characters with no whitespace (a data blob or minified code, not text to lint). Both come back as a tool error that says what to do. `deep` mode is off. The socket times out after 15 seconds without data.
 
-Crafted input of 50,000 characters (one long word, thousands of short lines or blank lines, a finding every few characters) takes at most about 3 seconds per tool call in local tests, and time grows in step with the length. A request holds one slot for that time, and never for longer than `YONTU_HTTP_DEADLINE`. There is no per-client limit (see Rate limits); the slot count, the deadline and these limits are the only control.
+Crafted input of 50,000 characters (one long word, thousands of short lines or blank lines, a finding every few characters) takes at most about 3 seconds per tool call in local tests, and time grows in step with the length. A request holds one slot for that time, and never for longer than `YONTU_HTTP_DEADLINE`. Cloudflare also limits each client address to 10 requests per 10 seconds, except claude.ai's (see Rate limits).
 
 A 50,000-character Turkish text full of findings gave a `lint_text` result of about 300,000 characters with protocol 2025-06-18 or later, where the result is sent twice (as text and as `structuredContent`), and about 160,000 with 2025-03-26. claude.ai cuts tool results at about 150,000 characters, so long texts with many findings should be sent in parts.
 
@@ -65,18 +65,23 @@ The server handles SIGTERM, so a redeploy stops it at once instead of waiting fo
 
 ## Cloudflare
 
-`yontu.senrecep.com` uses Cloudflare for DNS only, with no proxy (see [docs/PUBLISHING.md](../../docs/PUBLISHING.md)). The SSL, bot and WAF points below apply once the proxy is turned on.
+`yontu.senrecep.com` goes through the Cloudflare proxy since 2026-12-11. Cloudflare ends TLS, so it sees the request text in transit; body logging is off. The setup, on the Free plan:
 
-- Add an `A` record for `yontu.senrecep.com`. Claude's connectors use IPv4 only, and a name that resolves to a private or CGNAT address is refused.
-- Use SSL mode Full (strict) and serve the full certificate chain at the origin (for Let's Encrypt, the fullchain file). A reset TLS handshake or a missing intermediate certificate has been reported to make claude.ai fall back to OAuth discovery.
-- Bot Fight Mode and WAF rules can answer Anthropic's requests with `403` or `429`. Add a skip rule for Anthropic's outbound ranges, `160.79.104.0/21` and `153.61.208.0/20`.
+- An `A` record for `yontu.senrecep.com`, proxied. Claude's connectors use IPv4 only, and a name that resolves to a private or CGNAT address is refused.
+- A configuration rule sets SSL to Full (strict) for this host only, so the other names in the zone keep their mode. The origin serves the full Let's Encrypt chain. A reset TLS handshake or a missing intermediate certificate has been reported to make claude.ai fall back to OAuth discovery.
+- A custom rule skips Browser Integrity Check, the security level challenge, User Agent blocking, hotlink protection and zone lockdown for this host: an MCP client is not a browser and cannot pass a challenge.
+- Bot Fight Mode is off. It cannot be skipped by a rule, and it can answer Anthropic's requests with `403`, so it must stay off for this zone.
+- Traefik allows only Cloudflare's address ranges on this host (`ipAllowList`), so a request sent straight to the origin address gets `403` and cannot go around the rules above.
+- Traefik also refuses a body over 300,000 bytes (`buffering`), before the server's own 256 KiB check.
 - Do not redirect `/mcp` to another host.
 
 ## Rate limits
 
-Every claude.ai connector call comes from Anthropic's outbound ranges, `160.79.104.0/21` and `153.61.208.0/20`. A per-IP rate limit would therefore throttle all claude.ai users together. The limit here is the concurrency cap (`YONTU_HTTP_SLOTS`) plus the size limits above.
+A Cloudflare rate limiting rule allows each client address 10 requests per 10 seconds on this host, then answers `429` for 10 seconds. Claude Code, editors and scripts that connect from the user's machine fall under it.
 
-An optional extra step is to allow only those two ranges on `/mcp` and `/en/mcp`. That blocks Claude Code, editors and other clients that connect from the user's own machine; they can run the stdio server instead. If Traefik sits behind the Cloudflare proxy, it sees Cloudflare's addresses, so an allowlist in Traefik must take the client address from the forwarded header and trust only Cloudflare's ranges for it (not tested here).
+Every claude.ai connector call comes from Anthropic's outbound ranges, `160.79.104.0/21` and `153.61.208.0/20`, so a per-address limit would throttle all claude.ai users together. A custom rule lets those two ranges skip the rate limiting phase. The Free plan does not allow an address condition inside the rate limiting rule itself, which is why the exception sits in a custom rule. For claude.ai traffic the limit is the concurrency cap (`YONTU_HTTP_SLOTS`), the deadline and the size limits above.
+
+The container is limited to 768 MiB of memory and 4 CPUs in Dokploy, one CPU per slot, so a busy server cannot starve the other applications on the host.
 
 ## Before announcing it
 

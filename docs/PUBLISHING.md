@@ -21,7 +21,7 @@ All facts below were checked on 2026-12-09, from the official page named in each
 | Icon | `plugins/<name>/.claude-plugin/icon.png`, 1024 x 1024 PNG |
 | Hosted MCP server (live since 2026-12-09) | https://yontu.senrecep.com/mcp (Turkish), https://yontu.senrecep.com/en/mcp (English) |
 
-The hosted server is an authless Docker container on the maintainer's Dokploy server, with Let's Encrypt TLS and no Cloudflare proxy. It went live on 2026-12-09 and was added to claude.ai the same day.
+The hosted server is an authless Docker container on the maintainer's Dokploy server, with Let's Encrypt TLS, behind the Cloudflare proxy since 2026-12-11 (setup in [deploy/mcp](../deploy/mcp/README.md#cloudflare)). It went live on 2026-12-09 and was added to claude.ai the same day.
 
 ## Work to finish before you submit
 
@@ -33,7 +33,7 @@ These are changes to the repository. Each goes in its own commit, split by packa
    1. Deploy it and add it to claude.ai yourself as a custom connector with "No sign-in", then call every tool from a chat. Done on 2026-12-09: claude.ai detected No sign-in, and a chat called all nine Turkish tools and two English ones.
    2. Done on 2026-12-09. Rewrite the privacy page. It says today that text stays on the user's machine. With a remote server the text goes to yontu.senrecep.com, and Cloudflare and the reverse proxy may log IP addresses and paths by default. Say what the server logs (the plan: method, tool name, status, duration, never text or IP) and how long the platform logs are kept.
    3. Done for every path; the OpenAI exception is still open. Return 404 on every `/.well-known/*` path. A reported claude.ai problem (anthropics/claude-ai-mcp issue 457, closed on 2026-06-25) forced an OAuth sign-in when a server answered 401 or anything but 404 on the OAuth discovery paths. OpenAI's domain check needs one exception, `/.well-known/openai-apps-challenge`, so serve that path and keep 404 on the others.
-   4. Not needed while the name is not proxied by Cloudflare; check it if the proxy is turned on. Check that Cloudflare bot and WAF rules do not block Anthropic's egress ranges (160.79.104.0/21 and 153.61.208.0/20). Anthropic's troubleshooting page lists 403 and 429 from the edge as a cause of failed connections.
+   4. Done on 2026-12-11, when the proxy was turned on. Check that Cloudflare bot and WAF rules do not block Anthropic's egress ranges (160.79.104.0/21 and 153.61.208.0/20). Anthropic's troubleshooting page lists 403 and 429 from the edge as a cause of failed connections.
    5. Done on 2026-12-09: https://senrecep.github.io/yontu/terms/. OpenAI's MCP review asks for a `termsOfServiceURL`.
 
 ## Priority order
