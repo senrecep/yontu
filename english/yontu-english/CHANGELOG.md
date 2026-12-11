@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.10.0...yontu-english-v0.10.1) (2026-12-11)
+
+
+### Changed
+
+* **english:** lint, fix and compare stay linear on crafted long input ([7126d05](https://github.com/senrecep/yontu/commit/7126d05ba7d56757d97a76d2c6ee248fdefd67bc))
+
 ## [0.10.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.9.0...yontu-english-v0.10.0) (2026-12-10)
 
 
