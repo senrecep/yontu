@@ -55,7 +55,7 @@ A 50,000-character Turkish text full of findings gave a `lint_text` result of ab
 
 ## Logs and privacy
 
-The server writes one line per POST to standard error: the method, the tool name (only a known one), the status and the time taken. A tool that fails in an unexpected way logs its exception type, and a connection that drops logs `connection error` with the exception type. It never logs text, arguments, headers, tracebacks or client addresses. The text a client sends still leaves the user's machine and passes through Cloudflare and the reverse proxy, so those must not log request bodies: keep Traefik access logs off or without bodies, and do not turn on request body logging in Cloudflare. For text that must stay local, use the stdio server (`yontu mcp`).
+The server writes one line per POST to standard error: the method, the tool name (only a known one), the status and the time taken. A tool that fails in an unexpected way logs its exception type, and a connection that drops logs `connection error` with the exception type. It never logs text, arguments, headers, tracebacks or client addresses. The text a client sends still leaves the user's machine and passes through the reverse proxy (and Cloudflare, if its proxy is on), so those must not log request bodies: keep Traefik access logs off or without bodies, and do not turn on request body logging in Cloudflare. For text that must stay local, use the stdio server (`yontu mcp`).
 
 ## Dokploy
 
@@ -64,6 +64,8 @@ Create an application from this repository with build type `dockerfile`, Dockerf
 The server handles SIGTERM, so a redeploy stops it at once instead of waiting for the kill timeout.
 
 ## Cloudflare
+
+`yontu.senrecep.com` uses Cloudflare for DNS only, with no proxy (see [docs/PUBLISHING.md](../../docs/PUBLISHING.md)). The SSL, bot and WAF points below apply once the proxy is turned on.
 
 - Add an `A` record for `yontu.senrecep.com`. Claude's connectors use IPv4 only, and a name that resolves to a private or CGNAT address is refused.
 - Use SSL mode Full (strict) and serve the full certificate chain at the origin (for Let's Encrypt, the fullchain file). A reset TLS handshake or a missing intermediate certificate has been reported to make claude.ai fall back to OAuth discovery.

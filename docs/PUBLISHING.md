@@ -1,6 +1,6 @@
 # Publishing yontu to plugin and MCP directories
 
-This is the maintainer's guide to every place where yontu can be listed: what each venue reaches, who may submit, what to enter, and what happens after review. It covers the three plugins (`yontu`, `yontu-lite`, `yontu-english`), the two stdio MCP servers on PyPI and the planned hosted MCP server.
+This is the maintainer's guide to every place where yontu can be listed: what each venue reaches, who may submit, what to enter, and what happens after review. It covers the three plugins (`yontu`, `yontu-lite`, `yontu-english`), the two stdio MCP servers on PyPI and the hosted MCP server.
 
 All facts below were checked on 2026-12-09, from the official page named in each section or from a local run. Where a page did not say something, this guide says "not documented". Where nobody ran a step, it says "not tested". Directory rules change often, so check the linked page again before you submit.
 
@@ -46,7 +46,7 @@ The order puts the most reach for the least work first.
 4. skills.sh. Nothing to submit. The listing appears once people run `npx skills add senrecep/yontu` with telemetry on.
 5. OpenAI plugin directory, `yontu-lite` as a skills-only plugin. It reaches ChatGPT and Codex, but it needs identity verification and a repackaged ZIP, and the local-execution flag may need a contact at OpenAI.
 6. Hosted server. It is live, the privacy page covers it and both `server.json` files list it in `remotes` (since 0.16.0 and 0.6.0). Submit both servers to the Anthropic Connectors Directory. Glama picks up remote Streamable HTTP servers from the MCP Registry by itself, so step 2 then covers the hosted server too.
-7. awesome-copilot and the Cursor marketplace. Both reach many users but need new manifests first: an Agent Plugins 1.0 `plugin.json` and `mcp.json` for awesome-copilot, `.cursor-plugin` manifests and Cursor hook events for Cursor. Test Claude Code again after adding them.
+7. awesome-copilot and the Cursor marketplace. Both reach many users. awesome-copilot can take the Agent Plugins 1.0 `plugin.json` and `mcp.json` that exist since 0.16.0; Cursor still needs new manifests first: `.cursor-plugin` manifests and Cursor hook events. Test Claude Code again after adding the Cursor manifests.
 8. Kiro and JetBrains. Kiro has no submission, only import by URL; JetBrains curates its list and has no form. Document the Kiro import URLs and ask JetBrains in an issue.
 9. Optional or later: GitHub MCP Registry (check first whether yontu already shows), mcp.so (a $39 paid path), Smithery (needs an MCPB bundle).
 10. Nothing to do: the official MCP Registry (published), the Gemini CLI extensions gallery (listed) and PulseMCP (closed to submissions).
@@ -179,7 +179,7 @@ Prerequisites for the skills-only track, starting with `yontu-lite`.
 Steps.
 
 1. On platform.openai.com, choose the organization and finish identity verification (Settings, Organization).
-2. Download `yontu-lite-openai.zip` from the GitHub release; each `yontu` release from the next one on attaches it. To build it locally, run `python3 scripts/build-openai-zip.py` (it writes `dist/yontu-lite-openai.zip`).
+2. Download `yontu-lite-openai.zip` from the GitHub release; each `yontu` release since v0.16.1 attaches it. To build it locally, run `python3 scripts/build-openai-zip.py` (it writes `dist/yontu-lite-openai.zip`).
 3. At https://platform.openai.com/plugins choose Create plugin (or Upload new or existing plugin), then Skills only, pick the verified identity and upload the ZIP.
 4. Check the generated `.codex-plugin/plugin.json`. Test the skill in a clean environment: paths, the `python3` dependency, no symlinks.
 5. Fill in the listing from the [answer sheet](#openai-skills-only-listing), fix every scan finding, accept the attestations and submit.
@@ -297,7 +297,7 @@ Adding the hosted server. Done in 0.16.0 and 0.6.0. Each `server.json` has:
 ]
 ```
 
-and `https://yontu.senrecep.com/en/mcp` in `english/yontu-english/server.json`. The registry checks namespace ownership, not the URL. The docs say `remotes` can sit next to `packages`; this was not tested with yontu's publish job. The type `sse` is deprecated. The schema limits `description` and `title` to 100 characters each. Once a remote is listed, the current descriptions that say "offline" are only true for the PyPI package, so change them. The root `server.json` and the English one go in separate commits, one per package.
+and `https://yontu.senrecep.com/en/mcp` in `english/yontu-english/server.json`. The registry checks namespace ownership, not the URL. `remotes` next to `packages` works: the release job has published both since 0.16.0 and 0.6.0. The type `sse` is deprecated. The schema limits `description` and `title` to 100 characters each. With a remote listed, a description that says "offline" is true only for the PyPI package, so neither `server.json` description says it. Change the root `server.json` and the English one in separate commits, one per package.
 
 ## GitHub MCP Registry
 

@@ -34,8 +34,9 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Linter | Python 3.9+, standard library only, no network. Layers `tdk`, `ai-iz`, `stil`, `yogunluk` |
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
 | Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
-| MCP server | `yontu mcp`, stdio, hand-written JSON-RPC, no SDK |
-| Hooks | Post-edit or stop hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Details in `integrations/`. The English package has a post-edit hook and a Stop hook. Both read the same seven hook formats; the Claude Code plugin sets up both |
+| MCP server | `yontu mcp`, stdio or Streamable HTTP (`--http`), hand-written JSON-RPC, no SDK. Nine tools and two prompts. A hosted copy runs at `https://yontu.senrecep.com/mcp` ([Hosted MCP server](#hosted-mcp-server)) |
+| Hooks | Post-edit, Stop and session-end hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity and Hermes (on Hermes the hook only logs). The Claude Code plugin runs all three; the session-end hook deletes the session's AI-E15 record. Details in `integrations/`. The English package has a post-edit hook and a Stop hook. Both read the same seven hook formats; the Claude Code plugin sets up both |
+| Plugins | `plugins/yontu` (skill, hooks, MCP server), `plugins/yontu-lite` (skill only) and `plugins/yontu-english`, for Claude Code, Codex, Copilot and other agents that read Claude or Agent Plugins 1.0 manifests |
 
 ## Before and after
 
@@ -89,10 +90,11 @@ pipx install "yontu[deep]"  # optional: lint --deep, needs Python 3.10+
 
 From a checkout, without installing: `python3 skills/yontu/scripts/yontu lint metin.md`.
 
-### MCP server
+### MCP server on your machine
 
 ```bash
 claude mcp add yontu -- uvx yontu mcp
+claude mcp add yontu-english -- uvx yontu-english mcp   # English text
 ```
 
 Other clients:
@@ -100,12 +102,47 @@ Other clients:
 ```json
 {
   "mcpServers": {
-    "yontu": { "command": "uvx", "args": ["yontu", "mcp"] }
+    "yontu": { "command": "uvx", "args": ["yontu", "mcp"] },
+    "yontu-english": { "command": "uvx", "args": ["yontu-english", "mcp"] }
   }
 }
 ```
 
-Over HTTP: `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools. [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`. A hosted copy runs at `https://yontu.senrecep.com/mcp` (Turkish) and `https://yontu.senrecep.com/en/mcp` (English), with no sign-in, for a claude.ai custom connector or any remote MCP client. [Add it to claude.ai](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) in one click (English: [yontu-english](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp)). Text sent to a remote server leaves your machine, so keep the stdio server for text that must stay local.
+On stdio each server lists three tools; [Tools](#tools) names the variable that lists all nine. Over HTTP, `yontu mcp --http --port 8080` serves Streamable HTTP on `http://127.0.0.1:8080/mcp` and lists all nine tools (`yontu-english mcp --http` does the same for English). [deploy/mcp](deploy/mcp/README.md) has a container that serves yontu on `/mcp` and yontu-english on `/en/mcp`.
+
+### Hosted MCP server
+
+A hosted copy of both servers runs with no sign-in and no install. Use it from claude.ai, Claude Desktop, the Claude mobile apps, Claude Code or any client that takes a Streamable HTTP URL.
+
+| Server | URL | claude.ai, one click | Team and Enterprise Owner |
+|---|---|---|---|
+| yontu (Turkish) | `https://yontu.senrecep.com/mcp` | [Add yontu](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) | [Add for the organization](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) |
+| yontu-english | `https://yontu.senrecep.com/en/mcp` | [Add yontu-english](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp) | [Add for the organization](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp) |
+
+- claude.ai: the link opens the custom connector dialog with the name and the URL filled in. Choose Add, then turn the connector on in a chat from the `+` menu. The Free plan allows one custom connector. A connector added on claude.ai also works in Claude Desktop and the mobile apps, because Anthropic's cloud makes the connection; mobile was not tested.
+- Claude Code: signed in with a claude.ai subscription, it loads the account's connectors. With an API key, add the servers directly:
+
+  ```bash
+  claude mcp add --transport http yontu https://yontu.senrecep.com/mcp
+  claude mcp add --transport http yontu-english https://yontu.senrecep.com/en/mcp
+  ```
+
+- Other clients: give the URL to any client that takes a Streamable HTTP server. Both `server.json` files list it under `remotes` in the MCP Registry.
+
+Over HTTP all nine tools are listed. Text sent to the hosted server leaves your machine. The server keeps no text and logs no address ([privacy](https://senrecep.github.io/yontu/privacy/), [terms](https://senrecep.github.io/yontu/terms/)). For text that must stay local, use the stdio server.
+
+Limits of the hosted server (full list in [deploy/mcp](deploy/mcp/README.md)):
+
+- Each string argument may hold at most 50,000 characters, with no run of more than 1,000 characters without whitespace, so a long URL or a data URI in the text is refused. The request body may be at most 256 KiB.
+- `deep: true` is off.
+- A tool call that runs longer than 20 seconds ends with an error.
+- Four requests run at once. When all four are busy, the server answers `503` with `Retry-After`. There is no per-client rate limit.
+- claude.ai cuts tool results at about 150,000 characters, so send a long text with many findings in parts.
+- MCP protocol versions 2024-11-05 to 2025-11-25 work. A client that speaks only 2026-07-28 cannot connect.
+
+### claude.ai skill and plugin upload
+
+In claude.ai, Customize > Plugins > Add marketplace takes `senrecep/yontu`; install `yontu-lite` and `yontu-english`. Hooks and local MCP servers do not run in chat, so for MCP add the hosted connector above. Without the marketplace, the [releases](https://github.com/senrecep/yontu/releases) attach the zips (the plugin zips since v0.15.0 and yontu-english-v0.6.0): `yontu-plugin.zip`, `yontu-lite-plugin.zip` and `yontu-skill.zip` on yontu releases, `yontu-english-plugin.zip` and `yontu-english-skill.zip` on yontu-english releases. Add > Upload plugin takes a plugin zip, and Customize > Skills takes a skill zip. The skill runs the linter only when code execution is on. On Team and Enterprise an Owner syncs a one-file private repository instead. The skill was not tried in the mobile apps. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Per provider and surface
 
@@ -114,17 +151,20 @@ What each route gives you. Steps, dates and what was tested: [senrecep.github.io
 | Where | Skill | Hooks | MCP | Route |
 |---|---|---|---|---|
 | Claude Code (terminal, desktop app, IDE) | yes | yes | yes | `/plugin install yontu@yontu` |
-| claude.ai, Claude Desktop and mobile chat | yes | no | remote connector | Customize > Plugins > Add marketplace `senrecep/yontu` |
+| claude.ai, Claude Desktop and mobile chat | yes | no | remote connector; Claude Desktop also takes a local stdio server ([integrations/claude-desktop](integrations/claude-desktop/README.md)) | Customize > Plugins > Add marketplace `senrecep/yontu` |
 | Cowork | yes | yes | local sessions | the same plugin page |
 | Claude Team and Enterprise | yes | yes | yes | private marketplace synced by an Owner |
-| ChatGPT workspace | yes | no | not yet | admin imports `senrecep/yontu` from GitHub |
+| ChatGPT workspace | yes | no | hosted URL as a custom MCP server, not tested | admin imports `senrecep/yontu` from GitHub |
 | Codex CLI, ChatGPT desktop | yes | yes, after you trust them in `/hooks` | yes | `codex plugin marketplace add senrecep/yontu` |
 | Gemini CLI | yes | by hand | yes | `gemini extensions install https://github.com/senrecep/yontu` |
 | Antigravity | yes | unclear | yes | `agy plugin import claude` |
 | Cursor | yes | not tested | not tested | `npx plugins add senrecep/yontu -t cursor` |
 | VS Code, Copilot CLI | yes | post-edit hook, not tested | not tested | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
 | Several agents at once | yes | per agent | per agent | `npx plugins add senrecep/yontu` |
+| Hermes Agent | yes | no (the hook only logs) | by hand | `scripts/install.sh --hermes --apply`, MCP from [integrations/hermes](integrations/hermes/README.md) |
+| OpenCode, Cline, Windsurf, Zed | by hand | no | by hand | the config file in `integrations/<agent>/` |
 | Other skill-folder agents | yes | no | by hand | `npx skills add senrecep/yontu` |
+| Any remote MCP client | no | no | hosted URL | `https://yontu.senrecep.com/mcp`, `https://yontu.senrecep.com/en/mcp` |
 
 "Not yet" means the surface supports the part but yontu's plugin files do not work there today. For yontu-english, the `yontu-english` plugin goes next to `yontu` on the same routes; agents set up by hand use `yontu-english mcp` and the `*.english.*` files in [integrations/](integrations/README.md), which also has the config files, exact paths and the version each was tested on.
 
@@ -144,11 +184,12 @@ Context cost: about 210 tokens always on for the full plugin before its MCP tool
 
 [yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
 
-It has four registers (`docs`, `commit`, `blog`, `neutral`) and ten genres under them (`--genre`), a safe fix for four wordy phrases (`--fix`), `--lang-report`, the MCP prompts `humanize` and `tighten`, and the slash commands `/yontu-english:humanize` and `/yontu-english:lint`. Its MCP server has 9 tools, like yontu's. It does less than yontu: no `--deep`, no TDK, no Gemini CLI extension and no session-end hook. Spelling and grammar are left to Harper or LanguageTool.
+It has four registers (`docs`, `commit`, `blog`, `neutral`) and ten genres under them (`--genre`), a safe fix for four wordy phrases (`--fix`), `--lang-report`, the MCP prompts `humanize` and `tighten`, and the slash commands `/yontu-english:humanize` and `/yontu-english:lint`. Its MCP server has 9 tools with the same names as yontu's. On stdio it lists three; set `YONTU_ENGLISH_MCP_TOOLS=full` to list all nine. Over HTTP and at the hosted `https://yontu.senrecep.com/en/mcp` all nine are listed. It does less than yontu: no `--deep`, no TDK, no Gemini CLI extension and no session-end hook. Spelling and grammar are left to Harper or LanguageTool.
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP server, hooks, slash commands
 pipx install yontu-english               # CLI and MCP server
+claude mcp add yontu-english -- uvx yontu-english mcp   # MCP server only
 scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
 ```
 
@@ -168,7 +209,7 @@ Use the plugin or the skill folder in Claude Code, not both, or the skill is lis
 | `get_profile` | Thresholds for one genre or register |
 | `lang_report` | Language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions; runs no rules |
 
-The server lists the first three tools by default. Set `YONTU_MCP_TOOLS=full` in its env to list all nine. It answers the other six either way, but most clients show the model only listed tools.
+On stdio the server lists the first three tools by default. Set `YONTU_MCP_TOOLS=full` in its env to list all nine (`YONTU_ENGLISH_MCP_TOOLS=full` for yontu-english). It answers the other six either way, but most clients show the model only listed tools. Over HTTP, and on the hosted server, both servers list all nine.
 
 Prompts: `turkcelestir` (translate or adapt into Turkish), `yogunlastir` (tighten a text).
 
@@ -184,7 +225,14 @@ yontu stats FILE                    # sentence length, Ateşman readability, den
 yontu rules [--layer tdk]           # list rules
 yontu explain AI-E6                 # one rule with source and examples
 yontu profiles [ID]                 # genres and registers
+yontu lint FILE --enable ID         # turn on a rule that is off by default (an id, a tag or all)
+yontu lint FILE --config PATH       # read settings from this .yontu.json
+yontu mcp [--http --port 8080]      # MCP server, stdio by default
+yontu hook --format AGENT --event post-edit|stop|session-end  # what the hooks run; see integrations/
+yontu --version
 ```
+
+`compare`, `stats`, `rules`, `explain` and `profiles` also take `--format json`.
 
 `--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
 
