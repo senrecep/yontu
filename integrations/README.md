@@ -7,8 +7,11 @@ The install page lists every route by provider and surface (claude.ai, ChatGPT, 
 | Part | What it is | How it gets installed |
 |---|---|---|
 | Skill | `skills/yontu/` (SKILL.md, references, offline linter); the English skill is `english/yontu-english/` | `scripts/install.sh` (`--skill yontu-english` for the English one), `npx skills add`, or a copy; for claude.ai, the zip from `scripts/package-skill.sh` (`--skill yontu-english` for the English one) |
-| MCP server | `yontu mcp`, stdio, no dependencies | one config entry per agent, see below |
+| MCP server | `yontu mcp`, stdio, no dependencies; it also serves the prompts `turkcelestir` and `yogunlastir` | one config entry per agent, see below |
+| Hosted MCP server | `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp`, Streamable HTTP, no sign-in, all 9 tools listed | the URL, in any client that takes one; [claude-ai](claude-ai/README.md#mcp-server) has the one-click links |
 | Hooks | `yontu hook --format <agent> --event post-edit\|stop\|session-end` | the plugin in Claude Code and Codex, or a manual hook file |
+
+The hosted servers need no Python and no install, but the text leaves your machine, and they have limits: at most 50,000 characters per argument, no run of more than 1,000 characters without whitespace, no `deep` mode, 20 seconds per call ([deploy/mcp](../deploy/mcp/README.md)).
 
 Hooks come only with a plugin (see [Plugins](#plugins)) or with a hook file you add yourself. `npx skills add` copies the skill, nothing else. `install.sh` writes only the skill folder; with `--profile standard` or `full` it also prints the hook and MCP config to merge by hand.
 
@@ -91,7 +94,7 @@ The English package `yontu-english` installs the same way, with its own names. I
 - Server name `yontu-english`. It lists `lint_text`, `compare_texts` and `get_style_guide`, the same names as yontu, so the agent must keep tools apart by server; `YONTU_ENGLISH_MCP_TOOLS=full` lists all 9. It also serves the prompts `humanize` and `tighten`.
 - Files: `codex/config.english.toml`, `gemini-cli/settings.english.json`, `opencode/opencode.english.json`. For any other agent, copy its yontu MCP entry, rename the key to `yontu-english` and run `yontu-english mcp` in place of `yontu mcp`.
 - Hooks: the `yontu-english` plugin runs a post-edit and a Stop hook in Claude Code and Codex. For other agents, merge these events into the agent's hook config next to yontu's: `codex/hooks.english.json` (post-edit, Stop), `gemini-cli/hooks.settings.english.json` (post-edit, AfterAgent), `cursor/hooks.english.json` and `copilot/hooks.english.json` (post-edit only), `antigravity/hooks.english.json` (Stop only, disabled). Hermes, OpenCode, Windsurf, Cline, Zed and Claude Desktop have no English hook.
-- Skill: `scripts/install.sh --skill yontu-english` or `npx skills add https://github.com/senrecep/yontu/tree/main/english/yontu-english` (a local clone path to that folder was tested; the GitHub URL form was not). Before the `.well-known/agent-skills/yontu-english` link existed, `npx skills add senrecep/yontu` offered only the yontu skill; what it offers now is not tested.
+- Skill: `scripts/install.sh --claude --skill yontu-english --apply` (or another agent flag) or `npx skills add https://github.com/senrecep/yontu/tree/main/english/yontu-english` (a local clone path to that folder was tested; the GitHub URL form was not). Before the `.well-known/agent-skills/yontu-english` link existed, `npx skills add senrecep/yontu` offered only the yontu skill; what it offers now is not tested.
 
 ## Status per agent
 

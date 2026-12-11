@@ -1,6 +1,6 @@
 # yontu: agent guide
 
-Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`), a stdio MCP server and hooks. Standard library only, Python 3.9+. [CONTRIBUTING.md](CONTRIBUTING.md) has the full contributor rules; this file is the short version for coding agents.
+Turkish humanizer and TDK linter. An agent skill, an offline Python CLI (`yontu`), an MCP server (stdio, or Streamable HTTP for the hosted copy) and hooks. Standard library only, Python 3.9+. [CONTRIBUTING.md](CONTRIBUTING.md) has the full contributor rules; this file is the short version for coding agents.
 
 ## Layout
 

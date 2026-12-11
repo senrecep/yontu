@@ -32,8 +32,9 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Denetleyici | Python 3.9 ve üstü, yalnız standart kitaplık, ağ bağlantısı yok. Katmanlar: `tdk`, `ai-iz`, `stil`, `yogunluk` |
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
 | Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
-| MCP sunucusu | `yontu mcp`, stdio, SDK'siz JSON-RPC |
-| Kancalar | Ajana göre düzenleme sonrası ya da yanıt sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity. Ayrıntılar `integrations/` klasöründe. İngilizce paketin bir düzenleme sonrası, bir de yanıt sonu kancası vardır. İkisi de yedi kanca biçimini okur; Claude Code eklentisi ikisini de kurar |
+| MCP sunucusu | `yontu mcp`, stdio ya da Streamable HTTP (`--http`), SDK'siz JSON-RPC. Dokuz araç ve iki istem. Barındırılan kopyası `https://yontu.senrecep.com/mcp` adresinde çalışır ([Barındırılan MCP sunucusu](#barındırılan-mcp-sunucusu)) |
+| Kancalar | Ajana göre düzenleme sonrası, yanıt sonu ve oturum sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity ve Hermes (Hermes'te kanca yalnız günlüğe yazar). Claude Code eklentisi üçünü de çalıştırır. Oturum sonu kancası oturumun AI-E15 kaydını siler. Ayrıntılar `integrations/` klasöründe. İngilizce paketin bir düzenleme sonrası, bir de yanıt sonu kancası vardır. İkisi de yedi kanca biçimini okur; Claude Code eklentisi ikisini de kurar |
+| Eklentiler | `plugins/yontu` (skill, kancalar, MCP sunucusu), `plugins/yontu-lite` (yalnız skill) ve `plugins/yontu-english`. Claude Code, Codex, Copilot ve Claude ya da Agent Plugins 1.0 bildirimlerini okuyan öbür ajanlar için |
 
 ## Önce ve sonra
 
@@ -87,15 +88,59 @@ pipx install "yontu[deep]"  # isteğe bağlı: lint --deep, Python 3.10 ya da ü
 
 Depo kopyasından kurulum yapmadan: `python3 skills/yontu/scripts/yontu lint metin.md`.
 
-MCP sunucusu:
+MCP sunucusu kendi makinenizde:
 
 ```bash
 claude mcp add yontu -- uvx yontu mcp
+claude mcp add yontu-english -- uvx yontu-english mcp   # İngilizce metin
 ```
 
-Diğer istemciler için `{"command": "uvx", "args": ["yontu", "mcp"]}`.
+Diğer istemciler için:
 
-claude.ai'da Customize > Plugins altından `senrecep/yontu` marketplace'i eklenir ya da skill zip olarak yüklenir; denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Organizasyon yöneticisi bunun yerine tek dosyalık özel bir depoyu eşitler. Barındırılan MCP sunucusu `https://yontu.senrecep.com/mcp` adresinde çalışıyor ve oturum açmadan özel bağlayıcı (custom connector) olarak eklenebiliyor: [tek tıkla claude.ai'a ekle](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp). Mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+```json
+{
+  "mcpServers": {
+    "yontu": { "command": "uvx", "args": ["yontu", "mcp"] },
+    "yontu-english": { "command": "uvx", "args": ["yontu-english", "mcp"] }
+  }
+}
+```
+
+stdio üzerinden her sunucu üç araç listeler. Dokuzunu listeleten ortam değişkeni [Araçlar](#araçlar) bölümünde. HTTP için `yontu mcp --http --port 8080` komutu `http://127.0.0.1:8080/mcp` adresinde Streamable HTTP sunar ve dokuz aracın hepsini listeler (`yontu-english mcp --http` İngilizce için aynısını yapar). [deploy/mcp](deploy/mcp/README.md) klasöründeki konteyner yontu'yu `/mcp`, yontu-english'i `/en/mcp` yolunda sunar.
+
+### Barındırılan MCP sunucusu
+
+İki sunucunun barındırılan kopyası oturum açmadan ve kurulumsuz çalışır. claude.ai, Claude Desktop, Claude mobil uygulamaları, Claude Code ve Streamable HTTP adresi alan her istemci bunu kullanabilir.
+
+| Sunucu | Adres | claude.ai, tek tık | Team ve Enterprise Owner |
+|---|---|---|---|
+| yontu (Türkçe) | `https://yontu.senrecep.com/mcp` | [yontu'yu ekle](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) | [Organizasyona ekle](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp) |
+| yontu-english | `https://yontu.senrecep.com/en/mcp` | [yontu-english'i ekle](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp) | [Organizasyona ekle](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=yontu-english&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fen%2Fmcp) |
+
+- claude.ai: bağlantı, özel bağlayıcı (custom connector) penceresini ad ve adres dolu olarak açar. Add seçilir, sonra bağlayıcı sohbette `+` menüsünden açılır. Free plan tek özel bağlayıcıya izin verir. claude.ai'da eklenen bağlayıcı Claude Desktop'ta ve mobil uygulamalarda da çalışır, çünkü bağlantıyı Anthropic'in bulutu kurar. Mobilde denenmedi.
+- Claude Code: claude.ai aboneliğiyle oturum açıldıysa hesabın bağlayıcılarını yükler. API anahtarıyla sunucular doğrudan eklenir:
+
+  ```bash
+  claude mcp add --transport http yontu https://yontu.senrecep.com/mcp
+  claude mcp add --transport http yontu-english https://yontu.senrecep.com/en/mcp
+  ```
+
+- Diğer istemciler: Streamable HTTP sunucusu alan her istemciye adres verilir. İki `server.json` dosyası da adresi MCP Registry'de `remotes` altında listeler.
+
+HTTP üzerinden dokuz aracın hepsi listelenir. Barındırılan sunucuya gönderilen metin makinenizden çıkar. Sunucu metni saklamaz, adresinizi kaydetmez ([gizlilik](https://senrecep.github.io/yontu/privacy/), [kullanım koşulları](https://senrecep.github.io/yontu/terms/)). Makinede kalması gereken metin için stdio sunucusunu kullanın.
+
+Barındırılan sunucunun sınırları (tam liste [deploy/mcp](deploy/mcp/README.md) içinde):
+
+- Her metin argümanı en çok 50.000 karakter tutabilir. Boşluksuz 1.000 karakteri aşan bir dizi kabul edilmez, bu yüzden metindeki uzun bir URL ya da data URI geri çevrilir. İstek gövdesi en çok 256 KiB olabilir.
+- `deep: true` kapalıdır.
+- 20 saniyeden uzun süren bir araç çağrısı hatayla biter.
+- Aynı anda dört istek çalışır. Dördü de doluysa sunucu `503` ve `Retry-After` ile yanıt verir. İstemci başına hız sınırı yoktur.
+- claude.ai araç sonuçlarını yaklaşık 150.000 karakterde keser. Çok bulgulu uzun bir metni parça parça gönderin.
+- MCP protokolünün 2024-11-05 ile 2025-11-25 arasındaki sürümleri çalışır. Yalnız 2026-07-28 sürümünü konuşan bir istemci bağlanamaz.
+
+### claude.ai'a skill ve eklenti yükleme
+
+claude.ai'da Customize > Plugins > Add marketplace altına `senrecep/yontu` yazılır, `yontu-lite` ve `yontu-english` kurulur. Kancalar ve yerel MCP sunucuları sohbette çalışmaz. MCP için yukarıdaki barındırılan bağlayıcı eklenir. Marketplace eklemeden [sürümler](https://github.com/senrecep/yontu/releases) zip dosyalarını taşır (eklenti zip'leri v0.15.0 ve yontu-english-v0.6.0 sürümünden beri): yontu sürümlerinde `yontu-plugin.zip`, `yontu-lite-plugin.zip` ve `yontu-skill.zip`, yontu-english sürümlerinde `yontu-english-plugin.zip` ve `yontu-english-skill.zip`. Eklenti zip'i Add > Upload plugin ile, skill zip'i Customize > Skills altından yüklenir. Denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Team ve Enterprise'da Owner bunun yerine tek dosyalık özel bir depoyu eşitler. Skill mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
 
 ### Sağlayıcıya ve yüzeye göre
 
@@ -104,17 +149,20 @@ Her yolun verdikleri. Adımlar, tarihler ve neyin denendiği: [senrecep.github.i
 | Nerede | Skill | Kancalar | MCP | Yol |
 |---|---|---|---|---|
 | Claude Code (terminal, masaüstü uygulaması, IDE) | var | var | var | `/plugin install yontu@yontu` |
-| claude.ai, Claude Desktop ve mobil sohbet | var | yok | uzak bağlayıcı | Customize > Plugins > Add marketplace `senrecep/yontu` |
+| claude.ai, Claude Desktop ve mobil sohbet | var | yok | uzak bağlayıcı; Claude Desktop yerel stdio sunucusunu da alır ([integrations/claude-desktop](integrations/claude-desktop/README.md)) | Customize > Plugins > Add marketplace `senrecep/yontu` |
 | Cowork | var | var | yerel oturumda | aynı eklenti sayfası |
 | Claude Team ve Enterprise | var | var | var | Owner'ın eşitlediği özel marketplace |
-| ChatGPT çalışma alanı | var | yok | henüz yok | yönetici `senrecep/yontu` deposunu GitHub'dan aktarır |
+| ChatGPT çalışma alanı | var | yok | barındırılan adres özel MCP sunucusu olarak, denenmedi | yönetici `senrecep/yontu` deposunu GitHub'dan aktarır |
 | Codex CLI, ChatGPT masaüstü | var | var, `/hooks` içinde onayladıktan sonra | var | `codex plugin marketplace add senrecep/yontu` |
 | Gemini CLI | var | elle | var | `gemini extensions install https://github.com/senrecep/yontu` |
 | Antigravity | var | belirsiz | var | `agy plugin import claude` |
 | Cursor | var | denenmedi | denenmedi | `npx plugins add senrecep/yontu -t cursor` |
 | VS Code, Copilot CLI | var | düzenleme sonrası kancası, denenmedi | denenmedi | `chat.plugins.marketplaces`, `copilot plugin marketplace add` |
 | Birden çok ajan | var | ajana göre | ajana göre | `npx plugins add senrecep/yontu` |
+| Hermes Agent | var | yok (kanca yalnız günlüğe yazar) | elle | `scripts/install.sh --hermes --apply`, MCP için [integrations/hermes](integrations/hermes/README.md) |
+| OpenCode, Cline, Windsurf, Zed | elle | yok | elle | `integrations/<ajan>/` altındaki ayar dosyası |
 | Skill klasörü okuyan öbür ajanlar | var | yok | elle | `npx skills add senrecep/yontu` |
+| Herhangi bir uzak MCP istemcisi | yok | yok | barındırılan adres | `https://yontu.senrecep.com/mcp`, `https://yontu.senrecep.com/en/mcp` |
 
 "Henüz yok", yüzeyin o parçayı desteklediğini ama yontu eklenti dosyalarının orada bugün çalışmadığını anlatır. yontu-english için aynı yollarda `yontu` eklentisinin yanına `yontu-english` eklentisi kurulur. Elle ayarlanan ajanlar `yontu-english mcp` komutunu ve [integrations/](integrations/README.md) altındaki `*.english.*` dosyalarını kullanır. Ayar dosyaları, tam yollar ve hangi sürümde neyin denendiği de orada.
 
@@ -134,11 +182,12 @@ Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lit
 
 [yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki sohbet artıklarını, kalıplaşmış yapay zekâ ifadelerini, üslup kaymalarını ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
 
-Dört register'ı (`docs`, `commit`, `blog`, `neutral`) ve bunların altında on türü (`--genre`) vardır. Dört uzun ifadeyi güvenle kısaltır (`--fix`). `--lang-report` seçeneği, `humanize` ve `tighten` MCP istemleri, `/yontu-english:humanize` ve `/yontu-english:lint` komutları da vardır. MCP sunucusunda yontu'daki gibi 9 araç bulunur. yontu'dan daha az iş yapar: `--deep` seçeneği, TDK denetimi, Gemini CLI eklentisi ve oturum sonu kancası yoktur. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
+Dört register'ı (`docs`, `commit`, `blog`, `neutral`) ve bunların altında on türü (`--genre`) vardır. Dört uzun ifadeyi güvenle kısaltır (`--fix`). `--lang-report` seçeneği, `humanize` ve `tighten` MCP istemleri, `/yontu-english:humanize` ve `/yontu-english:lint` komutları da vardır. MCP sunucusunda yontu'daki adları taşıyan 9 araç bulunur. stdio üzerinden üçünü listeler; dokuzu için `YONTU_ENGLISH_MCP_TOOLS=full` eklenir. HTTP üzerinden ve barındırılan `https://yontu.senrecep.com/en/mcp` adresinde dokuzu da listelenir. yontu'dan daha az iş yapar: `--deep` seçeneği, TDK denetimi, Gemini CLI eklentisi ve oturum sonu kancası yoktur. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
 
 ```
 /plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, kancalar, komutlar
 pipx install yontu-english               # CLI ve MCP sunucusu
+claude mcp add yontu-english -- uvx yontu-english mcp   # yalnız MCP sunucusu
 scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
 ```
 
@@ -158,7 +207,7 @@ Claude Code'da eklentiyi ya da skill klasörünü kurun, ikisini birden kurmayı
 | `get_profile` | Bir tür ya da register'ın eşikleri |
 | `lang_report` | Her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler; kural çalıştırmaz |
 
-Sunucu varsayılan olarak ilk üç aracı listeler. Dokuzunun da listelenmesi için sunucunun ortamına `YONTU_MCP_TOOLS=full` eklenir. Diğer altı araç her durumda yanıt verir, ama çoğu istemci modele yalnız listelenen araçları gösterir.
+stdio üzerinden sunucu varsayılan olarak ilk üç aracı listeler. Dokuzunun da listelenmesi için sunucunun ortamına `YONTU_MCP_TOOLS=full` eklenir (yontu-english için `YONTU_ENGLISH_MCP_TOOLS=full`). Diğer altı araç her durumda yanıt verir, ama çoğu istemci modele yalnız listelenen araçları gösterir. HTTP üzerinden ve barındırılan sunucuda iki sunucu da dokuz aracı listeler.
 
 MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunlastir` (metni sıkılaştırır).
 
@@ -166,7 +215,7 @@ MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunl
 
 ```
 yontu lint DOSYA [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
-yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri
+yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri; --write dosyaya yazar
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
 yontu compare ESKI YENI             # sadakat kapısı
@@ -174,7 +223,14 @@ yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği
 yontu rules [--layer tdk]           # kural listesi
 yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
 yontu profiles [KIMLIK]             # türler ve register'lar
+yontu lint DOSYA --enable KIMLIK    # varsayılanda kapalı bir kuralı açar (kimlik, etiket ya da all)
+yontu lint DOSYA --config YOL       # ayarları bu .yontu.json dosyasından okur
+yontu mcp [--http --port 8080]      # MCP sunucusu, varsayılan stdio
+yontu hook --format AJAN --event post-edit|stop|session-end  # kancaların çalıştırdığı komut; bkz. integrations/
+yontu --version
 ```
+
+`compare`, `stats`, `rules`, `explain` ve `profiles` de `--format json` alır.
 
 `--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
 
