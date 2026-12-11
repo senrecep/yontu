@@ -46,6 +46,7 @@ MAX_TEXT = 50000
 # was quadratic once) and the prose-like runs it leaves open still see the whole run: keep
 # this cap as the second guard for the hosted server
 MAX_RUN = 1000
+MAX_ITEMS = 200  # list arguments (enable, layers): rule ids and layer names
 DEADLINE = 20.0  # seconds a tools/call may run (YONTU_HTTP_DEADLINE)
 MAX_DEADLINE = 3600.0  # Connection.poll overflows on inf
 
@@ -93,6 +94,10 @@ def _guard(msg):
         return ("deep is not available on the HTTP server. Install yontu[deep] and run "
                 "'yontu lint --deep' locally.")
     for key, value in sorted(args.items()):
+        if isinstance(value, list):
+            if len(value) > MAX_ITEMS or not all(isinstance(v, str) and len(v) <= MAX_RUN for v in value):
+                return ("argument %s takes a list of at most %d short strings." % (key, MAX_ITEMS))
+            continue
         if isinstance(value, str) and len(value) > MAX_TEXT:
             return ("argument %s has %d characters; the HTTP server takes at most %d. Split the "
                     "text into parts, or run yontu locally (pip install yontu) for longer texts."
@@ -291,7 +296,7 @@ class Handler(BaseHTTPRequestHandler):
             self._unread = 0
             self.close_connection = keep
             msg = json.loads(raw.decode("utf-8"))
-        except (ValueError, UnicodeDecodeError):
+        except (ValueError, UnicodeDecodeError, RecursionError):  # RecursionError: deep nesting
             self._send(400, mcp._error(None, -32700, "parse error"))
             return 400
         if isinstance(msg, list):
