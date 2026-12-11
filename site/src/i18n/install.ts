@@ -71,7 +71,7 @@ export const providers: Provider[] = [
             'Open claude.ai/customize/plugins, choose Add > Add marketplace and enter `senrecep/yontu`.',
             'Install `yontu-lite` for Turkish and `yontu-english` for English.',
           ],
-          note: 'Chat loads the skills, and the slash commands as skills. Hooks and local MCP servers do not run in chat, so `yontu-lite` is enough here. Without the marketplace: Add > Upload plugin takes `yontu-lite-plugin.zip` from the latest release, or upload the skill alone under Customize > Skills with `yontu-skill.zip`. The English plugin zip comes with the next yontu-english release; until then upload `yontu-english-skill.zip` from the yontu-english release.',
+          note: 'Chat loads the skills, and the slash commands as skills. Hooks and local MCP servers do not run in chat, so `yontu-lite` is enough here. Without the marketplace: Add > Upload plugin takes `yontu-lite-plugin.zip` from the latest release, or upload the skill alone under Customize > Skills with `yontu-skill.zip`. For English, Add > Upload plugin takes `yontu-english-plugin.zip` from the latest yontu-english release.',
         },
         tr: {
           title: 'Web\'de claude.ai',
@@ -79,7 +79,7 @@ export const providers: Provider[] = [
             'claude.ai/customize/plugins sayfasını açın, Add > Add marketplace seçin ve `senrecep/yontu` yazın.',
             'Türkçe için `yontu-lite`, İngilizce için `yontu-english` kurun.',
           ],
-          note: 'Sohbet skill\'leri yükler, eğik çizgi komutlarını da skill olarak alır. Kancalar ve yerel MCP sunucuları sohbette çalışmaz; burada `yontu-lite` yeter. Marketplace eklemeden: Add > Upload plugin, son sürümdeki `yontu-lite-plugin.zip` dosyasını alır. Yalnız skill için Customize > Skills altında `yontu-skill.zip` yükleyin. İngilizce eklenti zip\'i bir sonraki yontu-english sürümüyle gelecek; o zamana kadar yontu-english sürümündeki `yontu-english-skill.zip` dosyasını yükleyin.',
+          note: 'Sohbet skill\'leri yükler, eğik çizgi komutlarını da skill olarak alır. Kancalar ve yerel MCP sunucuları sohbette çalışmaz; burada `yontu-lite` yeter. Marketplace eklemeden: Add > Upload plugin, son sürümdeki `yontu-lite-plugin.zip` dosyasını alır. Yalnız skill için Customize > Skills altında `yontu-skill.zip` yükleyin. İngilizce için Add > Upload plugin, son yontu-english sürümündeki `yontu-english-plugin.zip` dosyasını alır.',
         },
       },
       {
@@ -265,17 +265,17 @@ export const providers: Provider[] = [
         en: {
           title: 'ChatGPT on the web, desktop and mobile',
           who: 'Personal plans.',
-          note: 'OpenAI documents the GitHub import and the skill upload below for workspaces only; Plus and Pro are not mentioned. The mobile apps use only plugins already on the account. A custom MCP server must be remote and is added on the web; OpenAI documents it for Business, Enterprise and Edu, so the hosted yontu server will fit those plans once it is live.',
+          note: 'OpenAI documents the GitHub import and the skill upload below for workspaces only; Plus and Pro are not mentioned. The mobile apps use only plugins already on the account. A custom MCP server must be remote and is added on the web; OpenAI documents it for Business, Enterprise and Edu, so on those plans the hosted servers `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp` can be added as a custom MCP server. Not tested in ChatGPT.',
         },
         tr: {
           title: 'Web\'de, masaüstünde ve mobilde ChatGPT',
           who: 'Kişisel planlar.',
-          note: 'OpenAI aşağıdaki GitHub içe aktarmasını ve skill yüklemeyi yalnız çalışma alanları (workspace) için anlatır; Plus ve Pro anılmaz. Mobil uygulamalar yalnız hesapta kurulu eklentileri kullanır. Özel bir MCP sunucusu uzak olmalı ve web\'den eklenir; OpenAI bunu Business, Enterprise ve Edu için anlatır. Barındırılan yontu sunucusu yayına girince bu planlara uyar.',
+          note: 'OpenAI aşağıdaki GitHub içe aktarmasını ve skill yüklemeyi yalnız çalışma alanları (workspace) için anlatır; Plus ve Pro anılmaz. Mobil uygulamalar yalnız hesapta kurulu eklentileri kullanır. Özel bir MCP sunucusu uzak olmalı ve web\'den eklenir; OpenAI bunu Business, Enterprise ve Edu için anlatır. Bu planlarda barındırılan `https://yontu.senrecep.com/mcp` ve `https://yontu.senrecep.com/en/mcp` sunucuları özel MCP sunucusu olarak eklenebilir. ChatGPT\'de denenmedi.',
         },
       },
       {
         id: 'chatgpt-workspace',
-        gets: ['yes', 'no', 'notyet'],
+        gets: ['yes', 'no', 'unclear'],
         tested: false,
         en: {
           title: 'ChatGPT workspace: import from GitHub',
@@ -285,7 +285,7 @@ export const providers: Provider[] = [
             'Source: `https://github.com/senrecep/yontu`. Leave Path empty; the marketplace file sits at the root. Authorize GitHub when asked.',
             'Open each plugin and set its installation policy; the import does not set it.',
           ],
-          note: 'A plugin that declares an MCP server gets the Desktop only label, so `yontu` and `yontu-english` run only in the desktop app, and `yontu-lite` also runs on the web and mobile. Plugin hooks do not run in cloud tasks. The sync runs daily.',
+          note: 'A plugin that declares an MCP server gets the Desktop only label, so `yontu` and `yontu-english` run only in the desktop app, and `yontu-lite` also runs on the web and mobile. Plugin hooks do not run in cloud tasks. The sync runs daily. On the web, the hosted servers `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp` can be added as a custom MCP server instead; not tested in ChatGPT.',
         },
         tr: {
           title: 'ChatGPT çalışma alanı: GitHub\'dan içe aktarma',
@@ -295,7 +295,7 @@ export const providers: Provider[] = [
             'Source: `https://github.com/senrecep/yontu`. Path boş kalsın; marketplace dosyası kök dizinde. İstenince GitHub\'a izin verin.',
             'Her eklentiyi açıp kurulum kuralını (installation policy) seçin; içe aktarma bunu kendisi ayarlamaz.',
           ],
-          note: 'MCP sunucusu tanımlayan bir eklenti Desktop only etiketi alır: `yontu` ve `yontu-english` yalnız masaüstü uygulamasında, `yontu-lite` web\'de ve mobilde de çalışır. Eklenti kancaları bulut görevlerinde çalışmaz. Eşitleme her gün yapılır.',
+          note: 'MCP sunucusu tanımlayan bir eklenti Desktop only etiketi alır: `yontu` ve `yontu-english` yalnız masaüstü uygulamasında, `yontu-lite` web\'de ve mobilde de çalışır. Eklenti kancaları bulut görevlerinde çalışmaz. Eşitleme her gün yapılır. Web\'de bunun yerine barındırılan `https://yontu.senrecep.com/mcp` ve `https://yontu.senrecep.com/en/mcp` sunucuları özel MCP sunucusu olarak eklenebilir; ChatGPT\'de denenmedi.',
         },
       },
       {
@@ -464,18 +464,18 @@ export const providers: Provider[] = [
     routes: [
       {
         id: 'vscode',
-        gets: ['yes', 'yes', 'yes'],
+        gets: ['yes', 'unclear', 'unclear'],
         code: '"chat.plugins.enabled": true,\n"chat.plugins.marketplaces": ["senrecep/yontu"]',
         tested: false,
         en: {
           title: 'VS Code with GitHub Copilot',
           steps: ['Add these two lines to your VS Code user settings, then install `yontu` and `yontu-english` from that marketplace. The marketplace setting is experimental.'],
-          note: 'VS Code reads Claude-format plugins, including `hooks/hooks.json` and `.mcp.json`, and sets `CLAUDE_PLUGIN_ROOT`, so all three parts should load.',
+          note: 'VS Code reads the root Agent Plugins `plugin.json` and `mcp.json` first. Hooks and commands come only from `com.github.copilot/`, which holds the post-edit hook, so the Stop hooks (and the session-end hook of yontu) do not load. Not tested.',
         },
         tr: {
           title: 'GitHub Copilot ile VS Code',
           steps: ['Bu iki satırı VS Code kullanıcı ayarlarınıza ekleyin, sonra o marketplace\'ten `yontu` ve `yontu-english` kurun. Marketplace ayarı deneme aşamasında.'],
-          note: 'VS Code, Claude biçimindeki eklentileri `hooks/hooks.json` ve `.mcp.json` dosyalarıyla birlikte okur ve `CLAUDE_PLUGIN_ROOT` değişkenini ayarlar; üç parçanın da yüklenmesi beklenir.',
+          note: 'VS Code önce kökteki Agent Plugins `plugin.json` ve `mcp.json` dosyalarını okur. Kancaları ve komutları yalnız `com.github.copilot/` klasöründen alır; orada yalnız düzenleme sonrası kancası var, yanıt sonu kancaları (ve yontu\'nun oturum sonu kancası) yüklenmez. Denenmedi.',
         },
       },
       {
@@ -603,11 +603,11 @@ export const providers: Provider[] = [
         code: 'uvx yontu mcp\nuvx yontu-english mcp\nnpx add-mcp "uvx yontu mcp" --name yontu -g',
         en: {
           title: 'Any MCP client',
-          note: 'Both servers speak MCP over stdio; `uvx` runs them without an install. `npx add-mcp` writes the server entry into the config of the agents you choose, about 25 of them, and nothing else; that command line was not tested. Once the hosted server is live, clients that take a URL can use `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp`.',
+          note: 'Both servers speak MCP over stdio; `uvx` runs them without an install. `npx add-mcp` writes the server entry into the config of the agents you choose, about 25 of them, and nothing else; that command line was not tested. Clients that take a URL can use the hosted servers `https://yontu.senrecep.com/mcp` and `https://yontu.senrecep.com/en/mcp`.',
         },
         tr: {
           title: 'Her MCP istemcisi',
-          note: 'İki sunucu da MCP\'yi stdio üzerinden konuşur; `uvx` onları kurmadan çalıştırır. `npx add-mcp`, seçtiğiniz ajanların (25 kadar) ayarına yalnız sunucu girdisini yazar; bu komut satırı denenmedi. Barındırılan sunucu yayına girince adres alan istemciler `https://yontu.senrecep.com/mcp` ve `https://yontu.senrecep.com/en/mcp` adreslerini kullanabilir.',
+          note: 'İki sunucu da MCP\'yi stdio üzerinden konuşur; `uvx` onları kurmadan çalıştırır. `npx add-mcp`, seçtiğiniz ajanların (25 kadar) ayarına yalnız sunucu girdisini yazar; bu komut satırı denenmedi. Adres alan istemciler barındırılan `https://yontu.senrecep.com/mcp` ve `https://yontu.senrecep.com/en/mcp` adreslerini kullanabilir.',
         },
       },
     ],
