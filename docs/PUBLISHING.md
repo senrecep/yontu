@@ -40,7 +40,7 @@ These are changes to the repository. Each goes in its own commit, split by packa
 
 The order puts the most reach for the least work first.
 
-1. Anthropic plugin directory, `yontu-lite` first. One listing reaches claude.ai chat, Cowork and Claude Code (through account sync), and all three plugins already pass `claude plugin validate --strict --profile directory`. `yontu-lite` has no hooks and no MCP server, so it should avoid the reviewer hold that the other two will get. Submit `yontu-english` and `yontu` the same day: the hold delays them but does not reject them.
+1. Anthropic plugin directory. On 2026-12-11 the portal refused all three plugins for an organization that is not Verified: it accepts hooks, local MCP servers and scripts only from Verified organizations, and `yontu-lite` also ships the Python linter and names `python3` in `SKILL.md`. Ask for Verified status first: on the Submissions page of https://claude.ai/directory/manage select Help and appeals, then Request verified. It needs a paid plan and a proven domain, and a person at Anthropic decides. Without it, only Markdown skills and a remote MCP URL pass, so submit the two hosted servers as MCP connectors (step 6).
 2. Glama. A form with the repository URL, automated checks, and most submissions pass within minutes.
 3. Cline MCP Marketplace. One GitHub issue. It needs a 400 x 400 PNG and install steps that Cline can follow.
 4. skills.sh. Nothing to submit. The listing appears once people run `npx skills add senrecep/yontu` with telemetry on.
@@ -55,9 +55,9 @@ The order puts the most reach for the least work first.
 
 | Venue | Status | Next step |
 |---|---|---|
-| Anthropic plugin directory, `yontu-lite` | to do | submit |
-| Anthropic plugin directory, `yontu-english` | to do | submit; expect a reviewer hold |
-| Anthropic plugin directory, `yontu` | to do | submit; expect a reviewer hold |
+| Anthropic plugin directory, `yontu-lite` | blocked | Verified organization status; ask first |
+| Anthropic plugin directory, `yontu-english` | blocked | Verified organization status |
+| Anthropic plugin directory, `yontu` | blocked | Verified organization status |
 | Anthropic Connectors Directory (2 servers) | to do | submit both servers |
 | OpenAI plugin directory, `yontu-lite` | to do | identity verification, then upload `yontu-lite-openai.zip` from the release |
 | OpenAI plugin directory, `yontu-english` | to do | after `yontu-lite`; hooks, MCP and commands removed |
