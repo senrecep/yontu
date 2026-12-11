@@ -476,7 +476,7 @@ class Server(object):
         handlers, list_tools = self._get()[:2]
         name = params.get("name")
         if not isinstance(name, str) or name not in handlers:
-            raise RpcError(-32602, "unknown tool: %s" % (name,))
+            raise RpcError(-32602, "unknown tool: %.100s" % (name,))
         args = params.get("arguments") or {}
         if not isinstance(args, dict):
             raise RpcError(-32602, "arguments must be an object")
@@ -524,7 +524,7 @@ class Server(object):
             return {"prompts": self._get()[2]}
         if method == "prompts/get":
             return self.get_prompt(params)
-        raise RpcError(-32601, "method not found: %s" % method)
+        raise RpcError(-32601, "method not found: %.100s" % method)
 
     def handle(self, msg):
         """One decoded message in, response dict out, or None for notifications."""
@@ -576,7 +576,7 @@ def serve(inp=None, out=None, server=None):
             continue
         try:
             msg = json.loads(line.decode("utf-8"))
-        except (ValueError, UnicodeDecodeError):
+        except (ValueError, UnicodeDecodeError, RecursionError):
             resp = _error(None, -32700, "parse error")
         else:
             resp = server.handle(msg)

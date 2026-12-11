@@ -211,6 +211,24 @@ class Rotalar(unittest.TestCase):
         self.assertEqual((st, body["error"]["code"]), (400, -32700))
         st, _, body = send(self.srv, "POST", "/mcp", b"3", h)
         self.assertEqual(st, 400)
+        # Python 3.12 raises RecursionError on deep nesting; it must be a parse error, not a drop
+        deep = b'{"jsonrpc":"2.0","id":1,"method":"ping","params":' + b"[" * 60000 + b"]" * 60000 + b"}"
+        st, _, body = send(self.srv, "POST", "/mcp", deep, h)
+        self.assertIn(st, (200, 400))
+
+    def test_errors_do_not_echo_long_input(self):
+        _, _, body = rpc(self.srv, 1, "tools/call", {"name": "n" * 5000, "arguments": {}})
+        self.assertLess(len(json.dumps(body)), 400)
+        _, _, body = rpc(self.srv, 2, "m" * 5000)
+        self.assertLess(len(json.dumps(body)), 400)
+
+    def test_list_arguments_are_capped(self):
+        _, _, body = rpc(self.srv, 1, "tools/call", {"name": "lint_text", "arguments": {
+            "text": TEXT, "enable": ["x" * 120] * (mcp_http.MAX_ITEMS + 1)}})
+        self.assertTrue(body["result"]["isError"])
+        _, _, body = rpc(self.srv, 2, "tools/call", {"name": "lint_text", "arguments": {
+            "text": TEXT, "enable": ["all"], "layers": ["tdk"]}})
+        self.assertFalse(body["result"]["isError"])
 
     def test_body_limits(self):
         st, _, _ = send(self.srv, "POST", "/mcp", b"x" * (mcp_http.MAX_BODY + 1))
