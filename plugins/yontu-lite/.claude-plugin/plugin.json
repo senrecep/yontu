@@ -1,6 +1,6 @@
 {
   "name": "yontu-lite",
-  "version": "0.20.1",
+  "version": "0.20.2",
   "description": "Turkish text only, skill only: no MCP server and no hooks, smallest context. Do not install next to yontu.",
   "author": {
     "name": "senrecep"
