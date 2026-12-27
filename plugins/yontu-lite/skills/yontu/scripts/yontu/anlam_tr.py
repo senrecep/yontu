@@ -82,19 +82,27 @@ _PERIOD = r"(?:saniye|dakika|saat|iş\s+gün|gün|hafta|ay|yıl)"
 _WITHIN = r"\s+" + _PERIOD + r"\s+(?:içinde|içerisinde|zarfında)" + _NO
 _SPAN = _S + _PERIOD + r"(?:d[ae]|l[ıiuü]k|[üı]n[üı]z)" + _W + r"*|" + _S + r"süre" + _W + r"*"
 
+# The comment above each axis shows an edit it catches: old text → new text. compare may report
+# the edit under an older id: "yön" is SD-15.
 TAGS = {
+    # "Paket 5 kg geliyor." → "Paket 5 gram geliyor."
     "birim": {"mode": "swap", "poles": _UNITS},
+    # "Oran %5 arttı." → "Oran 5 arttı."
     "yüzde": {"mode": "change", "poles": {"%": _UNITS["%"], "puan": _UNITS["yüzde puan"]}},
+    # "Dosya 10k satır." → "Dosya 10m satır."
     "ölçek": {"mode": "swap", "poles": {
         "bin": (None, r"\s?(?:k|bin)(?!\w)"), "milyon": (None, r"m(?!\w)|\s?(?:mn|milyon)(?!\w)"),
         "milyar": (None, r"b(?!\w)|\s?(?:mlr|milyar)(?!\w)")}},
+    # "Hava -5 derece." → "Hava 5 derece."
     "işaret": {"mode": "change", "poles": {
         "eksi": (r"(?:(?:^|[\s(|])[-−–][%₺$€£]?(?!\s)|" + _S + r"eksi\s)", None)}},
+    # "İade 14 gün içinde yapılır." → "İade 14 gün sonra yapılır."
     "süre sınırı": {"mode": "swap", "poles": {
         "kadar": (None, _GAP + r"(?:[ae]\s+(?:kadar|dek|değin)|\s+(?:içinde|içerisinde|zarfında)|[dt][ae]n\s+(?:sonra" + _W + r"*" + _NO + _DENIED + r"|(?:daha\s+)?önce(?!\w)(?!" + _DENIED + r")))" + _NO),
         "itibaren": (None, _GAP + r"(?:[dt][ae]n\s+(?:itibaren|beri|bu\s+yana|başlayarak|önce(?=" + _DENIED + r"))|(?:\s+ve)?\s+sonra" + _W + r"*)" + _NO),
         "boyunca": (None, _GAP + r"\s+(?:boyunca|süresince)" + _NO),
         "önce": (None, _GAP + r"\s+önce(?:sin" + _W + r"*|den)?" + _NO)}},
+    # "Başvuru 5 Mart'a kadar açık." → "Başvuru 5 Mart açık."
     "son tarih": {"mode": "drop", "poles": {
         "kadar": (_S + r"(?:en\s+geç|son\s+(?:gün|tarih|başvuru)" + _W + r"*)" + _LEAD + r"(?:\d{1,2}\s+" + _MONTH + r"\s)?",
                   # 17.00'ye, 2027'ye, 5 Mart'a kadar; "5 kişiye kadar" is an upper bound
@@ -103,6 +111,7 @@ TAGS = {
                   r"|(?=\s+" + _MONTH + r")" + _GAP + r"\s+(?:son\s+(?:gün|tarih|başvuru)|bit(?:iyor|er|ecek)|dol(?:uyor|ar|acak))" + _W + r"*"
                   r"|" + _WITHIN)},
         "also": _S + r"(?:son(?!ra)|geç(?!en|miş)|önce|aras[ıi]|kapan|bit|dol|kadar|en\s+az|asgari|minimum|sür)" + _W + r"*|\d\s*[-–]\s*\d|" + _SPAN},
+    # "En az 3 kişi gerekir." → "En fazla 3 kişi gerekir."
     "sınır": {"mode": "change", "poles": {
         "en az": (_S + r"(?:en\s+az(?:ından)?|en\s+erken|asgari|minimum|alt\s+" + _LIMIT + r"|>|≥|>=)" + _NO + _LEAD,
                   r"\+(?!\s?\d)|" + _GAP + r"(?:[dt][ae]n\s+(?:daha\s+)?(?:" + _BIG + _W + r"*" + _NO + r"(?!" + _BARRED + r")|" + _SMALL + _W + r"*" + _NO + _BARRED + r")"
@@ -121,6 +130,7 @@ TAGS = {
                      _GAP + r"(?:\s+(?:civarı|dolay|falan|filan|küsur)" + _W + r"*|[ae]\s+yakın" + _NO + r"|[yn]?[ıiuü]\s+bul(?:uyor|ur|du)" + _W + r"*|(?:(?<![aeıiuü])|" + _NOM + r")\s+kadar" + _NO + r")|\s?±")},
         "also": _S + r"(?:(?:sınır|limit)" + _W + r"*|en\s+(?:düşük|yüksek|uzun|kısa|küçük|büyük|geç|az|çok|fazla|erken)|asgari|azami|minimum|maksimum|itibaren|başla" + _W + r"*|(?:üzer|üst|alt)[ıi]" + _W + r"*"
                 r"|aş[ıam]" + _W + r"*|geç[em]" + _W + r"*|yet(?:er|iyor)" + _W + r"*|sonra|önce|kadar|son\s+\d)" + r"|" + _SPAN},
+    # "Fiyat 50 liraya düştü." → "Fiyat 50 lira düştü."
     "değişim": {"mode": "swap", "poles": {
         "değerine": (None, _GAP + r"(?<![dt])(?<!\blir)(?<!\bderec)(?<!\bmetrekar)(?<!\btan)[ae]\s+(?:kadar\s+)?" + _MOVE),
         "kadar": (None, r"(?:\s?[%₺$€£])?(?:\s+(?:tl|lira|dolar|euro|avro|puan|kişi|adet|kat|kilo|kg|derece|bin|milyon|milyar"
@@ -141,21 +151,26 @@ def _w(words):
 _NO_BOUND = r"(?!\s+(?:üzeri|üstü|yukarı|altı|sonra(?:sı|ki)|önce(?:si|ki)|daha|sınırl))"  # "18 veya üzeri" = "18 ve üzeri"
 
 GROUPS = {
+    # "Kişi başına 200 TL ödenir." → "Toplam 200 TL ödenir."
     "ücret esası": {"mode": "swap", "poles": {
         "başına": r"(?<!\w)(\w{2,5})\w*\s+(?:başına|başı)(?!\w)|(?<!\w)her\s+(?:bir\s+)?(?!zaman|gün|hafta|ay|yıl|sene|şey)(\w{2,5})\w*\s+için(?!\w)",
         "toplam": _w(r"toplam(?:da)?")}},
+    # "Aylık ücret 200 TL." → "Yıllık ücret 200 TL."
     "dönem": {"mode": "swap", "poles": {
         "saniye": _w(r"her\s+saniye|(?<!\d )saniyede"), "dakika": _w(r"her\s+dakika|(?<!\d )dakikada"), "saat": _w(r"her\s+saat|saatlik|(?<!\d )saatte"),
         "gün": _w(r"her\s+gün|günlük|(?<!\d )günde"), "hafta": _w(r"her\s+hafta|haftalık|(?<!\d )haftada"),
         "ay": _w(r"her\s+ay|aylık|(?<!\d )ayda"), "yıl": _w(r"her\s+(?:yıl|sene)|yıllık|senelik|(?<!\d )(?:yılda|senede)")}},
+    # "Satışlar arttı." → "Satışlar azaldı."
     "yön": {"mode": "swap", "poles": {
         "artış": _S + r"(?:art(?!ık|ist)(?:[ıiae]|t[ıi]|ış|mış)|yüksel|çoğal|büyü(?!k|l|t)|iyileş|değer\s+kazan|zamlan)" + _W + r"*|↑|▲"
                  r"|" + _S + r"[ıiuü]?(?:iki|üç|dört|beş|on)y?[ea]\s+katlan" + _W + r"*"
                  r"|" + _S + r"daha\s+(?:çok|fazla|yüksek|pahalı|uzun|büyük)" + _NO + r"|(?<=[dt][ae]n\s)(?:yüksek|pahalı|büyük|uzun)(?:d[ıiuü]r|t[ıiuü]r)?" + _NO,
         "azalış": _S + r"(?:azal|düş(?:tü|er|müş|ecek|üyor|üş|ür|me|sün)|in(?:di|er|iyor|ecek|miş|sin)(?!r)|indir(?!im|g|in|il)|gerile|küçül|kötüleş|değer\s+kaybe[td])" + _W + r"*|↓|▼"
                   r"|" + _S + r"daha\s+(?:az|düşük|ucuz|kısa|küçük)" + _NO + r"|(?<=[dt][ae]n\s)(?:düşük|ucuz|küçük|kısa)(?:d[ıiuü]r|t[ıiuü]r)?" + _NO}},
+    # "Yeni sürüm daha hızlı." → "Yeni sürüm daha yavaş."
     "hız": {"mode": "swap", "poles": {  # not a direction: "daha hızlı" = "daha kısa sürüyor"
         "hızlı": r"(?:(?<!\w)daha\s+|(?<=[dt][ae]n\s))hızlı" + _CASE, "yavaş": r"(?:(?<!\w)daha\s+|(?<=[dt][ae]n\s))yavaş" + _CASE}},
+    # "Kask zorunludur." → "Kask isteğe bağlıdır."
     "yükümlülük": {"mode": "swap", "poles": {
         "zorunlu değil": _S + r"(?:(?:zorunda|zorunlu|mecbur|mecburi|şart|gerekli)\s+değil" + _W + r"*|gerekme(?:z|di|mekte|yecek|yen)" + _W + r"*|gerekm[ıi]yor|gerek\s+yok"
                          r"|(?:zorunluluk|zorunluluğu|mecburiyet)\s+(?:değil|yok|(?:teşkil\s+)?etme(?:z|mekte))" + _W + r"*)",
@@ -166,50 +181,63 @@ GROUPS = {
                    r"|" + _S + r"mecburi(?:d[ıi]r)" + _NO +
                    r"|" + _S + r"gerek(?:ir|iyor|ecek|ti|mektedir)" + _W + r"*"
                    r"|" + _S + r"(?!(?:kre|dol|el|sar|kıy|hur|da)m[ae]l[ıi])" + _W + r"{2,}(?<!m[ae])m[ae]l[ıi](?:s[ıi]n(?:[ıi]z)?|y[ıi]z|y[ıi]m|l[ae]r|d[ıi]r(?:l[ae]r)?|yd[ıi])?" + _NO}},
+    # "Formu imzalamalısınız." → "Formu imzalarsınız."
     "zorunluluk": {"mode": "drop", "poles": {}},
+    # "İptal mümkündür." → "İptal imkânsızdır."
     "olanak": {"mode": "swap", "poles": {
         "mümkün": _w(r"mümkün(?:dür)?(?!\s+değil)"),
         "imkânsız": _S + r"(?:imk[aâ]ns[ıi]z|olanaksız|mümkün\s+değil)" + _W + r"*"}},
+    # "Yağmur yağarsa maç ertelenir." → "Maç ertelenir."
     "koşul": {"mode": "drop", "clause": "before", "poles": {
         "bile": _COND + _EVEN,
         "ancak": r"(?:(?<=\w )ancak|" + _S + r"(?:yalnız(?:ca)?|sadece))\s[^,.;:]{0,80}?" + _COND,
         "koşul": r"(?<!ancak )" + _COND + r"(?!" + _EVEN + r")|" + _w(r"takdirde|koşuluyla|şartıyla|kaydıyla|sürece|müddetçe") + r"|" + _w(r"eğer") + r"(?![^.;:]{0,80}?" + _COND + r")"},
         "also": _W + r"+(?:[ıiuü]nc[ae]|[dt][ıiuü]ğ[ıiuü]nd[ae]|[dt][ıiuü]kç[ae]|[ıiuüae]rken)" + _NO +
                 r"|" + _S + r"(?:yoksa|varsa|halinde|hâlinde|durumunda|durumda|hâlde|halde|koşul|şart)" + _W + r"*"},
+    # "Kargo hariç 200 TL." → "Kargo 200 TL."
     "kapsam": {"mode": "drop", "poles": {
         "hariç": _S + r"(?:hariç|haricinde|(?<!yurt )(?<!şehir )(?<!ülke )(?<!mesai )(?<!yasa )(?:(?<![ıiuü]n )|(?<=l[ae]r[ıi]n )|(?<=l[ae]r[ıi]n[ıi]n ))dışında(?!n)|d[aâ]h[iî]l\s+değil)" + _W + r"*",
         "dahil": _S + r"d[aâ]h[iî]l(?!iye|i\b|de\b)(?!\w*\s+değil)" + _W + r"*"},
         "also": _S + r"(?:içer|kapsa|kat[ıi]l|ekle|başka|diğer|yalnız|sadece|saymaz|birlikte|ile\b|ise\b|ancak|kapalı|istisna|artı\b|dış[ıa]|kalan)" + _W + r"*|\+"},
     # the looser ways to say the two, which count only against each other
+    # "Kargo fiyata eklenir." → "Kargo fiyata dahildir."
     "kapsam yönü": {"mode": "swap", "poles": {
         "hariç": _S + r"(?:hariç|haricinde|dışında|istisna|kapalı|artı|eklen|(?:içer|kapsa)m[ae])" + _W + r"*|\+|d[aâ]h[iî]l\s+değil|[dt][ae]n\s+başka" + _NO,
         "dahil": _S + r"(?:d[aâ]h[iî]l(?!iye|i\b|de\b)(?!\w*\s+değil)|(?:içer|kapsa)(?=[ıiuüy]?[ry])|birlikte)" + _W + r"*"}},
+    # "Yalnızca üyeler girebilir." → "Üyeler girebilir."
     "sınırlama": {"mode": "change", "poles": {
         "yalnızca": _S + r"(?:sadece|yalnızca|yalnız(?=\s)|salt|münhasıran|bir\s+tek|topu\s+topu)" + _NO + r"(?![^.;]{0,80}\sdeğil)"
                     r"|(?<=\w )ancak(?=\s[^,.;:]{0,80}[ae]b[ıi]l[ıi]r)"},
         "also": _S + r"(?:sınırl|özgü|özel|ancak|tek(?!r|n|l)|başka|dışında|hariç|haricinde|istisna|gerek|şart|koşul|zorun|mecbur|ait|ibaret|bekle|kadar|yalnız|sadece|en\s+(?:az|fazla|çok))" + _W + r"*"
                 r"|m[ae]l[ıi]" + _W + r"*|m[ae]d(?:[ae]n|[ıi]kç[ae])" + _NO + r"|cık(?:t[ıi]r)?" + _NO},
+    # "Yemekten önce alın." → "Yemekten sonra alın."
     "sıra": {"mode": "swap", "poles": {
         "önce": _w(r"önce(?:sinde|si|den|sine)?|(?:bir\s+)önceki"),
         "sonra": r"(?<!bundan )(?<!ondan )(?<!daha )" + _w(r"sonra(?:sında|sı|dan|sına)?|(?:bir\s+)sonraki|ardından|akabinde")}},
+    # "Cumaya kadar açık." → "Cumadan itibaren açık."
     "gün sınırı": {"mode": "swap", "poles": {
         "kadar": _S + _DAY + r"(?:['’]?y?[ae])\s+(?:kadar|dek|değin)" + _NO,
         "itibaren": _S + _DAY + r"(?:['’]?[dt][ae]n)\s+(?:itibaren|beri|sonra|bu\s+yana)" + _NO}},
+    # "Toplantı bugün yapılacak." → "Toplantı yarın yapılacak."
     "zaman": {"mode": "swap", "poles": {
         "geçmiş": _S + r"(?:dün|geçen\s+(hafta|ay|yıl|sene|dönem|çeyrek))" + _NO,
         "şimdi": _S + r"(?:bugün|bu\s+(hafta|ay|yıl|sene|dönem|çeyrek))" + _NO,
         "gelecek": _S + r"(?:yarın|(?:gelecek|önümüzdeki)\s+(hafta|ay|yıl|sene|dönem|çeyrek))" + _NO}},
+    # "İlacı sabah alın." → "İlacı akşam alın."
     "gün bölümü": {"mode": "swap", "poles": {
         "sabah": _w(r"sabah(?:ı|ları|leyin|a|tan)?"), "öğle": _w(r"öğle(?:n|den\s+sonra|yin|leri)?"),
         "akşam": _w(r"akşam(?:ı|ları|a|leyin|üstü)?"), "gece": _w(r"gece(?:si|leri|leyin|ye)?")}},
+    # "Müze hafta içi açık." → "Müze hafta sonu açık."
     "hafta bölümü": {"mode": "swap", "poles": {
         "hafta içi": _S + r"hafta\s+içi" + _W + r"*", "hafta sonu": _S + r"hafta\s+sonu" + _W + r"*"}},
+    # "Sistem her zaman yanıt verir." → "Sistem bazen yanıt verir."
     "sıklık": {"mode": "swap", "poles": {
         "her zaman": _w(r"her\s+zaman|daima|sürekli|hep"),
         "genellikle": _w(r"genellikle|çoğunlukla|genelde|çoğu\s+zaman"),
         "sık sık": _w(r"sık\s+sık|sıkça|sıklıkla"),
         "bazen": _w(r"bazen|ara\s+sıra|zaman\s+zaman|arada\s+bir"),
         "nadiren": _w(r"nadiren|seyrek|ender(?:en)?")}},
+    # "Tüm kullanıcılar etkilendi." → "Bazı kullanıcılar etkilendi."
     "miktar": {"mode": "swap", "poles": {
         "tümü": _S + r"(?:tüm|bütün|hepsi|tamamı|herkes|ikisi\s+de|(?:iki|üç)\s+\w+\s+d[ae])" + _NO +
                 r"|" + _S + r"(?:hepsi|tamamı|tümü)n\w*"
@@ -219,45 +247,63 @@ GROUPS = {
         "bazı": _S + r"(?:bazı|(?<!büyük )(?<!önemli )bir\s+(?:kısmı|bölümü)|kimi)" + _W + r"*",
         "birkaç": _S + r"(?:birkaç|az\s+sayıda)" + _W + r"*",
         "biri": r"(?<=[dt][ae]n )(?:yalnızca\s+|sadece\s+)?biri" + _NO}},
+    # "Sorun kısmen çözüldü." → "Sorun tamamen çözüldü."
     "derece": {"mode": "swap", "poles": {
         "az": _w(r"biraz|kısmen|kısmi|hafif(?:çe)?"), "neredeyse": _w(r"neredeyse|hemen\s+hemen"),
         "tamamen": _w(r"tamamen|tümüyle|bütünüyle|ağır")}},
+    # "Uzmanlara göre risk düşük." → "Risk düşük."
     "kaynak": {"mode": "drop", "poles": {
         "aktarım": _S + r"(?:iddia\s+e[dt]|iddiaya\s+göre|söylen(?:iyor|di|mekte)|öne\s+sür|ileri\s+sür|tahmin\s+e[dt]|görünüşe\s+göre|bildiğim\s+kadarıyla)" + _W + r"*"
                    r"|" + _W + r"+['’]y?[ae]\s+göre(?!\s+(?:çok\s+)?daha(?!\w))" + _NO + r"|" + _S + r"(?:uzman|yetkili|kaynak|tanık|araştırmacı|analist|eleştirmen|insan)(?:lara|lere|larına|lerine)\s+göre" + _NO + r"|[ae]c[ae]k\s+gibi" + _NO},
         "also": _S + r"(?:iddia|sav|göre|söyle|belirt|açıkla|düşün|muhtemelen|sanıl|anlaşıl|bekle|tahmin|olas|görüş|ifade|bulu|savun)" + _W + r"*|m[ıiuü]ş" + _NO},
+    # "Muhtemelen yağmur yağacak." → "Belki yağmur yağacak."
     "olasılık": {"mode": "swap", "poles": {
         "güçlü": _w(r"büyük\s+(?:ihtimalle|olasılıkla|olasılık|ihtimal)|muhtemelen|yüksek\s+(?:ihtimalle|olasılıkla)"),
         "zayıf": _w(r"belki|olabilir|küçük\s+(?:bir\s+)?ihtimalle|düşük\s+(?:bir\s+)?olasılıkla")}},
+    # "Şirket fabrika açmayı planlıyor." → "Şirket fabrika açıyor."
     "tasarı": {"mode": "drop", "poles": {
         "tasarı": _S + r"(?:planl|hedefl|amaçl)(?:[ıi]yor|[ae]n[ıi]yor|[ae]n?m[ae]kt|[ae]n?d[ıi]|[ae]n[ıi]r|[ae]r)" + _W + r"*|" + _S + _W + r"+m[ae]y[ae]\s+(?:çalış(?:tı|ıyor|acak|ır|mış)|niyet)" + _W + r"*"
                   r"|" + _S + _W + r"+m[ae]k\s+üzere(?:d[ıi]r|yd[ıi])?(?=\s*[.!;,]|\s*$)|m[ae]y[ıi]\s+dene(?:d|r|y|mi)" + _W + r"*|" + _S + r"(?:az\s+kalsın|niyetinde)" + _W + r"*"},
         "also": r"[ae]c[ae][kğ]" + _W + r"*|" + _S + r"(?:ama[cç]|hedef|plan|niyet|için|iste|isti|düşün|üzere|çalış|uğraş|dene)" + _W + r"*"},
+    # "Şekerli içecek alın." → "Şekersiz içecek alın."
     "sIz eki": {"mode": "stem", "poles": {
         "-lI": _S + r"(" + _W + r"{3,}?)(?:l[ıiuü]|(?:s[ıiuü])?y?l[ae])(?:d[ıiuü]r)?" + _NO,
         "-sIz": _S + r"(" + _W + r"{3,}?)(?:s[ıiuü]z(?:c[ae]|d[ıiuü]r|l[ıiuü]k)?|\s+olmaksızın)" + _NO}},
+    # "Ne süt ne şeker var." → "Süt ve şeker var."
     "ne ... ne": {"mode": "drop", "poles": {"ne ... ne": _w(r"ne") + _ASK + r"\s[^.;:?!]{1,60}?\s" + _w(r"ne") + _ASK + r"(?=\s)"}},
+    # "Kurul başvuruyu reddetti." → "Kurul başvuruyu inceledi."
     "örtük olumsuzluk": {"mode": "drop", "poles": {
         "olumsuz": _S + r"(?:başarısız\s+ol|redde[td]|kaçın(?!ılmaz)|engelle|önle(?!m))" + _W + r"*"},
         "also": _S + r"(?:önüne\s+geç|durdur|geri\s+çevir|önün[üe]\s|koru|uzak\s+dur|vazgeç|yasak)" + _W + r"*"},
+    # "Kimlik ve pasaport getirin." → "Kimlik veya pasaport getirin."
     "bağlaç": {"mode": "swap", "poles": {
         "veya": _w(r"(?:veya|yahut|veyahut|ya\s+da)" + _NO_BOUND) + r"|" + _S + r"ya\s[^.;:?!]{1,40}?\sya" + _NO + r"(?!\s+da)",
         "ve": _w(r"(?:ve|ile|hem)" + _NO_BOUND)}},
+    # "Çay yerine kahve verildi." → "Çayın yanında kahve verildi."
     "yerine": {"mode": "swap", "poles": {
         "yerine": _w(r"yerine(?!\s+getir)"), "yanında": _w(r"yanı\s+sıra|birlikte|ek\s+olarak|yanına|(?<=n )yanında")}},
+    # "Şeker yerine bal koyun." → "Şeker ve bal koyun."
     "yerine mi ve mi": {"mode": "stem", "poles": {
         "yerine": r"(\w{3,})\s+yerine(?!\s+getir)" + _NO, "ve": r"(\w{3,})\s+ve" + _NO}},
+    # "Yağmur nedeniyle maç oynandı." → "Yağmura rağmen maç oynandı."
     "neden": {"mode": "swap", "poles": {
         "neden": _w(r"nedeniyle|yüzünden|sayesinde|dolayı|çünkü|böylece|bu\s+yüzden|bu\s+nedenle|sebebiyle"),
         "karşıtlık": _w(r"rağmen|karşın|yine\s+de")}},
+    # "Çözüm geçicidir." → "Çözüm kalıcıdır."
     "süreklilik": {"mode": "swap", "poles": {
         "geçici": _S + r"(?:geçici|şimdilik|bir\s+süreliğine)" + _W + r"*", "kalıcı": _S + r"(?:kalıcı|temelli|tamamen)" + _W + r"*"}},
+    # "- [x] Testleri çalıştır" → "- [ ] Testleri çalıştır"
     "işaret kutusu": {"mode": "swap", "poles": {"[x]": r"^\s*[-*+]\s+\[x\]", "[ ]": r"^\s*[-*+]\s+\[ \]"}},
+    # "✅ Yedekleme" → "❌ Yedekleme"
     "simge": {"mode": "swap", "poles": {"✅": r"[✅✔✓☑]", "❌": r"[❌✖✗✘]"}},
+    # "İstemci → sunucu" → "İstemci ← sunucu"
     "ok": {"mode": "swap", "poles": {"→": r"→|(?<!<)-->?|=>", "←": r"←|<--?(?!>)"}},
+    # "~~Eski kural~~ geçerli." → "Eski kural geçerli."
     "üstü çizili": {"mode": "drop", "poles": {"~~": r"~~[^~\n]+~~"}},
+    # "Yüzlerce kişi geldi." → "Binlerce kişi geldi."
     "büyüklük": {"mode": "swap", "poles": {
         "onlarca": _w(r"onlarca"), "yüzlerce": _w(r"yüzlerce"), "binlerce": _w(r"binlerce"), "milyonlarca": _w(r"milyonlarca")}},
+    # "Üyelerin ikisi geldi." → "Üyelerin üçü geldi."
     "sayı sözcüğü": {"mode": "swap", "poles": {
         "katlan": _S + r"(iki|üç|dört|beş|on)y?[ea]\s+katla" + _W + r"*",
         "iyelik": _S + r"(iki|üç|dört|beş|altı|yedi|sekiz|dokuz)(?:s[ıi]|[ıiuü])(?:n[ıiuüae]n?)?" + _NO +
