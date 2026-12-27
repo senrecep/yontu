@@ -260,7 +260,7 @@ yontu lint DOSYA [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-lev
 yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri; --write dosyaya yazar
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
-yontu compare ESKI YENI             # sadakat kapısı
+yontu compare ESKI YENI             # sadakat kapısı; --strict ile uyarıda da 1 döner
 yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği, yoğunluk
 yontu rules [--layer tdk]           # kural listesi
 yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri

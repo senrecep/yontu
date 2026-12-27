@@ -4,7 +4,8 @@ Subcommands: lint, compare, stats, rules, explain, profiles, mcp (stdio MCP serv
 hook (agent post-edit and Stop hooks: JSON on stdin, one JSON object on stdout).
 
 Exit codes, as in yontu: 0 no error-level finding, 1 at least one error-level finding
-(lint never has one today: no English rule is an error), 2 usage, file or config error.
+(lint never has one today: no English rule is an error) or, with compare --strict, at
+least one warning, 2 usage, file or config error.
 """
 import argparse
 import io
@@ -157,7 +158,7 @@ def cmd_compare(args):
         for f in res["findings"]:
             sys.stdout.write("%s %s %s\n" % (f["level"], f["id"], f["message"]))
         sys.stdout.write("fidelity: %d errors, %d warnings\n" % (res["errors"], res["warnings"]))
-    return 1 if res["errors"] else 0
+    return 1 if res["errors"] or (args.strict and res["warnings"]) else 0
 
 
 def _where(res):
@@ -299,6 +300,7 @@ def build_parser():
     cp.add_argument("old")
     cp.add_argument("new")
     cp.add_argument("--format", **fmt)
+    cp.add_argument("--strict", action="store_true", help="exit 1 on a warning too")
     cp.set_defaults(func=cmd_compare)
 
     sp = sub.add_parser("stats", help="sentence length and wordy-phrase density")

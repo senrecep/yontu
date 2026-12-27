@@ -148,6 +148,13 @@ class TestOther(Base):
         data = json.loads(run(["compare", old, new, "--format", "json"])[1])
         self.assertEqual(data["errors"], 1)
 
+    def test_compare_strict(self):
+        old = self.write("eski.md", "Rapor hazırlanmadı.")
+        new = self.write("yeni.md", "Rapor hazırlandı.")
+        self.assertEqual(run(["compare", old, new])[0], 0)
+        self.assertEqual(run(["compare", old, new, "--strict"])[0], 1)
+        self.assertEqual(run(["compare", old, old, "--strict"])[0], 0)
+
     def test_stats(self):
         path = self.write("metin.md", "Bu bir deneme metnidir. İkinci cümle biraz daha uzun olsun.\n")
         code, out, _ = run(["stats", path, "--format", "json"])

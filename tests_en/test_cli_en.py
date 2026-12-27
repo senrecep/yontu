@@ -171,6 +171,11 @@ class Cli(unittest.TestCase):
             self.assertEqual(out.splitlines()[-1], "fidelity: 1 errors, 1 warnings")
             code, out, _ = run("compare", old, old, "--format", "json")
             self.assertEqual((code, json.loads(out)["errors"]), (0, 0))
+            self.assertEqual(run("compare", old, old, "--strict")[0], 0)
+            with io.open(new, "w", encoding="utf-8") as fh:
+                fh.write("We will not ship six apps.\n")
+            self.assertEqual(run("compare", old, new)[0], 0)
+            self.assertEqual(run("compare", old, new, "--strict")[0], 1)
 
     def test_stats(self):
         code, out, _ = run("stats", "-", "--register", "docs", stdin=AI_TEXT)

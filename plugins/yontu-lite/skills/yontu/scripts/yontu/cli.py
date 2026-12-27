@@ -2,7 +2,8 @@
 
 Subcommands: lint, compare, stats, rules, explain, profiles, mcp, hook.
 
-Exit codes: 0 no error-level finding, 1 at least one error-level finding,
+Exit codes: 0 no error-level finding, 1 at least one error-level finding (or, with
+compare --strict, at least one warning),
 2 usage, file or config error.
 """
 import argparse
@@ -183,7 +184,7 @@ def cmd_compare(args):
         for f in res["findings"]:
             sys.stdout.write("%s %s %s\n" % (LEVEL_TR[f["level"]], f["id"], f["message"]))
         sys.stdout.write("sadakat: %d hata, %d uyarı\n" % (res["errors"], res["warnings"]))
-    return 1 if res["errors"] else 0
+    return 1 if res["errors"] or (args.strict and res["warnings"]) else 0
 
 
 def cmd_stats(args):
@@ -335,6 +336,7 @@ def build_parser():
     cp.add_argument("old")
     cp.add_argument("new")
     cp.add_argument("--format", choices=("text", "json"), default="text")
+    cp.add_argument("--strict", action="store_true", help="uyarı varsa da 1 ile çık")
     cp.set_defaults(func=cmd_compare)
 
     sp = sub.add_parser("stats", help="cümle uzunluğu, okunabilirlik, yoğunluk")

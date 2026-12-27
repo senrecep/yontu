@@ -262,7 +262,7 @@ yontu lint FILE [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level wa
 yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the file
 yontu lint FILE --format json --lang-report  # adds the language of each sentence
 yontu lint FILE --deep              # adds morphological figures (needs yontu[deep])
-yontu compare OLD NEW               # fidelity gate
+yontu compare OLD NEW               # fidelity gate; --strict exits 1 on a warning too
 yontu stats FILE                    # sentence length, Ateşman readability, density
 yontu rules [--layer tdk]           # list rules
 yontu explain AI-E6                 # one rule with source and examples
