@@ -111,7 +111,7 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Skill | `skills/yontu/`: `SKILL.md`, dokuz başvuru dosyası ve `references/turler/` altında her tür için bir rehber. Python olmadan da çalışır |
 | Denetleyici | Python 3.9 ve üstü, yalnız standart kitaplık, ağ bağlantısı yok. Katmanlar: `tdk`, `ai-iz`, `stil`, `yogunluk` |
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
-| Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
+| Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk, kip, birim ya da sınır değişirse, iki değer yer değiştirirse veya anlamı belirleyen bir sözcük tersine dönerse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio ya da Streamable HTTP (`--http`), SDK'siz JSON-RPC. Dokuz araç ve iki istem. Barındırılan kopyası `https://yontu.senrecep.com/mcp` adresinde çalışır ([Barındırılan MCP sunucusu](#barındırılan-mcp-sunucusu)) |
 | Kancalar | Ajana göre düzenleme sonrası, yanıt sonu ve oturum sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity ve Hermes (Hermes'te kanca yalnız günlüğe yazar). Eklenti Claude Code ve Codex içinde üçünü de çalıştırır. Kancaları kapatan ve neyin bildirileceğini seçen ayarlar [integrations/](integrations/README.md#hook-behavior) klasöründe |
 | Eklentiler | `plugins/yontu` (skill, kancalar, MCP sunucusu), `plugins/yontu-lite` (yalnız skill) ve `plugins/yontu-english`. Claude Code, Codex, Copilot ve Claude ya da Agent Plugins 1.0 bildirimlerini okuyan öbür ajanlar için |
@@ -359,6 +359,7 @@ Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü
 - `ai-iz`, `stil` ve `yogunluk` kuralları yüzey biçimine bakan düzenli ifadeler ve sayımlardır. Biçimbilim çözümlemesi yoktur (`--deep` yalnız ölçü ekler). Yanlış alarm olur, çoğu `info` düzeyindedir.
 - Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İki kalibrasyon turu bütün kuralları `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` ve `ui` register'larında insan metinleriyle ölçtü ([birinci tur](docs/calibration.md#first-round-2026-12-06), [ikinci tur](docs/calibration.md#second-round-2026-12-06)). Öbür register'lar ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
 - Sözlük paketi yok. Denetleyici bilinen yanlışları yakalar, her yazım yanlışını değil.
+- `compare` metni anlamaz. Kapalı sözcük listeleriyle yüzey biçimlerini sayıp eşleştirir, bu yüzden temiz sonuç anlamın korunduğunu kanıtlamaz. Zamanı, kişiyi, listelerinde olmayan zıt anlamlıları, "ilk" ile "son" farkını, düz cümleye dönen soruyu ve iki cümle arasında yer değiştiren adları okumaz. Anlamı koruyan bir eş anlamlı da uyarı verebilir. Bilginin önemli olduğu yerde yeni metni kendiniz de okuyun.
 
 ## Katkı
 

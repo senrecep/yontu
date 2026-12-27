@@ -113,7 +113,7 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Skill | `skills/yontu/`: `SKILL.md`, nine reference files and one guide per genre in `references/turler/`. Works without Python |
 | Linter | Python 3.9+, standard library only, no network. Layers `tdk`, `ai-iz`, `stil`, `yogunluk` |
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
-| Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
+| Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one, changes negation or modality, changes a unit or limit, swaps two values or flips a meaning word |
 | MCP server | `yontu mcp`, stdio or Streamable HTTP (`--http`), hand-written JSON-RPC, no SDK. Nine tools and two prompts. A hosted copy runs at `https://yontu.senrecep.com/mcp` ([Hosted MCP server](#hosted-mcp-server)) |
 | Hooks | Post-edit, Stop and session-end hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity and Hermes (on Hermes the hook only logs). The plugin runs all three in Claude Code and Codex. The switches that turn them off or change what they report are in [integrations/](integrations/README.md#hook-behavior) |
 | Plugins | `plugins/yontu` (skill, hooks, MCP server), `plugins/yontu-lite` (skill only) and `plugins/yontu-english`, for Claude Code, Codex, Copilot and other agents that read Claude or Agent Plugins 1.0 manifests |
@@ -365,6 +365,7 @@ Run `yontu rules` for the full list and `yontu explain ID` for any rule.
 - Heuristics. The `ai-iz`, `stil` and `yogunluk` rules are regular expressions and counts over surface forms, with no morphological analysis (`--deep` only adds figures). Expect false positives, mostly at `info`.
 - Partly calibrated. Sentence bands and density thresholds come from the literature and from review. Two calibration rounds measured every rule on human text in the `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui` registers ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06), [second round](docs/calibration.md#second-round-2026-12-06)); other registers are not measured, and their rules stay at `info` or `warning`.
 - No dictionary. The linter catches known misspellings, not every misspelling.
+- `compare` does not understand the text. It counts and matches surface forms from closed word lists, so a clean result does not prove that the meaning stayed. It does not read tense, person, antonyms outside its lists, "first" and "last", a question turned into a statement, or names that trade places between two sentences. A faithful synonym can also cause a warning. Read the rewrite yourself where the facts matter.
 
 ## Contributing
 
