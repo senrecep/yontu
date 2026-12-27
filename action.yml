@@ -1,0 +1,37 @@
+name: yontu
+description: Lint Turkish or English prose for AI tells, style, wordy phrasing and (Turkish) TDK spelling.
+branding:
+  icon: edit-3
+  color: gray-dark
+inputs:
+  files:
+    description: Files to lint, one git pathspec per line (docs/*.md also matches subfolders).
+    required: true
+  language:
+    description: tr runs yontu, en runs yontu-english.
+    default: tr
+  args:
+    description: Extra lint options separated by spaces, for example "--strict --min-level warning".
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        LANGUAGE: ${{ inputs.language }}
+        ARGS: ${{ inputs.args }}
+      run: |
+        case "$LANGUAGE" in
+          tr) tool="$GITHUB_ACTION_PATH/skills/yontu/scripts/yontu" ;;
+          en) tool="$GITHUB_ACTION_PATH/english/yontu-english/scripts/yontu_english" ;;
+          *) echo "::error::language must be tr or en"; exit 2 ;;
+        esac
+        files=()
+        while IFS= read -r spec; do
+          [ -n "$spec" ] || continue
+          while IFS= read -r -d '' f; do files+=("$f"); done < <(git ls-files -z -- "$spec")
+        done <<< "$FILES"
+        [ ${#files[@]} -gt 0 ] || { echo "::error::no tracked file matches the files input"; exit 2; }
+        read -r -a args <<< "$ARGS"
+        python3 "$tool" lint ${args[@]+"${args[@]}"} -- "${files[@]}"

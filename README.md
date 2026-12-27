@@ -258,7 +258,7 @@ Prompts: `turkcelestir` (translate or adapt into Turkish), `yogunlastir` (tighte
 ## CLI
 
 ```
-yontu lint FILE [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level warning] [--format json]
+yontu lint FILE... [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the file
 yontu lint FILE --format json --lang-report  # adds the language of each sentence
 yontu lint FILE --deep              # adds morphological figures (needs yontu[deep])
@@ -276,11 +276,45 @@ yontu --version
 
 `compare`, `stats`, `rules`, `explain` and `profiles` also take `--format json`.
 
-`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
+`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error` (with `--strict`, a `warning` too), and with 2 on a usage error.
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 
 Project settings go in `.yontu.json` (keys `register`, `tur`, `enable`, `rules`, `terimler`). `terimler` is the project glossary: with `[{"terim": "dağıtım", "esdeger": ["deployment", "deploy"]}]`, a document that uses more than one of these terms gets an ST-39 finding at the first use of each term other than `dağıtım`. Silence a rule in place with `<!-- yontu-disable-next-line KS-01 -->`, or a range with `<!-- yontu-disable KS-01 -->` and `<!-- yontu-enable KS-01 -->`.
+
+### pre-commit and GitHub Actions
+
+Both run `lint` and need yontu 0.21.0 or later; replace `vX.Y.Z` with a [release tag](https://github.com/senrecep/yontu/releases). `yontu` fails on `error` findings. No English rule is an `error`, so `yontu-english` needs `--strict` to fail; the pre-commit hook sets it.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/senrecep/yontu
+    rev: vX.Y.Z
+    hooks:
+      - id: yontu
+        files: \.tr\.md$
+      - id: yontu-english
+        exclude: \.tr\.md$
+```
+
+```yaml
+# .github/workflows/prose.yml
+steps:
+  - uses: actions/checkout@v7
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      files: |
+        README.tr.md
+        docs/*.tr.md
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      language: en
+      args: --strict --min-level warning
+      files: README.md
+```
+
+`files` in the action takes one git pathspec per line, and only tracked files are checked. The action needs `python3` on the runner and installs nothing.
 
 ## Profiles
 

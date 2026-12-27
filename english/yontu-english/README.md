@@ -37,7 +37,7 @@ Other agents can use it four ways:
 ## CLI
 
 ```
-yontu-english lint FILE [--register docs|commit|blog|neutral] [--genre ID] [--layer ai,style] [--min-level warning] [--format json]
+yontu-english lint FILE... [--strict] [--register docs|commit|blog|neutral] [--genre ID] [--layer ai,style] [--min-level warning] [--format json]
 yontu-english lint FILE --fix [--write]   # safe fixes for wordy phrases; --write saves the file
 yontu-english lint FILE --format json --lang-report  # adds the language of each sentence
 yontu-english lint FILE --config PATH     # read settings from this .yontu-english.json

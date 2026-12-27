@@ -158,6 +158,19 @@ class Cli(unittest.TestCase):
             res = json.loads(run("lint", "-", "--format", "json", "--config", path, stdin=AI_TEXT)[1])
             self.assertNotIn("EAI-09", [f["id"] for f in res["findings"]])
 
+    def test_lint_strict_and_many_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            ai, ok = os.path.join(d, "ai.md"), os.path.join(d, "ok.md")
+            for path, text in ((ai, AI_TEXT), (ok, "The meeting starts at nine.\n")):
+                with io.open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            self.assertEqual(run("lint", ai, ok, "--register", "docs")[0], 0)
+            code, out, _ = run("lint", ai, ok, "--register", "docs", "--strict")
+            self.assertEqual(code, 1)
+            self.assertIn("ok.md: 0 errors, 0 warnings", out)
+            self.assertEqual(run("lint", ai, ok, "--register", "docs", "--strict", "--min-level", "error")[0], 0)
+            self.assertEqual(run("lint", ai, ok, "--format", "json")[0], 2)
+
     def test_compare(self):
         with tempfile.TemporaryDirectory() as d:
             old, new = os.path.join(d, "old.txt"), os.path.join(d, "new.txt")

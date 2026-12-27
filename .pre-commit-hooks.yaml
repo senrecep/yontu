@@ -1,0 +1,13 @@
+- id: yontu
+  name: yontu (Turkish prose)
+  description: Lint Turkish text; fails on TDK spelling and punctuation errors.
+  entry: yontu lint
+  language: python
+  types: [markdown]
+- id: yontu-english
+  name: yontu-english (English prose)
+  description: Lint English text; fails on warnings, since no English rule is an error.
+  entry: yontu-english lint --strict --min-level warning
+  language: python
+  additional_dependencies: [./english/yontu-english]
+  types: [markdown]

@@ -256,7 +256,7 @@ MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunl
 ## Kullanım
 
 ```
-yontu lint DOSYA [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
+yontu lint DOSYA... [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri; --write dosyaya yazar
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
@@ -274,11 +274,45 @@ yontu --version
 
 `compare`, `stats`, `rules`, `explain` ve `profiles` de `--format json` alır.
 
-`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
+`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa (`--strict` ile uyarı bulursa da) 1, kullanım yanlışında 2 ile çıkar.
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 
 Proje ayarları `.yontu.json` dosyasına yazılır (`register`, `tur`, `enable`, `rules`, `terimler`). `terimler` projenin terim sözlüğüdür: `[{"terim": "dağıtım", "esdeger": ["deployment", "deploy"]}]` yazılırsa aynı kavram bir metinde birden çok terimle geçtiğinde ST-39 öteki terimleri gösterir ve `dağıtım` terimini önerir. Tek satırda bir kuralı kapatmak için `<!-- yontu-disable-next-line KS-01 -->`, bir bölüm için `<!-- yontu-disable KS-01 -->` ve `<!-- yontu-enable KS-01 -->` kullanılır.
+
+### pre-commit ve GitHub Actions
+
+İkisi de `lint` çalıştırır ve yontu 0.21.0 ya da sonrasını ister. `vX.Y.Z` yerine bir [sürüm etiketi](https://github.com/senrecep/yontu/releases) yazın. `yontu`, `error` düzeyinde bulgu varsa durur. İngilizce kuralların hiçbiri `error` değildir, bu yüzden `yontu-english` ancak `--strict` ile durur. pre-commit hook'u bu seçeneği kendisi verir.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/senrecep/yontu
+    rev: vX.Y.Z
+    hooks:
+      - id: yontu
+        files: \.tr\.md$
+      - id: yontu-english
+        exclude: \.tr\.md$
+```
+
+```yaml
+# .github/workflows/prose.yml
+steps:
+  - uses: actions/checkout@v7
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      files: |
+        README.tr.md
+        docs/*.tr.md
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      language: en
+      args: --strict --min-level warning
+      files: README.md
+```
+
+Action'ın `files` girdisi her satırda bir git pathspec alır ve yalnız git'in izlediği dosyalara bakar. Çalıştığı makinede `python3` bulunmalıdır, başka bir şey kurmaz.
 
 ## Türler
 

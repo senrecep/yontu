@@ -148,6 +148,18 @@ class TestOther(Base):
         data = json.loads(run(["compare", old, new, "--format", "json"])[1])
         self.assertEqual(data["errors"], 1)
 
+    def test_lint_many_files(self):
+        good = self.write("iyi.md", "Rapor hazır.")
+        bad = self.write("kötü.md", "Herşey hazır.")
+        code, out, _ = run(["lint", bad, good])
+        self.assertEqual(code, 1)  # an error in the first file is not lost
+        self.assertIn("iyi.md: 0 hata", out)
+        self.assertEqual(run(["lint", good, bad, "--format", "json"])[0], 2)
+        self.assertEqual(run(["lint", good, bad, "--fix"])[0], 2)
+        self.assertEqual(run(["lint", good, bad, "--fix", "--write"])[0], 0)
+        with io.open(bad, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "Her şey hazır.")
+
     def test_compare_strict(self):
         old = self.write("eski.md", "Rapor hazırlanmadı.")
         new = self.write("yeni.md", "Rapor hazırlandı.")
