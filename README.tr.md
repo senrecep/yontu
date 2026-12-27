@@ -111,7 +111,7 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Skill | `skills/yontu/`: `SKILL.md`, dokuz başvuru dosyası ve `references/turler/` altında her tür için bir rehber. Python olmadan da çalışır |
 | Denetleyici | Python 3.9 ve üstü, yalnız standart kitaplık, ağ bağlantısı yok. Katmanlar: `tdk`, `ai-iz`, `stil`, `yogunluk` |
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
-| Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
+| Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk, kip, birim ya da sınır değişirse, iki değer yer değiştirirse veya anlamı belirleyen bir sözcük tersine dönerse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio ya da Streamable HTTP (`--http`), SDK'siz JSON-RPC. Dokuz araç ve iki istem. Barındırılan kopyası `https://yontu.senrecep.com/mcp` adresinde çalışır ([Barındırılan MCP sunucusu](#barındırılan-mcp-sunucusu)) |
 | Kancalar | Ajana göre düzenleme sonrası, yanıt sonu ve oturum sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity ve Hermes (Hermes'te kanca yalnız günlüğe yazar). Eklenti Claude Code ve Codex içinde üçünü de çalıştırır. Kancaları kapatan ve neyin bildirileceğini seçen ayarlar [integrations/](integrations/README.md#hook-behavior) klasöründe |
 | Eklentiler | `plugins/yontu` (skill, kancalar, MCP sunucusu), `plugins/yontu-lite` (yalnız skill) ve `plugins/yontu-english`. Claude Code, Codex, Copilot ve Claude ya da Agent Plugins 1.0 bildirimlerini okuyan öbür ajanlar için |
@@ -256,11 +256,11 @@ MCP istemleri: `turkcelestir` (metni Türkçeye çevirir ya da uyarlar), `yogunl
 ## Kullanım
 
 ```
-yontu lint DOSYA [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
+yontu lint DOSYA... [--register SLUG] [--tur KIMLIK] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri; --write dosyaya yazar
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
-yontu compare ESKI YENI             # sadakat kapısı
+yontu compare ESKI YENI             # sadakat kapısı; --strict ile uyarıda da 1 döner
 yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği, yoğunluk
 yontu rules [--layer tdk]           # kural listesi
 yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
@@ -274,11 +274,45 @@ yontu --version
 
 `compare`, `stats`, `rules`, `explain` ve `profiles` de `--format json` alır.
 
-`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa 1, kullanım yanlışında 2 ile çıkar.
+`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa (`--strict` ile uyarı bulursa da) 1, kullanım yanlışında 2 ile çıkar.
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 
 Proje ayarları `.yontu.json` dosyasına yazılır (`register`, `tur`, `enable`, `rules`, `terimler`). `terimler` projenin terim sözlüğüdür: `[{"terim": "dağıtım", "esdeger": ["deployment", "deploy"]}]` yazılırsa aynı kavram bir metinde birden çok terimle geçtiğinde ST-39 öteki terimleri gösterir ve `dağıtım` terimini önerir. Tek satırda bir kuralı kapatmak için `<!-- yontu-disable-next-line KS-01 -->`, bir bölüm için `<!-- yontu-disable KS-01 -->` ve `<!-- yontu-enable KS-01 -->` kullanılır.
+
+### pre-commit ve GitHub Actions
+
+İkisi de `lint` çalıştırır ve yontu 0.21.0 ya da sonrasını ister. `vX.Y.Z` yerine bir [sürüm etiketi](https://github.com/senrecep/yontu/releases) yazın. `yontu`, `error` düzeyinde bulgu varsa durur. İngilizce kuralların hiçbiri `error` değildir, bu yüzden `yontu-english` ancak `--strict` ile durur. pre-commit hook'u bu seçeneği kendisi verir.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/senrecep/yontu
+    rev: vX.Y.Z
+    hooks:
+      - id: yontu
+        files: \.tr\.md$
+      - id: yontu-english
+        exclude: \.tr\.md$
+```
+
+```yaml
+# .github/workflows/prose.yml
+steps:
+  - uses: actions/checkout@v7
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      files: |
+        README.tr.md
+        docs/*.tr.md
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      language: en
+      args: --strict --min-level warning
+      files: README.md
+```
+
+Action'ın `files` girdisi her satırda bir git pathspec alır ve yalnız git'in izlediği dosyalara bakar. Çalıştığı makinede `python3` bulunmalıdır, başka bir şey kurmaz.
 
 ## Türler
 
@@ -325,6 +359,7 @@ Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü
 - `ai-iz`, `stil` ve `yogunluk` kuralları yüzey biçimine bakan düzenli ifadeler ve sayımlardır. Biçimbilim çözümlemesi yoktur (`--deep` yalnız ölçü ekler). Yanlış alarm olur, çoğu `info` düzeyindedir.
 - Cümle bantları ve yoğunluk eşikleri alan yazınından ve incelemeden gelir. İki kalibrasyon turu bütün kuralları `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` ve `ui` register'larında insan metinleriyle ölçtü ([birinci tur](docs/calibration.md#first-round-2026-12-06), [ikinci tur](docs/calibration.md#second-round-2026-12-06)). Öbür register'lar ölçülmedi, kuralları `info` ya da `warning` düzeyinde kalır.
 - Sözlük paketi yok. Denetleyici bilinen yanlışları yakalar, her yazım yanlışını değil.
+- `compare` metni anlamaz. Kapalı sözcük listeleriyle yüzey biçimlerini sayıp eşleştirir, bu yüzden temiz sonuç anlamın korunduğunu kanıtlamaz. Zamanı, kişiyi, listelerinde olmayan zıt anlamlıları, "ilk" ile "son" farkını, düz cümleye dönen soruyu ve iki cümle arasında yer değiştiren adları okumaz. Anlamı koruyan bir eş anlamlı da uyarı verebilir. Bilginin önemli olduğu yerde yeni metni kendiniz de okuyun.
 
 ## Katkı
 

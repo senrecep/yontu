@@ -113,7 +113,7 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Skill | `skills/yontu/`: `SKILL.md`, nine reference files and one guide per genre in `references/turler/`. Works without Python |
 | Linter | Python 3.9+, standard library only, no network. Layers `tdk`, `ai-iz`, `stil`, `yogunluk` |
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
-| Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
+| Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one, changes negation or modality, changes a unit or limit, swaps two values or flips a meaning word |
 | MCP server | `yontu mcp`, stdio or Streamable HTTP (`--http`), hand-written JSON-RPC, no SDK. Nine tools and two prompts. A hosted copy runs at `https://yontu.senrecep.com/mcp` ([Hosted MCP server](#hosted-mcp-server)) |
 | Hooks | Post-edit, Stop and session-end hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity and Hermes (on Hermes the hook only logs). The plugin runs all three in Claude Code and Codex. The switches that turn them off or change what they report are in [integrations/](integrations/README.md#hook-behavior) |
 | Plugins | `plugins/yontu` (skill, hooks, MCP server), `plugins/yontu-lite` (skill only) and `plugins/yontu-english`, for Claude Code, Codex, Copilot and other agents that read Claude or Agent Plugins 1.0 manifests |
@@ -258,11 +258,11 @@ Prompts: `turkcelestir` (translate or adapt into Turkish), `yogunlastir` (tighte
 ## CLI
 
 ```
-yontu lint FILE [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level warning] [--format json]
+yontu lint FILE... [--register SLUG] [--tur ID] [--layer tdk,ai-iz] [--min-level warning] [--format json]
 yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the file
 yontu lint FILE --format json --lang-report  # adds the language of each sentence
 yontu lint FILE --deep              # adds morphological figures (needs yontu[deep])
-yontu compare OLD NEW               # fidelity gate
+yontu compare OLD NEW               # fidelity gate; --strict exits 1 on a warning too
 yontu stats FILE                    # sentence length, Ateşman readability, density
 yontu rules [--layer tdk]           # list rules
 yontu explain AI-E6                 # one rule with source and examples
@@ -276,11 +276,45 @@ yontu --version
 
 `compare`, `stats`, `rules`, `explain` and `profiles` also take `--format json`.
 
-`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error`, and with 2 on a usage error.
+`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error` (with `--strict`, a `warning` too), and with 2 on a usage error.
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 
 Project settings go in `.yontu.json` (keys `register`, `tur`, `enable`, `rules`, `terimler`). `terimler` is the project glossary: with `[{"terim": "dağıtım", "esdeger": ["deployment", "deploy"]}]`, a document that uses more than one of these terms gets an ST-39 finding at the first use of each term other than `dağıtım`. Silence a rule in place with `<!-- yontu-disable-next-line KS-01 -->`, or a range with `<!-- yontu-disable KS-01 -->` and `<!-- yontu-enable KS-01 -->`.
+
+### pre-commit and GitHub Actions
+
+Both run `lint` and need yontu 0.21.0 or later; replace `vX.Y.Z` with a [release tag](https://github.com/senrecep/yontu/releases). `yontu` fails on `error` findings. No English rule is an `error`, so `yontu-english` needs `--strict` to fail; the pre-commit hook sets it.
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/senrecep/yontu
+    rev: vX.Y.Z
+    hooks:
+      - id: yontu
+        files: \.tr\.md$
+      - id: yontu-english
+        exclude: \.tr\.md$
+```
+
+```yaml
+# .github/workflows/prose.yml
+steps:
+  - uses: actions/checkout@v7
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      files: |
+        README.tr.md
+        docs/*.tr.md
+  - uses: senrecep/yontu@vX.Y.Z
+    with:
+      language: en
+      args: --strict --min-level warning
+      files: README.md
+```
+
+`files` in the action takes one git pathspec per line, and only tracked files are checked. The action needs `python3` on the runner and installs nothing.
 
 ## Profiles
 
@@ -331,6 +365,7 @@ Run `yontu rules` for the full list and `yontu explain ID` for any rule.
 - Heuristics. The `ai-iz`, `stil` and `yogunluk` rules are regular expressions and counts over surface forms, with no morphological analysis (`--deep` only adds figures). Expect false positives, mostly at `info`.
 - Partly calibrated. Sentence bands and density thresholds come from the literature and from review. Two calibration rounds measured every rule on human text in the `teknik`, `commit`, `akademik`, `haber`, `blog`, `hukuk` and `ui` registers ([docs/calibration.md](docs/calibration.md#first-round-2026-12-06), [second round](docs/calibration.md#second-round-2026-12-06)); other registers are not measured, and their rules stay at `info` or `warning`.
 - No dictionary. The linter catches known misspellings, not every misspelling.
+- `compare` does not understand the text. It counts and matches surface forms from closed word lists, so a clean result does not prove that the meaning stayed. It does not read tense, person, antonyms outside its lists, "first" and "last", a question turned into a statement, or names that trade places between two sentences. A faithful synonym can also cause a warning. Read the rewrite yourself where the facts matter.
 
 ## Contributing
 

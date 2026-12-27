@@ -1041,6 +1041,32 @@ Left out, and why:
 - A copula after an apostrophe on a native noun ("arayüz'dür"): telling it from a foreign word ("framework'tür") needs a dictionary. The guide now says no rule checks either.
 - "--enable all" prints nothing new on a text without an L0 phrase: it opens the 26 `concision-extra` rows and ST-15, ST-16, ST-16S (which need a genre's range) and ST-18 (`akademik` only). `yogunlastirma.md` now lists them.
 
+## Meaning changes in `compare` (2026-12-27)
+
+SD-17, SD-18 and SD-19 were written from pairs that keep every number and name and still change the meaning ("30 gün içinde" to "30 gün sonra", "Ayşe Ali'yi" to "Ali Ayşe'yi"). The pairs are invented and were written by language models, not taken from users' rewrites, so these figures show what the checks can do and not how often they fire in real use.
+
+| Pairs | Turkish | English |
+|---|---|---|
+| Changed pairs the word lists were written from, caught | 319 of 390 | 315 of 371 |
+| Changed pairs written without sight of the lists, caught | 70 of 90 | 76 of 90 |
+| Faithful rewrites with a new finding, first run on unseen set 1 | 2 of 40 | 7 of 40 |
+| Faithful rewrites with a new finding, first run on unseen set 2 | 4 of 60 | 2 of 60 |
+| Faithful rewrites with a new finding, first run on a reviewer's set | 2 of 60 | 3 of 60 |
+| Changed pairs in the reviewer's set, caught | 38 of 40 | 38 of 40 |
+
+The first row is no measure of quality: the lists were fitted to those pairs. After each first run the false alarms were fixed where a rule could tell them apart, so the unseen sets are no longer unseen. Sets 1 and 2 now give no new finding. A new finding is one that `compare` did not give before this change.
+
+The three ids are always warnings. A closed word list cannot tell a changed limit from a free but faithful rewording often enough to stop an edit.
+
+Left out, and why:
+
+- Tense, person, antonyms outside the lists, "first" and "last", ordinals, a question turned into a statement, and a sentence that was added or dropped: each needs more than a word list.
+- Two values that trade places while another phrase moves in the same sentence ("The price rose from $40 to $55 over the summer" to "Over the summer, the price rose from $55 to $40"): the check asks for an unchanged frame, because a reordered list looks the same.
+- Names that trade places between two sentences, and relations that read the same both ways (the distance from Oslo to Bergen).
+- "within 14 days" to "after 14 days" in some English sentences, and "5 Mart'tan itibaren" to "en geç 5 Mart" in some Turkish ones.
+- "2 500 mg" to "2,500 mg" is an error on purpose: with a plain space it can be two tablets of 500 mg. `10 000` and money (`12 500 TL`, `$12 500`) are read as one number.
+- Messages quote a number in the form it was compared in, so "0.50 kg" can appear as "0.5 kg".
+
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.

@@ -37,11 +37,11 @@ Other agents can use it four ways:
 ## CLI
 
 ```
-yontu-english lint FILE [--register docs|commit|blog|neutral] [--genre ID] [--layer ai,style] [--min-level warning] [--format json]
+yontu-english lint FILE... [--strict] [--register docs|commit|blog|neutral] [--genre ID] [--layer ai,style] [--min-level warning] [--format json]
 yontu-english lint FILE --fix [--write]   # safe fixes for wordy phrases; --write saves the file
 yontu-english lint FILE --format json --lang-report  # adds the language of each sentence
 yontu-english lint FILE --config PATH     # read settings from this .yontu-english.json
-yontu-english compare OLD NEW             # fidelity gate
+yontu-english compare OLD NEW             # fidelity gate; --strict exits 1 on a warning too
 yontu-english stats FILE                  # sentence length and wordy-phrase density
 yontu-english rules                       # list the rules
 yontu-english explain EAI-09              # one rule with its source and examples
@@ -55,6 +55,8 @@ yontu-english hook --format AGENT --event post-edit|stop
 ## Limits
 
 Not an AI detector: a finding says a pattern is there, not who wrote the text. No grammar or spelling checks; use Harper or LanguageTool for those. Only English sentences are checked: Turkish and mixed sentences in the same file are left to yontu, and both tools take the language of each sentence from the same report.
+
+`compare` matches surface forms from closed word lists, so a clean result does not prove that the meaning stayed, and a faithful synonym can cause a warning. What it does not read is listed under "Meaning" in `references/ai-patterns.md`.
 
 ## License
 

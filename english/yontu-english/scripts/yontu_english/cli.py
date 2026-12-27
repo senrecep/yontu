@@ -4,7 +4,8 @@ Subcommands: lint, compare, stats, rules, explain, profiles, mcp (stdio MCP serv
 hook (agent post-edit and Stop hooks: JSON on stdin, one JSON object on stdout).
 
 Exit codes, as in yontu: 0 no error-level finding, 1 at least one error-level finding
-(lint never has one today: no English rule is an error), 2 usage, file or config error.
+(lint never has one today: no English rule is an error) or, with --strict on lint
+and compare, at least one warning, 2 usage, file or config error.
 """
 import argparse
 import io
@@ -99,6 +100,16 @@ def _fixable(res):
 
 
 def cmd_lint(args):
+    files = args.file
+    if len(files) > 1 and (args.format == "json" or (args.fix and not args.write)):
+        raise UsageError("--format json, and --fix without --write, take one file")
+    code = 0
+    for args.file in files:
+        code = max(code, _lint_file(args))
+    return code
+
+
+def _lint_file(args):
     if args.write and not args.fix:
         raise UsageError("--write works only with --fix")
     if args.lang_report and args.fix:
@@ -146,7 +157,7 @@ def cmd_lint(args):
             sys.stdout.write("%s: %s\n" % (name, res["note"]))
         sys.stdout.write("%s: %d errors, %d warnings, %d info · %s (%s)\n" % (
             name, counts["error"], counts["warning"], counts["info"], _where(res), res["detected_by"]))
-    return 1 if counts["error"] else 0
+    return 1 if counts["error"] or (args.strict and counts["warning"]) else 0
 
 
 def cmd_compare(args):
@@ -157,7 +168,7 @@ def cmd_compare(args):
         for f in res["findings"]:
             sys.stdout.write("%s %s %s\n" % (f["level"], f["id"], f["message"]))
         sys.stdout.write("fidelity: %d errors, %d warnings\n" % (res["errors"], res["warnings"]))
-    return 1 if res["errors"] else 0
+    return 1 if res["errors"] or (args.strict and res["warnings"]) else 0
 
 
 def _where(res):
@@ -277,7 +288,8 @@ def build_parser():
     fmt = dict(choices=("text", "json"), default="text")
 
     lp = sub.add_parser("lint", help="check a text")
-    lp.add_argument("file", help="file, or - for standard input")
+    lp.add_argument("file", nargs="+", help="one or more files, or - for standard input")
+    lp.add_argument("--strict", action="store_true", help="exit 1 on a warning too")
     lp.add_argument("--format", **fmt)
     lp.add_argument("--register", help="docs, commit, blog or neutral (default: detected)")
     lp.add_argument("--genre", help="genre id or alias, e.g. howto, pr, email (default: from the register)")
@@ -299,6 +311,7 @@ def build_parser():
     cp.add_argument("old")
     cp.add_argument("new")
     cp.add_argument("--format", **fmt)
+    cp.add_argument("--strict", action="store_true", help="exit 1 on a warning too")
     cp.set_defaults(func=cmd_compare)
 
     sp = sub.add_parser("stats", help="sentence length and wordy-phrase density")
