@@ -71,7 +71,7 @@ The first two pages carry a one-line link to `/english/`, and `/english/` carrie
 - Index both pages. `noindex` on 404, excluded from the sitemap.
 - TR title: "yontu · Türkçe humanizer ve TDK denetleyicisi". EN title: "yontu · Turkish humanizer and TDK linter".
 - Meta descriptions from the README's first paragraph, under 160 characters.
-- `hreflang` tr, en and x-default (Turkish), absolute canonical URLs, OG and Twitter cards with the 1280×640 social preview.
+- `hreflang` tr, en and x-default (Turkish), absolute canonical URLs, OG and Twitter cards with the 2560x1280 social preview.
 - FAQPage JSON-LD per language, SoftwareApplication JSON-LD with license, OS and price 0.
 - One h1 per page; headings carry the search terms (Türkçe humanizer, TDK yazım denetimi, yapay zekâ metin).
 

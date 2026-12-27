@@ -2,6 +2,8 @@
 
 [Türkçe](ENGLISH.tr.md)
 
+![yontu English: Lints your agent's English. Keeps the facts in place.](../site/public/og-english.png)
+
 This page summarizes the decisions behind yontu English, the second product in this repository. yontu, the Turkish humanizer and TDK linter, stays the main product. The website page is at <https://senrecep.github.io/yontu/english/>.
 
 ## What it is

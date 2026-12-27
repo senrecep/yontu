@@ -1,14 +1,94 @@
 <p align="center">
-  <a href="https://senrecep.github.io/yontu/tr/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/mark.svg" alt="yontu" width="120" height="120"></a>
+  <a href="https://senrecep.github.io/yontu/tr/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/og-tr.png" alt="yontu: Ajanınızın Türkçesini yontar. Anlamına dokunmaz." width="100%"></a>
 </p>
 
 # yontu
 
-Türkçe humanizer, TDK denetleyicisi ve tür üslubu rehberi. Türkçe metni yontar: biçim verir, inceltir.
+**Yapay zekâ ajanları için Türkçe humanizer ve TDK denetleyicisi. Ajanınızın Türkçesini yontar, anlamına dokunmaz.**
 
-yontu, Türkçe metindeki yapay zekâ ve çeviri kalıplarını işaretler ve sadeleştirir. Yazımı ve noktalamayı Türk Dil Kurumunun kurallarına göre denetler. Sözcük seçimini ve cümle yapısını metnin türüne uydurur. Ajan skill'i, çevrim dışı komut satırı aracı ve MCP sunucusu olarak gelir. Claude Code, Codex, Cursor, Gemini CLI ve MCP destekleyen her istemciyle çalışır. İngilizce humanizer araçları Türkçede pek işe yaramaz, bu yüzden buradaki her kural Türkçe için yazıldı.
+[![PyPI](https://img.shields.io/pypi/v/yontu)](https://pypi.org/project/yontu/) [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue)](LICENSE)
 
-[English README](README.md) · [Web sitesi](https://senrecep.github.io/yontu/tr/) · [yontu English web sitesi](https://senrecep.github.io/yontu/english/)
+Bir ajandan Türkçe metin istediğinizde çoğu zaman çeviri kokan bir metin gelir: kalıp bir açılış, `-mAktAdIr` ile biten cümleler, `Türkçe'de` gibi yanlış bir kesme. yontu ajana Türkçe için yazılmış kurallar verir, yazımı ve noktalamayı Türk Dil Kurumunun kurallarına göre denetler. Yeni metni eskisiyle karşılaştırır, araya giren sayıyı, tarihi ya da adı yakalar. Claude Code, Codex, Cursor, Gemini CLI, claude.ai ve MCP destekleyen öbür istemcilerle çalışır.
+
+[English README](README.md) · [Web sitesi](https://senrecep.github.io/yontu/tr/) · [Kurulum rehberi](https://senrecep.github.io/yontu/tr/install/) · [İngilizce metin için yontu-english](https://senrecep.github.io/yontu/english/)
+
+## Önce ve sonra
+
+Çeviri kalıbıyla açılan bir resmî e-posta:
+
+> Sayın Ayşe Yılmaz,
+>
+> Umarım bu e-posta sizi iyi bulur. Sizinle, 12 Kasım tarihinde gerçekleştirilmesi planlanan proje değerlendirme toplantısı hakkında iletişime geçmek istedim. Toplantıya ilişkin olarak, sunum dosyasının tarafınızca 10 Kasım tarihine kadar tarafımıza iletilmesi hususunda desteğinizi rica ederim. Herhangi bir sorunuz olması durumunda benimle iletişime geçmekten lütfen çekinmeyin. Zaman ayırdığınız için şimdiden çok teşekkür ederim.
+
+Aynı e-posta, yontu ile yeniden yazıldıktan sonra:
+
+> Sayın Ayşe Yılmaz,
+>
+> 12 Kasım'da yapılması planlanan proje değerlendirme toplantısı için sunum dosyasını 10 Kasım'a kadar bize iletmenizi rica ederim. Sorunuz olursa bana yazabilirsiniz. Zaman ayırdığınız için teşekkür ederim.
+
+İki tarih, talep ve teşekkür yerinde duruyor. "Umarım bu e-posta sizi iyi bulur", "hususunda" ve "çekinmeyin" gitti. Örnek [ornekler.md](skills/yontu/references/ornekler.md) dosyasından. Orada akademik özetten arayüz hatasına dokuz örnek daha var.
+
+Yeniden yazım toplantıyı 14 Kasım'a kaydırsaydı karşılaştırma hata verir, ajan da o düzenlemeyi geri alırdı:
+
+```
+$ yontu compare once.md sonra.md
+hata SD-02 Yeni tarih: 14 Kasım'da
+uyarı SD-06 Çıkarılan öğe (tarih): 12 Kasım
+uyarı SD-10 Birinci şahıs eklendi: 1 → 2.
+sadakat: 1 hata, 2 uyarı
+```
+
+## Ne yapar
+
+![Üç adım: yontu metni denetler, ajanınız yeniden yazar, yontu iki metni karşılaştırır. Hata çıkarsa düzenleme geri alınır.](https://raw.githubusercontent.com/senrecep/yontu/main/site/public/flow-tr.png)
+
+- Türkçeye özgü yapay zekâ ve çeviri kalıplarını bulur: ek zincirleri, çeviri kalıpları, "bir şekilde" gibi sarmalayıcılar, sohbet kapanışları.
+- Yazımı ve noktalamayı denetler. Her `tdk` kuralı dayandığı TDK bölümünü ya da sözlük maddesini gösterir.
+- Metni türüne uydurur. Dilekçeden commit mesajına 28 tür tanır, çünkü `-mAktAdIr` akademik özette olağandır, blog yazısında göze batar.
+- Bilgiyi korur. Yeniden yazım bir sayı, tarih, ad, URL ya da kod eklerse `yontu compare` hata verir.
+- Kendi makinenizde, bağımlılık ve ağ bağlantısı olmadan çalışır. Kurulum istemeyenler için [barındırılan bir MCP sunucusu](#barındırılan-mcp-sunucusu) da var.
+
+yontu bir yapay zekâ dedektörü değildir, dedektör atlatmayı da amaçlamaz. Ayrıntısı [Sınırlar](#sınırlar) bölümünde.
+
+## Kurulum
+
+### Claude Code (skill, MCP sunucusu, kancalar)
+
+```
+/plugin marketplace add senrecep/yontu
+/plugin install yontu@yontu
+```
+
+Sonra metni ya da dosyayı verin:
+
+```
+/yontu:turkcelestir metin.md     # çevirir ya da yeniden yazar, denetler, karşılaştırır
+/yontu:yontu-lint metin.md       # yalnız bulguları bildirir
+```
+
+### claude.ai, kurulumsuz
+
+[yontu bağlayıcısını ekleyin](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp), Add'i seçin, sonra sohbette `+` menüsünden açın. Bu yolla denetlenen metin [barındırılan sunucuya](#barındırılan-mcp-sunucusu) gider. Sunucu metni saklamaz.
+
+### Skill klasörü okuyan başka ajanlar
+
+```
+npx skills add senrecep/yontu
+```
+
+Bu komut yalnız skill'i kopyalar. MCP sunucusu ve kancalar gelmez.
+
+### Komut satırı
+
+```
+pipx install yontu          # yontu komutunu PATH'e koyar
+uvx yontu lint metin.md     # kurulumsuz
+pipx install "yontu[deep]"  # isteğe bağlı: lint --deep, Python 3.10 ya da üstü
+```
+
+Depo kopyasından kurulum yapmadan: `python3 skills/yontu/scripts/yontu lint metin.md`.
+
+Öbür ajanlar, yerel ve barındırılan MCP, ekip kurulumu: [Ayrıntılı kurulum](#ayrıntılı-kurulum).
 
 ## Neden
 
@@ -33,62 +113,29 @@ yontu bunları kaynaklı kurallara, tür profillerine ve bir sözcük listesine 
 | Profiller | 17 register altında 28 tür. Her biri cümle uzunluğu, yoğunluk, resmiyet, hitap, kip ve zaman, bağlaç, söz varlığı, noktalama ve yapı tanımlar |
 | Sadakat kapısı | `yontu compare ESKI YENI` yeni sayı, tarih, ad, URL ya da kod eklenirse hata verir. Bir öğe düşerse, olumsuzluk ya da kip değişirse uyarır |
 | MCP sunucusu | `yontu mcp`, stdio ya da Streamable HTTP (`--http`), SDK'siz JSON-RPC. Dokuz araç ve iki istem. Barındırılan kopyası `https://yontu.senrecep.com/mcp` adresinde çalışır ([Barındırılan MCP sunucusu](#barındırılan-mcp-sunucusu)) |
-| Kancalar | Ajana göre düzenleme sonrası, yanıt sonu ve oturum sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity ve Hermes (Hermes'te kanca yalnız günlüğe yazar). Eklenti Claude Code ve Codex içinde üçünü de çalıştırır. Oturum sonu kancası oturumun AI-E15 kaydını siler. `YONTU_DISABLE=1` ya da bir `.yontu-ignore` dosyası kancaları kapatır. `YONTU_HOOK_LEVEL` (varsayılan `error`, ayrıca `warning`, `info`) neyin bildirileceğini, `YONTU_STOP_MODE` (varsayılan `advisory`, ayrıca `context`, `block`) yanıt sonu kancasının nasıl karşılık vereceğini seçer. Ayrıntılar `integrations/` klasöründe. İngilizce paketin bir düzenleme sonrası, bir de yanıt sonu kancası vardır. İkisi de yedi kanca biçimini okur; Claude Code eklentisi ikisini de kurar |
+| Kancalar | Ajana göre düzenleme sonrası, yanıt sonu ve oturum sonu kancası: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity ve Hermes (Hermes'te kanca yalnız günlüğe yazar). Eklenti Claude Code ve Codex içinde üçünü de çalıştırır. Kancaları kapatan ve neyin bildirileceğini seçen ayarlar [integrations/](integrations/README.md#hook-behavior) klasöründe |
 | Eklentiler | `plugins/yontu` (skill, kancalar, MCP sunucusu), `plugins/yontu-lite` (yalnız skill) ve `plugins/yontu-english`. Claude Code, Codex, Copilot ve Claude ya da Agent Plugins 1.0 bildirimlerini okuyan öbür ajanlar için |
 
-## Önce ve sonra
+## yontu English
 
-`skills/yontu/references/ornekler.md` dosyasından, README türü:
+[yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki sohbet artıklarını, kalıplaşmış yapay zekâ ifadelerini, üslup kaymalarını ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
 
-> yontu: Türkçe Metinler İçin Modern Ve Güçlü Bir Linter
->
-> yontu, Türkçe metinlerinizi analiz ederek yazım hatalarını, noktalama sorunlarını ve yapay zekâ izlerini tespit eden, modern, güçlü ve kullanıcı dostu bir araçtır. Projenin temel amacı, yazım kalitenizi bir üst seviyeye taşımaktır!
->
-> Kullanım: Analiz işlemini gerçekleştirmek için aşağıdaki komutu kolayca çalıştırabilirsiniz: `yontu lint metin.md`
-
-```text
-yontu: Türkçe metinler için linter
-
-yontu, Türkçe metindeki yazım hatalarını, noktalama sorunlarını ve yapay zekâ izlerini bulan
-bir linterdir.
-
-Kullanım: `yontu lint metin.md`
-```
-
-Korunan: aracın adı, bulduğu üç sorun, komut. Atılan: sıfat üçlüsü, ünlem, "kolayca". Başlık cümle düzenine geçti. Metne yeni bilgi eklenmedi.
-
-## Kurulum
-
-Bütün kurulum yolları, sağlayıcıya ve yüzeye göre, adım adım: [senrecep.github.io/yontu/tr/install/](https://senrecep.github.io/yontu/tr/install/). Özeti aşağıdaki [tabloda](#sağlayıcıya-ve-yüzeye-göre).
-
-Claude Code için skill, MCP sunucusu ve kancalar birlikte gelir:
+Dört register'ı (`docs`, `commit`, `blog`, `neutral`) ve bunların altında on türü (`--genre`) vardır. Dört uzun ifadeyi güvenle kısaltır (`--fix`). `--lang-report` seçeneği, `humanize` ve `tighten` MCP istemleri, `/yontu-english:humanize` ve `/yontu-english:lint` komutları da vardır. MCP sunucusunda yontu'daki adları taşıyan 9 araç bulunur. stdio üzerinden üçünü listeler; dokuzu için `YONTU_ENGLISH_MCP_TOOLS=full` eklenir. HTTP üzerinden ve barındırılan `https://yontu.senrecep.com/en/mcp` adresinde dokuzu da listelenir. yontu'dan daha az iş yapar: `--deep` seçeneği, TDK denetimi, Gemini CLI eklentisi ve oturum sonu kancası yoktur. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
 
 ```
-/plugin marketplace add senrecep/yontu
-/plugin install yontu@yontu
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, kancalar, komutlar
+pipx install yontu-english               # CLI ve MCP sunucusu
+claude mcp add yontu-english -- uvx yontu-english mcp   # yalnız MCP sunucusu
+scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
 ```
 
-Skill, kancalar ve MCP sunucusu tek adımda gelir. Komutlar: `/yontu:turkcelestir`, `/yontu:yontu-lint`.
+Claude Code'da eklentiyi ya da skill klasörünü kurun, ikisini birden kurmayın. İkisi birden kurulursa skill iki kez listelenir.
 
-Skill klasörü okuyan başka ajanlar için:
+## Ayrıntılı kurulum
 
-```
-npx skills add senrecep/yontu
-```
+Bütün yollar adım adım: [senrecep.github.io/yontu/tr/install/](https://senrecep.github.io/yontu/tr/install/). Özeti [Sağlayıcıya ve yüzeye göre](#sağlayıcıya-ve-yüzeye-göre) tablosunda.
 
-Bu komut yalnız skill'i kopyalar. MCP sunucusu ve kancalar gelmez.
-
-Komut satırı aracı:
-
-```
-pipx install yontu          # yontu komutunu PATH'e koyar
-uvx yontu lint metin.md     # kurulumsuz
-pipx install "yontu[deep]"  # isteğe bağlı: lint --deep, Python 3.10 ya da üstü
-```
-
-Depo kopyasından kurulum yapmadan: `python3 skills/yontu/scripts/yontu lint metin.md`.
-
-MCP sunucusu kendi makinenizde:
+### Kendi makinenizde MCP sunucusu
 
 ```bash
 claude mcp add yontu -- uvx yontu mcp
@@ -129,7 +176,10 @@ stdio üzerinden her sunucu üç araç listeler. Dokuzunu listeleten ortam deği
 
 HTTP üzerinden dokuz aracın hepsi listelenir. Barındırılan sunucuya gönderilen metin makinenizden çıkar. Sunucu metni saklamaz, adresinizi kaydetmez ([gizlilik](https://senrecep.github.io/yontu/privacy/), [kullanım koşulları](https://senrecep.github.io/yontu/terms/)). Makinede kalması gereken metin için stdio sunucusunu kullanın.
 
-Barındırılan sunucunun sınırları (tam liste [deploy/mcp](deploy/mcp/README.md) içinde):
+<details>
+<summary>Barındırılan sunucunun sınırları</summary>
+
+Tam liste: [deploy/mcp](deploy/mcp/README.md).
 
 - Her metin argümanı en çok 50.000 karakter tutabilir. Boşluksuz 1.000 karakteri aşan bir dizi kabul edilmez, bu yüzden metindeki uzun bir URL ya da data URI geri çevrilir. İstek gövdesi en çok 256 KiB olabilir.
 - `deep: true` kapalıdır.
@@ -138,9 +188,16 @@ Barındırılan sunucunun sınırları (tam liste [deploy/mcp](deploy/mcp/README
 - claude.ai araç sonuçlarını yaklaşık 150.000 karakterde keser. Çok bulgulu uzun bir metni parça parça gönderin.
 - MCP protokolünün 2024-11-05 ile 2025-11-25 arasındaki sürümleri çalışır. Yalnız 2026-07-28 sürümünü konuşan bir istemci bağlanamaz.
 
+</details>
+
 ### claude.ai'a skill ve eklenti yükleme
 
+<details>
+<summary>Marketplace, zip yükleme ve ekip eşitlemesi</summary>
+
 claude.ai'da Customize > Plugins > Add marketplace altına `senrecep/yontu` yazılır, `yontu-lite` ve `yontu-english` kurulur. Kancalar ve yerel MCP sunucuları sohbette çalışmaz. MCP için yukarıdaki barındırılan bağlayıcı eklenir. Marketplace eklemeden [sürümler](https://github.com/senrecep/yontu/releases) zip dosyalarını taşır (eklenti zip'leri v0.15.0 ve yontu-english-v0.6.0 sürümünden beri): yontu sürümlerinde `yontu-plugin.zip`, `yontu-lite-plugin.zip` ve `yontu-skill.zip`, yontu-english sürümlerinde `yontu-english-plugin.zip` ve `yontu-english-skill.zip`. Eklenti zip'i Add > Upload plugin ile, skill zip'i Customize > Skills altından yüklenir. Denetleyicinin çalışması için kod çalıştırma açık olmalıdır. Team ve Enterprise'da Owner bunun yerine tek dosyalık özel bir depoyu eşitler. Skill mobil uygulamalarda denenmedi. Adımlar: [integrations/claude-ai](integrations/claude-ai/README.md).
+
+</details>
 
 ### Sağlayıcıya ve yüzeye göre
 
@@ -164,7 +221,7 @@ Her yolun verdikleri. Adımlar, tarihler ve neyin denendiği: [senrecep.github.i
 | Skill klasörü okuyan öbür ajanlar | var | yok | elle | `npx skills add senrecep/yontu` |
 | Herhangi bir uzak MCP istemcisi | yok | yok | barındırılan adres | `https://yontu.senrecep.com/mcp`, `https://yontu.senrecep.com/en/mcp` |
 
-"Henüz yok", yüzeyin o parçayı desteklediğini ama yontu eklenti dosyalarının orada bugün çalışmadığını anlatır. yontu-english için aynı yollarda `yontu` eklentisinin yanına `yontu-english` eklentisi kurulur. Elle ayarlanan ajanlar `yontu-english mcp` komutunu ve [integrations/](integrations/README.md) altındaki `*.english.*` dosyalarını kullanır. Ayar dosyaları, tam yollar ve hangi sürümde neyin denendiği de orada.
+yontu-english için aynı yollarda `yontu` eklentisinin yanına `yontu-english` eklentisi kurulur. Elle ayarlanan ajanlar `yontu-english mcp` komutunu ve [integrations/](integrations/README.md) altındaki `*.english.*` dosyalarını kullanır. Ayar dosyaları, tam yollar ve hangi sürümde neyin denendiği de orada.
 
 ### Kurulum profilleri
 
@@ -177,21 +234,6 @@ Her yolun verdikleri. Adımlar, tarihler ve neyin denendiği: [senrecep.github.i
 `install.sh`, `--apply` verilmezse yalnız ne yapacağını gösterir. Diske yalnız skill klasörünü yazar, ayarları elle eklemeniz gerekir. Claude Code'da `yontu` ve `yontu-lite` eklentilerinden yalnız birini kurun. `yontu-english` eklentisi ikisinin yanına da kurulabilir.
 
 Bağlam maliyeti: tam eklenti MCP araçları hariç sürekli yaklaşık 210, lite yaklaşık 185 token tutar. Bir blog yazısını baştan sona yeniden yazmak toplam yaklaşık 4.000 token harcar. Sayılar, yöntem ve neyin ne zaman yüklendiği: [docs/CONTEXT.md](docs/CONTEXT.md).
-
-## yontu English
-
-[yontu-english](english/yontu-english/README.md) bu depodaki İngilizce kardeş pakettir. İngilizce metindeki sohbet artıklarını, kalıplaşmış yapay zekâ ifadelerini, üslup kaymalarını ve gereksiz uzun ifadeleri işaretler. Her bulgunun kanıt etiketi vardır. Yeniden yazılan metnin sayıları, tarihleri, adları, olumsuzluğu ve kipliği koruyup korumadığını da denetler. Yapay zekâ dedektörü değildir, dil bilgisi ve yazım denetimi yapmaz. Yalnız İngilizce cümleleri denetler, Türkçe cümleleri yontu'ya bırakır. Bu yüzden ikisi aynı dosyada birlikte çalışabilir.
-
-Dört register'ı (`docs`, `commit`, `blog`, `neutral`) ve bunların altında on türü (`--genre`) vardır. Dört uzun ifadeyi güvenle kısaltır (`--fix`). `--lang-report` seçeneği, `humanize` ve `tighten` MCP istemleri, `/yontu-english:humanize` ve `/yontu-english:lint` komutları da vardır. MCP sunucusunda yontu'daki adları taşıyan 9 araç bulunur. stdio üzerinden üçünü listeler; dokuzu için `YONTU_ENGLISH_MCP_TOOLS=full` eklenir. HTTP üzerinden ve barındırılan `https://yontu.senrecep.com/en/mcp` adresinde dokuzu da listelenir. yontu'dan daha az iş yapar: `--deep` seçeneği, TDK denetimi, Gemini CLI eklentisi ve oturum sonu kancası yoktur. Yazım ve dil bilgisi denetimi Harper ya da LanguageTool gibi araçlara kalır.
-
-```
-/plugin install yontu-english@yontu      # Claude Code: skill, MCP sunucusu, kancalar, komutlar
-pipx install yontu-english               # CLI ve MCP sunucusu
-claude mcp add yontu-english -- uvx yontu-english mcp   # yalnız MCP sunucusu
-scripts/install.sh --skill yontu-english --claude --apply   # yalnız skill klasörü
-```
-
-Claude Code'da eklentiyi ya da skill klasörünü kurun, ikisini birden kurmayın. İkisi birden kurulursa skill iki kez listelenir.
 
 ## Araçlar
 

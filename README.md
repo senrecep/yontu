@@ -1,18 +1,96 @@
 <p align="center">
-  <a href="https://senrecep.github.io/yontu/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/mark.svg" alt="yontu" width="120" height="120"></a>
+  <a href="https://senrecep.github.io/yontu/"><img src="https://raw.githubusercontent.com/senrecep/yontu/main/site/public/og.png" alt="yontu: Carves your agent's Turkish. Leaves the meaning alone." width="100%"></a>
 </p>
 
 # yontu
 
-[![mcptry](https://mcptry.com/badge/io.github.senrecep/yontu)](https://mcptry.com/servers/io.github.senrecep/yontu) [![yontu MCP on mcprush](https://mcprush.com/badge/yontu-mcp/score.svg)](https://mcprush.com/to/yontu-mcp?ref=badge) [![M8ven Score](https://m8ven.ai/badge/mcp/senrecep/yontu)](https://m8ven.ai/mcp/senrecep/yontu?s=readme)
-
 <!-- mcp-name: io.github.senrecep/yontu -->
 
-**Turkish humanizer, TDK linter and style guide for AI agents. Türkçe metni yontar: biçim verir, inceltir.**
+**Turkish humanizer and TDK linter for AI agents. It carves your agent's Turkish and leaves the meaning alone.**
 
-yontu is a Turkish humanizer (Türkçe humanizer) and TDK spelling and punctuation linter, shipped as an agent skill, an offline CLI and an MCP server. It flags AI and translation patterns in Turkish text, checks spelling and punctuation against the Türk Dil Kurumu (TDK) rules, and fits wording to the genre the text is written for. It works with Claude Code, Codex, Cursor, Gemini CLI and any MCP client. English humanizers do little for Turkish, so every rule here was written for Turkish.
+[![PyPI](https://img.shields.io/pypi/v/yontu)](https://pypi.org/project/yontu/) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[Türkçe README](README.tr.md) · [Website](https://senrecep.github.io/yontu/) · [yontu English website](https://senrecep.github.io/yontu/english/)
+Ask an AI agent for Turkish and you often get translated English: a stock opener, sentence after sentence ending in `-mAktAdIr`, a stray apostrophe in `Türkçe'de`. yontu gives the agent rules written for Turkish and checks spelling and punctuation against the Türk Dil Kurumu (TDK) rules. It then compares the rewrite with the original so that no number, date or name slips in. It works with Claude Code, Codex, Cursor, Gemini CLI, claude.ai and other MCP clients. The name comes from *yontmak*, to carve.
+
+[Türkçe README](README.tr.md) · [Website](https://senrecep.github.io/yontu/) · [Install guide](https://senrecep.github.io/yontu/install/) · [For English text: yontu-english](https://senrecep.github.io/yontu/english/)
+
+## Before and after
+
+A formal email that opens with "I hope this email finds you well", word for word in Turkish:
+
+> Sayın Ayşe Yılmaz,
+>
+> Umarım bu e-posta sizi iyi bulur. Sizinle, 12 Kasım tarihinde gerçekleştirilmesi planlanan proje değerlendirme toplantısı hakkında iletişime geçmek istedim. Toplantıya ilişkin olarak, sunum dosyasının tarafınızca 10 Kasım tarihine kadar tarafımıza iletilmesi hususunda desteğinizi rica ederim. Herhangi bir sorunuz olması durumunda benimle iletişime geçmekten lütfen çekinmeyin. Zaman ayırdığınız için şimdiden çok teşekkür ederim.
+
+The same email after a rewrite with yontu:
+
+> Sayın Ayşe Yılmaz,
+>
+> 12 Kasım'da yapılması planlanan proje değerlendirme toplantısı için sunum dosyasını 10 Kasım'a kadar bize iletmenizi rica ederim. Sorunuz olursa bana yazabilirsiniz. Zaman ayırdığınız için teşekkür ederim.
+
+Both dates, the request and the thanks are still there. The translated opener, "hususunda" and "çekinmeyin" (do not hesitate) are gone. The pair comes from [ornekler.md](skills/yontu/references/ornekler.md), which has nine more, from an academic abstract to a UI error.
+
+If the rewrite had moved the meeting to 14 November, the comparison would have failed and the agent would have had to revert the edit (`hata` is an error, `uyarı` a warning):
+
+```
+$ yontu compare before.md after.md
+hata SD-02 Yeni tarih: 14 Kasım'da
+uyarı SD-06 Çıkarılan öğe (tarih): 12 Kasım
+uyarı SD-10 Birinci şahıs eklendi: 1 → 2.
+sadakat: 1 hata, 2 uyarı
+```
+
+## What it does
+
+![Three steps: yontu lints the text, your agent rewrites it, yontu compares the two. An error sends the edit back.](https://raw.githubusercontent.com/senrecep/yontu/main/site/public/flow-en.png)
+
+- Finds the AI and translation patterns of Turkish: suffix chains, calques, wrappers such as "bir şekilde", chatbot sign-offs.
+- Checks spelling and punctuation. Every `tdk` rule names the TDK section or dictionary entry it comes from.
+- Fits the text to its genre. It knows 28, from court petition to commit message, because `-mAktAdIr` is normal in an abstract and stands out in a blog post.
+- Guards the facts. `yontu compare` fails when a rewrite adds a number, date, name, URL or code span.
+- Runs on your machine with no dependencies and no network calls. A [hosted MCP server](#hosted-mcp-server) is there if you would rather not install anything.
+
+yontu is not an AI detector, and passing one is not a goal. See [Limitations](#limitations).
+
+## Quick start
+
+### Claude Code (skill, MCP server, hooks)
+
+```
+/plugin marketplace add senrecep/yontu
+/plugin install yontu@yontu
+```
+
+Then hand it a text or a file:
+
+```
+/yontu:turkcelestir metin.md     # translate or rewrite, then lint and compare
+/yontu:yontu-lint metin.md       # report only
+```
+
+### claude.ai, nothing to install
+
+[Add the yontu connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=yontu&connectorUrl=https%3A%2F%2Fyontu.senrecep.com%2Fmcp), choose Add, then turn it on in a chat from the `+` menu. Text you check this way goes to the [hosted server](#hosted-mcp-server), which keeps none of it.
+
+### Any agent that reads skill folders
+
+```
+npx skills add senrecep/yontu
+```
+
+This copies the skill only: no MCP server, no hooks.
+
+### CLI
+
+```
+pipx install yontu          # puts yontu on PATH
+uvx yontu lint metin.md     # no install
+pipx install "yontu[deep]"  # optional: lint --deep, needs Python 3.10+
+```
+
+From a checkout, without installing: `python3 skills/yontu/scripts/yontu lint metin.md`.
+
+Other agents, local and hosted MCP setup, team installs: [Install in detail](#install-in-detail).
 
 ## Why
 
@@ -37,60 +115,27 @@ yontu encodes these as rules with sources, per-genre profiles and a word list, a
 | Profiles | 28 genres (tür) under 17 registers: sentence length, density, formality, pronouns, mood and tense, connectives, vocabulary, punctuation, structure |
 | Fidelity gate | `yontu compare OLD NEW` fails when a rewrite adds a number, date, name, URL or code span, and warns when it drops one or changes negation or modality |
 | MCP server | `yontu mcp`, stdio or Streamable HTTP (`--http`), hand-written JSON-RPC, no SDK. Nine tools and two prompts. A hosted copy runs at `https://yontu.senrecep.com/mcp` ([Hosted MCP server](#hosted-mcp-server)) |
-| Hooks | Post-edit, Stop and session-end hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity and Hermes (on Hermes the hook only logs). The plugin runs all three in Claude Code and Codex; the session-end hook deletes the session's AI-E15 record. `YONTU_DISABLE=1` or a `.yontu-ignore` file turns them off, `YONTU_HOOK_LEVEL` (`error` by default, `warning`, `info`) sets what they report, and `YONTU_STOP_MODE` (`advisory` by default, `context`, `block`) sets how the Stop hook pushes back. Details in `integrations/`. The English package has a post-edit hook and a Stop hook. Both read the same seven hook formats; the Claude Code plugin sets up both |
+| Hooks | Post-edit, Stop and session-end hooks, depending on the agent: Claude Code, Codex, Cursor, Gemini CLI, Copilot, Antigravity and Hermes (on Hermes the hook only logs). The plugin runs all three in Claude Code and Codex. The switches that turn them off or change what they report are in [integrations/](integrations/README.md#hook-behavior) |
 | Plugins | `plugins/yontu` (skill, hooks, MCP server), `plugins/yontu-lite` (skill only) and `plugins/yontu-english`, for Claude Code, Codex, Copilot and other agents that read Claude or Agent Plugins 1.0 manifests |
 
-## Before and after
+## yontu English
 
-From `skills/yontu/references/ornekler.md` (README genre):
+[yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
 
-> yontu: Türkçe Metinler İçin Modern Ve Güçlü Bir Linter
->
-> yontu, Türkçe metinlerinizi analiz ederek yazım hatalarını, noktalama sorunlarını ve yapay zekâ izlerini tespit eden, modern, güçlü ve kullanıcı dostu bir araçtır. Projenin temel amacı, yazım kalitenizi bir üst seviyeye taşımaktır!
->
-> Kullanım: Analiz işlemini gerçekleştirmek için aşağıdaki komutu kolayca çalıştırabilirsiniz: `yontu lint metin.md`
-
-```text
-yontu: Türkçe metinler için linter
-
-yontu, Türkçe metindeki yazım hatalarını, noktalama sorunlarını ve yapay zekâ izlerini bulan
-bir linterdir.
-
-Kullanım: `yontu lint metin.md`
-```
-
-Kept: the name, the three things it finds, the command. Dropped: the adjective triad, the exclamation, "kolayca". The title moved to sentence case. Nothing was added.
-
-## Quick start
-
-Every route, by provider and surface, with its steps: [senrecep.github.io/yontu/install/](https://senrecep.github.io/yontu/install/). The table under [Per provider and surface](#per-provider-and-surface) sums it up.
-
-### Claude Code (skill, MCP server, hooks)
+It has four registers (`docs`, `commit`, `blog`, `neutral`) and ten genres under them (`--genre`), a safe fix for four wordy phrases (`--fix`), `--lang-report`, the MCP prompts `humanize` and `tighten`, and the slash commands `/yontu-english:humanize` and `/yontu-english:lint`. Its MCP server has 9 tools with the same names as yontu's. On stdio it lists three; set `YONTU_ENGLISH_MCP_TOOLS=full` to list all nine. Over HTTP and at the hosted `https://yontu.senrecep.com/en/mcp` all nine are listed. It does less than yontu: no `--deep`, no TDK, no Gemini CLI extension and no session-end hook. Spelling and grammar are left to Harper or LanguageTool.
 
 ```
-/plugin marketplace add senrecep/yontu
-/plugin install yontu@yontu
+/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, hooks, slash commands
+pipx install yontu-english               # CLI and MCP server
+claude mcp add yontu-english -- uvx yontu-english mcp   # MCP server only
+scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
 ```
 
-Skill, hooks and MCP server in one step. Commands: `/yontu:turkcelestir`, `/yontu:yontu-lint`.
+Use the plugin or the skill folder in Claude Code, not both, or the skill is listed twice.
 
-### Any agent that reads skill folders
+## Install in detail
 
-```
-npx skills add senrecep/yontu
-```
-
-This copies the skill only: no MCP server, no hooks.
-
-### CLI
-
-```
-pipx install yontu          # puts yontu on PATH
-uvx yontu lint metin.md     # no install
-pipx install "yontu[deep]"  # optional: lint --deep, needs Python 3.10+
-```
-
-From a checkout, without installing: `python3 skills/yontu/scripts/yontu lint metin.md`.
+Every route with its steps: [senrecep.github.io/yontu/install/](https://senrecep.github.io/yontu/install/). The table under [Per provider and surface](#per-provider-and-surface) sums it up.
 
 ### MCP server on your machine
 
@@ -133,7 +178,10 @@ A hosted copy of both servers runs with no sign-in and no install. Use it from c
 
 Over HTTP all nine tools are listed. Text sent to the hosted server leaves your machine. The server keeps no text and logs no address ([privacy](https://senrecep.github.io/yontu/privacy/), [terms](https://senrecep.github.io/yontu/terms/)). For text that must stay local, use the stdio server.
 
-Limits of the hosted server (full list in [deploy/mcp](deploy/mcp/README.md)):
+<details>
+<summary>Limits of the hosted server</summary>
+
+Full list: [deploy/mcp](deploy/mcp/README.md).
 
 - Each string argument may hold at most 50,000 characters, with no run of more than 1,000 characters without whitespace, so a long URL or a data URI in the text is refused. The request body may be at most 256 KiB.
 - `deep: true` is off.
@@ -142,9 +190,16 @@ Limits of the hosted server (full list in [deploy/mcp](deploy/mcp/README.md)):
 - claude.ai cuts tool results at about 150,000 characters, so send a long text with many findings in parts.
 - MCP protocol versions 2024-11-05 to 2025-11-25 work. A client that speaks only 2026-07-28 cannot connect.
 
+</details>
+
 ### claude.ai skill and plugin upload
 
+<details>
+<summary>Marketplace, zip upload and team sync</summary>
+
 In claude.ai, Customize > Plugins > Add marketplace takes `senrecep/yontu`; install `yontu-lite` and `yontu-english`. Hooks and local MCP servers do not run in chat, so for MCP add the hosted connector above. Without the marketplace, the [releases](https://github.com/senrecep/yontu/releases) attach the zips (the plugin zips since v0.15.0 and yontu-english-v0.6.0): `yontu-plugin.zip`, `yontu-lite-plugin.zip` and `yontu-skill.zip` on yontu releases, `yontu-english-plugin.zip` and `yontu-english-skill.zip` on yontu-english releases. Add > Upload plugin takes a plugin zip, and Customize > Skills takes a skill zip. The skill runs the linter only when code execution is on. On Team and Enterprise an Owner syncs a one-file private repository instead. The skill was not tried in the mobile apps. Steps: [integrations/claude-ai](integrations/claude-ai/README.md).
+
+</details>
 
 ### Per provider and surface
 
@@ -168,7 +223,7 @@ What each route gives you. Steps, dates and what was tested: [senrecep.github.io
 | Other skill-folder agents | yes | no | by hand | `npx skills add senrecep/yontu` |
 | Any remote MCP client | no | no | hosted URL | `https://yontu.senrecep.com/mcp`, `https://yontu.senrecep.com/en/mcp` |
 
-"Not yet" means the surface supports the part but yontu's plugin files do not work there today. For yontu-english, the `yontu-english` plugin goes next to `yontu` on the same routes; agents set up by hand use `yontu-english mcp` and the `*.english.*` files in [integrations/](integrations/README.md), which also has the config files, exact paths and the version each was tested on.
+For yontu-english, the `yontu-english` plugin goes next to `yontu` on the same routes; agents set up by hand use `yontu-english mcp` and the `*.english.*` files in [integrations/](integrations/README.md), which also has the config files, exact paths and the version each was tested on.
 
 ### Install profiles
 
@@ -181,21 +236,6 @@ What each route gives you. Steps, dates and what was tested: [senrecep.github.io
 `install.sh` is a dry run without `--apply` and writes only the skill folder. In Claude Code, install `yontu` or `yontu-lite`, not both; `yontu-english` can sit next to either.
 
 Context cost: about 210 tokens always on for the full plugin before its MCP tools, about 185 for lite, and about 4,000 tokens for a whole blog rewrite. Numbers, method and what loads when: [docs/CONTEXT.md](docs/CONTEXT.md).
-
-## yontu English
-
-[yontu-english](english/yontu-english/README.md) is the English sibling package in this repository. It flags chatbot residue, stock AI phrasing, style drift and wordy phrases in English prose, labels each finding with its evidence, and checks that a rewrite keeps numbers, dates, names, negation and modality. It is not an AI detector and does no grammar or spelling checks. It checks only English sentences and leaves Turkish ones to yontu, so the two can run on the same file.
-
-It has four registers (`docs`, `commit`, `blog`, `neutral`) and ten genres under them (`--genre`), a safe fix for four wordy phrases (`--fix`), `--lang-report`, the MCP prompts `humanize` and `tighten`, and the slash commands `/yontu-english:humanize` and `/yontu-english:lint`. Its MCP server has 9 tools with the same names as yontu's. On stdio it lists three; set `YONTU_ENGLISH_MCP_TOOLS=full` to list all nine. Over HTTP and at the hosted `https://yontu.senrecep.com/en/mcp` all nine are listed. It does less than yontu: no `--deep`, no TDK, no Gemini CLI extension and no session-end hook. Spelling and grammar are left to Harper or LanguageTool.
-
-```
-/plugin install yontu-english@yontu      # Claude Code: skill, MCP server, hooks, slash commands
-pipx install yontu-english               # CLI and MCP server
-claude mcp add yontu-english -- uvx yontu-english mcp   # MCP server only
-scripts/install.sh --skill yontu-english --claude --apply   # skill folder only
-```
-
-Use the plugin or the skill folder in Claude Code, not both, or the skill is listed twice.
 
 ## Tools
 
@@ -300,6 +340,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). New rules need a source, an evidence lab
 - [turkish-humanify](https://github.com/durmazoguzhan/turkish-humanify) by Oguzhan Durmaz (MIT) and [turkce-humanizer](https://github.com/bushrabeg/turkce-humanizer) by bushrabeg (MIT), whose ideas were rewritten and checked against TDK.
 - Wikipedia's "Signs of AI writing", for the structure of the pattern catalog.
 - Full source list: `skills/yontu/references/kaynaklar.md`.
+
+## Listed on
+
+[![mcptry](https://mcptry.com/badge/io.github.senrecep/yontu)](https://mcptry.com/servers/io.github.senrecep/yontu) [![yontu MCP on mcprush](https://mcprush.com/badge/yontu-mcp/score.svg)](https://mcprush.com/to/yontu-mcp?ref=badge) [![M8ven Score](https://m8ven.ai/badge/mcp/senrecep/yontu)](https://m8ven.ai/mcp/senrecep/yontu?s=readme)
 
 ## License
 

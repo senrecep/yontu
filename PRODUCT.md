@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web
@@ -52,7 +50,7 @@ yontu English (`yontu-english`) is the English sibling package, shipped in this 
 - Real before/after pairs in `skills/yontu/references/ornekler.md`, all passing `yontu compare`.
 - Genuine CLI output from running `yontu lint`, `compare`, `explain`, `stats` on those samples.
 - Per-agent status table in `integrations/README.md`, context cost measurements in `docs/CONTEXT.md`.
-- Social preview image (1280x640) and placeholder logo SVG.
+- Social preview image (2560x1280) and placeholder logo SVG.
 - No testimonials, user counts, download numbers, stars or benchmarks exist. Do not fabricate them.
 
 ## Product Principles

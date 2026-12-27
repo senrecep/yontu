@@ -1,0 +1,47 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Source of the social cards and README figures. Render with ./render.sh after `npm ci`. Tokens: ../../DESIGN.md -->
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/piazzolla/opsz.css">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/geist/wght.css">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/geist-mono/wght.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:"Geist Variable",sans-serif;-webkit-font-smoothing:antialiased;width:1280px;overflow:hidden}
+.serif{font-family:"Piazzolla Variable",serif;font-weight:600;letter-spacing:-.015em;word-spacing:.12em}
+.bevel{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px)}
+.og{height:640px;background:#1f2a44;color:#f4ebdd;padding:48px 64px;display:flex;flex-direction:column;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;font-size:40px;line-height:1}
+.brand svg{width:60px;height:60px;margin-left:-8px}
+.brand small{margin-left:auto;font:400 24px "Geist Variable";letter-spacing:0;word-spacing:0;color:#b9b3a6}
+h1{font-size:76px;line-height:1.02}
+.pair{display:grid;gap:12px;font-size:26px;line-height:38px}
+.rough{background:#1a2339;padding:20px 28px;color:#f4ebdd}
+.dressed{background:#f4ebdd;color:#1f2a44;padding:20px 28px}
+del{color:#e8833a;text-decoration-thickness:2px}
+.flow{height:440px;background:#e9e4da;color:#1b1a17;padding:40px 48px;position:relative}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.step{background:#1f2a44;color:#f4ebdd;padding:26px 28px;height:264px;display:flex;flex-direction:column}
+.step h2{font-size:36px;line-height:40px;margin-bottom:12px}
+.step p{font-size:23px;line-height:32px;color:#f4ebdd}
+.step code{display:block;font:400 21px/30px "Geist Mono Variable";color:#b9b3a6;margin-top:auto;white-space:nowrap}
+.flow svg{position:absolute;inset:0}
+.back{position:absolute;left:675px;top:380px;width:340px;text-align:center;font-size:23px;line-height:32px}
+</style>
+<body></body>
+<script>
+const mark='<svg viewBox="100 90 360 340"><path d="M145 128H210L260 255 310 128H345L366 149 291 340Q270 405 205 408Q170 408 150 392L171 347Q195 358 213 345Q222 337 229 330Z" fill="#F4EBDD"/><path d="M352 142C372 116 412 114 426 138C434 154 422 172 404 174C390 175 382 164 388 156C392 161 399 162 403 157C408 149 400 140 388 139C378 138 369 146 362 154Z" fill="#E8833A"/></svg>';
+const trPair=['<del>Toplantıya ilişkin olarak,</del> sunum dosyasının <del>tarafınızca</del> 10 Kasım <del>tarihine</del> kadar <del>tarafımıza</del> iletilmesi <del>hususunda desteğinizi</del> rica ederim.','Sunum dosyasını 10 Kasım\'a kadar bize iletmenizi rica ederim.'];
+const og={
+ 'og':['en','yontu','Turkish humanizer and TDK linter for AI agents','Carves your agent’s Turkish.<br>Leaves the meaning alone.',...trPair],
+ 'og-tr':['tr','yontu','Yapay zekâ ajanları için humanizer ve TDK denetleyicisi','Ajanınızın Türkçesini yontar.<br>Anlamına dokunmaz.',...trPair],
+ 'og-english':['en','yontu English','AI-pattern and style linter for AI agents','Lints your agent’s English.<br>Keeps the facts in place.','<del>Due to the fact that</del> the cache is stale, the build may fail. <del>I hope this helps!</del>','Because the cache is stale, the build may fail.']};
+const flow={
+ 'flow-en':['en',[['1. Lint','yontu marks AI tells, translation patterns and TDK errors.','yontu lint'],['2. Rewrite','Your agent rewrites the text by the rules of its genre, one of 28.',''],['3. Compare','yontu checks the new text for added numbers, dates and names.','yontu compare']],'error: revert the edit'],
+ 'flow-tr':['tr',[['1. Denetle','yontu yapay zekâ izlerini, çeviri kalıplarını ve TDK hatalarını işaretler.','yontu lint'],['2. Yeniden yaz','Ajanınız metni, 28 tür arasından metne uyanın kurallarıyla yeniden yazar.',''],['3. Karşılaştır','yontu yeni metne eklenen sayı, tarih ve adları arar.','yontu compare']],'hata: düzenlemeyi geri al']};
+const id=location.hash.slice(1);
+if(og[id]){const [l,b,s,h,x,y]=og[id];document.documentElement.lang=l;
+ document.body.innerHTML=`<div class="og"><div class="brand serif">${mark}${b}<small>${s}</small></div><h1 class="serif">${h}</h1><div class="pair"><p class="rough bevel">${x}</p><p class="dressed bevel">${y}</p></div></div>`}
+else{const [l,s,back]=flow[id];document.documentElement.lang=l;
+ document.body.innerHTML=`<div class="flow"><div class="steps">${s.map(([h,p,c])=>`<div class="step bevel"><h2 class="serif">${h}</h2><p>${p}</p><code>${c}</code></div>`).join('')}</div>
+ <svg viewBox="0 0 1280 440" fill="none" stroke="#1f2a44" stroke-width="3"><path d="M420 172h28m-10-10 10 10-10 10M831 172h28m-10-10 10 10-10 10M1050 316v50H640v-50m-10 12 10-12 10 12"/></svg><p class="back">${back}</p></div>`}
+</script>
