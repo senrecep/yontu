@@ -8,13 +8,13 @@
     "url": "https://github.com/senrecep/yontu",
     "source": "github"
   },
-  "version": "0.20.2",
+  "version": "0.20.3",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "yontu",
-      "version": "0.20.2",
+      "version": "0.20.3",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

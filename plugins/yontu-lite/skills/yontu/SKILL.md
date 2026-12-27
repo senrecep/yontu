@@ -14,7 +14,7 @@ compatibility: >-
   Works from the references alone. Optional offline linter needs Python 3.9+ (no network).
 metadata:
   # x-release-please-start-version
-  version: "0.20.2"
+  version: "0.20.3"
   # x-release-please-end
   language: "tr"
   cli: "yontu"
