@@ -126,7 +126,8 @@ def all_tools():
         _tool("compare_texts", "Fidelity gate",
               "Compare an original and a rewrite. error: a number, date, URL, code or name "
               "appears that the original lacks. warning: removed item, changed negation or "
-              "modality. Revert edits that cause errors.",
+              "modality, or a changed unit, limit, condition or swapped value. Revert edits that "
+              "cause errors; read each warning.",
               {"old": _s("Original text."), "new": _s("Rewritten text.")}, ["old", "new"]),
         _tool("text_stats", "Text statistics",
               "Sentence length, Ateşman readability, paragraph count and per-300-word "

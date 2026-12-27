@@ -16,6 +16,7 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.textutil.LineIndex` | `(text)` | 0.1.0 |
 | `yontu.textutil.nfc` | `(text)` | 0.1.0 |
 | `yontu.fidelity.number_keys` | `(raw)` | 0.1.0 |
+| `yontu.anlam.meaning_changes` | `(old, new, spec)` | 0.21.0 |
 | `yontu.mcp.Server` | `(handlers=None, tools=None, prompts=None, info=None, prompt_text=None)` | 0.12.0 |
 | `yontu.mcp.serve` | `(inp=None, out=None, server=None)` | 0.4.0 |
 | `yontu.mcp_http.serve_http` | `(routes, host='127.0.0.1', port=8080)` | 0.16.0 |
@@ -29,6 +30,8 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.hook.stop_output` | `(fmt, msg, trigger, active, mode)` | 0.1.0 |
 
 "Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
+
+`yontu.anlam.meaning_changes` finds values that traded places, numbers whose unit or bound changed, and meaning words that flipped or fell out of a sentence that stayed. It holds no word and no message of any language: a package passes its word lists as `spec` (the shape is in the module docstring) and turns the neutral results into its own findings.
 
 `yontu.mcp.Server` and `serve` carry the JSON-RPC transport: a package passes its own `handlers` (tool name to a function of the arguments dict; a `ValueError` becomes a tool result with `isError`), `tools` (a function of `mode`: `None` returns the default set, `"full"` returns every schema), `prompts` (its own prompt specs, or `[]`; a server with no prompts does not advertise the capability), `info` (`name`, `title`, `version`, `instructions`) and `prompt_text` (a function `(name, args) -> str` that builds the text of its prompts; a `ValueError` from it becomes the JSON-RPC error -32602). A server built with its own `prompts` and no `prompt_text` answers -32602 to every `prompts/get`, as it did before 0.12.0. `yontu.mcp_http.serve_http` serves the same `Server` over Streamable HTTP: `routes` maps a path such as `/mcp` to a function that returns a new `Server`, called once per POST. The `yontu.hook` names read an agent's hook payload, check the shared kill switches (`YONTU_DISABLE`, `.yontu-ignore`) and shape the post-edit and Stop replies per agent; none of them holds Turkish text. `stop_text` reads the last reply from any agent's field, or else from the transcript. `stop_active` is true when the agent is already continuing. `stop_output` takes `mode` as `advisory`, `context` or `block`, acts only when `trigger and not active`, and returns `{}` when `msg` is None. For Antigravity it returns `{}` when it does not act, so the caller must put `{"decision": "allow"}` in its place.
 

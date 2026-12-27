@@ -56,6 +56,8 @@ yontu-english hook --format AGENT --event post-edit|stop
 
 Not an AI detector: a finding says a pattern is there, not who wrote the text. No grammar or spelling checks; use Harper or LanguageTool for those. Only English sentences are checked: Turkish and mixed sentences in the same file are left to yontu, and both tools take the language of each sentence from the same report.
 
+`compare` matches surface forms from closed word lists, so a clean result does not prove that the meaning stayed, and a faithful synonym can cause a warning. What it does not read is listed under "Meaning" in `references/ai-patterns.md`.
+
 ## License
 
 MIT

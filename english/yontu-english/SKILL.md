@@ -47,7 +47,7 @@ delete them at the end. MCP only: `lint_text`, `compare_texts`, `get_style_guide
 | Command | Use |
 |---|---|
 | `Y lint FILE --genre ID` | Findings with layer, id, level, evidence, suggestion |
-| `Y compare OLD NEW` | Fidelity gate: new or lost numbers, dates, names, negation, modality |
+| `Y compare OLD NEW` | Fidelity gate: new or lost numbers, dates, names, negation, modality; changed units, traded values, flipped meaning words |
 | `Y explain ID` | One rule: source, evidence, model era, examples |
 | `Y profiles [ID]` | The registers and genres, or one of them |
 
