@@ -1058,10 +1058,13 @@ The first row is no measure of quality: the lists were fitted to those pairs. Af
 
 The three ids are always warnings. A closed word list cannot tell a changed limit from a free but faithful rewording often enough to stop an edit.
 
+Until 2026-12-28 SD-18 read only one pair that traded places in a sentence. It now reads three or more values and several pairs at once ("Tea $20, coffee $60, water $10" to "Tea $60, coffee $10, water $20"), and lists of full names in a new order ("Ann Lee and Bob Lee" to "Bob Lee and Ann Lee") no longer give a finding. The counts in the table did not change.
+
 Left out, and why:
 
 - Tense, person, antonyms outside the lists, "first" and "last", ordinals, a question turned into a statement, and a sentence that was added or dropped: each needs more than a word list.
 - Two values that trade places while another phrase moves in the same sentence ("The price rose from $40 to $55 over the summer" to "Over the summer, the price rose from $55 to $40"): the check asks for an unchanged frame, because a reordered list looks the same.
+- "Respectively" and "sırasıyla" lists in which only one list changes order, and a name before a list that trades with a name in it ("According to Paul, Rita and Sam resigned"): both read as a list in a new order. The reverse, a false alarm: whole items that open with a weekday and a name ("On Monday Paul cooks, on Tuesday Rita cooks") still give SD-18 when their order changes, because the two words read as one full name.
 - Names that trade places between two sentences, and relations that read the same both ways (the distance from Oslo to Bergen).
 - "within 14 days" to "after 14 days" in some English sentences, and "5 Mart'tan itibaren" to "en geç 5 Mart" in some Turkish ones.
 - "2 500 mg" to "2,500 mg" is an error on purpose: with a plain space it can be two tablets of 500 mg. `10 000` and money (`12 500 TL`, `$12 500`) are read as one number.

@@ -217,7 +217,7 @@ def _same_frame(fo, fn, k):
 
 
 def _slot(o, n, spec):
-    """(old anchor, other anchor) when exactly two anchors traded places, else None."""
+    """(old anchor, the anchor that took its place) when anchors of one kind traded places, else None."""
     (text, lo, ao), (_, ln, an) = o, n
     if len(ao) != len(an) or len(ao) < 2:
         return None
@@ -229,23 +229,89 @@ def _slot(o, n, spec):
         a, b = eo, en
     else:
         return None
-    d = [i for i in range(len(a)) if a[i] != b[i]]
-    h = len(d) // 2  # a full name is several anchors: Ada Lovelace ... Alan Turing
-    if (not d or d[h - 1] - d[0] != h - 1 or d[-1] - d[h] != h - 1
-            or [a[i] for i in d] != [b[i] for i in d[h:] + d[:h]]
-            or len({ao[i][5] for i in d[:h]}) > 1):  # a name that took its number along: a reordered list
-        return None
+    d = {i for i in range(len(a)) if a[i] != b[i]}
     if a is ko:
-        gaps = [lo[ao[i][1]:ao[i + 1][0]].strip() for i in range(d[h - 1], d[h])]
-        plain = len({eo[i] for i in range(d[h - 1], d[h] + 1)}) == 1
-        joiner = _rx(spec["joiner"]) if spec.get("joiner") else None
-        if all(joiner and joiner.fullmatch(g) or g == "," and (plain or i < len(gaps) - 1)
-               for i, g in enumerate(gaps)):
-            return None
+        for start, items in _lists(lo, ao, spec):  # "A, B and C" -> "B, C and A"
+            e = start + sum(map(len, items))
+            for k in range(min(4, len(items[0]))):  # the first word of the sentence can stand before the list
+                s, rest = start + k, [items[0][k:]] + items[1:]
+                if sorted(a[s:e]) == sorted(b[s:e]):
+                    there = {tuple(b[i:i + m]) for m in set(map(len, rest)) for i in range(s, e - m + 1)}
+                    if all(tuple(x) in there for x in rest):
+                        d -= set(range(s, e))
+                if a[s] != b[s]:
+                    break
+    d = sorted(d)
+    if (not d or sorted(a[i] for i in d) != sorted(b[i] for i in d)
+            or len({ao[i][5] for i in d}) > 1):  # a name that took its number along: a reordered list
+        return None
+    # "Yesterday Ann" is not a full name, "Ann Lee" and "Ann Fox" are: read the first item both ways
+    if a is ko and any(_whole_items(lo, ao, ln, an, i, d[-1], spec) for i in {d[0], max(0, d[0] - 1)}):
+        return None
     fo, fn = _frame(lo, ao), _frame(ln, an)
     if not all(_same_frame(fo, fn, k) for k in d):
         return None
-    return text[ao[d[0]][0]:ao[d[h - 1]][4]], text[ao[d[h]][0]:ao[d[-1]][4]]
+    i, k = d[0], next(j for j in d if a[j] == b[d[0]])
+    m = 1  # a full name is several anchors: Ada Lovelace ... Alan Turing
+    while i + m in d and k + m in d and i + m < k and a[k + m] == b[i + m] and not lo[ao[i + m - 1][1]:ao[i + m][0]].strip():
+        m += 1
+    return text[ao[i][0]:ao[i + m - 1][4]], text[ao[k][0]:ao[k + m - 1][4]]
+
+
+def _whole_items(lo, ao, ln, an, first, last, spec):
+    """True when the anchors first..last are items that moved with all they hold: "Ann went to Oslo,
+    Bob to Rome" -> "Bob went to Rome, Ann to Oslo". Each gap is inside an item or between two."""
+    def gaps(low, x):
+        """[((the anchor, as a full name; the next anchor), the text between them)]"""
+        out, name = [], ()
+        for (s, e, key, _, _, num), after in zip(x, x[1:]):
+            name += (key,)
+            gap = low[e:after[0]].strip(" ()")
+            out.append(((name, after[2]), gap))
+            if gap or num or after[5]:
+                name = ()
+        return out
+    words = lambda t: " ".join(re.findall(r"\w+", t))
+    between = _rx(r"(.*?)(,?\s*(?<!\w)(?:%s)(?!\w)|,)(.*)" % (spec.get("joiner") or r"(?!)"))
+    new = dict(gaps(ln, an[first:last + 1]))
+    before, behind = " " + words(lo[:ao[first][0]][-80:]), words(lo[ao[last][1]:][:80]) + " "
+    kept = False
+    for i, (pair, g) in enumerate(gaps(lo, ao[first:last + 1]), first):
+        h, m = new.get(pair), between.match(g)
+        if h is not None and not (m and not m.group(1)) and (g.endswith(h) or h.endswith(g)):
+            # two names with only a space between them can be one full name; a bracket, a case ending or a date cannot
+            kept = (kept or lo[ao[i][1]:ao[i + 1][0]].strip() or ao[i][3]
+                    or re.search(r"\d", ao[i][2] + ao[i + 1][2]))
+            continue
+        # beside the comma only words that also stand around the whole list: "ages 5 to 7 pay 3 euros, ages 8 ..."
+        if (not m or words(m.group(1)) and not behind.startswith(words(m.group(1)) + " ")
+                or words(m.group(3)) and not before.endswith(" " + words(m.group(3)))
+                or m.group(2) == "," and ao[i][3] != ao[last][3]):
+            return False
+    return bool(kept)
+
+
+def _lists(low, anchors, spec):
+    """[(index of the first anchor, [the keys of each item])] of the lists: "A, B and C". Each is
+    read twice, since "Can Kaya'yı" is one item and "Ali ve Can Ankara'ya" ends its list at Can."""
+    joiner = _rx(spec["joiner"]) if spec.get("joiner") else None
+    out = []
+    for whole in (True, False):
+        items, case = [[anchors[-1][2]]], anchors[-1][3]
+        for i in range(len(anchors) - 2, -1, -1):
+            (_, end, key, ending, _, num), (start, _, _, ending2, _, num2) = anchors[i], anchors[i + 1]
+            gap = low[end:start].strip()
+            if not gap and not (num or num2 or ending) and (whole or not ending2):  # the parts of a full name
+                items[0].insert(0, key)
+                continue
+            if joiner and joiner.fullmatch(gap) or gap == "," and case == ending:
+                items.insert(0, [key])
+            else:
+                out.append((i + 1, items))
+                items = [[key]]
+            case = ending
+        out.append((0, items))
+    return [x for x in out if len(x[1]) > 1]
 
 
 def _cells(text):

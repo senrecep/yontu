@@ -49,7 +49,7 @@ and delete them at the end. `lint` exits 1 on an `error`, so do not chain it wit
 |---|---|
 | `Y lint FILE --tur ID` | Findings with layer, id, level, suggestion |
 | `Y lint FILE --fix` | Safe `tdk` autofixes only |
-| `Y compare OLD NEW` | Fidelity gate: new or lost numbers, names, negation, modality |
+| `Y compare OLD NEW` | Fidelity gate: new or lost numbers, names, negation, modality; changed units and limits, traded values, flipped meaning words |
 | `Y profiles ID` | One tür profile; `Y profiles` lists every id |
 
 Only the `tdk` layer can be `error` or autofixed. `ai-iz` findings are `warning` or `info`;
@@ -106,7 +106,8 @@ Top down: structure, sentence, surface. Change what a sentence does, not its tri
 - Fix tells in the middle paragraphs too. Lint-clean is the floor, not the goal.
 
 A `compare` error (new number, date, URL, code or name) reverts that edit. A warning
-(dropped item or claim word, negation, modality) stays only if the meaning is unchanged.
+(dropped item or claim word, negation, modality; SD-17 unit or limit, SD-18 traded values,
+SD-19 flipped word or lost condition) stays only if the meaning is unchanged.
 Valid reasons to keep an `ai-iz` id: a real list, a quote, a term the tür needs. Do not
 chase `stil` or `yogunluk` info into a second rewrite.
 
@@ -122,9 +123,11 @@ chase `stil` or `yogunluk` info into a second rewrite.
 ## Manual gate (no linter)
 
 Every digit, date, percentage, URL, code span and capitalized name in the output exists in
-the input. Same count of negations (`değil`, `yok`, `-mA-`). Same modality and evidence
-rung. No new first person, no new cause ("çünkü", "-dığı için"). For a translation, check
-source to first draft, then draft to final text.
+the input. Each number keeps its unit, its limit ("en az", "en fazla", "kadar") and the
+thing it belongs to; each name keeps its role (who did what to whom). Conditions and
+exceptions stay ("yalnızca", "hariç", "-sA"). Same count of negations (`değil`, `yok`,
+`-mA-`). Same modality and evidence rung. No new first person, no new cause ("çünkü",
+"-dığı için"). For a translation, check source to first draft, then draft to final text.
 
 ## Registers that change behavior
 
