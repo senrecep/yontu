@@ -380,6 +380,36 @@ class TestMeaning(unittest.TestCase):
             ("Dün Kerem, Leyla'yı aradı.", "Dün Leyla'yı Kerem aradı."),
         ])
 
+    def test_values_traded_among_several(self):
+        w = [("SD-18", "warning")]
+        self.check([
+            ("Çay 20 lira, kahve 60 lira, su 10 lira.", "Çay 60 lira, kahve 10 lira, su 20 lira.", w),
+            ("Çay 20 lira, kahve 60 lira, su 10 lira, süt 30 lira.",
+             "Çay 60 lira, kahve 20 lira, su 30 lira, süt 10 lira.", w),
+            ("Ali Ankara'ya, Ayşe İzmir'e, Can Bursa'ya gitti.", "Ali İzmir'e, Ayşe Bursa'ya, Can Ankara'ya gitti.", w),
+            ("Ali Ankara'ya, Ayşe İzmir'e, Can Bursa'ya gitti.", "Ayşe Bursa'ya, Can Ankara'ya, Ali İzmir'e gitti.", w),
+            ("Ali Kaya, Can Demir'i aradı.", "Can Demir, Ali Kaya'yı aradı.", w),
+            ("Ali Kaya'nın 5, Can Demir'in 7 elması var.", "Can Demir'in 5, Ali Kaya'nın 7 elması var.", w),
+            ("Ali Kaya 1950'de, Can Kaya 1960'ta, Ece Kaya 1970'te doğdu.",
+             "Ali Kaya 1960'ta, Can Kaya 1970'te, Ece Kaya 1950'de doğdu.", w),
+            ("Selin, Mert'i ve Okan'ı aradı.", "Mert, Selin'i ve Okan'ı aradı.", w),
+            ("Ankara'dan gelen Kemal, Bursa'dan gelen Derya'yı yendi.",
+             "Bursa'dan gelen Derya, Ankara'dan gelen Kemal'i yendi.", w),
+        ], [
+            ("Çay 20 lira, kahve 60 lira, su 10 lira.", "Su 10 lira, çay 20 lira, kahve 60 lira."),
+            ("Ali Ankara'ya, Ayşe İzmir'e, Can Bursa'ya gitti.", "Can Bursa'ya, Ali Ankara'ya, Ayşe İzmir'e gitti."),
+            ("Toplantıya Ali Kaya ve Can Kaya katıldı.", "Toplantıya Can Kaya ve Ali Kaya katıldı."),
+            ("Toplantıya Ali Kaya, Can Demir ve Ece Şen'i çağırdık.", "Toplantıya Ece Şen, Ali Kaya ve Can Demir'i çağırdık."),
+            ("Şubeler Bursa, Konya, Adana, İzmir ve Sivas'ta.", "Şubeler Sivas, Bursa, Adana, Konya ve İzmir'de."),
+            ("2023'te 14, 2024'te 18, 2025'te 11 kaza oldu.", "2025'te 11, 2023'te 14, 2024'te 18 kaza oldu."),
+            ("2023'te 14 kaza, 2024'te 18 kaza oldu.", "2024'te 18 kaza, 2023'te 14 kaza oldu."),
+            ("Kaza sayısı 14 (2023), 18 (2024) ve 11 (2025) oldu.", "Kaza sayısı 11 (2025), 14 (2023) ve 18 (2024) oldu."),
+            ("Kemal (Ankara), Derya (İzmir) ve Can (Bursa) finale kaldı.", "Can (Bursa), Kemal (Ankara) ve Derya (İzmir) finale kaldı."),
+            ("3 Mart'ta Kemal, 5 Nisan'da Derya, 9 Mayıs'ta Can konuştu.", "9 Mayıs'ta Can, 3 Mart'ta Kemal, 5 Nisan'da Derya konuştu."),
+            ("Bölümler 3, 5, 7 ve 9 zorunlu.", "Bölümler 9, 7, 3 ve 5 zorunlu."),
+            ("Ali, Ayşe ve Can Ankara'ya, Ece İzmir'e gitti.", "Can, Ali ve Ayşe Ankara'ya, Ece İzmir'e gitti."),
+        ])
+
     def test_flipped_words(self):
         w = [("SD-19", "warning")]
         self.check([

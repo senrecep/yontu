@@ -32,8 +32,9 @@ stock AI phrasing and wordy filler, and keep the register. Never change what the
    the findings.
 4. Write the rewrite to `OUT.md` under the hard rules below.
 5. Lint the new text. For each `ai` id from step 2 still there, note "fixed" or "kept:
-   reason". Run `Y compare IN.md OUT.md` and fix every `error`. Skip this and the run is
-   unfinished.
+   reason". Run `Y compare IN.md OUT.md` and fix every `error`. A warning (a dropped item, a
+   changed unit or limit, traded values, a flipped word) stays only if the meaning is
+   unchanged. Skip this and the run is unfinished.
 6. Return the text of `OUT.md` only.
 
 `Y` means `python3 "${CLAUDE_SKILL_DIR}/scripts/yontu_english"` (or `yontu-english` on

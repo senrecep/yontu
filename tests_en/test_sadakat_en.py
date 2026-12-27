@@ -313,6 +313,38 @@ class Meaning(unittest.TestCase):
             ("Yesterday Karen called Louis.", "Louis was called by Karen yesterday."),
         ])
 
+    def test_values_traded_among_several(self):
+        w = [("SD-18", "warning")]
+        self.check([
+            ("Tea costs $20, coffee costs $60, water costs $10.", "Tea costs $60, coffee costs $10, water costs $20.", w),
+            ("Tea costs $20, coffee costs $60, water costs $10, milk costs $30.",
+             "Tea costs $60, coffee costs $20, water costs $30, milk costs $10.", w),
+            ("Ada Lovelace met Alan Turing before Grace Hopper called.",
+             "Alan Turing met Grace Hopper before Ada Lovelace called.", w),
+            ("Ann called Bob, and Cy called Dee.", "Bob called Ann, and Dee called Cy.", w),
+            ("Sales rose from 5 to 7 in Oslo and from 3 to 9 in Rome.",
+             "Sales rose from 3 to 9 in Oslo and from 5 to 7 in Rome.", w),
+            ("Tea costs 5 to 7 dollars, coffee costs 3 to 9.", "Tea costs 3 to 9 dollars, coffee costs 5 to 7.", w),
+            ("Paul from Boston beat Rita from Denver.", "Rita from Denver beat Paul from Boston.", w),
+            ("Paul from Boston lost, Rita from Denver won.", "Rita from Denver lost, Paul from Boston won.", w),
+            ("Paul beat Rita, Sam beat Tina, and Uma beat Vic.", "Uma beat Rita, Paul beat Vic, and Sam beat Tina.", w),
+        ], [
+            ("Tea costs $20, coffee costs $60, water costs $10.", "Water costs $10, tea costs $20, coffee costs $60."),
+            ("Ann went to Oslo, Bob to Paris, and Cy to Rome.", "Cy went to Rome, Ann to Oslo, and Bob to Paris."),
+            ("Yesterday Paul went to Oslo, Rita to Paris, and Sam to Rome.",
+             "Yesterday Sam went to Rome, Rita to Paris, and Paul to Oslo."),
+            ("There were 14 crashes in 2023, 18 in 2024, and 11 in 2025.",
+             "There were 11 crashes in 2025, 14 in 2023, and 18 in 2024."),
+            ("The speakers are Paul (Oslo), Rita (Rome), and Sam (Paris).", "The speakers are Sam (Paris), Paul (Oslo), and Rita (Rome)."),
+            ("On March 3 Paul spoke, on April 5 Rita spoke, and on July 9 Sam spoke.",
+             "On July 9 Sam spoke, on March 3 Paul spoke, and on April 5 Rita spoke."),
+            ("Ann Lee went to Oslo, Ann Fox to Rome.", "Ann Fox went to Rome, Ann Lee to Oslo."),
+            ("Ages 5 to 7 pay 3 euros, ages 8 to 12 pay 6 euros.", "Ages 8 to 12 pay 6 euros, ages 5 to 7 pay 3 euros."),
+            ("We invited Ann Lee and Bob Lee.", "We invited Bob Lee and Ann Lee."),
+            ("Offices are in Oslo, Paris, Rome, Berlin, and Madrid.", "Offices are in Madrid, Oslo, Rome, Paris, and Berlin."),
+            ("Chapters 3, 5, 7 and 9 are required.", "Chapters 9, 7, 3 and 5 are required."),
+        ])
+
     def test_flipped_words(self):
         w = [("SD-19", "warning")]
         self.check([
