@@ -321,6 +321,8 @@ Every `tdk` rule names the TDK Yazım Kılavuzu section or Güncel Türkçe Söz
 
 Every `ai-iz` rule carries an evidence label: `veri` (measured on a corpus), `hakem` (agreed by reviewers) or `hipotez` (observed, not measured). A `hipotez` rule never goes above `info`, and a `hakem` rule never goes above `warning`. The current rule set has no `veri` rules yet; see [ROADMAP.md](ROADMAP.md).
 
+The corpus is public: [yontu-derlem](https://github.com/senrecep/yontu-derlem). For Turkish it holds human texts written before 2022-11-30, the day ChatGPT was released, and 2,450 answers from 7 model families. You can use it to repeat the measurements in [docs/calibration.md](docs/calibration.md): how often a rule fires in human text, and how well it separates human text from model text. Each human text keeps the license of its source.
+
 Run `yontu rules` for the full list and `yontu explain ID` for any rule.
 
 ## Limitations

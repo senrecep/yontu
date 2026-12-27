@@ -317,6 +317,8 @@ Her `tdk` kuralı dayandığı Yazım Kılavuzu bölümünü ya da Güncel Türk
 
 Her `ai-iz` kuralının bir kanıt etiketi vardır: `veri` (derlemde ölçüldü), `hakem` (inceleyenler onayladı), `hipotez` (gözlendi, ölçülmedi). `hipotez` kuralları `info` düzeyini, `hakem` kuralları `warning` düzeyini geçmez. Henüz `veri` etiketli kural yok. Ayrıntı için [ROADMAP.md](ROADMAP.md).
 
+Ölçümde kullanılan derlem herkese açık: [yontu-derlem](https://github.com/senrecep/yontu-derlem). Türkçe bölümünde ChatGPT'nin çıktığı 30 Kasım 2022'den önce yazılmış insan metinleri ve 7 model ailesinden 2.450 cevap var. Bir kuralın insan metninde ne sıklıkla tetiklendiğini, insan metnini model metninden ne kadar ayırdığını bu verilerle siz de ölçebilirsiniz. Yöntem [docs/calibration.md](docs/calibration.md) dosyasında. Her insan metni kendi kaynağının lisansını korur.
+
 ## Sınırlar
 
 - yontu bir yapay zekâ dedektörü değildir. Kalıp bildirir. Bir bulgu metnin makineyle yazıldığını göstermez, temiz rapor da tersini kanıtlamaz. Dedektör atlatmak bu projenin amacı değildir.
