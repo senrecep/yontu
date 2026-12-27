@@ -12,7 +12,7 @@ compatibility: >-
   Works from the references alone. Optional offline linter needs Python 3.9+ (no network).
 metadata:
   # x-release-please-start-version
-  version: "0.10.1"
+  version: "0.11.0"
   # x-release-please-end
   language: "en"
   cli: "yontu-english"

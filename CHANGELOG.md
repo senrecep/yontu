@@ -6,6 +6,15 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.21.0](https://github.com/senrecep/yontu/compare/v0.20.3...v0.21.0) (2026-12-27)
+
+
+### Added
+
+* **cli:** compare --strict exits 1 on a warning ([2441842](https://github.com/senrecep/yontu/commit/244184243d9b53b010e60764770894d59bd4bcd2))
+* **cli:** lint several files, --strict, a GitHub Action and pre-commit hooks ([2441842](https://github.com/senrecep/yontu/commit/244184243d9b53b010e60764770894d59bd4bcd2))
+* **compare:** report meaning changes that keep every word count ([#121](https://github.com/senrecep/yontu/issues/121)) ([2441842](https://github.com/senrecep/yontu/commit/244184243d9b53b010e60764770894d59bd4bcd2))
+
 ## [0.20.3](https://github.com/senrecep/yontu/compare/v0.20.2...v0.20.3) (2026-12-27)
 
 

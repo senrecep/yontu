@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.10.1...yontu-english-v0.11.0) (2026-12-27)
+
+
+### Added
+
+* **cli:** compare --strict exits 1 on a warning ([2441842](https://github.com/senrecep/yontu/commit/244184243d9b53b010e60764770894d59bd4bcd2))
+* **cli:** lint several files, --strict, a GitHub Action and pre-commit hooks ([2441842](https://github.com/senrecep/yontu/commit/244184243d9b53b010e60764770894d59bd4bcd2))
+* **compare:** report meaning changes that keep every word count ([#121](https://github.com/senrecep/yontu/issues/121)) ([2441842](https://github.com/senrecep/yontu/commit/244184243d9b53b010e60764770894d59bd4bcd2))
+
 ## [0.10.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.10.0...yontu-english-v0.10.1) (2026-12-11)
 
 
