@@ -142,7 +142,7 @@ The page is a lettercutter's slate: the README is the stone and yontu is the chi
 
 Density is measured: a 1200px container, generous 64 to 96px band padding, and short 680px measures for explanatory copy. The before and after slab replaces a conventional tagline hero and feature-card grid. Proof is shown as real terminal output on slate tablets, not as claims.
 
-The build follows the direction contract. Where it diverges (see Do's and Don'ts, last list) the build is recorded as it ships.
+Where the build diverges from these rules (see Do's and Don'ts, last list) the build is recorded as it ships.
 
 **Key Characteristics:**
 - Flat surfaces only; depth comes from tone shifts between limestone, deep limestone and slate, and from incised grooves.

@@ -2,6 +2,8 @@
 
 [English](ENGLISH.md)
 
+![yontu English tanıtım kartı](../site/public/og-english.png)
+
 Bu sayfa, bu depodaki ikinci ürün olan yontu English için alınan kararları özetler. Ana ürün Türkçe humanizer ve TDK denetleyicisi yontu olarak kalır. Ürünün web sayfası: <https://senrecep.github.io/yontu/english/>.
 
 ## Ne yapar
