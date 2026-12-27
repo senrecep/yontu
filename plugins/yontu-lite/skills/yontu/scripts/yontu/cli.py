@@ -3,7 +3,8 @@
 Subcommands: lint, compare, stats, rules, explain, profiles, mcp, hook.
 
 Exit codes: 0 no error-level finding, 1 at least one error-level finding (or, with
---strict on lint and compare, at least one warning), 2 usage, file or config error.
+--strict on lint and compare, at least one warning, or with compare --fail-on, a finding
+with a listed id), 2 usage, file or config error.
 """
 import argparse
 import io
@@ -21,6 +22,7 @@ from . import profiller
 from . import textutil as tu
 
 LEVEL_TR = {"error": "hata", "warning": "uyarı", "info": "bilgi"}
+COMPARE_IDS = tuple("SD-%02d" % n for n in range(1, 20))
 
 
 class UsageError(Exception):
@@ -84,6 +86,15 @@ def _layers(value):
                 raise UsageError("bilinmeyen katman: %s (%s)" % (x, ", ".join(engine.LAYERS)))
             out.append(x)
     return tuple(out)
+
+
+def _fail_on(value):
+    """The ids of --fail-on; an unknown one is an error, or a typo would switch the gate off."""
+    ids = [x.strip().upper() for item in value or [] for x in item.split(",")]
+    for x in ids:
+        if x not in COMPARE_IDS:
+            raise UsageError("bilinmeyen compare kimliği: %s (SD-01 ... %s)" % (x or "boş", COMPARE_IDS[-1]))
+    return ids
 
 
 def _ondalik(x):
@@ -185,6 +196,7 @@ def _lint_file(args):
 
 
 def cmd_compare(args):
+    fail_on = _fail_on(args.fail_on)
     old, new = _read(args.old), _read(args.new)
     res = fidelity.compare(old, new)
     if args.format == "json":
@@ -193,7 +205,8 @@ def cmd_compare(args):
         for f in res["findings"]:
             sys.stdout.write("%s %s %s\n" % (LEVEL_TR[f["level"]], f["id"], f["message"]))
         sys.stdout.write("sadakat: %d hata, %d uyarı\n" % (res["errors"], res["warnings"]))
-    return 1 if res["errors"] or (args.strict and res["warnings"]) else 0
+    return 1 if (res["errors"] or (args.strict and res["warnings"])
+                 or any(f["id"] in fail_on for f in res["findings"])) else 0
 
 
 def cmd_stats(args):
@@ -347,6 +360,8 @@ def build_parser():
     cp.add_argument("new")
     cp.add_argument("--format", choices=("text", "json"), default="text")
     cp.add_argument("--strict", action="store_true", help="uyarı varsa da 1 ile çık")
+    cp.add_argument("--fail-on", action="append", metavar="ID",
+                    help="bu kimlikte bulgu varsa da 1 ile çık, örneğin SD-17,SD-18 (virgülle birden çok)")
     cp.set_defaults(func=cmd_compare)
 
     sp = sub.add_parser("stats", help="cümle uzunluğu, okunabilirlik, yoğunluk")

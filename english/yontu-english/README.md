@@ -42,6 +42,7 @@ yontu-english lint FILE --fix [--write]   # safe fixes for wordy phrases; --writ
 yontu-english lint FILE --format json --lang-report  # adds the language of each sentence
 yontu-english lint FILE --config PATH     # read settings from this .yontu-english.json
 yontu-english compare OLD NEW             # fidelity gate; --strict exits 1 on a warning too
+yontu-english compare OLD NEW --fail-on SD-17,SD-18  # exits 1 on these warnings only (and on every error)
 yontu-english stats FILE                  # sentence length and wordy-phrase density
 yontu-english rules                       # list the rules
 yontu-english explain EAI-09              # one rule with its source and examples

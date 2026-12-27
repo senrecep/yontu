@@ -5,7 +5,8 @@ hook (agent post-edit and Stop hooks: JSON on stdin, one JSON object on stdout).
 
 Exit codes, as in yontu: 0 no error-level finding, 1 at least one error-level finding
 (lint never has one today: no English rule is an error) or, with --strict on lint
-and compare, at least one warning, 2 usage, file or config error.
+and compare, at least one warning, or with compare --fail-on, a finding with a listed id,
+2 usage, file or config error.
 """
 import argparse
 import io
@@ -20,6 +21,7 @@ from . import __version__
 from . import engine, fidelity_en, profiles_en, stats_en
 
 LEVELS = ("info", "warning", "error")
+COMPARE_IDS = tuple("SD-%02d" % n for n in range(1, 20))
 
 
 class UsageError(Exception):
@@ -76,6 +78,15 @@ def _layers(value):
                 raise UsageError("unknown layer: %s (%s)" % (x, ", ".join(engine.LAYERS)))
             out.append(x)
     return out
+
+
+def _fail_on(value):
+    """The ids of --fail-on; an unknown one is an error, or a typo would switch the gate off."""
+    ids = [x.strip().upper() for item in value or [] for x in item.split(",")]
+    for x in ids:
+        if x not in COMPARE_IDS:
+            raise UsageError("unknown compare id: %s (SD-01 ... %s)" % (x or "empty", COMPARE_IDS[-1]))
+    return ids
 
 
 def _counts(findings):
@@ -161,6 +172,7 @@ def _lint_file(args):
 
 
 def cmd_compare(args):
+    fail_on = _fail_on(args.fail_on)
     res = fidelity_en.compare(_read(args.old), _read(args.new))
     if args.format == "json":
         sys.stdout.write(_dump(res) + "\n")
@@ -168,7 +180,8 @@ def cmd_compare(args):
         for f in res["findings"]:
             sys.stdout.write("%s %s %s\n" % (f["level"], f["id"], f["message"]))
         sys.stdout.write("fidelity: %d errors, %d warnings\n" % (res["errors"], res["warnings"]))
-    return 1 if res["errors"] or (args.strict and res["warnings"]) else 0
+    return 1 if (res["errors"] or (args.strict and res["warnings"])
+                 or any(f["id"] in fail_on for f in res["findings"])) else 0
 
 
 def _where(res):
@@ -312,6 +325,8 @@ def build_parser():
     cp.add_argument("new")
     cp.add_argument("--format", **fmt)
     cp.add_argument("--strict", action="store_true", help="exit 1 on a warning too")
+    cp.add_argument("--fail-on", action="append", metavar="ID",
+                    help="exit 1 on a finding with this id too, e.g. SD-17,SD-18 (comma-separated for more)")
     cp.set_defaults(func=cmd_compare)
 
     sp = sub.add_parser("stats", help="sentence length and wordy-phrase density")
