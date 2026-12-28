@@ -16,7 +16,7 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.textutil.LineIndex` | `(text)` | 0.1.0 |
 | `yontu.textutil.nfc` | `(text)` | 0.1.0 |
 | `yontu.fidelity.number_keys` | `(raw)` | 0.1.0 |
-| `yontu.anlam.meaning_changes` | `(old, new, spec)` | 0.21.0 |
+| `yontu.anlam.meaning_changes` | `(old, new, spec)` | 0.22.0 |
 | `yontu.mcp.Server` | `(handlers=None, tools=None, prompts=None, info=None, prompt_text=None)` | 0.12.0 |
 | `yontu.mcp.serve` | `(inp=None, out=None, server=None)` | 0.4.0 |
 | `yontu.mcp_http.serve_http` | `(routes, host='127.0.0.1', port=8080)` | 0.16.0 |
@@ -29,7 +29,7 @@ The seams between yontu and packages built on it, such as `yontu-english`. A pac
 | `yontu.hook.stop_active` | `(payload)` | 0.1.0 |
 | `yontu.hook.stop_output` | `(fmt, msg, trigger, active, mode)` | 0.1.0 |
 
-"Since" is the first release that has the name with this signature. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
+"Since" is the first release that has the name with this signature. It is raised to a later release when a package built on it must have a fix made there. A package that imports a name pins `yontu` at or above the largest "Since" among the names it uses, and at or above the release that first had its `SEAM_API` value.
 
 `yontu.anlam.meaning_changes` finds values that traded places, numbers whose unit or bound changed, and meaning words that flipped or fell out of a sentence that stayed. It holds no word and no message of any language: a package passes its word lists as `spec` (the shape is in the module docstring) and turns the neutral results into its own findings.
 
