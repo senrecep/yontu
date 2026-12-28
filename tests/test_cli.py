@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -160,12 +161,28 @@ class TestOther(Base):
         with io.open(bad, encoding="utf-8") as fh:
             self.assertEqual(fh.read(), "Her şey hazır.")
 
-    def test_compare_strict(self):
+    def test_compare_strict_and_fail_on(self):
         old = self.write("eski.md", "Rapor hazırlanmadı.")
         new = self.write("yeni.md", "Rapor hazırlandı.")
         self.assertEqual(run(["compare", old, new])[0], 0)
         self.assertEqual(run(["compare", old, new, "--strict"])[0], 1)
         self.assertEqual(run(["compare", old, old, "--strict"])[0], 0)
+
+        old = self.write("eski.md", "Ücret 12.500 TL.")
+        new = self.write("yeni.md", "Ücret 12.500 dolar.")
+        cmd = ["compare", old, new]
+        self.assertEqual(run(cmd)[0], 0)
+        self.assertEqual(run(cmd + ["--fail-on", "SD-18, sd-17"])[0], 1)
+        self.assertEqual(run(cmd + ["--fail-on", "SD-18", "--fail-on", "SD-17"])[0], 1)
+        self.assertEqual(run(cmd + ["--fail-on", "SD-18"])[0], 0)
+        self.assertEqual(run(cmd + ["--fail-on", "SD-18", "--strict"])[0], 1)
+        for bad in ("SD-99", "SD-17,", ""):
+            self.assertEqual(run(cmd + ["--fail-on", bad])[0], 2, bad)
+        # an error still fails when its id is not listed
+        self.assertEqual(run(["compare", old, self.write("s.md", "Ücret 13.000 TL."), "--fail-on", "SD-18"])[0], 1)
+        with io.open(os.path.join(PKG, "fidelity.py"), encoding="utf-8") as fh:
+            for sd in set(re.findall(r'"(SD-\d\d)"', fh.read())):  # every id compare can report is accepted
+                self.assertEqual(run(["compare", old, old, "--fail-on", sd])[0], 0, sd)
 
     def test_stats(self):
         path = self.write("metin.md", "Bu bir deneme metnidir. İkinci cümle biraz daha uzun olsun.\n")

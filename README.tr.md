@@ -261,6 +261,7 @@ yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri; --writ
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
 yontu compare ESKI YENI             # sadakat kapısı; --strict ile uyarıda da 1 döner
+yontu compare ESKI YENI --fail-on SD-17,SD-18  # yalnızca bu uyarılarda (ve her hatada) 1 döner
 yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği, yoğunluk
 yontu rules [--layer tdk]           # kural listesi
 yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
@@ -274,7 +275,7 @@ yontu --version
 
 `compare`, `stats`, `rules`, `explain` ve `profiles` de `--format json` alır.
 
-`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa (`--strict` ile uyarı bulursa da) 1, kullanım yanlışında 2 ile çıkar.
+`--min-level` verilen düzeyin altındaki bulguları gizler (`info`, `warning`, `error`). `--lang-report` JSON çıktısına `lang_report` anahtarını ekler: her cümlenin dili (`tr`, `en`, `mixed`, `unknown`) ve maskelenen bölgeler. Biçimi [docs/lang-report.md](docs/lang-report.md) anlatır. `--deep` çıktıya `deep` anahtarını ekler (metin çıktısında bir özet satırı): edilgen fiilli cümlelerin payı, `-(y)An` ortacı taşıyan kelimelerin payı, son kelimesinin çekimli bir fiil okunuşu (zaman ya da kip) olan cümlelerin payı ve sözlük biçimi (lemma) üzerinden MATTR (50 kelimelik pencere), MTLD ve Yule K. Bunun için isteğe bağlı [zeyrek](https://pypi.org/project/zeyrek/) çözümleyicisi (MIT) kullanılır, `yontu[deep]` ile kurulur. zeyrek yoksa `--deep` 2 ile çıkar. Bu ölçüler bulgu üretmez, çünkü insan metnindeki yanlış alarm oranları henüz ölçülmedi. MCP aracı `lint_text` aynı ölçüleri `deep: true` ile verir. `DOSYA` yerine `-` yazılırsa metin standart girdiden okunur. `lint` ve `compare` hata bulursa (`--strict` ile uyarı bulursa da) 1, kullanım yanlışında 2 ile çıkar. `compare --fail-on ID` yalnızca o kimlikteki uyarıda 1 ile çıkar, öbür uyarıları geçirir. Örneğin SD-17 değişen birim, para birimi ya da sınırdır. SD-18 yer değiştiren iki değerdir. SD-19 tersine dönen bir anlam sözcüğü ya da kaybolan bir koşuldur.
 
 `--register` ve `--tur` verilmezse yontu register'ı içerikten tahmin eder. Emin olamazsa `notr` kullanır. Bu durumda bütün üslup kuralları `info` düzeyinde kalır.
 

@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -189,6 +190,23 @@ class Cli(unittest.TestCase):
                 fh.write("We will not ship six apps.\n")
             self.assertEqual(run("compare", old, new)[0], 0)
             self.assertEqual(run("compare", old, new, "--strict")[0], 1)
+        with tempfile.TemporaryDirectory() as d:
+            old, new, err = (os.path.join(d, n) for n in ("old.txt", "new.txt", "err.txt"))
+            for path, text in ((old, "The fee is 300 dollars.\n"), (new, "The fee is 300 euros.\n"),
+                               (err, "The fee is 400 dollars.\n")):
+                with io.open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            self.assertEqual(run("compare", old, new)[0], 0)
+            self.assertEqual(run("compare", old, new, "--fail-on", "SD-18, sd-17")[0], 1)
+            self.assertEqual(run("compare", old, new, "--fail-on", "SD-18", "--fail-on", "SD-17")[0], 1)
+            self.assertEqual(run("compare", old, new, "--fail-on", "SD-18")[0], 0)
+            self.assertEqual(run("compare", old, new, "--fail-on", "SD-18", "--strict")[0], 1)
+            for bad in ("SD-99", "SD-17,", ""):
+                self.assertEqual(run("compare", old, new, "--fail-on", bad)[0], 2, bad)
+            # an error still fails when its id is not listed
+            self.assertEqual(run("compare", old, err, "--fail-on", "SD-18")[0], 1)
+        with io.open(cli.fidelity_en.__file__, encoding="utf-8") as fh:
+            self.assertEqual(set(re.findall(r'"(SD-\d\d)"', fh.read())), set(cli.COMPARE_IDS))
 
     def test_stats(self):
         code, out, _ = run("stats", "-", "--register", "docs", stdin=AI_TEXT)

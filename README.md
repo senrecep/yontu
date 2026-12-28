@@ -263,6 +263,7 @@ yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the fil
 yontu lint FILE --format json --lang-report  # adds the language of each sentence
 yontu lint FILE --deep              # adds morphological figures (needs yontu[deep])
 yontu compare OLD NEW               # fidelity gate; --strict exits 1 on a warning too
+yontu compare OLD NEW --fail-on SD-17,SD-18  # exits 1 on these warnings only (and on every error)
 yontu stats FILE                    # sentence length, Ateşman readability, density
 yontu rules [--layer tdk]           # list rules
 yontu explain AI-E6                 # one rule with source and examples
@@ -276,7 +277,7 @@ yontu --version
 
 `compare`, `stats`, `rules`, `explain` and `profiles` also take `--format json`.
 
-`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error` (with `--strict`, a `warning` too), and with 2 on a usage error.
+`--min-level` hides findings below the given level (`info`, `warning`, `error`). `--lang-report` adds a `lang_report` key to the JSON output: the language of each sentence (`tr`, `en`, `mixed`, `unknown`) and the masked regions. The format is in [docs/lang-report.md](docs/lang-report.md). `--deep` adds a `deep` key (a summary line in text output) with the share of sentences with a passive verb, the share of words with an `-(y)An` participle, the share of sentences whose last word has a finite verb reading (a tense or mood), and MATTR (window 50), MTLD and Yule's K over lemmas. It uses the optional analyzer [zeyrek](https://pypi.org/project/zeyrek/) (MIT), installed with `yontu[deep]`; without it `--deep` exits with 2. These figures add no finding: their false positive rate on human text is not measured yet. The MCP tool `lint_text` takes `deep: true` for the same figures. `FILE` can be `-` for standard input. `lint` and `compare` exit with 1 when they report an `error` (with `--strict`, a `warning` too), and with 2 on a usage error. `compare --fail-on ID` exits with 1 on a warning with that id and lets the other warnings pass; for example, SD-17 is a changed unit, currency or limit, SD-18 is two values that traded places, and SD-19 is a flipped meaning word or a lost condition.
 
 Without `--register` or `--tur`, yontu guesses the register from the content and falls back to `notr`, where every style rule is `info`.
 
