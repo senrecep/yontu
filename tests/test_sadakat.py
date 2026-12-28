@@ -1,10 +1,11 @@
 """Fidelity gate: fidelity.compare(old, new)."""
+import re
 import time
 import unittest
 
 from ortak import fidelity, sadakat
 
-from yontu import anlam
+from yontu import anlam, anlam_tr
 
 
 def found(old, new):
@@ -525,6 +526,16 @@ class TestMeaning(unittest.TestCase):
                     ("Teslimat 10 iş günü sürer.", "Teslimat 10 gün sürer.", w),
                     ("Rüzgâr hızı 20 km/sn ölçüldü.", "Rüzgâr hızı 20 km/sa ölçüldü.", w),
                     ("Fiyatlar yüzde 5 arttı.", "Fiyatlar yüzde 5'e varan oranda arttı.", w)], [])
+
+    def test_examples_in_the_word_list(self):
+        # the example edit above each axis of anlam_tr.py is caught by that axis
+        with open(anlam_tr.__file__, encoding="utf-8") as fh:
+            examples = re.findall(r'^    # "(.+)" → "(.+)"\n    "([^"]+)": \{"mode"', fh.read(), re.M)
+        self.assertEqual([axis for _, _, axis in examples], list(anlam_tr.TAGS) + list(anlam_tr.GROUPS))
+        for old, new, axis in examples:
+            checks = [r["check"] for r in anlam.meaning_changes(old, new, fidelity._ANLAM_SPEC)]
+            self.assertIn(axis, checks, old)
+            self.assertTrue(found(old, new), old)
 
     def test_measured_false_alarms(self):
         # found on real texts: "-mek" and "-meli" are not the negative "-me", "-amazsa" is not a ban

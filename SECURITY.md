@@ -11,7 +11,7 @@ Fixes ship as patch releases.
 
 ## Scope
 
-yontu is an offline linter. It reads the text you give it and never sends it anywhere: the core package uses the Python standard library and makes no network calls at runtime. The MCP server runs over local stdio and opens no port. Hooks read files on your machine and print findings.
+yontu is an offline linter. It reads the text you give it and never sends it anywhere: the core package uses the Python standard library and makes no network calls at runtime. By default the MCP server runs over local stdio and opens no port; `mcp --http` opens one, and the hosted server at yontu.senrecep.com receives the text you send to it. Hooks read files on your machine and print findings.
 
 Reports that matter most: code execution or file access beyond the path you passed, a crafted input that hangs the linter (regular expression backtracking), unsafe handling in `install.sh` or the hook commands, and anything that makes the package reach the network.
 

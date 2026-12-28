@@ -115,24 +115,24 @@ const tr = {
   faqTitle: 'Sık sorulanlar',
   faq: [
     ['yontu bir yapay zekâ dedektörü mü?', 'Hayır. yontu kalıpları raporlar. Bir bulgu metnin makineyle yazıldığını göstermez, temiz bir rapor da yazılmadığını göstermez. Bir dedektörü geçmek amaç değildir.'],
-    ['Metnim bir sunucuya gidiyor mu?', 'Hayır. Denetleyici ağ bağlantısı kurmaz, bütün kurallar sizin makinenizde çalışır. MCP sunucusu da yerel bir süreçtir.'],
+    ['Metnim bir sunucuya gidiyor mu?', 'Kendi makinenize kurduğunuzda hayır. Denetleyici ağ bağlantısı kurmaz, yerel MCP sunucusu da sizin makinenizde çalışır. Kurulum gerektirmeyen barındırılan MCP sunucusunu (yontu.senrecep.com) seçerseniz metniniz o sunucuya gider. Sunucu metni saklamaz. Kullandığınız yapay zekâ asistanı metni her durumda kendi koşullarıyla alır.'],
     ['Hangi ajanlarla çalışır?', 'Claude Code, Codex CLI, Cursor, Gemini CLI ve MCP destekleyen her istemciyle. claude.ai için skill zip olarak yüklenir. Öbür araçların ayar dosyaları depodaki integrations klasöründe.'],
     ['Metni kendisi düzeltir mi?', 'Yalnız tdk katmanındaki kesin kurallarda ve yalnız siz --fix verdiğinizde. Yapay zekâ izleri hiç otomatik düzeltilmez. Yeniden yazımı ajan yapar, yontu denetler.'],
     ['Yanlış pozitif verir mi?', 'Verir. ai-iz, stil ve yogunluk kuralları yüzey biçimleri üzerinde düzenli ifade ve sayımdır, biçim bilgisi çözümlemesi yapmaz. Bu yüzden çoğu bilgi düzeyinde kalır.'],
     ['Hangi metin türlerini tanır?', 'Akademik özetten commit mesajına, dilekçeden reklam metnine 17 register altında 28 tür. Tür verilmezse register içerikten tahmin edilir.'],
     ['Ne gerektirir?', 'Python 3.9 ya da üstü. Başka hiçbir paket kurulmaz.'],
     ['Ücretli mi?', 'Hayır. yontu MIT lisanslı açık kaynak bir projedir.'],
-    ['Sözlüğü var mı?', 'Yok. Bilinen yanlış yazımları yakalar, her yanlış yazımı değil. Eşikler de henüz insan yazısından oluşan bir derlemle ayarlanmadı.'],
+    ['Sözlüğü var mı?', 'Yok. Bilinen yanlış yazımları yakalar, her yanlış yazımı değil. Kurallar 7 register’da insan metinleriyle ölçüldü. Öbür register’lar henüz ölçülmedi.'],
   ] as [string, string][],
 
   riskTitle: 'Denemek size bir şeye mal olmaz',
   riskBody:
-    'Lisans ücreti, hesap ya da API anahtarı yok. Kod MIT lisanslı, her kuralın kaynağı depoda. Yalnız Python standart kitaplığını kullanır ve metniniz makinenizden çıkmaz.',
+    'Lisans ücreti, hesap ya da API anahtarı yok. Kod MIT lisanslı, her kuralın kaynağı depoda. Yalnız Python standart kitaplığını kullanır, yerel kurulumda metninizi hiçbir yere göndermez.',
   risk: [
     ['Ücretsiz', 'Lisans ücreti, hesap ya da anahtar yok.'],
     ['Açık kaynak', 'MIT lisansı. Her kuralın kodu ve kaynağı depoda.'],
     ['Bağımlılıksız', 'Yalnız Python standart kitaplığı.'],
-    ['Çevrim dışı', 'Metniniz makinenizden çıkmaz.'],
+    ['Çevrim dışı', 'Yerel kurulumda yontu metninizi hiçbir yere göndermez.'],
   ] as [string, string][],
 
   routesTitle: 'Öbür kurulum yolları',
@@ -283,24 +283,24 @@ const en: typeof tr = {
   faqTitle: 'Questions',
   faq: [
     ['Is yontu an AI detector?', 'No. yontu reports patterns. A finding does not mean a text was machine written, and a clean report does not mean it was not. Passing a detector is not a goal.'],
-    ['Does my text go to a server?', 'No. The linter makes no network calls and every rule runs on your machine. The MCP server is a local process too.'],
+    ['Does my text go to a server?', 'Not when you install it. The linter makes no network calls, and the local MCP server runs on your machine too. If you choose the hosted MCP server (yontu.senrecep.com), which needs no install, your text goes to that server. It keeps no text. Either way, your AI assistant gets the text under its own terms.'],
     ['Which agents does it work with?', 'Claude Code, Codex CLI, Cursor, Gemini CLI and any MCP client. On claude.ai the skill is uploaded as a zip. Config files for other tools are in the integrations folder of the repository.'],
     ['Does it fix the text itself?', 'Only for deterministic rules in the tdk layer, and only when you pass --fix. AI patterns are never fixed automatically. The agent rewrites, yontu checks.'],
     ['Will it report false positives?', 'Yes. The ai-iz, stil and yogunluk rules are regular expressions and counts over surface forms, with no morphological analysis. That is why most of them stay at info.'],
     ['Which kinds of text does it know?', '28 genres under 17 registers, from academic abstracts to commit messages and from petitions to ad copy. Without a genre, it guesses the register from the content.'],
     ['What does it need?', 'Python 3.9 or newer. Nothing else gets installed.'],
     ['Does it cost anything?', 'No. yontu is open source under the MIT license.'],
-    ['Does it have a dictionary?', 'No. It catches known misspellings, not every misspelling. The thresholds are not yet calibrated on a corpus of human writing either.'],
+    ['Does it have a dictionary?', 'No. It catches known misspellings, not every misspelling. The rules were measured on human writing in 7 registers; the other registers are not measured yet.'],
   ],
 
   riskTitle: 'Trying it costs you nothing',
   riskBody:
-    'No license fee, account or API key. The code is MIT licensed and the source of every rule is in the repository. It uses only the Python standard library, and your text never leaves your machine.',
+    'No license fee, account or API key. The code is MIT licensed and the source of every rule is in the repository. It uses only the Python standard library, and with a local install it sends your text nowhere.',
   risk: [
     ['Free', 'No license fee, account or API key.'],
     ['Open source', 'MIT license. The code and source of every rule are in the repository.'],
     ['No dependencies', 'Python standard library only.'],
-    ['Offline', 'Your text never leaves your machine.'],
+    ['Offline', 'With a local install, yontu sends your text nowhere.'],
   ],
 
   routesTitle: 'Other ways to install',
