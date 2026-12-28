@@ -433,6 +433,15 @@ class Meaning(unittest.TestCase):
             ("Pay before Monday.", "Pay after Monday.", [("SD-19", "warning")]),
         ], [])
 
+    def test_if_and_whether_ask_the_same(self):
+        w = [("SD-19", "warning")]
+        self.check([
+            ("The door opens if the alarm rings.", "The door opens.", w),
+        ], [
+            ("The metrics show if a project succeeds.", "The metrics show whether a project succeeds."),
+            ("The metrics show whether a project succeeds.", "The metrics show if a project succeeds."),
+        ])
+
     def test_comparison_direction(self):
         w = [("SD-15", "warning")]
         self.check([("The desk is cheaper than the shelf.", "The desk is more expensive than the shelf.", w),

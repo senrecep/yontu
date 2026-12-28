@@ -1070,6 +1070,24 @@ Left out, and why:
 - "2 500 mg" to "2,500 mg" is an error on purpose: with a plain space it can be two tablets of 500 mg. `10 000` and money (`12 500 TL`, `$12 500`) are read as one number.
 - Messages quote a number in the form it was compared in, so "0.50 kg" can appear as "0.5 kg".
 
+### False alarms on faithful rewrites (2026-12-28)
+
+100 passages of 60 to 130 words from yontu-derlem (commit `4968874`), 60 Turkish (`akademik`, `haber`, `blog`, `hukuk`, `teknik`, 12 each) and 40 English (`blog`, `docs`, 20 each), taken in a fixed hash order. A model rewrote each one with the meaning kept, without knowing about `compare`. One model labeler per language then judged every warning. No person checked the labels.
+
+| | Turkish, first run | Turkish, after the fixes | English, first run | English, after the fixes |
+|---|---|---|---|---|
+| Pairs with an error | 0 of 60 | 0 of 60 | 0 of 40 | 0 of 40 |
+| Pairs with a warning | 30 of 60 | 29 of 60 | 21 of 40 | 21 of 40 |
+| Pairs with SD-17, SD-18 or SD-19 | 6 of 60 | 4 of 60 | 3 of 40 | 2 of 40 |
+| Warnings | 42 | 40 | 33 | 30 |
+| Warnings labeled a false alarm | 42 | 40 | 32 | 29 |
+
+The other warning was labeled a slight change ("and trying" to "or trying"). SD-08 gave the most warnings, 22 of the 75 in the first run. The fixes were made after reading these pairs, so the "after" columns are no measure on unseen text.
+
+Fixed: "içermektedir" and "içermeli" were read as the negative "içerme-", "6 aydan fazla kalamazsa" as a ban, and "if" to "whether" in an indirect question as a changed condition. The second fix has a cost: "6 aydan fazla kalamazsa" to "en fazla 6 ay kalabilirse" now gives SD-17 besides SD-07.
+
+This measures false alarms, not how many real changes are caught. The labelers, who first compared the pairs without seeing the warnings, found one clear change of meaning, and `compare` does not report it.
+
 ## The `veri` label
 
 `veri` means a rule passed this calibration. Literature that measured the same pattern stays in the rule's `source` field and does not make a rule `veri` by itself. A `veri` rule names its measurement file in a `measured_in` field. A rule qualifies when its raw human rate in the held-out part is below 0.5 per 1,000 words, its separation is at least 2, and a blind review by people who do not know the source of each span confirms it.

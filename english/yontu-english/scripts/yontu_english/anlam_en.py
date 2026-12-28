@@ -140,9 +140,9 @@ GROUPS = {
         "required": _BARE + _w(r"must(?!\s+not)|(?:have|has|had|needs?|needed)\s+to|(?<!not )(?:requires?|required|mandatory|compulsory|obliged|obligated)|(?:supposed|expected)\s+to")}},
     "condition": {"mode": "drop", "poles": {
         "even if": _w(r"even\s+if"), "unless": _w(r"unless|except\s+(?:if|when)"),
-        "whether": _w(r"whether(?![^.;]{1,60}\sor\s)"),
         "if": r"(?<!\bor )(?<!even )(?<!except )(?<!as )(?<!what )(?<!appreciated )(?<!grateful )" +
-              _w(r"if(?!\s+(?:any|only|and\s+only|not|possible|necessary|needed|you(?:\s+would|['’]d)?\s+(?:want|wish|like|need|prefer|have\s+any))" + _NO + r")|provided\s+(?:that\s+)?(?=\w+\s)(?!by|with|to|in|for)|providing\s+that|(?<!twice )(?<!times )(?<!half )as\s+long\s+as|on\s+(?:the\s+)?condition\s+that")},
+              _w(r"if(?!\s+(?:any|only|and\s+only|not|possible|necessary|needed|you(?:\s+would|['’]d)?\s+(?:want|wish|like|need|prefer|have\s+any))" + _NO + r")|provided\s+(?:that\s+)?(?=\w+\s)(?!by|with|to|in|for)|providing\s+that|(?<!twice )(?<!times )(?<!half )as\s+long\s+as|on\s+(?:the\s+)?condition\s+that"
+                 r"|whether(?![^.;]{1,60}\sor\s)")},  # "see whether" is "see if"
         "also": _w(_CONDITION), "clause": "after"},
     "unless": {"mode": "swap", "poles": {"unless": _w(r"unless|except\s+(?:if|when)"), "if": _w(r"(?<!only )(?<!even )(?<!except )(?:if|when|whenever|while)")}},
     "exception": {"mode": "drop", "poles": {
