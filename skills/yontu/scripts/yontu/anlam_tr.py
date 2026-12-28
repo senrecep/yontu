@@ -74,7 +74,7 @@ _NO_NOM = "".join(r"(?<!\b%s)" % w[:-1] for w in ("dakika", "hafta", "saniye", "
 _NOM = r"(?:" + "|".join(r"(?<=\b%s)" % w for w in ("dakika", "hafta", "saniye", "sene", "lira", "derece", "tane", "sayfa", "metrekare")) + r")"
 # a ban on one side of the number is a bound on the other side: "8'den az olamaz" = "en az 8"
 _BARRED = (r"(?=(?:,?\s+(?:" + _OR + r")?\d\S*(?:\s+" + _W + r"+)?\s+" + _BIG + r")?(?:\s+(?!\w*(?:[ae]n|l[ıiuü]|l[ae]r(?:d?[ae]))\s)" + _W + r"+){0,2}?\s+"
-           r"(?:" + _W + r"*(?:[ae]m[ae]z|m[ae]m[ae]l[ıi]|m[ae]m[ae]s[ıi]|m[ae]y[ıi]n|m[ae]s[ıi]n)|olm(?:[ae]z|[ae]d[ae]n|[ae]m[ae]k|[ae]y[ae])"
+           r"(?:" + _W + r"*(?:[ae]m[ae]z(?!s[ae])|m[ae]m[ae]l[ıi]|m[ae]m[ae]s[ıi]|m[ae]y[ıi]n|m[ae]s[ıi]n)|olm(?:[ae]z|[ae]d[ae]n|[ae]m[ae]k|[ae]y[ae])"
            r"|(?:kabul|izin|müsaade)\s+" + _W + r"+m(?:[ae]z|[ıi]yor)|değil|yasak)" + _W + r"*)")
 _NOT_PAST = r"(?:aş|geç)(?:[ıi]l)?[ae]?m(?:[ae]z|[ae]m|[ae]y|[ae]d[ae]n|[ae]s[ıi]n" + _NO + r"|[ıi]ş|[ıi]yor)"
 _DENIED = r"(?=(?:\s+" + _W + r"+){0,4}?\s+(?:" + _W + r"*m(?:[ae]z|[ae]y[ıi]n|[ae]m[ae]l|[ıi]yor)|yok|değil|yasak)" + _W + r"*)"
@@ -202,7 +202,7 @@ GROUPS = {
     # the looser ways to say the two, which count only against each other
     # "Kargo fiyata eklenir." → "Kargo fiyata dahildir."
     "kapsam yönü": {"mode": "swap", "poles": {
-        "hariç": _S + r"(?:hariç|haricinde|dışında|istisna|kapalı|artı|eklen|(?:içer|kapsa)m[ae])" + _W + r"*|\+|d[aâ]h[iî]l\s+değil|[dt][ae]n\s+başka" + _NO,
+        "hariç": _S + r"(?:hariç|haricinde|dışında|istisna|kapalı|artı|eklen|(?:içer|kapsa)m[ae](?!k|l|s[ıi](?!n\b)|\b))" + _W + r"*|\+|d[aâ]h[iî]l\s+değil|[dt][ae]n\s+başka" + _NO,
         "dahil": _S + r"(?:d[aâ]h[iî]l(?!iye|i\b|de\b)(?!\w*\s+değil)|(?:içer|kapsa)(?=[ıiuüy]?[ry])|birlikte)" + _W + r"*"}},
     # "Yalnızca üyeler girebilir." → "Üyeler girebilir."
     "sınırlama": {"mode": "change", "poles": {

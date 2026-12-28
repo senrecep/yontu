@@ -526,6 +526,14 @@ class TestMeaning(unittest.TestCase):
                     ("Rüzgâr hızı 20 km/sn ölçüldü.", "Rüzgâr hızı 20 km/sa ölçüldü.", w),
                     ("Fiyatlar yüzde 5 arttı.", "Fiyatlar yüzde 5'e varan oranda arttı.", w)], [])
 
+    def test_measured_false_alarms(self):
+        # found on real texts: "-mek" and "-meli" are not the negative "-me", "-amazsa" is not a ban
+        self.check([("İade yoktur, fiyat kargoyu kapsar.", "İade vardır, fiyat kargoyu kapsamaz.", [("SD-19", "warning")])],
+                   [("Rapor sonuçları içermektedir.", "Rapor sonuçları kapsar."),
+                    ("Rapor ekleri de içermelidir.", "Rapor eklerle birlikte verilmelidir."),
+                    ("Rapor sonuçları kapsar.", "Raporun sonuçları içermesi yeterlidir."),
+                    ("Kurul 6 aydan fazla toplanamadığı durumda dağılır.", "Kurul 6 aydan fazla toplanamazsa dağılır.")])
+
     def test_message_shows_the_place(self):
         shown = lambda a, b: fidelity.compare(a, b)["findings"][0]["message"]
         self.assertIn("5 mg → 5 g", shown("Günde 5 mg alın.", "Günde 5 g alın."))
