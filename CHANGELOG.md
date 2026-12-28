@@ -6,6 +6,19 @@
 
 * **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
+## [0.22.0](https://github.com/senrecep/yontu/compare/v0.21.0...v0.22.0) (2026-12-28)
+
+
+### Added
+
+* **cli:** compare --fail-on exits 1 on the chosen warnings ([#125](https://github.com/senrecep/yontu/issues/125)) ([1d36d43](https://github.com/senrecep/yontu/commit/1d36d43fa861736ab8ae921eedddd8f935e5401d))
+
+
+### Fixed
+
+* **compare:** catch three or more values and names that trade places ([#123](https://github.com/senrecep/yontu/issues/123)) ([06391a8](https://github.com/senrecep/yontu/commit/06391a8537258f513eb339617157d48ce35d69a7))
+* **compare:** drop three false alarms found on real texts ([#127](https://github.com/senrecep/yontu/issues/127)) ([1160470](https://github.com/senrecep/yontu/commit/1160470aba55047869f4d4044bbc1f09bccbf678))
+
 ## [0.21.0](https://github.com/senrecep/yontu/compare/v0.20.3...v0.21.0) (2026-12-27)
 
 
