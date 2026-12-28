@@ -641,7 +641,7 @@ export const install: Record<InstallLang, {
     heading: 'Install yontu',
     intro: [
       'yontu ships as three plugins: `yontu` (Turkish, with the skill, the MCP server and the hooks), `yontu-lite` (Turkish, the skill only) and `yontu-english` (English). Install `yontu` or `yontu-lite`, not both; `yontu-english` sits next to either.',
-      'Everything runs offline with Python 3.9 or later. The table shows what each route gives you; each row links to its steps. Rows marked not tested follow the vendor\'s documentation and were not run.',
+      'Everything except the hosted MCP server runs offline with Python 3.9 or later. The table shows what each route gives you; each row links to its steps. Rows marked not tested follow the vendor\'s documentation and were not run.',
     ],
     matrixCaption: 'What each install route gives you',
     cols: ['Route', 'Skill', 'Hooks', 'MCP'],
@@ -673,7 +673,7 @@ export const install: Record<InstallLang, {
     heading: 'yontu kurulumu',
     intro: [
       'yontu üç eklentidir: `yontu` (Türkçe; skill, MCP sunucusu ve kancalar), `yontu-lite` (Türkçe, yalnız skill) ve `yontu-english` (İngilizce). `yontu` ile `yontu-lite` eklentilerinden yalnız birini kurun; `yontu-english` ikisinin yanına da kurulabilir.',
-      'Hepsi Python 3.9 ve üstüyle çevrim dışı çalışır. Tablo her yolun ne verdiğini gösterir; her satır kendi adımlarına götürür. Denenmedi işaretli satırlar üreticinin belgelerine dayanır, çalıştırılmadı.',
+      'Barındırılan MCP sunucusu dışında hepsi Python 3.9 ve üstüyle çevrim dışı çalışır. Tablo her yolun ne verdiğini gösterir; her satır kendi adımlarına götürür. Denenmedi işaretli satırlar üreticinin belgelerine dayanır, çalıştırılmadı.',
     ],
     matrixCaption: 'Her kurulum yolunun verdikleri',
     cols: ['Yol', 'Skill', 'Kanca', 'MCP'],

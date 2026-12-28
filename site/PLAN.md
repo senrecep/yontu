@@ -57,7 +57,7 @@ The first two pages carry a one-line link to `/english/`, and `/english/` carrie
 ## FAQ (TR, mirrored in EN)
 
 1. yontu bir yapay zekâ dedektörü mü? Hayır. Kalıpları raporlar; bir bulgu metnin makineyle yazıldığını göstermez.
-2. Metnim bir sunucuya gidiyor mu? Hayır. Denetleyici ağ bağlantısı kurmaz.
+2. Metnim bir sunucuya gidiyor mu? Yerel kurulumda hayır, denetleyici ağ bağlantısı kurmaz. Barındırılan MCP sunucusunu seçerseniz evet.
 3. Hangi ajanlarla çalışır? Claude Code, Codex, Cursor, Gemini CLI, MCP destekleyen istemciler, zip ile claude.ai.
 4. Metni kendisi düzeltir mi? Yalnız tdk katmanındaki kesin kurallarda, `--fix` ile. ai-iz bulguları hiç düzeltilmez.
 5. Yanlış pozitif verir mi? Verir. Kurallar sezgiseldir, çoğu bilgi düzeyindedir.
