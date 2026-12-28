@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/senrecep/yontu/compare/yontu-english-v0.12.0...yontu-english-v0.12.1) (2026-12-28)
+
+
+### Fixed
+
+* **english:** require yontu 0.22.0 so an upgrade brings the multi-value swap fix ([466216e](https://github.com/senrecep/yontu/commit/466216e92819d3554370896ce9dae2bcf26690a0))
+
 ## [0.12.0](https://github.com/senrecep/yontu/compare/yontu-english-v0.11.0...yontu-english-v0.12.0) (2026-12-28)
 
 
