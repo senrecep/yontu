@@ -261,7 +261,7 @@ yontu lint DOSYA --fix [--write]    # yalnız güvenli tdk düzeltmeleri; --writ
 yontu lint DOSYA --format json --lang-report  # her cümlenin dili
 yontu lint DOSYA --deep             # biçimbilim ölçüleri (yontu[deep] gerekir)
 yontu compare ESKI YENI             # sadakat kapısı; --strict ile uyarıda da 1 döner
-yontu compare ESKI YENI --fail-on SD-17,SD-18,SD-19  # yalnızca bu uyarılarda (ve her hatada) 1 döner
+yontu compare ESKI YENI --fail-on SD-15,SD-17,SD-18,SD-19  # yalnızca bu uyarılarda (ve her hatada) 1 döner
 yontu stats DOSYA                   # cümle uzunluğu, Ateşman okunabilirliği, yoğunluk
 yontu rules [--layer tdk]           # kural listesi
 yontu explain AI-E6                 # bir kuralın kaynağı ve örnekleri
@@ -273,7 +273,7 @@ yontu hook --format AJAN --event post-edit|stop|session-end  # kancaların çal�
 yontu --version
 ```
 
-CI'da `--strict` yerine `yontu compare ESKI YENI --fail-on SD-17,SD-18,SD-19` kullanın. Bir modele anlamı koruması söylenerek yaptırılan 100 yeniden yazımın (60 Türkçe, 40 İngilizce) 51'ini `--strict`, 9'unu bu liste durdururdu ([ölçüm](docs/calibration.md#false-alarms-on-faithful-rewrites-2026-12-28)). Olumsuzluk ve kip değişiklikleri (SD-07, SD-08) Türkçede bu durumda yalnızca uyarı verir. Bu yüzden uyarıları da okuyun.
+CI'da `--strict` yerine `yontu compare ESKI YENI --fail-on SD-15,SD-17,SD-18,SD-19` kullanın. Bir modele anlamı koruması söylenerek yaptırılan 100 yeniden yazımın (60 Türkçe, 40 İngilizce) 51'ini `--strict`, 9'unu bu liste durdururdu ([ölçüm](docs/calibration.md#false-alarms-on-faithful-rewrites-2026-12-28)). Olumsuzluk ve kip değişiklikleri (SD-07, SD-08) Türkçede bu durumda yalnızca uyarı verir. Bu yüzden uyarıları da okuyun.
 
 `compare`, `stats`, `rules`, `explain` ve `profiles` de `--format json` alır.
 

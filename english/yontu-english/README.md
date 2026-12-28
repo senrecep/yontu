@@ -42,7 +42,7 @@ yontu-english lint FILE --fix [--write]   # safe fixes for wordy phrases; --writ
 yontu-english lint FILE --format json --lang-report  # adds the language of each sentence
 yontu-english lint FILE --config PATH     # read settings from this .yontu-english.json
 yontu-english compare OLD NEW             # fidelity gate; --strict exits 1 on a warning too
-yontu-english compare OLD NEW --fail-on SD-17,SD-18,SD-19  # exits 1 on these warnings only (and on every error)
+yontu-english compare OLD NEW --fail-on SD-15,SD-17,SD-18,SD-19  # exits 1 on these warnings only (and on every error)
 yontu-english stats FILE                  # sentence length and wordy-phrase density
 yontu-english rules                       # list the rules
 yontu-english explain EAI-09              # one rule with its source and examples
@@ -57,7 +57,7 @@ yontu-english hook --format AGENT --event post-edit|stop
 
 Not an AI detector: a finding says a pattern is there, not who wrote the text. No grammar or spelling checks; use Harper or LanguageTool for those. Only English sentences are checked: Turkish and mixed sentences in the same file are left to yontu, and both tools take the language of each sentence from the same report.
 
-`compare` matches surface forms from closed word lists, so a clean result does not prove that the meaning stayed, and a faithful synonym can cause a warning. In CI, use `--fail-on SD-17,SD-18,SD-19` rather than `--strict`: on 40 rewrites by a model told to keep the meaning, `--strict` would have stopped 21 and this list 3 ([measurement](https://github.com/senrecep/yontu/blob/main/docs/calibration.md#false-alarms-on-faithful-rewrites-2026-12-28)). A changed number of negations (SD-07) is still an error; a change in modality (SD-08) then only warns. What `compare` does not read is listed under "Meaning" in `references/ai-patterns.md`.
+`compare` matches surface forms from closed word lists, so a clean result does not prove that the meaning stayed, and a faithful synonym can cause a warning. In CI, use `--fail-on SD-15,SD-17,SD-18,SD-19` rather than `--strict`: on 40 rewrites by a model told to keep the meaning, `--strict` would have stopped 21 and this list 3 ([measurement](https://github.com/senrecep/yontu/blob/main/docs/calibration.md#false-alarms-on-faithful-rewrites-2026-12-28)). A changed number of negations (SD-07) is still an error; a change in modality (SD-08) then only warns. What `compare` does not read is listed under "Meaning" in `references/ai-patterns.md`.
 
 ## License
 
