@@ -263,7 +263,7 @@ yontu lint FILE --fix [--write]     # safe tdk fixes only; --write saves the fil
 yontu lint FILE --format json --lang-report  # adds the language of each sentence
 yontu lint FILE --deep              # adds morphological figures (needs yontu[deep])
 yontu compare OLD NEW               # fidelity gate; --strict exits 1 on a warning too
-yontu compare OLD NEW --fail-on SD-17,SD-18,SD-19  # exits 1 on these warnings only (and on every error)
+yontu compare OLD NEW --fail-on SD-15,SD-17,SD-18,SD-19  # exits 1 on these warnings only (and on every error)
 yontu stats FILE                    # sentence length, Ateşman readability, density
 yontu rules [--layer tdk]           # list rules
 yontu explain AI-E6                 # one rule with source and examples
@@ -275,7 +275,7 @@ yontu hook --format AGENT --event post-edit|stop|session-end  # what the hooks r
 yontu --version
 ```
 
-In CI, use `yontu compare OLD NEW --fail-on SD-17,SD-18,SD-19` rather than `--strict`. On 100 rewrites by a model told to keep the meaning (60 Turkish, 40 English), `--strict` would have stopped 51 and this list 9 ([measurement](docs/calibration.md#false-alarms-on-faithful-rewrites-2026-12-28)). Changes in negation and modality (SD-07, SD-08) then only warn in Turkish, so read the warnings too.
+In CI, use `yontu compare OLD NEW --fail-on SD-15,SD-17,SD-18,SD-19` rather than `--strict`. On 100 rewrites by a model told to keep the meaning (60 Turkish, 40 English), `--strict` would have stopped 51 and this list 9 ([measurement](docs/calibration.md#false-alarms-on-faithful-rewrites-2026-12-28)). Changes in negation and modality (SD-07, SD-08) then only warn in Turkish, so read the warnings too.
 
 `compare`, `stats`, `rules`, `explain` and `profiles` also take `--format json`.
 

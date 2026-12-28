@@ -1084,6 +1084,8 @@ Left out, and why:
 
 The other warning was labeled a slight change ("and trying" to "or trying"). SD-08 gave the most warnings, 22 of the 75 in the first run. The fixes were made after reading these pairs, so the "after" columns are no measure on unseen text.
 
+SD-15 (direction) gave no warning in either run, so adding it to SD-17, SD-18 and SD-19 leaves the counts in that row unchanged. The READMEs recommend these four for CI.
+
 Fixed: "içermektedir" and "içermeli" were read as the negative "içerme-", "6 aydan fazla kalamazsa" as a ban, and "if" to "whether" in an indirect question as a changed condition. The second fix has a cost: "6 aydan fazla kalamazsa" to "en fazla 6 ay kalabilirse" now gives SD-17 besides SD-07.
 
 This measures false alarms, not how many real changes are caught. The labelers, who first compared the pairs without seeing the warnings, found one clear change of meaning, and `compare` does not report it.

@@ -1,11 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Removed
-
-* **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
-
 ## [0.22.0](https://github.com/senrecep/yontu/compare/v0.21.0...v0.22.0) (2026-12-28)
 
 
@@ -286,6 +280,11 @@
 
 * **linter:** cut false positives and add rules for missed patterns ([727237d](https://github.com/senrecep/yontu/commit/727237d2aa2cffa86ba8238cc5387b96a2868e70))
 * **site:** use chisel logo for mark, favicon and social card ([a7f8b85](https://github.com/senrecep/yontu/commit/a7f8b8541d8eb3c8cb133286b8a8b185a9ef1f7f))
+
+
+### Removed
+
+* **cli:** drop the `trlint` console script and the `trlint-disable` comment prefix; use `yontu` and `yontu-disable`.
 
 ## 0.1.0 (2026-11-06)
 
